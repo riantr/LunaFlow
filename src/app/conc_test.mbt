@@ -277,3 +277,33 @@ test "a task that is spawned by a function the owner calls may interleave with i
   // The two bodies reach the SAME cell and neither is ordered by a lock.
   inspect(conc_total(src) > 0, content="true")
 }
+
+///|
+/// A `push` with NO ARGUMENTS is legal MoonBit, and it puts no closure into
+/// the array.
+///
+/// MEASURED 2026-12-02: the concurrency model read the first argument of
+/// the EMPTY argument list, and the published `moonbitlang/typst` module --
+/// whose `pdf/convert.mbt` has four `fc.push()` calls -- crashed the WHOLE
+/// analysis with a runtime panic (`RuntimeError: unreachable` at `Array::at`,
+/// inside `conc_collect_arrays_in`). The run died before it printed a
+/// single line, so the whole report was lost.
+///
+/// This is a CRASH test first: without the guard the analysis PANICS, so the
+/// test run fails. The task count is the second half: the walk must still
+/// find the closure of the push that DOES carry one.
+test "a push with no arguments puts no closure into the array" {
+  let src =
+    #|pub async fn worker() -> Unit {
+    #|  let tasks : Array[async () -> Unit] = []
+    #|  let cells : Array[Int] = []
+    #|  cells.push()
+    #|  tasks.push(async fn() -> Unit {
+    #|    @async.sleep(1)
+    #|  })
+    #|  ignore(@async.all(tasks))
+    #|}
+    #|
+  let m = @app.analyze_conc(conc_ast(src))
+  inspect(m.tasks.length(), content="1")
+}

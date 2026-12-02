@@ -3456,9 +3456,9 @@ The gate, and the result it produced for this version:
 | `moon check --target native` | exit 0, 82 warnings, 0 errors |
 | `moon check --target wasm` | exit 0, 82 warnings, 0 errors |
 | `moon check --target js` | exit 0, 93 warnings, 0 errors |
-| `moon test src/app --target native` | **360 passed, 0 failed** |
-| `moon test src/app --target wasm` | **360 passed, 0 failed** |
-| `moon test src/app --target js` | **360 passed, 0 failed** |
+| `moon test src/app --target native` | **361 passed, 0 failed** |
+| `moon test src/app --target wasm` | **361 passed, 0 failed** |
+| `moon test src/app --target js` | **361 passed, 0 failed** |
 | `node scripts/qa/coverage_route.mjs` | **2 passed, 0 failed** (no reserved identifier, no stale trace) — and it reads the **whole** tree: the string-stripper it uses understands MoonBit's multi-line string, which has **no terminator**, so nothing after one is invisible to it |
 | `node scripts/qa/coverage_route_falsify.mjs` | **11 passed, 0 failed** — the coverage-route check goes red on a reserved identifier planted **after a multi-line literal**, in a file with no literal and before any literal, and names the file; and it stays green on a control (on **copies** of the tree; the tracked sources are never touched) |
 | `moon coverage report -f simp_caret` | exit 0 — the **default** format reads the whole tree |
@@ -3485,9 +3485,11 @@ The gate, and the result it produced for this version:
 | `node scripts/qa/version_pin_falsify.mjs` | **5 passed, 0 failed** — the version-pin check goes red on a candidate **newer** than the registry's latest, and reaches **no verdict** (exit 2) on a registry version that cannot be fetched; and it stays green on the ordinary run |
 | `node scripts/qa/default_output.mjs` | **7 passed, 0 failed** — the default output directory: a run with no `--out` writes into `_build/qa/lunaflow` and into **nothing** else, and the **committed corpus is byte-identical** afterwards — the same files, the same sizes, the same SHA-256. The default is **read out of the tool's own source**, not carried by the check, and the expected directory is only ever cleared when it is **inside the build tree** — the corpus is never cleared. MEASURED: with the old default the same check wrote 13 files into `reports/` and went **red** |
 | `node scripts/qa/default_output_falsify.mjs` | **13 passed, 0 failed** — the default-output check goes red when it is pointed at the **old** default (`reports`), when it is handed a **source** that declares the old default, and when it runs against a replica whose corpus is at stake — and in every one of those cases **the corpus survives**. Every case runs against a **replica**, so the real corpus is never the thing at risk |
+| `node scripts/qa/ecosystem_regression.mjs` | **every target agrees with the baseline** — the three most-**downloaded** modules in the ecosystem, chosen by the registry's own ranking: `GET /api/v0/modules?popular=N` carries a `trends` field, which is downloads in the last 7 days, and the three highest measured 2026-12-02 were `moonbitlang/x` (**32,435**), `moonbitlang/async` (**28,985**) and `moonbitlang/lexer` (**10,706**). The set is FIXED and the versions are PINNED in `docs/qa/ecosystem/baseline.json` — a ranking that moved with the check would compare this week's code with last week's baseline. Each target is fetched at its pinned version and analysed with this tree, and every counter of the run, the number of findings, the number per family, the number per file and the SHA-256 of the findings sidecar have to match the baseline. A target the registry cannot serve is **UNKNOWN** (exit 2), not a failure; a target the analyser **crashes** on is a failure (exit 1) |
+| `node scripts/qa/ecosystem_regression_falsify.mjs` | **every check agrees** — the regression check goes red on a drifted counter, a drifted family count, a drifted per-file count and a drifted sidecar hash, and it says an **unobtainable** target is UNKNOWN rather than a failure while an analyser that **crashes** is a failure; and it stays green against the committed baseline, which it never writes to (on **copies**; the tracked baseline is never touched) |
 | `node scripts/qa/tree_intact.mjs` | **4 passed, 0 failed** — the tree is still the tree: every tracked file is still on disk, the committed corpus is byte-identical to the index, and no stray file was left under the corpus. Git's own three answers, and the step is **last** on purpose — a step that runs early cannot see what a later step did |
 | `node scripts/qa/tree_intact_falsify.mjs` | **8 passed, 0 failed** — the tree-intact check goes red on a tracked file **deleted**, on a corpus file **overwritten**, and on a **stray** file left under the corpus, and it says the right reason each time. Every case runs against a git repository of its own |
-| `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\qa\gate.ps1` | **65 passed, 0 failed, 0 unknown** — the local gate, all of it: **65** steps on this release, and the last two are the tree checks. The runner reads the three verdicts apart — **0** is a pass, **1** is a failure, **2** is "could not be verified" — and an unexpected exit code is a failure, because the gate fails closed |
+| `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\qa\gate.ps1` | **67 passed, 0 failed, 0 unknown** — the local gate, all of it: **67** steps on this release, and the last two are the tree checks. The runner reads the three verdicts apart — **0** is a pass, **1** is a failure, **2** is "could not be verified" — and an unexpected exit code is a failure, because the gate fails closed |
 | `node scripts/qa/gate_parity.mjs` | **every check agrees** — every check CI runs is also a step of the local gate (the one-way invariant that a CI-only check broke once: a local 55/55 sat beside a red CI for five commits). The comparison is per SCRIPT, not per argument string, because CI runs `readme_table.mjs --no-selfscan` and `moon test --enable-coverage` where the gate runs the stricter full forms — those are reported as argument differences, not drift. The harmless direction (a gate check CI does not run) is **noted**, not failed. Proved to go red on **copies**: a local step removed is reported, a CI check that vanished stops being reported, and the unmodified pair gives the same answer |
 | `node scripts/qa/selfscan_register.mjs` | **every check agrees** — the register of the analyser's claims about its own source against a live self-scan: every claim is registered with the count that was measured, every registered claim is still made, the headline is the measured count, the rows add up to it, every family it names is a family the analyser has, every site it names is still in the source, and every claim an execution produced is either reproduced by an input or **listed in the report as one no input reproduced** |
 | `node scripts/qa/selfscan_register_falsify.mjs` | **every check agrees** — the register check goes red on a dropped claim, a count that was not measured, a stale headline, a claim that is not made and a family that does not exist, and it stays green on a rewording it must not notice (on a **copy** of the register; the tracked source is never touched) |
@@ -3742,7 +3744,7 @@ honest by re-running it against the newest one before every release.
 `moon 0.1.20261126` (ccd306a, 2026-11-26), the toolchain this release was
 verified on: `moon check` gave **82 / 82 / 93** warnings and **0** errors on
 native / wasm / js — the same three cells the gate table above publishes — and
-`moon test src/app` gave **360 passed, 0 failed** on each of the three. The measured
+`moon test src/app` gave **361 passed, 0 failed** on each of the three. The measured
 runs committed with the reports — the
 **Time** column is the `elapsed_ms` of the committed artefact itself, so every cell is
 traceable to a file in `reports/`:
@@ -3752,7 +3754,7 @@ traceable to a file in `reports/`:
 | `riantr/moonbit_doubleML@latest` → 0.164.68 | 220 | 30,333 | 508,422 | 3,356 | 0 (no specs) | 0 | 265 | 16.0 s |
 | `riantr/moonbit_static_analysis@latest` → 0.6.0 | 270 | 18,336 | 676,331 | 190 | 0 (no specs) | 0 | 293 | 12.3 s |
 | `fixtures/vuln_demo` | 1 | 32 | 604 | 15 | 2 / 1 / 3 | 3 | 8 | 4 ms |
-| `LunaFlow` itself (`--dir .`) | 68 | 7,927 | 230,893 | 48 | 2 / 1 / 3 | 0 | 45 | 1,245 ms |
+| `LunaFlow` itself (`--dir .`) | 68 | 7,930 | 230,893 | 48 | 2 / 1 / 3 | 0 | 45 | 1,245 ms |
 
 The last row has no committed artefact — the self-scan is a run over this
 tree — so its time is the **minimum of five** runs, which is also how the deltas
@@ -3985,7 +3987,7 @@ arrays' lengths — and they are gone: the relation is in the value domain now,
 and a paired fixture says the layer can tell that shape from the same code with
 one of the two pushes removed. The number to read is the one in the table above.
 
-On this tree the row reads **68 files, 7,927 statements, 230,893 events, 48 L2
+On this tree the row reads **68 files, 7,930 statements, 230,893 events, 48 L2
 findings, 0 dead and 45 taint sinks**, and it moved for the three reasons this
 paragraph has been naming all along: the new checks are new source, and the
 analyzer is one of the modules it analyses. The **L2** column moved for a third
@@ -4938,6 +4940,17 @@ condition is unknown rather than guessed.
 * `scripts/qa/peer_scan.mjs` is the peer's verdict on this source, with its
   **coverage** measured, and `scripts/qa/peer_scan_falsify.mjs` proves that
   can go red on copies.
+* `scripts/qa/ecosystem_regression.mjs` is the **fixed regression target
+  set**: the three most-**downloaded** modules in the ecosystem, by the
+  registry's own ranking (`trends` = downloads in the last 7 days) —
+  `moonbitlang/x`, `moonbitlang/async`, `moonbitlang/lexer`, at **pinned**
+  versions, each analysed with this tree and compared with the committed
+  baseline in `docs/qa/ecosystem/baseline.json` (every counter, the number of
+  findings, the number per family, the number per file, and the sidecar's
+  SHA-256). A target the registry cannot serve is **UNKNOWN**, not a failure;
+  a target the analyser **crashes** on is a failure.
+  `scripts/qa/ecosystem_regression_falsify.mjs` proves it can go red on
+  **copies**.
 * `scripts/qa/l1_coverage.mjs` measures the default scan's coverage rule --
   every function entered, the step budget as the bound -- and
   `scripts/qa/l1_coverage_falsify.mjs` proves it can go red on copies.

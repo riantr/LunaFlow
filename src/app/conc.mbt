@@ -659,22 +659,32 @@ fn conc_collect_arrays_in(
       SExpr(e) =>
         // `tasks.push(closure)`: the closure joins the array `tasks`.
         match e.kind {
-          EMethod(recv, "push", args) => {
-            let key = recv.render()
-            let ids = conc_closures_in(args[0])
-            if ids.length() > 0 {
-              match out.holders.get(key) {
-                Some(existing) =>
-                  for id in ids {
-                    if !existing.contains(id) {
-                      existing.push(id)
+          EMethod(recv, "push", args) =>
+            // A `push` with NO ARGUMENTS puts no closure into the array, so
+            // there is nothing to collect -- and the first argument must not
+            // be read before the COUNT says there is one.
+            //
+            // `fc.push()` is legal MoonBit, and MEASURED 2026-12-02: the
+            // published `moonbitlang/typst` module has four `fc.push()`
+            // calls in its `pdf/convert.mbt`, and reading past the end of
+            // the empty argument list crashed the WHOLE analysis with a
+            // runtime panic (`RuntimeError: unreachable` at `Array::at`).
+            if args.length() > 0 {
+              let key = recv.render()
+              let ids = conc_closures_in(args[0])
+              if ids.length() > 0 {
+                match out.holders.get(key) {
+                  Some(existing) =>
+                    for id in ids {
+                      if !existing.contains(id) {
+                        existing.push(id)
+                      }
                     }
-                  }
-                None => out.holders.set(key, ids)
+                  None => out.holders.set(key, ids)
+                }
+                conc_note_instances(ids, in_loop, out)
               }
-              conc_note_instances(ids, in_loop, out)
             }
-          }
           _ => ()
         }
       _ => ()

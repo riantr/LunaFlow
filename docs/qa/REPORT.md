@@ -67,6 +67,7 @@ documented promise that the code does not keep, or a gate that silently fails;
 | M5 | Medium | **Deprecated `derive(...)` in 12 places** (trailing `} derive(Eq)` on `BinOp`, `UnOp`, `NodeKind`, `EdgeKind`, `FindingKind`, `Finding`, `EventKind`, `TaintNodeKind`, `SliceDirection`, `TaintMode`, `VCStatus`, `TokKind`). Each also emitted `implicit_impl_as_method`. Under the `--deny-warn` gate convention this is a build failure, and the deprecation is scheduled for removal. | `moon check` warnings 0027/0079 | migrated to `#derive(Eq)` + explicit `pub extend T with Eq::{not_equal, equal}` (`scripts/qa/migrate_derive.mjs` records the transformation) |
 | M9 | Medium | 3 unused package imports (`moonbitlang/core/env`, `moonbitlang/core/json`, `moonbitlang/async` in `src/app`; `moonbitlang/async/process` in `src/cli`) — dead dependency edges that widen the build surface. | `moon check` `unused_package` | imports removed |
 | M10 | Medium | **A `--dir` scan ingested the vendored dependency tree.** The source walker skipped `_build`, `.git`, `.repos`, `target` and `node_modules` by directory name, but not `.mooncakes` — where the toolchain vendors a module's own dependencies. A self-scan of LunaFlow's workspace reported **384 parsed files, of which 362 came from the vendored `moonbitlang/async` module**: every file, function and statement count in that report described a third party's code. Registry targets are unaffected (the loader's root is `.repos/<owner>/<module>/<version>`, never the workspace), so the damage was confined to `--dir` mode. | self-scan: 384 files parsed vs 22 own `.mbt` files; `.mooncakes` held 362, `.repos` 939 | `.mooncakes` added to the skip list in `src/app/scan.mbt`; new harness `scripts/qa/vendor_isolation.mjs` plants one file behind every skipped directory name and asserts that exactly the module's own source is parsed |
+| H3 | High | **The concurrency model read past the end of an EMPTY argument list.** A `push` call with no arguments — `fc.push()` — is legal MoonBit, and the model matched the method NAME `push` and then read the FIRST argument to see whether it was a closure, with no check that there IS one. The published `moonbitlang/typst` module has four such calls in `pdf/convert.mbt`, and the QA run died with a runtime panic (`RuntimeError: unreachable` at `Array::at`, inside `conc_collect_arrays_in`) **before it printed a single line**, so the whole report was lost. | `moonx riantr/LunaFlow@0.1.40 moonbitlang/typst@latest --funnel --metrics` → exit 1, `RuntimeError: unreachable`; the same wasm offsets as a 6-line module whose only statement is `fc.push()` | `args.length() > 0` guard in `src/app/conc.mbt`; new test `a push with no arguments puts no closure into the array` in `src/app/conc_test.mbt` |
 
 **Regression evidence after the fixes** — every number below is from a run in
 this session:
@@ -82,6 +83,8 @@ this session:
 | Gherkin | — (did not exist) | 7/7 |
 | E2E | — (did not exist) | 56/56 |
 | `vendor_isolation.mjs` | 384 files parsed (362 of them foreign) | 1 file parsed, 0 foreign |
+| `moon test src/app` with the H3 guard removed | 360/361 — the new test dies with `RuntimeError: unreachable` | 361/361 with the guard |
+| `moonx riantr/LunaFlow@0.1.40 moonbitlang/typst@latest --funnel --metrics` | exit 1, `RuntimeError: unreachable` | exit 0 — **86** artefacts: 1 report, 83 package traces, 1 findings sidecar, 1 summary |
 
 One nuance worth recording: the *naive* depth guard was not enough. A first
 version skipped one token per trip, which produced 19,236 "statements
@@ -346,6 +349,165 @@ a formatting artefact of one-argument-per-line calls.
 Six functions exceed 60 lines; the three worth splitting are `render_report`
 (351), `lex` (265, 94 decision points) and `parse_for` (261).
 
+### 3.15 Registry sweep (生态扫描)
+
+The 2026-12-02 sweep ran the published tool over the six targets the
+ecosystem's own data points at, plus one stress case:
+
+| Rank | Module | `.mbt` lines | bytes | files |
+| --- | --- | ---: | ---: | ---: |
+| largest 1 | `moonbitlang/typst` | 803,441 | 43.9 MB | 1,335 |
+| largest 2 | `moonbitlang/core` | 324,496 | 10.3 MB | 1,542 |
+| largest 3 | `moonbitlang/pdflite` | 220,465 | 11.8 MB | 957 |
+| most used 1 | `moonbitlang/x` | 38,289 | 1.3 MB | 185 |
+| most used 2 | `moonbitlang/async` | 46,842 | 1.5 MB | 363 |
+| most used 3 | `moonbitlang/parser` | 182,614 | 5.8 MB | 225 |
+
+**"Most used" is the registry's own metric**: the number of DISTINCT modules
+that depend on it — `dependents` in `https://mooncakes.io/api/v0/modules/<name>`
+— which is `x` 110, `async` 31, `parser` 26, `regexp` 17, `lexer` 14.
+**"Largest" is measured, because the registry states no size**: the published
+`.mbt` source that `moon fetch` materialises, which is the load the analyser
+actually feels. `moonbitlang/pagelayout` (13.7 MB in 104 files — very long
+lines) is carried as a stress case rather than dropped.
+
+The sweep used the published tool, one scratch project per target, and the
+flags the report uses:
+
+| Target | exit | wall time | result |
+| --- | ---: | ---: | --- |
+| `moonbitlang/typst@latest` | **1** | 52.8 s | **`RuntimeError: unreachable`** — the H3 crash |
+| `moonbitlang/core@latest` | 0 | 27.4 s | 1,217 findings (990 error / 151 warning / 76 info) |
+| `moonbitlang/pdflite@latest` | 0 | 55.5 s | 774 findings (593 / 142 / 39) |
+| `moonbitlang/x@latest` | 0 | 7.7 s | 185 findings (148 / 31 / 6) |
+| `moonbitlang/async@latest` | 0 | 11.2 s | 49 findings (36 / 7 / 6) |
+| `moonbitlang/parser@latest` | 0 | 106.6 s | 1,404 findings (1,321 / 64 / 19) |
+| `moonbitlang/pagelayout@latest` | 0 | 14.8 s | 95 findings (82 / 11 / 2) |
+
+One of the seven crashed, and it crashed for a REASON: an empty argument list
+read as an array. The defect is in the analyser, not in the target.
+
+### 3.16 A second ecosystem module: `riantr/moonbit_openssh`
+
+Asked for by name, and worth a target on its own terms: it is an SSH client,
+server and SFTP stack written from scratch in MoonBit, published **0.2.2** on
+2026-11-30, with **no** dependents yet, and it depends on `moonbitlang/async`
+— so its concurrency is real code, not the language's built-in scheduler.
+
+Measured, the same way as §3.15: **383** `.mbt` files, **3,759,592** bytes,
+**106,801** lines (two generated `ed25519` tables alone are 5,791 lines each),
+and **103** packages.
+
+The published tool over it:
+
+| | |
+| --- | --- |
+| exit | **0** |
+| wall time | 83.6 s (70.9 s of analysis) |
+| coverage | 383/383 files parsed, **100 %** understood; 25,087 of 28,751 statements understood (**87.2 %**); 2,486 of 3,076 functions entered (**80.8 %**); 668,983 steps, `stopped-by=none` |
+| artefacts | **106** — 1 report, 103 package traces, 1 findings sidecar, 1 summary |
+| findings | **1,821** rows (1,250 error / 532 warning / 39 info) over 228 files |
+
+By family: `INDEX-OOB` 626 (all L2-EVA), `TAINT-INDEX` 600 (373 dynamic+symbolic
++ 227 L2-abstract), `TAINT-INDEX-RANGE` 352, `BUDGET-EXCEEDED` 105,
+`INFINITE-LOOP` 44, `FFI-LENGTH-MISMATCH` 26, `UNSUPPORTED` 20,
+`TAINT-ALLOC` 16, `UNREACHABLE` 11, `FFI-ADDRESS-UNKNOWN` 8,
+`DIVISION-BY-ZERO` 4, `INTEGER-OVERFLOW` 4, `RANGE-VIOLATION` 3,
+`FFI-ADDRESS-CONFLICT` 2.
+
+**THE H3 FIX DOES NOT CHANGE ANY OF IT.** The published `0.1.40` and the local
+build (with the `args.length() > 0` guard) over the SAME tree agree on **19 of
+19** counters — only `elapsed_ms` differs — and their findings sidecars are
+**IDENTICAL**: **1,821** rows each, and **not one** row differs in its rule,
+severity, method, function, file or message. `moonbitlang/typst` could not be
+compared this way — the published tool crashes on that tree — so this is the
+first module on which the repair can be shown to preserve the published
+tool's own conclusions rather than only to survive a tree the published tool
+cannot analyse at all.
+
+Two things in the numbers are worth stating rather than letting them be read
+as defects: the **105 `BUDGET-EXCEEDED`** rows carry verdict `unknown`, not
+`certain` — they say the execution budget of one function ran out, so the rest
+of it was **not decided**; and the **44 `INFINITE-LOOP`** rows are the L2
+abstract layer's reading of loops whose condition is true for the whole
+abstract input set (an `sftp_server` accept loop is one), which is a claim
+about the abstract set, not a claim that the program hangs.
+
+### 3.17 The ecosystem regression set (the fixed target set)
+
+`riantr/moonbit_openssh` was **not** taken into the fixed set. What was taken
+is the three modules the **MoonBit ecosystem itself points at most**, by the
+registry's own download ranking.
+
+**THE METRIC IS THE REGISTRY'S, AND IT WAS READ, NOT GUESSED.** The list
+endpoint (`GET /api/v0/modules`) carries no download count, and neither does a
+module's detail endpoint. The ranking lives in the `popular` list:
+`GET /api/v0/modules?popular=N` returns rows with a **`trends`** field, and
+the site's own tooltip says what it is — *"Downloads in the last 7 days,
+highest first"*. Measured 2026-12-02:
+
+| rank | module | downloads in 7 days | version pinned |
+| ---: | --- | ---: | --- |
+| 1 | `moonbitlang/x` | **32,435** | 0.5.9 |
+| 2 | `moonbitlang/async` | **28,985** | 0.22.11 |
+| 3 | `moonbitlang/lexer` | **10,706** | 0.4.5 |
+
+(The registry's own totals for the scale: `GET /api/v0/modules/statistics` →
+4,189 modules, 37,976 packages, 13,010,140 downloads.)
+
+**THE SET IS FIXED AND THE VERSIONS ARE PINNED, DELIBERATELY.** A ranking
+moves every week. A set that moved with the check would compare this week's
+code with last week's baseline and report a difference that has nothing to do
+with the analyser, so the set is written down once, in
+`docs/qa/ecosystem/baseline.json`, with the version each target was measured
+at. When the registry publishes a new version of one of them, the check
+reports **UNKNOWN** — "this version is no longer what the registry serves" —
+and re-baselining is a deliberate act (`--write-baseline`), never something a
+passing run does.
+
+**THE BASELINE IS COMMITTED, AND IT IS NOT CARRIED BY THE CHECK.** The
+expected counters, the expected finding families, the expected per-file
+finding counts and the expected sidecar hash all live in the baseline file;
+`scripts/qa/ecosystem_regression.mjs` reads them. A checker that carries the
+numbers it is looking for cannot tell a fix from a coincidence.
+
+What the baseline says, measured with `moon 0.1.20261126 (ccd306a 2026-11-26)`:
+
+| target | files | functions | statements | findings | families | files with findings |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `moonbitlang/x@0.5.9` | 185 | 1,789 | 13,542 | 194 | 12 | 34 |
+| `moonbitlang/async@0.22.11` | 363 | 1,713 | 8,628 | 268 | 13 | 56 |
+| `moonbitlang/lexer@0.4.5` | 23 | 78 | 438 | 5 | 4 | 3 |
+
+**WHAT THE CHECK COMPARES.** Every numeric counter of the run's summary
+(except `elapsed_ms`, which is the machine's), the number of findings, the
+number per family, the number per file — which is what **localises** a drift
+— and the SHA-256 of the findings sidecar, which catches a drift that keeps
+every count and moves the rows between them.
+
+**THREE VERDICTS, NOT TWO.** A target the registry will not serve, or whose
+fetch failed, is **UNKNOWN** (exit 2): "nobody knows" is not "the analyser is
+broken". A target the analyser **crashed** on is a **FAIL** (exit 1): the
+analyser is the thing under test. A difference from the baseline is a FAIL.
+
+**THE CHECK IS PROVEN TO GO RED, ON COPIES.**
+`scripts/qa/ecosystem_regression_falsify.mjs` runs the check against six
+put-wrong states and requires each to be caught: a drifted counter, a drifted
+family count, a drifted per-file count, a drifted sidecar hash, a target that
+cannot be obtained (**UNKNOWN**, not a failure) and an analyser that crashes
+(**FAIL**, not an UNKNOWN) — plus the control, the committed baseline against
+a real measurement, which has to stay green. The crash case is staged with a
+**stub analyser**, because the tree under test has no crashing target, and
+breaking the tree to find out would be a poor way to ask the question.
+
+**LOCAL ONLY, ON PURPOSE.** The step is in the local gate and **not** in the
+CI list: the CI runner installs the newest toolchain, and a count the newest
+parser reads differently from the one that measured the numbers would fail
+there for a reason that has nothing to do with this tree — the same reason
+`readme_table.mjs` has an offline mode. The parity invariant is one-way by
+design ("every check CI runs must also be run by the local gate"), so a
+gate-only step is the harmless direction.
+
 ---
 
 ## 4. Changes made in this pass
@@ -362,10 +524,16 @@ Code (production):
 | `src/cli/main.mbt` | `arg_or` fallback for value-taking options; stem routed through `safe_stem`; usage banner renamed to `LunaFlow` |
 | `src/app/scan.mbt` | `.mooncakes` added to the walker skip list (vendored dependencies) |
 | `src/app/report.mbt` | report header and reproduction command renamed to `LunaFlow` |
+| `src/app/conc.mbt` | `args.length() > 0` guard before the first argument of a `push` call is read (H3) |
 
 Tests and harnesses (new): `src/app/hardening_test.mbt`,
 `src/app/contract_edges_test.mbt`, `features/acceptance.feature`,
 `scripts/qa/{e2e,fuzz,path_traversal,deep_nesting_probe,depth_sweep,metrics,dup,load,gherkin,warn_census,migrate_derive,vendor_isolation}.mjs`.
+
+Fixed regression set (new): `scripts/qa/ecosystem_regression.mjs` and
+`scripts/qa/ecosystem_regression_falsify.mjs`, with the committed baseline at
+`docs/qa/ecosystem/baseline.json` — the three most-downloaded modules in the
+ecosystem, at pinned versions (§3.17).
 
 Module identity (same pass): the module coordinate moved from `moonflow/moonflow`
 to `riantr/LunaFlow` (never published, so no consumer was broken), `moon.mod`

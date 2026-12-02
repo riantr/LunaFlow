@@ -62,6 +62,8 @@
   "node scripts/qa/cfg_signatures_falsify.mjs",
   "python .github/scripts/check_readme_sync.py",
   "typos",
+  "node scripts/qa/ecosystem_regression.mjs",
+  "node scripts/qa/ecosystem_regression_falsify.mjs",
   "node scripts/qa/tree_intact_falsify.mjs",
   "node scripts/qa/tree_intact.mjs"
 ]
