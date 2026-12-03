@@ -295,6 +295,37 @@ test "the release is not reported as a use after a move as well" {
 }
 
 ///|
+const FFI_ALIASED_LENGTH_SRC : String =
+  #|extern "C" fn copy_bytes(src : Bytes, len : Int) -> Unit = "copy_bytes"
+  #|
+  #|pub fn aliased() -> Unit {
+  #|  let bytes = [1, 2, 3]
+  #|  let view = Bytes::from_array(bytes)
+  #|  copy_bytes(view, bytes.length())
+  #|}
+  #|
+
+///|
+const FFI_SIZED_LENGTH_SRC : String =
+  #|extern "C" fn copy_bytes(src : Bytes, len : Int) -> Unit = "copy_bytes"
+  #|
+  #|pub fn sized(path : String) -> Unit {
+  #|  let bytes = FixedArray::make(path.length(), b'\x00')
+  #|  let view = Bytes::from_array(bytes)
+  #|  copy_bytes(view, path.length())
+  #|}
+  #|
+
+///|
+const FFI_OTHER_LENGTH_SRC : String =
+  #|extern "C" fn copy_bytes(src : Bytes, len : Int) -> Unit = "copy_bytes"
+  #|
+  #|pub fn other(buf : Bytes, other : Bytes) -> Unit {
+  #|  copy_bytes(buf, other.length())
+  #|}
+  #|
+
+///|
 test "a length that is not the object's length is reported" {
   inspect(ffi_count(FFI_WRONG_LENGTH_SRC, @app.FFfiLengthMismatch), content="1")
 }
@@ -302,6 +333,43 @@ test "a length that is not the object's length is reported" {
 ///|
 test "a length that IS the object's length is not reported" {
   inspect(ffi_count(FFI_RIGHT_LENGTH_SRC, @app.FFfiLengthMismatch), content="0")
+}
+
+///|
+/// A COPY that keeps its length is the same LENGTH under another name.
+///
+/// `view` is a different object from `bytes` -- the call is given `view` --
+/// but `Bytes::from_array(bytes)` copies the bytes and keeps their count, so
+/// `view` holds exactly `bytes`' length. The check compares LENGTHS, and the
+/// length of an object is the length of the data it holds.
+///
+/// MEASURED on `riantr/moonbit_openssh@0.2.4`: before the repair the row was
+/// reported as "the length of 'bytes', which is not one of the objects it is
+/// given ('view')" -- and every one of those rows was false.
+test "a length of an object the call is given through a copy is not reported" {
+  inspect(
+    ffi_count(FFI_ALIASED_LENGTH_SRC, @app.FFfiLengthMismatch),
+    content="0",
+  )
+}
+
+///|
+/// The same through an ALLOCATION: the array is `path.length()` elements
+/// long, so the copy of it is `path.length()` bytes long, and the length the
+/// C side is told is the length of the object it was handed.
+///
+/// MEASURED on `riantr/moonbit_openssh@0.2.4`: `mb_keyperm_protect(b,
+/// path.length())` was reported as a disagreement, and every one of those
+/// rows was false.
+test "a length of an object the call is given through an allocation is not reported" {
+  inspect(ffi_count(FFI_SIZED_LENGTH_SRC, @app.FFfiLengthMismatch), content="0")
+}
+
+///|
+/// ... and the family is not silenced by the repair: the length of an object
+/// the call is NOT given is still a disagreement.
+test "a length of an object the call is not given is still reported" {
+  inspect(ffi_count(FFI_OTHER_LENGTH_SRC, @app.FFfiLengthMismatch), content="1")
 }
 
 ///|

@@ -365,7 +365,22 @@ if (!skipModules) {
       // produced 137 of them. The check is a ceiling now, and it is the
       // regression guard for the shredding.
       check('doubleML full: dead code findings <= 5', summary.dead_code <= 5, `${summary.dead_code}`);
-      check('doubleML full: taint sinks >= 100', summary.taint_sinks >= 100, `${summary.taint_sinks}`);
+      // The taint sinks fell from 265 to 81, and the floor moves with them.
+      //
+      // The blanket loop rule tainted every NUMBER a tainted loop condition
+      // read, so every index under a tainted counter fired TAINT-INDEX -- and
+      // the counter was never one of the tainted values: the BOUND was.  The
+      // rule is gone, and the rows it carried are gone with it.  The abstract
+      // layer never had that rule, and at every one of those sites its verdict
+      // was the honest claim instead -- see `docs/qa/IFDS_PHASE1.md`.
+      //
+      // What the check still tests is that the taint machinery FIRES.  A floor
+      // of 60 is 74% of the 81 this run measures and 78% of the 77 the
+      // committed artefact carries, so a quarter of the family going quiet is
+      // caught, and a family that stopped firing altogether is caught too.
+      // The floor is a floor and not a count: the count moves with the
+      // module's own releases.
+      check('doubleML full: taint sinks >= 60', summary.taint_sinks >= 60, `${summary.taint_sinks}`);
       // The L2 count moved from 127 to 204 for the same reason: the abstract
       // interpreter sees the code now. It moved again, from 187 to 1282, when
       // the abstract layer's scope stopped being the interpreter's entry-point

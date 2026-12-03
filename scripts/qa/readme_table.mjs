@@ -29,7 +29,10 @@
 //   * the README's prose sentence, which repeats the same numbers;
 //   * the phase document's self-scan table, which repeats them a third time;
 //   * the gate table's TEST COUNT against a LIVE run of the tests, and the
-//     two other targets' cells against the native one.
+//     two other targets' cells against the native one;
+//   * the harness population the README publishes -- the `.mjs` files in
+//     scripts/qa/, how many of them reach the built binary, and how many run
+//     a published module through `moonx` -- against the files themselves.
 //
 // The TIME column is NOT compared: the wall clock is the machine's, and the
 // same tree read 672 ms and 710 ms for the self-scan in one session. The
@@ -743,6 +746,127 @@ if (!existsSync(MEAS_PATH)) {
         );
       }
     }
+  }
+}
+
+// --- the harness population, measured from scripts/qa/ ----------------------
+//
+// The README publishes how big the QA harness population is, how many of its
+// members reach the built binary, and how many run a PUBLISHED module
+// through `moonx`.  Those are counts about THIS tree, and a count taken by
+// eye is a count that cannot be reproduced: the population grew when the
+// ecosystem regression step landed, and a harness that resolves the executable
+// itself is not a harness that imports the shared resolver -- so "the drivers"
+// is only a number if the rule for calling one a driver is written down.
+//
+// So the population is MEASURED here, from the files themselves, and the
+// README's numbers are compared with the measurement.  The rules are stated
+// where they are applied, because a rule the reader cannot see is a rule the
+// reader cannot check:
+//
+//   * the population is the `.mjs` files in scripts/qa/;
+//   * a harness REACHES THE BUILT BINARY when it imports the shared resolver
+//     `cli_bin.mjs` -- the resolver itself is not one of them, it drives
+//     nothing;
+//   * a harness RESOLVES THE EXECUTABLE ITSELF when it names the
+//     executable's path without importing the resolver;
+//   * a harness RUNS A PUBLISHED MODULE when it executes `moonx`, the command
+//     the registry serves a published module through.
+//
+// The comparison is EXACT: a published count and a measured count are either
+// the same number or the claim is false.  An ordering comparison would pass
+// vacuously -- see scripts/qa/exact_counts.mjs.
+const qaDir = join(root, 'scripts', 'qa');
+const IMPORTS_RESOLVER = /from\s*['"][^'"]*cli_bin\.mjs['"]/;
+const NAMES_EXECUTABLE =
+  /_build['"`]?\s*,\s*['"`]native['"`]?\s*,\s*['"`]debug['"`]?\s*,\s*['"`]build['"`]?\s*,\s*['"`]src['"`]?\s*,\s*['"`]cli['"`]/;
+const RUNS_MOONX =
+  /(?:spawnSync|execFileSync|execSync|spawn|execFile)\s*\(\s*(?:\/\/[^\n]*\n\s*)*[`'"]moonx[`'"]/;
+
+if (!existsSync(qaDir)) {
+  check('the QA harness directory is present', false, qaDir);
+} else {
+  const qaFiles = readdirSync(qaDir).filter((f) => f.endsWith('.mjs'));
+  const qaSources = new Map(qaFiles.map((f) => [f, readFileSync(join(qaDir, f), 'utf8')]));
+  const importers = qaFiles.filter((f) => IMPORTS_RESOLVER.test(qaSources.get(f)));
+  const selfNamed = qaFiles.filter(
+    (f) =>
+      f !== 'cli_bin.mjs' &&
+      NAMES_EXECUTABLE.test(qaSources.get(f)) &&
+      !IMPORTS_RESOLVER.test(qaSources.get(f)),
+  );
+  const moonxRunners = qaFiles.filter((f) => RUNS_MOONX.test(qaSources.get(f)));
+
+  // The README's own sentences, read out of the "Used By" section -- scoped to
+  // it, so a number that happens to appear elsewhere in the file cannot stand
+  // in for it.
+  const usedBy = section(md, '## Used By') ?? '';
+  const pop = /\*\*(\d+)\*\* `\.mjs` harnesses and tools/.exec(usedBy);
+  const imp = /\*\*(\d+)\*\* of them import that resolver/.exec(usedBy);
+  const selfM = /\*\*(\d+)\*\* more[^`]*`([A-Za-z0-9_]+\.mjs)`/.exec(usedBy);
+  const mx = /\*\*(\d+)\*\* of them run a \*\*published\*\* module through\s+`moonx`/.exec(usedBy);
+
+  const populationClaims = [
+    {
+      name: 'the README publishes the harness population',
+      published: pop ? Number(pop[1]) : null,
+      measured: qaFiles.length,
+    },
+    {
+      name: 'the README publishes how many harnesses import the shared resolver',
+      published: imp ? Number(imp[1]) : null,
+      measured: importers.length,
+    },
+    {
+      name: 'the README publishes how many harnesses resolve the executable themselves',
+      published: selfM ? Number(selfM[1]) : null,
+      measured: selfNamed.length,
+    },
+    {
+      name: 'the README publishes how many harnesses run a published module through moonx',
+      published: mx ? Number(mx[1]) : null,
+      measured: moonxRunners.length,
+    },
+  ];
+
+  for (const c of populationClaims) {
+    if (c.published === null) {
+      check(c.name, false, 'the sentence was not found');
+      continue;
+    }
+    if (falsify) {
+      // The expectation is INVERTED on purpose: the measured number is nudged
+      // by one, so the claim MUST fail.  A claim that still passes is VACUOUS
+      // -- it is not really being compared -- and the check says so instead of
+      // reporting a green row.
+      const nudged = c.measured + 1;
+      check(
+        `${c.name} -- the falsified expectation fails, as it must`,
+        c.published !== nudged,
+        `README ${c.published} vs the falsified ${nudged}`,
+      );
+    } else {
+      check(c.name, c.published === c.measured, `README ${c.published} vs the tree ${c.measured}`);
+    }
+  }
+
+  // And the NAME of the harness that resolves the executable itself: a count
+  // that says "one more" without saying which one is not a checkable claim.
+  const named = selfM ? selfM[2] : null;
+  const measuredName = selfNamed.length === 1 ? selfNamed[0] : null;
+  if (falsify) {
+    const falsifiedName = measuredName ? `${measuredName}.falsified` : 'none';
+    check(
+      'the README names the harness that resolves the executable itself -- the falsified expectation fails, as it must',
+      named !== falsifiedName,
+      `README ${named} vs the falsified ${falsifiedName}`,
+    );
+  } else {
+    check(
+      'the README names the harness that resolves the executable itself',
+      named === measuredName,
+      `README ${named} vs the tree ${measuredName}`,
+    );
   }
 }
 

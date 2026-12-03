@@ -11,9 +11,9 @@
 # declaration in the source, and the source still declares it that way.
 #
 # artifact: /_build/wasm/debug/build/LunaFlow.wasm
-# function imports: 108
+# function imports: 107
 #   __moonbit_fs_unstable: 12
-#   moonbitlang/async: 95
+#   moonbitlang/async: 94
 #   wasi_snapshot_preview1: 1
 
 [__moonbit_fs_unstable]
@@ -105,9 +105,8 @@ thread_pool/job_get_err
 thread_pool/job_get_ret
 thread_pool/make_access_job
 thread_pool/make_fstatx_job
-thread_pool/make_fsync_job
 thread_pool/make_mkdir_job
-thread_pool/make_open_stat_job
+thread_pool/make_openat_job
 thread_pool/make_read_console_job
 thread_pool/make_read_job
 thread_pool/make_readdir_job

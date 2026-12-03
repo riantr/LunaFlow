@@ -276,7 +276,7 @@ like any other, and Phase 1 shows up in it.
 | the 0.1.29 release (`8e50769`) | 51 | 6,388 | 9,903 | 46 | 7 |
 | the D1+D2 tree (`7e35063`) | 53 | 6,579 | 9,903 | **59** | 7 |
 | the Phase-1 tree | 54 | 6,644 | 10,198 | **54** | 8 |
-| the repaired tree | 68 | 7,930 | 230,893 | **48** | 45 |
+| the repaired tree | 69 | 7,984 | 231,354 | **48** | 16 |
 
 The **59 → 54** is Phase 1: the blanket rule invented **five** findings on this
 tree — four in `src/app/interp.mbt` and one in `fixtures/vuln_demo` — and they
@@ -294,6 +294,18 @@ positives in `family_count_table` are gone, the two in `conc.mbt` are gone, and
 three new files (the lockstep scan and two whitebox test files) are new source.
 The EVA's own count on this tree reads **32** findings, **14** of them under
 `src/`.
+
+**AND THE LAST ROW IS A LIVE ROW, SO IT HAS MOVED SINCE.** The three rows above it
+are measurements of *named commits* — `8e50769`, `7e35063`, the Phase-1 tree —
+and they are history. The last row is **this** tree, and it reads **49** L2
+findings and **16** taint sinks rather than the **46** and **45** this paragraph
+records, because three later releases added source and repaired the dynamic
+layer's blanket loop rule. The **45 → 16** is that repair: the dynamic layer used
+to taint every number a tainted loop condition read, so a counter compared with a
+tainted bound was tainted and every index under it fired `TAINT-INDEX` — and the
+value it observed for the counter was **0, 1, 2, …**. The L2 had already lost
+that rule in Phase 1; the L1 kept it until the 0.1.41 release. `docs/qa/OPENSSH_REPORT.md`
+has the measurement.
 
 The `git worktree` of the 0.1.29 release also **reproduced the README's
 committed self-scan row exactly** — 51 files, 6,388 statements, 9,903 events,
@@ -352,6 +364,17 @@ characterised while the three defects were being repaired.
   numbers a tainted loop condition reads as tainted. That is a different
   engine with different semantics — it reports what it *observed* — and
   Phase 1 left it alone.
+  **— CLOSED IN 0.1.41.** The rule is gone: the counter is not one of the
+  tainted values, the **BOUND** is, and the repair is the same split this
+  phase made in the abstract layer — the counter's VALUE is bounded by the
+  bound, so the index MAY be out of bounds, and the abstract layer says so
+  in its value domain. MEASURED on `riantr/moonbit_openssh@0.2.4`: **500**
+  rows removed, of which **490** sat at sites where the abstract layer makes
+  no tainted-index claim at all — the dynamic layer had invented them — and
+  **10** at sites where its claim survives and is **stronger**, because it
+  names the parameter where the one that went away warned about a range.
+  The pins are in `src/app/loop_taint_wbtest.mbt` and `src/app/ipc_test.mbt`,
+  and `scripts/qa/loop_taint_falsify.mjs` proves each of them can go red.
 * **The length of a container inherits the container's CONTENT taint.** The
   layer propagates a container's element taint to its **length**, and the
   length is not a function of the elements' values. That is the same shape
@@ -370,6 +393,14 @@ characterised while the three defects were being repaired.
   from the taint that reached its **contents**, which is a change to the
   value domain with a published-interface cost (`AbsVal`'s `AArr` would have
   to carry the size's taint) and is **not** made here.
+  **— CLOSED IN 0.1.31 (the abstract layer) AND 0.1.41 (the dynamic layer).**
+  Phase 2 made that change: `AbsVal`'s `AArr` carries the **size's** taint
+  and the cell carries the **contents'**, and a string's length takes the
+  string's own taint, because a string's length is a function of its bytes.
+  The dynamic layer kept the old rule until 0.1.41, and this release gave it
+  the same split — `GROUND TRUTH 2` and `GROUND TRUTH 3` of
+  `src/app/ifds_spike_wbtest.mbt` need the string's half, and nothing needs
+  the array's.
 * **This was published in 0.1.30.** The published `.mbti` changed (see
   below), and the release notes declare it: the README's "What changed in
   0.1.30" carries the before/after table, and `AbsCell::new`'s second

@@ -5,14 +5,21 @@
 // them was a defect in the analyser:
 //
 //   1. The coverage reporter's LEXER reserves identifiers that the MoonBit
-//      compiler accepts (`method`, `abstract`, ...). The default report
-//      format (`simp_caret`) is the only one that PARSES the covered sources,
-//      so a file using one of those identifiers makes the whole coverage
-//      route fail with "cannot parse source file '...': N lexical error(s)".
-//      MEASURED: `src/app/eva.mbt` (a parameter named `method`),
-//      `src/app/report.mbt` (the `abstract` field of `ReportInput`) and
-//      `src/command/command.mbt` (the same field in a struct literal) were
-//      the three files the reporter could not read.
+//      compiler accepts (`method`, `abstract`, ...). The `simp_caret` format
+//      is the one that PARSES the covered sources, so a file using one of
+//      those identifiers makes the whole coverage route fail with "cannot
+//      parse source file '...': N lexical error(s)".  MEASURED: `src/app/eva.mbt`
+//      (a parameter named `method`), `src/app/report.mbt` (the `abstract` field
+//      of `ReportInput`) and `src/command/command.mbt` (the same field in a
+//      struct literal) were the three files the reporter could not read.
+//
+//      NOT the reporter's DEFAULT: `moon coverage report --help` says the
+//      default is `bisect`, and the reporter's nine formats are `bisect`,
+//      `caret`, `simp_caret`, `coveralls`, `cobertura`, `html`, `summary`,
+//      `full_summary`, `sorted_summary`.  The default moved since this check
+//      was written, so the check names the format it MEANS rather than
+//      "the default" -- a claim that would silently change meaning with the
+//      toolchain.
 //
 //   2. The reporter discovers trace sources RECURSIVELY from the current
 //      directory, so a STALE `.trace.source` under the repository -- a build

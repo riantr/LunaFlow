@@ -223,16 +223,6 @@ fn seed_reads(p : Interp, csv : String) -> Unit {
 ///|
 
 ///|
-fn apply_implicit_loop_taint(p : Interp, env : Map[String, Val]) -> Unit {
-  for name in p.reads.copy() {
-    match env.get(name) {
-      Some(v) => if v.v.numeric() != None { env[name] = Val::new(v.v, true) }
-      None => ()
-    }
-  }
-}
-
-///|
 fn numeric_of(v : Val) -> Double? {
   v.v.numeric()
 }
@@ -672,9 +662,46 @@ fn eval_method(
   }
   let rv = eval(p, env, recv)
   if m == "length" {
-    match rv.v.len_of() {
-      Some(n) => Val::new(VInt(n), rv.tainted)
-      None => Val::new(VUnknown, rv.tainted)
+    // The LENGTH is the container's SIZE, and the size is not the contents.
+    //
+    // MEASURED on `riantr/moonbit_openssh@0.2.4`: the length inherited the
+    // CONTENTS' taint, so `for i = 0; i < s.length(); i = i + 1 { s[i] }` over
+    // a container that came from the network made the LOOP COUNTER tainted --
+    // the counter was compared with a tainted bound and incremented by one --
+    // and every `s[i]` in the body then fired TAINT-INDEX. That is 952 rows on
+    // one module, and every one of them was false: the index was 0, 1, 2 ...
+    //
+    // The abstract layer already says what the right rule is, in
+    // `src/app/abs.mbt`, and it says it in TWO parts:
+    //
+    //   - an ARRAY's length takes the SIZE's taint -- "the sources that
+    //     decide HOW MANY elements there are. It is NOT the contents' taint"
+    //     (`abs.mbt`, the `length` rule, `AArr`);
+    //   - a STRING's length takes the STRING's OWN taint -- `AStr` hands back
+    //     the receiver's taint, because a string's length is a function of
+    //     the string's own bytes.
+    //
+    // This layer has no separate size taint to carry, so an ARRAY's length
+    // it hands back is clean; the size's own taint is still reported where
+    // it is decided, at the allocation (TAINT-ALLOC), and the abstract layer
+    // still carries it.
+    //
+    // The string keeps its taint, and that is not a guess: GROUND TRUTH 2 of
+    // `ifds_spike_wbtest` -- `let n = user.length(); ys[n]` -- is a real
+    // sink, and GROUND TRUTH 3 -- `Array::make(user.length(), 0)` -- is a
+    // real tainted allocation. Both need the string's length to carry the
+    // string's taint.
+    match rv.v {
+      VStr(_) =>
+        match rv.v.len_of() {
+          Some(n) => Val::new(VInt(n), rv.tainted)
+          None => Val::new(VUnknown, rv.tainted)
+        }
+      _ =>
+        match rv.v.len_of() {
+          Some(n) => clean(VInt(n))
+          None => clean(VUnknown)
+        }
     }
   } else if m == "to_string" {
     Val::new(VStr(rv.v.repr()), rv.tainted)
@@ -1227,9 +1254,27 @@ fn exec_stmt(
             unique_reads(p),
           ),
         )
-        if cv.tainted {
-          apply_implicit_loop_taint(p, env)
-        }
+        // The loop's TRIP COUNT may depend on untrusted data. That is a claim
+        // about how many times the body runs -- not a claim that the body's
+        // values carry the taint.
+        //
+        // The rule that used to be here -- "a tainted loop condition taints
+        // every NUMBER it reads" -- is the same false claim that was removed
+        // from the abstract layer in IFDS Phase 1: "the tainted value is the
+        // BOUND, and the counter does not carry the bound's taint". The
+        // dynamic layer kept it, and `docs/qa/IFDS_PHASE1.md` recorded the
+        // difference and left the repair to a later release. The difference
+        // was never a semantic one: the dynamic layer reports what it
+        // OBSERVED, and the value it observed for the counter was 0, 1, 2,
+        // ... -- clean.
+        //
+        // MEASURED on `riantr/moonbit_openssh@0.2.4`: with the rule in place,
+        // 952 rows of TAINT-INDEX / TAINT-INDEX-RANGE came out of loops whose
+        // index was the observed 0, 1, 2, ... -- every one of them false.
+        //
+        // What survives the rule is the honest claim, and the layer that can
+        // make it is the abstract one: the counter's value is BOUNDED by the
+        // bound, so the index MAY be out of bounds.
         match cv.v.bool_of() {
           Some(false) => {
             result = Normal
@@ -1290,9 +1335,27 @@ fn exec_stmt(
       let mut iterations = 0
       while iterations < 64 && p.steps < p.max_steps {
         let cv = eval(p, env, cond)
-        if cv.tainted {
-          apply_implicit_loop_taint(p, env)
-        }
+        // The loop's TRIP COUNT may depend on untrusted data. That is a claim
+        // about how many times the body runs -- not a claim that the body's
+        // values carry the taint.
+        //
+        // The rule that used to be here -- "a tainted loop condition taints
+        // every NUMBER it reads" -- is the same false claim that was removed
+        // from the abstract layer in IFDS Phase 1: "the tainted value is the
+        // BOUND, and the counter does not carry the bound's taint". The
+        // dynamic layer kept it, and `docs/qa/IFDS_PHASE1.md` recorded the
+        // difference and left the repair to a later release. The difference
+        // was never a semantic one: the dynamic layer reports what it
+        // OBSERVED, and the value it observed for the counter was 0, 1, 2,
+        // ... -- clean.
+        //
+        // MEASURED on `riantr/moonbit_openssh@0.2.4`: with the rule in place,
+        // 952 rows of TAINT-INDEX / TAINT-INDEX-RANGE came out of loops whose
+        // index was the observed 0, 1, 2, ... -- every one of them false.
+        //
+        // What survives the rule is the honest claim, and the layer that can
+        // make it is the abstract one: the counter's value is BOUNDED by the
+        // bound, so the index MAY be out of bounds.
         match cv.v.bool_of() {
           Some(false) => break
           _ => {

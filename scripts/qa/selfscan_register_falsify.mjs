@@ -96,6 +96,34 @@ if (FILES.length === 0) {
 
 const REGISTER_TEXT = readFileSync(REGISTER, 'utf8');
 
+/// A row of the register's table that stands on ONE line -- so that dropping
+/// it drops the whole claim and leaves no half a row behind.
+///
+/// FOUND AT RUN TIME, not named: the register is rewritten whenever the
+/// analyser changes what it claims, and a falsifier that names a row that is
+/// no longer there finds that its mutation changed nothing -- which is
+/// reported as UNKNOWN, and an UNKNOWN proves nothing.
+function tableRow(text) {
+  const lines = text.split('\n');
+  let inTable = false;
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i].replace(/^\/\/\/\s?/, '');
+    if (/^\s*site\s+claims\s+the guard\s*$/.test(line)) {
+      inTable = true;
+      continue;
+    }
+    if (!inTable) continue;
+    if (line.trim() === '') return null;
+    if (!/^(\S+\.mbt)\s+(\S+)\s*(.*)$/.test(line.trim())) continue;
+    const next = lines[i + 1] === undefined ? '' : lines[i + 1].replace(/^\/\/\/\s?/, '');
+    const nextIsRow = /^(\S+\.mbt)\s+(\S+)\s*(.*)$/.test(next.trim());
+    if (next.trim() === '' || nextIsRow) return lines[i].trim();
+    // The next line is a CONTINUATION of this row, so the row is not a
+    // whole row and dropping it would leave half of one behind.
+  }
+  return null;
+}
+
 /// A fresh copy of the artefacts and of the register, so every mutation
 /// starts from the truth.
 function copyCase(name, mutate) {
@@ -144,14 +172,20 @@ function mustStayGreen(name, dir, registerFile) {
 // F1 -- a claim the analyser makes is not registered.
 //
 // The row that is dropped is a WHOLE row -- one line, with no continuation
-// under it -- so that dropping it does not leave half a row behind.
+// under it -- so that dropping it does not leave half a row behind.  The row
+// is NAMED AT RUN TIME, not hard-coded: the register is rewritten whenever
+// the analyser changes what it claims, and a falsifier that mutates a row
+// that is no longer there would report "the mutation changed nothing" and
+// exit UNKNOWN -- which is not a proof of anything.
 {
-  const c = copyCase('f1', (t) =>
-    t
+  const c = copyCase('f1', (t) => {
+    const row = tableRow(t);
+    if (!row) return t;
+    return t
       .split('\n')
-      .filter((l) => !l.includes('abs.mbt srcs_label'))
-      .join('\n'),
-  );
+      .filter((l) => l.trim() !== row)
+      .join('\n');
+  });
   mustGoRed('F1 an unregistered claim', c.dir, c.registerFile, 'is not registered');
 }
 
@@ -168,24 +202,32 @@ function mustStayGreen(name, dir, registerFile) {
 }
 
 // F4 -- the register states a claim the analyser does not make.
+//
+// The row is ADDED, not changed: the function named is one the analyser
+// makes no claim about, so the register overstates.  The row is anchored on
+// a row that is FOUND AT RUN TIME, for the same reason as F1.
 {
-  const c = copyCase('f4', (t) =>
-    t.replace(
-      /^(\/\/\/   abs\.mbt srcs_label .*)$/m,
-      '$1\n///   abs.mbt srcs_label                    INDEX-OOB             `len == 0`',
-    ),
-  );
+  const c = copyCase('f4', (t) => {
+    const row = tableRow(t);
+    if (!row) return t;
+    return t.replace(
+      row,
+      row + '\n///   abs.mbt srcs_label                    INDEX-OOB             `len == 0`',
+    );
+  });
   mustGoRed('F4 a claim that is not made', c.dir, c.registerFile, 'does not make');
 }
 
 // F5 -- a family that does not exist.
 {
-  const c = copyCase('f5', (t) =>
-    t.replace(
-      /^(\/\/\/   abs\.mbt srcs_label .*)$/m,
-      '$1\n///   abs.mbt srcs_label                    NOT-A-FAMILY         `len == 0`',
-    ),
-  );
+  const c = copyCase('f5', (t) => {
+    const row = tableRow(t);
+    if (!row) return t;
+    return t.replace(
+      row,
+      row + '\n///   abs.mbt srcs_label                    NOT-A-FAMILY         `len == 0`',
+    );
+  });
   mustGoRed('F5 a family the analyser does not have', c.dir, c.registerFile, 'is not a family the analyser has');
 }
 

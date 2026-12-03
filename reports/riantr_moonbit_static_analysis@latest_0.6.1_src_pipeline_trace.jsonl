@@ -1263,12 +1263,12 @@
 {"k":"enter","fn":"render_result","file":"src/pipeline/pipeline.mbt","line":537,"stmt":0,"name":"render_result","value":"1","tainted":true,"trial":0,"detail":""}
 {"k":"call","fn":"render_result","file":"src/pipeline/pipeline.mbt","line":538,"stmt":0,"name":"StringBuilder","value":"0","tainted":false,"trial":0,"detail":""}
 {"k":"def","fn":"render_result","file":"src/pipeline/pipeline.mbt","line":538,"stmt":97,"name":"buf","value":"?","tainted":false,"trial":0,"detail":""}
-{"k":"cond","fn":"render_result","file":"src/pipeline/pipeline.mbt","line":539,"stmt":101,"name":"if","value":"?","tainted":true,"trial":0,"detail":"r"}
+{"k":"cond","fn":"render_result","file":"src/pipeline/pipeline.mbt","line":539,"stmt":101,"name":"if","value":"?","tainted":false,"trial":0,"detail":"r"}
 {"k":"call","fn":"render_result","file":"src/pipeline/pipeline.mbt","line":540,"stmt":0,"name":".write_string","value":"?","tainted":false,"trial":0,"detail":"buf"}
 {"k":"call","fn":"render_result","file":"src/pipeline/pipeline.mbt","line":546,"stmt":0,"name":".write_string","value":"?","tainted":false,"trial":0,"detail":"buf"}
-{"k":"cond","fn":"render_result","file":"src/pipeline/pipeline.mbt","line":549,"stmt":106,"name":"if","value":"?","tainted":true,"trial":0,"detail":"r"}
+{"k":"cond","fn":"render_result","file":"src/pipeline/pipeline.mbt","line":549,"stmt":106,"name":"if","value":"?","tainted":false,"trial":0,"detail":"r"}
 {"k":"call","fn":"render_result","file":"src/pipeline/pipeline.mbt","line":550,"stmt":0,"name":".write_string","value":"?","tainted":false,"trial":0,"detail":"buf"}
-{"k":"cond","fn":"render_result","file":"src/pipeline/pipeline.mbt","line":555,"stmt":110,"name":"if","value":"?","tainted":true,"trial":0,"detail":"r"}
+{"k":"cond","fn":"render_result","file":"src/pipeline/pipeline.mbt","line":555,"stmt":110,"name":"if","value":"?","tainted":false,"trial":0,"detail":"r"}
 {"k":"call","fn":"render_result","file":"src/pipeline/pipeline.mbt","line":556,"stmt":0,"name":".write_string","value":"?","tainted":false,"trial":0,"detail":"buf"}
 {"k":"def","fn":"render_result","file":"src/pipeline/pipeline.mbt","line":537,"stmt":-1,"name":"<ret>","value":"\"?\"","tainted":false,"trial":0,"detail":"buf"}
 {"k":"source","fn":"dead_stores","file":"src/pipeline/deadstore.mbt","line":99,"stmt":0,"name":"body","value":"[]","tainted":true,"trial":0,"detail":"parameter"}
@@ -1607,151 +1607,151 @@
 {"k":"def","fn":"taint_message","file":"src/pipeline/taintcheck.mbt","line":144,"stmt":-1,"name":"<ret>","value":"\"the sensitive argument\\{plural(args)}...\"","tainted":false,"trial":3,"detail":""}
 {"k":"source","fn":"plural","file":"src/pipeline/taintcheck.mbt","line":167,"stmt":0,"name":"xs","value":"[]","tainted":true,"trial":0,"detail":"parameter"}
 {"k":"enter","fn":"plural","file":"src/pipeline/taintcheck.mbt","line":167,"stmt":0,"name":"plural","value":"1","tainted":true,"trial":0,"detail":""}
-{"k":"cond","fn":"plural","file":"src/pipeline/taintcheck.mbt","line":168,"stmt":32,"name":"if","value":"false","tainted":true,"trial":0,"detail":"xs"}
+{"k":"cond","fn":"plural","file":"src/pipeline/taintcheck.mbt","line":168,"stmt":32,"name":"if","value":"false","tainted":false,"trial":0,"detail":"xs"}
 {"k":"def","fn":"plural","file":"src/pipeline/taintcheck.mbt","line":167,"stmt":-1,"name":"<ret>","value":"()","tainted":false,"trial":0,"detail":""}
 {"k":"source","fn":"plural","file":"src/pipeline/taintcheck.mbt","line":167,"stmt":0,"name":"xs","value":"[\"\"]","tainted":true,"trial":1,"detail":"parameter"}
 {"k":"enter","fn":"plural","file":"src/pipeline/taintcheck.mbt","line":167,"stmt":0,"name":"plural","value":"1","tainted":true,"trial":1,"detail":""}
-{"k":"cond","fn":"plural","file":"src/pipeline/taintcheck.mbt","line":168,"stmt":32,"name":"if","value":"false","tainted":true,"trial":1,"detail":"xs"}
+{"k":"cond","fn":"plural","file":"src/pipeline/taintcheck.mbt","line":168,"stmt":32,"name":"if","value":"false","tainted":false,"trial":1,"detail":"xs"}
 {"k":"def","fn":"plural","file":"src/pipeline/taintcheck.mbt","line":167,"stmt":-1,"name":"<ret>","value":"()","tainted":false,"trial":1,"detail":""}
 {"k":"source","fn":"plural","file":"src/pipeline/taintcheck.mbt","line":167,"stmt":0,"name":"xs","value":"[\"\", \"x\", \"\"]","tainted":true,"trial":2,"detail":"parameter"}
 {"k":"enter","fn":"plural","file":"src/pipeline/taintcheck.mbt","line":167,"stmt":0,"name":"plural","value":"1","tainted":true,"trial":2,"detail":""}
-{"k":"cond","fn":"plural","file":"src/pipeline/taintcheck.mbt","line":168,"stmt":32,"name":"if","value":"true","tainted":true,"trial":2,"detail":"xs"}
+{"k":"cond","fn":"plural","file":"src/pipeline/taintcheck.mbt","line":168,"stmt":32,"name":"if","value":"true","tainted":false,"trial":2,"detail":"xs"}
 {"k":"def","fn":"plural","file":"src/pipeline/taintcheck.mbt","line":167,"stmt":-1,"name":"<ret>","value":"()","tainted":false,"trial":2,"detail":""}
 {"k":"source","fn":"plural","file":"src/pipeline/taintcheck.mbt","line":167,"stmt":0,"name":"xs","value":"[\"x\", \"\"]","tainted":true,"trial":3,"detail":"parameter"}
 {"k":"enter","fn":"plural","file":"src/pipeline/taintcheck.mbt","line":167,"stmt":0,"name":"plural","value":"1","tainted":true,"trial":3,"detail":""}
-{"k":"cond","fn":"plural","file":"src/pipeline/taintcheck.mbt","line":168,"stmt":32,"name":"if","value":"true","tainted":true,"trial":3,"detail":"xs"}
+{"k":"cond","fn":"plural","file":"src/pipeline/taintcheck.mbt","line":168,"stmt":32,"name":"if","value":"true","tainted":false,"trial":3,"detail":"xs"}
 {"k":"def","fn":"plural","file":"src/pipeline/taintcheck.mbt","line":167,"stmt":-1,"name":"<ret>","value":"()","tainted":false,"trial":3,"detail":""}
 {"k":"source","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":177,"stmt":0,"name":"xs","value":"[]","tainted":true,"trial":0,"detail":"parameter"}
 {"k":"enter","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":177,"stmt":0,"name":"arg_list","value":"1","tainted":true,"trial":0,"detail":""}
 {"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":178,"stmt":33,"name":"out","value":"\"\"","tainted":false,"trial":0,"detail":""}
 {"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":179,"stmt":34,"name":"i","value":"0","tainted":false,"trial":0,"detail":""}
-{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":180,"stmt":41,"name":"while","value":"false","tainted":true,"trial":0,"detail":"i,xs"}
+{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":180,"stmt":41,"name":"while","value":"false","tainted":false,"trial":0,"detail":"i,xs"}
 {"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":177,"stmt":-1,"name":"<ret>","value":"\"\"","tainted":false,"trial":0,"detail":"out"}
 {"k":"source","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":177,"stmt":0,"name":"xs","value":"[\"\"]","tainted":true,"trial":1,"detail":"parameter"}
 {"k":"enter","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":177,"stmt":0,"name":"arg_list","value":"1","tainted":true,"trial":1,"detail":""}
 {"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":178,"stmt":33,"name":"out","value":"\"\"","tainted":false,"trial":1,"detail":""}
 {"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":179,"stmt":34,"name":"i","value":"0","tainted":false,"trial":1,"detail":""}
-{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":180,"stmt":41,"name":"while","value":"true","tainted":true,"trial":1,"detail":"i,xs"}
-{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":181,"stmt":38,"name":"if","value":"false","tainted":true,"trial":1,"detail":"i"}
-{"k":"index","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":188,"stmt":0,"name":"xs","value":"0","tainted":true,"trial":1,"detail":"out,xs,i"}
+{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":180,"stmt":41,"name":"while","value":"true","tainted":false,"trial":1,"detail":"i,xs"}
+{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":181,"stmt":38,"name":"if","value":"false","tainted":false,"trial":1,"detail":"i"}
+{"k":"index","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":188,"stmt":0,"name":"xs","value":"0","tainted":false,"trial":1,"detail":"out,xs,i"}
 {"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":188,"stmt":39,"name":"out","value":"\"\"\"\"\"\"","tainted":true,"trial":1,"detail":"out,xs,i"}
-{"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":189,"stmt":40,"name":"i","value":"1","tainted":true,"trial":1,"detail":"i"}
-{"k":"loop","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":180,"stmt":41,"name":"iter","value":"0","tainted":true,"trial":1,"detail":""}
-{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":180,"stmt":41,"name":"while","value":"false","tainted":true,"trial":1,"detail":"i,xs"}
+{"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":189,"stmt":40,"name":"i","value":"1","tainted":false,"trial":1,"detail":"i"}
+{"k":"loop","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":180,"stmt":41,"name":"iter","value":"0","tainted":false,"trial":1,"detail":""}
+{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":180,"stmt":41,"name":"while","value":"false","tainted":false,"trial":1,"detail":"i,xs"}
 {"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":177,"stmt":-1,"name":"<ret>","value":"\"\"\"\"\"\"","tainted":true,"trial":1,"detail":"out"}
 {"k":"source","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":177,"stmt":0,"name":"xs","value":"[\"\", \"x\", \"\"]","tainted":true,"trial":2,"detail":"parameter"}
 {"k":"enter","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":177,"stmt":0,"name":"arg_list","value":"1","tainted":true,"trial":2,"detail":""}
 {"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":178,"stmt":33,"name":"out","value":"\"\"","tainted":false,"trial":2,"detail":""}
 {"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":179,"stmt":34,"name":"i","value":"0","tainted":false,"trial":2,"detail":""}
-{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":180,"stmt":41,"name":"while","value":"true","tainted":true,"trial":2,"detail":"i,xs"}
-{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":181,"stmt":38,"name":"if","value":"false","tainted":true,"trial":2,"detail":"i"}
-{"k":"index","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":188,"stmt":0,"name":"xs","value":"0","tainted":true,"trial":2,"detail":"out,xs,i"}
+{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":180,"stmt":41,"name":"while","value":"true","tainted":false,"trial":2,"detail":"i,xs"}
+{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":181,"stmt":38,"name":"if","value":"false","tainted":false,"trial":2,"detail":"i"}
+{"k":"index","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":188,"stmt":0,"name":"xs","value":"0","tainted":false,"trial":2,"detail":"out,xs,i"}
 {"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":188,"stmt":39,"name":"out","value":"\"\"\"\"\"\"","tainted":true,"trial":2,"detail":"out,xs,i"}
-{"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":189,"stmt":40,"name":"i","value":"1","tainted":true,"trial":2,"detail":"i"}
-{"k":"loop","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":180,"stmt":41,"name":"iter","value":"0","tainted":true,"trial":2,"detail":""}
-{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":180,"stmt":41,"name":"while","value":"true","tainted":true,"trial":2,"detail":"i,xs"}
-{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":181,"stmt":38,"name":"if","value":"true","tainted":true,"trial":2,"detail":"i"}
-{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":182,"stmt":37,"name":"if","value":"false","tainted":true,"trial":2,"detail":"i,xs"}
+{"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":189,"stmt":40,"name":"i","value":"1","tainted":false,"trial":2,"detail":"i"}
+{"k":"loop","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":180,"stmt":41,"name":"iter","value":"0","tainted":false,"trial":2,"detail":""}
+{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":180,"stmt":41,"name":"while","value":"true","tainted":false,"trial":2,"detail":"i,xs"}
+{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":181,"stmt":38,"name":"if","value":"true","tainted":false,"trial":2,"detail":"i"}
+{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":182,"stmt":37,"name":"if","value":"false","tainted":false,"trial":2,"detail":"i,xs"}
 {"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":185,"stmt":36,"name":"out","value":"\"\"\"\"\"\"\"\", \"\"","tainted":true,"trial":2,"detail":"out"}
-{"k":"index","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":188,"stmt":0,"name":"xs","value":"1","tainted":true,"trial":2,"detail":"out,xs,i"}
+{"k":"index","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":188,"stmt":0,"name":"xs","value":"1","tainted":false,"trial":2,"detail":"out,xs,i"}
 {"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":188,"stmt":39,"name":"out","value":"\"\"\"\"\"\"\"\"\", \"\"\"x\"\"","tainted":true,"trial":2,"detail":"out,xs,i"}
-{"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":189,"stmt":40,"name":"i","value":"2","tainted":true,"trial":2,"detail":"i"}
-{"k":"loop","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":180,"stmt":41,"name":"iter","value":"1","tainted":true,"trial":2,"detail":""}
-{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":180,"stmt":41,"name":"while","value":"true","tainted":true,"trial":2,"detail":"i,xs"}
-{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":181,"stmt":38,"name":"if","value":"true","tainted":true,"trial":2,"detail":"i"}
-{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":182,"stmt":37,"name":"if","value":"true","tainted":true,"trial":2,"detail":"i,xs"}
+{"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":189,"stmt":40,"name":"i","value":"2","tainted":false,"trial":2,"detail":"i"}
+{"k":"loop","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":180,"stmt":41,"name":"iter","value":"1","tainted":false,"trial":2,"detail":""}
+{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":180,"stmt":41,"name":"while","value":"true","tainted":false,"trial":2,"detail":"i,xs"}
+{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":181,"stmt":38,"name":"if","value":"true","tainted":false,"trial":2,"detail":"i"}
+{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":182,"stmt":37,"name":"if","value":"true","tainted":false,"trial":2,"detail":"i,xs"}
 {"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":183,"stmt":35,"name":"out","value":"\"\"\"\"\"\"\"\"\"\", \"\"\"x\"\"\" and \"\"","tainted":true,"trial":2,"detail":"out"}
-{"k":"index","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":188,"stmt":0,"name":"xs","value":"2","tainted":true,"trial":2,"detail":"out,xs,i"}
+{"k":"index","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":188,"stmt":0,"name":"xs","value":"2","tainted":false,"trial":2,"detail":"out,xs,i"}
 {"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":188,"stmt":39,"name":"out","value":"\"\"\"\"\"\"\"\"\"\"\", \"\"\"x\"\"\" and \"\"\"\"\"","tainted":true,"trial":2,"detail":"out,xs,i"}
-{"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":189,"stmt":40,"name":"i","value":"3","tainted":true,"trial":2,"detail":"i"}
-{"k":"loop","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":180,"stmt":41,"name":"iter","value":"2","tainted":true,"trial":2,"detail":""}
-{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":180,"stmt":41,"name":"while","value":"false","tainted":true,"trial":2,"detail":"i,xs"}
+{"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":189,"stmt":40,"name":"i","value":"3","tainted":false,"trial":2,"detail":"i"}
+{"k":"loop","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":180,"stmt":41,"name":"iter","value":"2","tainted":false,"trial":2,"detail":""}
+{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":180,"stmt":41,"name":"while","value":"false","tainted":false,"trial":2,"detail":"i,xs"}
 {"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":177,"stmt":-1,"name":"<ret>","value":"\"\"\"\"\"\"\"\"\"\"\", \"\"\"x\"\"\" and \"\"\"\"\"","tainted":true,"trial":2,"detail":"out"}
 {"k":"source","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":177,"stmt":0,"name":"xs","value":"[\"x\", \"\"]","tainted":true,"trial":3,"detail":"parameter"}
 {"k":"enter","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":177,"stmt":0,"name":"arg_list","value":"1","tainted":true,"trial":3,"detail":""}
 {"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":178,"stmt":33,"name":"out","value":"\"\"","tainted":false,"trial":3,"detail":""}
 {"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":179,"stmt":34,"name":"i","value":"0","tainted":false,"trial":3,"detail":""}
-{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":180,"stmt":41,"name":"while","value":"true","tainted":true,"trial":3,"detail":"i,xs"}
-{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":181,"stmt":38,"name":"if","value":"false","tainted":true,"trial":3,"detail":"i"}
-{"k":"index","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":188,"stmt":0,"name":"xs","value":"0","tainted":true,"trial":3,"detail":"out,xs,i"}
+{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":180,"stmt":41,"name":"while","value":"true","tainted":false,"trial":3,"detail":"i,xs"}
+{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":181,"stmt":38,"name":"if","value":"false","tainted":false,"trial":3,"detail":"i"}
+{"k":"index","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":188,"stmt":0,"name":"xs","value":"0","tainted":false,"trial":3,"detail":"out,xs,i"}
 {"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":188,"stmt":39,"name":"out","value":"\"\"\"\"x\"\"","tainted":true,"trial":3,"detail":"out,xs,i"}
-{"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":189,"stmt":40,"name":"i","value":"1","tainted":true,"trial":3,"detail":"i"}
-{"k":"loop","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":180,"stmt":41,"name":"iter","value":"0","tainted":true,"trial":3,"detail":""}
-{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":180,"stmt":41,"name":"while","value":"true","tainted":true,"trial":3,"detail":"i,xs"}
-{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":181,"stmt":38,"name":"if","value":"true","tainted":true,"trial":3,"detail":"i"}
-{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":182,"stmt":37,"name":"if","value":"true","tainted":true,"trial":3,"detail":"i,xs"}
+{"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":189,"stmt":40,"name":"i","value":"1","tainted":false,"trial":3,"detail":"i"}
+{"k":"loop","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":180,"stmt":41,"name":"iter","value":"0","tainted":false,"trial":3,"detail":""}
+{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":180,"stmt":41,"name":"while","value":"true","tainted":false,"trial":3,"detail":"i,xs"}
+{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":181,"stmt":38,"name":"if","value":"true","tainted":false,"trial":3,"detail":"i"}
+{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":182,"stmt":37,"name":"if","value":"true","tainted":false,"trial":3,"detail":"i,xs"}
 {"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":183,"stmt":35,"name":"out","value":"\"\"\"\"\"x\"\"\" and \"\"","tainted":true,"trial":3,"detail":"out"}
-{"k":"index","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":188,"stmt":0,"name":"xs","value":"1","tainted":true,"trial":3,"detail":"out,xs,i"}
+{"k":"index","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":188,"stmt":0,"name":"xs","value":"1","tainted":false,"trial":3,"detail":"out,xs,i"}
 {"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":188,"stmt":39,"name":"out","value":"\"\"\"\"\"\"x\"\"\" and \"\"\"\"\"","tainted":true,"trial":3,"detail":"out,xs,i"}
-{"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":189,"stmt":40,"name":"i","value":"2","tainted":true,"trial":3,"detail":"i"}
-{"k":"loop","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":180,"stmt":41,"name":"iter","value":"1","tainted":true,"trial":3,"detail":""}
-{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":180,"stmt":41,"name":"while","value":"false","tainted":true,"trial":3,"detail":"i,xs"}
+{"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":189,"stmt":40,"name":"i","value":"2","tainted":false,"trial":3,"detail":"i"}
+{"k":"loop","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":180,"stmt":41,"name":"iter","value":"1","tainted":false,"trial":3,"detail":""}
+{"k":"cond","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":180,"stmt":41,"name":"while","value":"false","tainted":false,"trial":3,"detail":"i,xs"}
 {"k":"def","fn":"arg_list","file":"src/pipeline/taintcheck.mbt","line":177,"stmt":-1,"name":"<ret>","value":"\"\"\"\"\"\"x\"\"\" and \"\"\"\"\"","tainted":true,"trial":3,"detail":"out"}
 {"k":"source","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":196,"stmt":0,"name":"xs","value":"[]","tainted":true,"trial":0,"detail":"parameter"}
 {"k":"enter","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":196,"stmt":0,"name":"name_list","value":"1","tainted":true,"trial":0,"detail":""}
 {"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":197,"stmt":43,"name":"out","value":"\"\"","tainted":false,"trial":0,"detail":""}
 {"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":198,"stmt":44,"name":"i","value":"0","tainted":false,"trial":0,"detail":""}
-{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":199,"stmt":51,"name":"while","value":"false","tainted":true,"trial":0,"detail":"i,xs"}
+{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":199,"stmt":51,"name":"while","value":"false","tainted":false,"trial":0,"detail":"i,xs"}
 {"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":196,"stmt":-1,"name":"<ret>","value":"\"\"","tainted":false,"trial":0,"detail":"out"}
 {"k":"source","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":196,"stmt":0,"name":"xs","value":"[\"\"]","tainted":true,"trial":1,"detail":"parameter"}
 {"k":"enter","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":196,"stmt":0,"name":"name_list","value":"1","tainted":true,"trial":1,"detail":""}
 {"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":197,"stmt":43,"name":"out","value":"\"\"","tainted":false,"trial":1,"detail":""}
 {"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":198,"stmt":44,"name":"i","value":"0","tainted":false,"trial":1,"detail":""}
-{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":199,"stmt":51,"name":"while","value":"true","tainted":true,"trial":1,"detail":"i,xs"}
-{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":200,"stmt":48,"name":"if","value":"false","tainted":true,"trial":1,"detail":"i"}
-{"k":"index","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":207,"stmt":0,"name":"xs","value":"0","tainted":true,"trial":1,"detail":"out,xs,i"}
+{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":199,"stmt":51,"name":"while","value":"true","tainted":false,"trial":1,"detail":"i,xs"}
+{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":200,"stmt":48,"name":"if","value":"false","tainted":false,"trial":1,"detail":"i"}
+{"k":"index","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":207,"stmt":0,"name":"xs","value":"0","tainted":false,"trial":1,"detail":"out,xs,i"}
 {"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":207,"stmt":49,"name":"out","value":"\"\"\"\"\"\"'\"\"\"\"\"\"'\"\"","tainted":true,"trial":1,"detail":"out,xs,i"}
-{"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":208,"stmt":50,"name":"i","value":"1","tainted":true,"trial":1,"detail":"i"}
-{"k":"loop","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":199,"stmt":51,"name":"iter","value":"0","tainted":true,"trial":1,"detail":""}
-{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":199,"stmt":51,"name":"while","value":"false","tainted":true,"trial":1,"detail":"i,xs"}
+{"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":208,"stmt":50,"name":"i","value":"1","tainted":false,"trial":1,"detail":"i"}
+{"k":"loop","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":199,"stmt":51,"name":"iter","value":"0","tainted":false,"trial":1,"detail":""}
+{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":199,"stmt":51,"name":"while","value":"false","tainted":false,"trial":1,"detail":"i,xs"}
 {"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":196,"stmt":-1,"name":"<ret>","value":"\"\"\"\"\"\"'\"\"\"\"\"\"'\"\"","tainted":true,"trial":1,"detail":"out"}
 {"k":"source","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":196,"stmt":0,"name":"xs","value":"[\"\", \"x\", \"\"]","tainted":true,"trial":2,"detail":"parameter"}
 {"k":"enter","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":196,"stmt":0,"name":"name_list","value":"1","tainted":true,"trial":2,"detail":""}
 {"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":197,"stmt":43,"name":"out","value":"\"\"","tainted":false,"trial":2,"detail":""}
 {"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":198,"stmt":44,"name":"i","value":"0","tainted":false,"trial":2,"detail":""}
-{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":199,"stmt":51,"name":"while","value":"true","tainted":true,"trial":2,"detail":"i,xs"}
-{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":200,"stmt":48,"name":"if","value":"false","tainted":true,"trial":2,"detail":"i"}
-{"k":"index","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":207,"stmt":0,"name":"xs","value":"0","tainted":true,"trial":2,"detail":"out,xs,i"}
+{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":199,"stmt":51,"name":"while","value":"true","tainted":false,"trial":2,"detail":"i,xs"}
+{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":200,"stmt":48,"name":"if","value":"false","tainted":false,"trial":2,"detail":"i"}
+{"k":"index","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":207,"stmt":0,"name":"xs","value":"0","tainted":false,"trial":2,"detail":"out,xs,i"}
 {"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":207,"stmt":49,"name":"out","value":"\"\"\"\"\"\"'\"\"\"\"\"\"'\"\"","tainted":true,"trial":2,"detail":"out,xs,i"}
-{"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":208,"stmt":50,"name":"i","value":"1","tainted":true,"trial":2,"detail":"i"}
-{"k":"loop","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":199,"stmt":51,"name":"iter","value":"0","tainted":true,"trial":2,"detail":""}
-{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":199,"stmt":51,"name":"while","value":"true","tainted":true,"trial":2,"detail":"i,xs"}
-{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":200,"stmt":48,"name":"if","value":"true","tainted":true,"trial":2,"detail":"i"}
-{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":201,"stmt":47,"name":"if","value":"false","tainted":true,"trial":2,"detail":"i,xs"}
+{"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":208,"stmt":50,"name":"i","value":"1","tainted":false,"trial":2,"detail":"i"}
+{"k":"loop","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":199,"stmt":51,"name":"iter","value":"0","tainted":false,"trial":2,"detail":""}
+{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":199,"stmt":51,"name":"while","value":"true","tainted":false,"trial":2,"detail":"i,xs"}
+{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":200,"stmt":48,"name":"if","value":"true","tainted":false,"trial":2,"detail":"i"}
+{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":201,"stmt":47,"name":"if","value":"false","tainted":false,"trial":2,"detail":"i,xs"}
 {"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":204,"stmt":46,"name":"out","value":"\"\"\"\"\"\"\"'\"\"\"\"\"\"'\"\"\", \"\"","tainted":true,"trial":2,"detail":"out"}
-{"k":"index","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":207,"stmt":0,"name":"xs","value":"1","tainted":true,"trial":2,"detail":"out,xs,i"}
+{"k":"index","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":207,"stmt":0,"name":"xs","value":"1","tainted":false,"trial":2,"detail":"out,xs,i"}
 {"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":207,"stmt":49,"name":"out","value":"\"\"\"\"\"\"\"\"\"\"'\"\"\"\"\"\"'\"\"\", \"\"\"'\"\"\"x\"\"\"'\"\"","tainted":true,"trial":2,"detail":"out,xs,i"}
-{"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":208,"stmt":50,"name":"i","value":"2","tainted":true,"trial":2,"detail":"i"}
-{"k":"loop","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":199,"stmt":51,"name":"iter","value":"1","tainted":true,"trial":2,"detail":""}
-{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":199,"stmt":51,"name":"while","value":"true","tainted":true,"trial":2,"detail":"i,xs"}
-{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":200,"stmt":48,"name":"if","value":"true","tainted":true,"trial":2,"detail":"i"}
-{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":201,"stmt":47,"name":"if","value":"true","tainted":true,"trial":2,"detail":"i,xs"}
+{"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":208,"stmt":50,"name":"i","value":"2","tainted":false,"trial":2,"detail":"i"}
+{"k":"loop","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":199,"stmt":51,"name":"iter","value":"1","tainted":false,"trial":2,"detail":""}
+{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":199,"stmt":51,"name":"while","value":"true","tainted":false,"trial":2,"detail":"i,xs"}
+{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":200,"stmt":48,"name":"if","value":"true","tainted":false,"trial":2,"detail":"i"}
+{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":201,"stmt":47,"name":"if","value":"true","tainted":false,"trial":2,"detail":"i,xs"}
 {"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":202,"stmt":45,"name":"out","value":"\"\"\"\"\"\"\"\"\"\"\"'\"\"\"\"\"\"'\"\"\", \"\"\"'\"\"\"x\"\"\"'\"\"...\"","tainted":true,"trial":2,"detail":"out"}
-{"k":"index","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":207,"stmt":0,"name":"xs","value":"2","tainted":true,"trial":2,"detail":"out,xs,i"}
+{"k":"index","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":207,"stmt":0,"name":"xs","value":"2","tainted":false,"trial":2,"detail":"out,xs,i"}
 {"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":207,"stmt":49,"name":"out","value":"\"\"\"\"\"\"\"\"\"\"\"\"\"\"'\"\"\"\"\"\"'\"\"\", \"\"\"'\"\"\"x\"\"\"...\"","tainted":true,"trial":2,"detail":"out,xs,i"}
-{"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":208,"stmt":50,"name":"i","value":"3","tainted":true,"trial":2,"detail":"i"}
-{"k":"loop","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":199,"stmt":51,"name":"iter","value":"2","tainted":true,"trial":2,"detail":""}
-{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":199,"stmt":51,"name":"while","value":"false","tainted":true,"trial":2,"detail":"i,xs"}
+{"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":208,"stmt":50,"name":"i","value":"3","tainted":false,"trial":2,"detail":"i"}
+{"k":"loop","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":199,"stmt":51,"name":"iter","value":"2","tainted":false,"trial":2,"detail":""}
+{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":199,"stmt":51,"name":"while","value":"false","tainted":false,"trial":2,"detail":"i,xs"}
 {"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":196,"stmt":-1,"name":"<ret>","value":"\"\"\"\"\"\"\"\"\"\"\"\"\"\"'\"\"\"\"\"\"'\"\"\", \"\"\"'\"\"\"x\"\"\"...\"","tainted":true,"trial":2,"detail":"out"}
 {"k":"source","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":196,"stmt":0,"name":"xs","value":"[\"x\", \"\"]","tainted":true,"trial":3,"detail":"parameter"}
 {"k":"enter","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":196,"stmt":0,"name":"name_list","value":"1","tainted":true,"trial":3,"detail":""}
 {"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":197,"stmt":43,"name":"out","value":"\"\"","tainted":false,"trial":3,"detail":""}
 {"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":198,"stmt":44,"name":"i","value":"0","tainted":false,"trial":3,"detail":""}
-{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":199,"stmt":51,"name":"while","value":"true","tainted":true,"trial":3,"detail":"i,xs"}
-{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":200,"stmt":48,"name":"if","value":"false","tainted":true,"trial":3,"detail":"i"}
-{"k":"index","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":207,"stmt":0,"name":"xs","value":"0","tainted":true,"trial":3,"detail":"out,xs,i"}
+{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":199,"stmt":51,"name":"while","value":"true","tainted":false,"trial":3,"detail":"i,xs"}
+{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":200,"stmt":48,"name":"if","value":"false","tainted":false,"trial":3,"detail":"i"}
+{"k":"index","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":207,"stmt":0,"name":"xs","value":"0","tainted":false,"trial":3,"detail":"out,xs,i"}
 {"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":207,"stmt":49,"name":"out","value":"\"\"\"\"\"\"'\"\"\"x\"\"\"'\"\"","tainted":true,"trial":3,"detail":"out,xs,i"}
-{"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":208,"stmt":50,"name":"i","value":"1","tainted":true,"trial":3,"detail":"i"}
-{"k":"loop","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":199,"stmt":51,"name":"iter","value":"0","tainted":true,"trial":3,"detail":""}
-{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":199,"stmt":51,"name":"while","value":"true","tainted":true,"trial":3,"detail":"i,xs"}
-{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":200,"stmt":48,"name":"if","value":"true","tainted":true,"trial":3,"detail":"i"}
-{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":201,"stmt":47,"name":"if","value":"true","tainted":true,"trial":3,"detail":"i,xs"}
+{"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":208,"stmt":50,"name":"i","value":"1","tainted":false,"trial":3,"detail":"i"}
+{"k":"loop","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":199,"stmt":51,"name":"iter","value":"0","tainted":false,"trial":3,"detail":""}
+{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":199,"stmt":51,"name":"while","value":"true","tainted":false,"trial":3,"detail":"i,xs"}
+{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":200,"stmt":48,"name":"if","value":"true","tainted":false,"trial":3,"detail":"i"}
+{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":201,"stmt":47,"name":"if","value":"true","tainted":false,"trial":3,"detail":"i,xs"}
 {"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":202,"stmt":45,"name":"out","value":"\"\"\"\"\"\"\"'\"\"\"x\"\"\"'\"\"\" or \"\"","tainted":true,"trial":3,"detail":"out"}
-{"k":"index","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":207,"stmt":0,"name":"xs","value":"1","tainted":true,"trial":3,"detail":"out,xs,i"}
+{"k":"index","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":207,"stmt":0,"name":"xs","value":"1","tainted":false,"trial":3,"detail":"out,xs,i"}
 {"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":207,"stmt":49,"name":"out","value":"\"\"\"\"\"\"\"\"\"\"'\"\"\"x\"\"\"'\"\"\" or \"\"\"'\"\"\"\"\"\"'\"\"","tainted":true,"trial":3,"detail":"out,xs,i"}
-{"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":208,"stmt":50,"name":"i","value":"2","tainted":true,"trial":3,"detail":"i"}
-{"k":"loop","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":199,"stmt":51,"name":"iter","value":"1","tainted":true,"trial":3,"detail":""}
-{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":199,"stmt":51,"name":"while","value":"false","tainted":true,"trial":3,"detail":"i,xs"}
+{"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":208,"stmt":50,"name":"i","value":"2","tainted":false,"trial":3,"detail":"i"}
+{"k":"loop","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":199,"stmt":51,"name":"iter","value":"1","tainted":false,"trial":3,"detail":""}
+{"k":"cond","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":199,"stmt":51,"name":"while","value":"false","tainted":false,"trial":3,"detail":"i,xs"}
 {"k":"def","fn":"name_list","file":"src/pipeline/taintcheck.mbt","line":196,"stmt":-1,"name":"<ret>","value":"\"\"\"\"\"\"\"\"\"\"'\"\"\"x\"\"\"'\"\"\" or \"\"\"'\"\"\"\"\"\"'\"\"","tainted":true,"trial":3,"detail":"out"}
 {"k":"enter","fn":"empty_iface","file":"src/pipeline/pipeline_test.mbt","line":17,"stmt":0,"name":"empty_iface","value":"0","tainted":true,"trial":0,"detail":""}
 {"k":"call","fn":"empty_iface","file":"src/pipeline/pipeline_test.mbt","line":18,"stmt":0,"name":"@core.IfaceSymTab.empty","value":"0","tainted":false,"trial":0,"detail":""}

@@ -77,12 +77,12 @@
 {"k":"def","fn":"vboolean","file":"src/interp/interp.mbt","line":158,"stmt":-1,"name":"<ret>","value":"()","tainted":false,"trial":0,"detail":""}
 {"k":"source","fn":"join_flow","file":"src/interp/interp.mbt","line":216,"stmt":0,"name":"flows","value":"[]","tainted":true,"trial":0,"detail":"parameter"}
 {"k":"enter","fn":"join_flow","file":"src/interp/interp.mbt","line":216,"stmt":0,"name":"join_flow","value":"1","tainted":true,"trial":0,"detail":""}
-{"k":"cond","fn":"join_flow","file":"src/interp/interp.mbt","line":217,"stmt":15,"name":"if","value":"true","tainted":true,"trial":0,"detail":"flows"}
+{"k":"cond","fn":"join_flow","file":"src/interp/interp.mbt","line":217,"stmt":15,"name":"if","value":"true","tainted":false,"trial":0,"detail":"flows"}
 {"k":"return","fn":"join_flow","file":"src/interp/interp.mbt","line":218,"stmt":14,"name":"return","value":"?","tainted":false,"trial":0,"detail":"FNormal"}
 {"k":"def","fn":"join_flow","file":"src/interp/interp.mbt","line":216,"stmt":-1,"name":"<ret>","value":"?","tainted":false,"trial":0,"detail":"FNormal"}
 {"k":"source","fn":"join_flow","file":"src/interp/interp.mbt","line":216,"stmt":0,"name":"flows","value":"[0]","tainted":true,"trial":1,"detail":"parameter"}
 {"k":"enter","fn":"join_flow","file":"src/interp/interp.mbt","line":216,"stmt":0,"name":"join_flow","value":"1","tainted":true,"trial":1,"detail":""}
-{"k":"cond","fn":"join_flow","file":"src/interp/interp.mbt","line":217,"stmt":15,"name":"if","value":"false","tainted":true,"trial":1,"detail":"flows"}
+{"k":"cond","fn":"join_flow","file":"src/interp/interp.mbt","line":217,"stmt":15,"name":"if","value":"false","tainted":false,"trial":1,"detail":"flows"}
 {"k":"def","fn":"join_flow","file":"src/interp/interp.mbt","line":220,"stmt":16,"name":"all_return","value":"true","tainted":false,"trial":1,"detail":""}
 {"k":"def","fn":"join_flow","file":"src/interp/interp.mbt","line":221,"stmt":17,"name":"all_continue","value":"true","tainted":false,"trial":1,"detail":""}
 {"k":"def","fn":"join_flow","file":"src/interp/interp.mbt","line":222,"stmt":18,"name":"all_break","value":"true","tainted":false,"trial":1,"detail":""}
@@ -101,7 +101,7 @@
 {"k":"def","fn":"join_flow","file":"src/interp/interp.mbt","line":216,"stmt":-1,"name":"<ret>","value":"?","tainted":false,"trial":1,"detail":"FNormal"}
 {"k":"source","fn":"join_flow","file":"src/interp/interp.mbt","line":216,"stmt":0,"name":"flows","value":"[0, 1, -1]","tainted":true,"trial":2,"detail":"parameter"}
 {"k":"enter","fn":"join_flow","file":"src/interp/interp.mbt","line":216,"stmt":0,"name":"join_flow","value":"1","tainted":true,"trial":2,"detail":""}
-{"k":"cond","fn":"join_flow","file":"src/interp/interp.mbt","line":217,"stmt":15,"name":"if","value":"false","tainted":true,"trial":2,"detail":"flows"}
+{"k":"cond","fn":"join_flow","file":"src/interp/interp.mbt","line":217,"stmt":15,"name":"if","value":"false","tainted":false,"trial":2,"detail":"flows"}
 {"k":"def","fn":"join_flow","file":"src/interp/interp.mbt","line":220,"stmt":16,"name":"all_return","value":"true","tainted":false,"trial":2,"detail":""}
 {"k":"def","fn":"join_flow","file":"src/interp/interp.mbt","line":221,"stmt":17,"name":"all_continue","value":"true","tainted":false,"trial":2,"detail":""}
 {"k":"def","fn":"join_flow","file":"src/interp/interp.mbt","line":222,"stmt":18,"name":"all_break","value":"true","tainted":false,"trial":2,"detail":""}
@@ -138,7 +138,7 @@
 {"k":"def","fn":"join_flow","file":"src/interp/interp.mbt","line":216,"stmt":-1,"name":"<ret>","value":"?","tainted":false,"trial":2,"detail":"FNormal"}
 {"k":"source","fn":"join_flow","file":"src/interp/interp.mbt","line":216,"stmt":0,"name":"flows","value":"[1, 0]","tainted":true,"trial":3,"detail":"parameter"}
 {"k":"enter","fn":"join_flow","file":"src/interp/interp.mbt","line":216,"stmt":0,"name":"join_flow","value":"1","tainted":true,"trial":3,"detail":""}
-{"k":"cond","fn":"join_flow","file":"src/interp/interp.mbt","line":217,"stmt":15,"name":"if","value":"false","tainted":true,"trial":3,"detail":"flows"}
+{"k":"cond","fn":"join_flow","file":"src/interp/interp.mbt","line":217,"stmt":15,"name":"if","value":"false","tainted":false,"trial":3,"detail":"flows"}
 {"k":"def","fn":"join_flow","file":"src/interp/interp.mbt","line":220,"stmt":16,"name":"all_return","value":"true","tainted":false,"trial":3,"detail":""}
 {"k":"def","fn":"join_flow","file":"src/interp/interp.mbt","line":221,"stmt":17,"name":"all_continue","value":"true","tainted":false,"trial":3,"detail":""}
 {"k":"def","fn":"join_flow","file":"src/interp/interp.mbt","line":222,"stmt":18,"name":"all_break","value":"true","tainted":false,"trial":3,"detail":""}
@@ -245,7 +245,7 @@
 {"k":"def","fn":"Interp::note_context","file":"src/interp/interp.mbt","line":537,"stmt":51,"name":"stack","value":"?","tainted":false,"trial":0,"detail":"parts"}
 {"k":"call","fn":"Interp::note_context","file":"src/interp/interp.mbt","line":538,"stmt":0,"name":".set","value":"?","tainted":true,"trial":0,"detail":"self"}
 {"k":"unsupported","fn":"Interp::note_context","file":"src/interp/interp.mbt","line":539,"stmt":53,"name":"match","value":"","tainted":false,"trial":0,"detail":"match self.ctx_stacks.get(key) { None => self.ctx_stacks.set(key,[stack]) Some(seen) => if seen.length() < 2 && ! seen.contains(stack) { seen.push(stack)}}"}
-{"k":"def","fn":"Interp::note_context","file":"src/interp/interp.mbt","line":546,"stmt":54,"name":"d","value":"?","tainted":true,"trial":0,"detail":"self"}
+{"k":"def","fn":"Interp::note_context","file":"src/interp/interp.mbt","line":546,"stmt":54,"name":"d","value":"?","tainted":false,"trial":0,"detail":"self"}
 {"k":"cond","fn":"Interp::note_context","file":"src/interp/interp.mbt","line":547,"stmt":56,"name":"if","value":"?","tainted":true,"trial":0,"detail":"d,self"}
 {"k":"def","fn":"Interp::note_context","file":"src/interp/interp.mbt","line":524,"stmt":-1,"name":"<ret>","value":"()","tainted":false,"trial":0,"detail":"d"}
 {"k":"source","fn":"Interp::note_context","file":"src/interp/interp.mbt","line":524,"stmt":0,"name":"self","value":"-1","tainted":true,"trial":1,"detail":"parameter"}
@@ -257,7 +257,7 @@
 {"k":"def","fn":"Interp::note_context","file":"src/interp/interp.mbt","line":537,"stmt":51,"name":"stack","value":"?","tainted":false,"trial":1,"detail":"parts"}
 {"k":"call","fn":"Interp::note_context","file":"src/interp/interp.mbt","line":538,"stmt":0,"name":".set","value":"?","tainted":true,"trial":1,"detail":"self"}
 {"k":"unsupported","fn":"Interp::note_context","file":"src/interp/interp.mbt","line":539,"stmt":53,"name":"match","value":"","tainted":false,"trial":1,"detail":"match self.ctx_stacks.get(key) { None => self.ctx_stacks.set(key,[stack]) Some(seen) => if seen.length() < 2 && ! seen.contains(stack) { seen.push(stack)}}"}
-{"k":"def","fn":"Interp::note_context","file":"src/interp/interp.mbt","line":546,"stmt":54,"name":"d","value":"?","tainted":true,"trial":1,"detail":"self"}
+{"k":"def","fn":"Interp::note_context","file":"src/interp/interp.mbt","line":546,"stmt":54,"name":"d","value":"?","tainted":false,"trial":1,"detail":"self"}
 {"k":"cond","fn":"Interp::note_context","file":"src/interp/interp.mbt","line":547,"stmt":56,"name":"if","value":"?","tainted":true,"trial":1,"detail":"d,self"}
 {"k":"def","fn":"Interp::note_context","file":"src/interp/interp.mbt","line":524,"stmt":-1,"name":"<ret>","value":"()","tainted":false,"trial":1,"detail":"d"}
 {"k":"source","fn":"Interp::note_context","file":"src/interp/interp.mbt","line":524,"stmt":0,"name":"self","value":"-1","tainted":true,"trial":2,"detail":"parameter"}
@@ -269,7 +269,7 @@
 {"k":"def","fn":"Interp::note_context","file":"src/interp/interp.mbt","line":537,"stmt":51,"name":"stack","value":"?","tainted":false,"trial":2,"detail":"parts"}
 {"k":"call","fn":"Interp::note_context","file":"src/interp/interp.mbt","line":538,"stmt":0,"name":".set","value":"?","tainted":true,"trial":2,"detail":"self"}
 {"k":"unsupported","fn":"Interp::note_context","file":"src/interp/interp.mbt","line":539,"stmt":53,"name":"match","value":"","tainted":false,"trial":2,"detail":"match self.ctx_stacks.get(key) { None => self.ctx_stacks.set(key,[stack]) Some(seen) => if seen.length() < 2 && ! seen.contains(stack) { seen.push(stack)}}"}
-{"k":"def","fn":"Interp::note_context","file":"src/interp/interp.mbt","line":546,"stmt":54,"name":"d","value":"?","tainted":true,"trial":2,"detail":"self"}
+{"k":"def","fn":"Interp::note_context","file":"src/interp/interp.mbt","line":546,"stmt":54,"name":"d","value":"?","tainted":false,"trial":2,"detail":"self"}
 {"k":"cond","fn":"Interp::note_context","file":"src/interp/interp.mbt","line":547,"stmt":56,"name":"if","value":"?","tainted":true,"trial":2,"detail":"d,self"}
 {"k":"def","fn":"Interp::note_context","file":"src/interp/interp.mbt","line":524,"stmt":-1,"name":"<ret>","value":"()","tainted":false,"trial":2,"detail":"d"}
 {"k":"source","fn":"Interp::note_context","file":"src/interp/interp.mbt","line":524,"stmt":0,"name":"self","value":"-1","tainted":true,"trial":3,"detail":"parameter"}
@@ -281,7 +281,7 @@
 {"k":"def","fn":"Interp::note_context","file":"src/interp/interp.mbt","line":537,"stmt":51,"name":"stack","value":"?","tainted":false,"trial":3,"detail":"parts"}
 {"k":"call","fn":"Interp::note_context","file":"src/interp/interp.mbt","line":538,"stmt":0,"name":".set","value":"?","tainted":true,"trial":3,"detail":"self"}
 {"k":"unsupported","fn":"Interp::note_context","file":"src/interp/interp.mbt","line":539,"stmt":53,"name":"match","value":"","tainted":false,"trial":3,"detail":"match self.ctx_stacks.get(key) { None => self.ctx_stacks.set(key,[stack]) Some(seen) => if seen.length() < 2 && ! seen.contains(stack) { seen.push(stack)}}"}
-{"k":"def","fn":"Interp::note_context","file":"src/interp/interp.mbt","line":546,"stmt":54,"name":"d","value":"?","tainted":true,"trial":3,"detail":"self"}
+{"k":"def","fn":"Interp::note_context","file":"src/interp/interp.mbt","line":546,"stmt":54,"name":"d","value":"?","tainted":false,"trial":3,"detail":"self"}
 {"k":"cond","fn":"Interp::note_context","file":"src/interp/interp.mbt","line":547,"stmt":56,"name":"if","value":"?","tainted":true,"trial":3,"detail":"d,self"}
 {"k":"def","fn":"Interp::note_context","file":"src/interp/interp.mbt","line":524,"stmt":-1,"name":"<ret>","value":"()","tainted":false,"trial":3,"detail":"d"}
 {"k":"source","fn":"Interp::ctx_ledger","file":"src/interp/interp.mbt","line":560,"stmt":0,"name":"self","value":"-1","tainted":true,"trial":0,"detail":"parameter"}
@@ -1628,25 +1628,25 @@
 {"k":"source","fn":"Interp::cond_mentions_caller_name","file":"src/interp/interp.mbt","line":3112,"stmt":0,"name":"self","value":"-1","tainted":true,"trial":0,"detail":"parameter"}
 {"k":"source","fn":"Interp::cond_mentions_caller_name","file":"src/interp/interp.mbt","line":3112,"stmt":0,"name":"cond","value":"?","tainted":true,"trial":0,"detail":"parameter"}
 {"k":"enter","fn":"Interp::cond_mentions_caller_name","file":"src/interp/interp.mbt","line":3112,"stmt":0,"name":"Interp::cond_mentions_caller_name","value":"2","tainted":true,"trial":0,"detail":""}
-{"k":"cond","fn":"Interp::cond_mentions_caller_name","file":"src/interp/interp.mbt","line":3113,"stmt":212,"name":"if","value":"?","tainted":true,"trial":0,"detail":"self"}
+{"k":"cond","fn":"Interp::cond_mentions_caller_name","file":"src/interp/interp.mbt","line":3113,"stmt":212,"name":"if","value":"?","tainted":false,"trial":0,"detail":"self"}
 {"k":"return","fn":"Interp::cond_mentions_caller_name","file":"src/interp/interp.mbt","line":3114,"stmt":211,"name":"return","value":"false","tainted":false,"trial":0,"detail":""}
 {"k":"def","fn":"Interp::cond_mentions_caller_name","file":"src/interp/interp.mbt","line":3112,"stmt":-1,"name":"<ret>","value":"false","tainted":false,"trial":0,"detail":""}
 {"k":"source","fn":"Interp::cond_mentions_caller_name","file":"src/interp/interp.mbt","line":3112,"stmt":0,"name":"self","value":"0","tainted":true,"trial":1,"detail":"parameter"}
 {"k":"source","fn":"Interp::cond_mentions_caller_name","file":"src/interp/interp.mbt","line":3112,"stmt":0,"name":"cond","value":"?","tainted":true,"trial":1,"detail":"parameter"}
 {"k":"enter","fn":"Interp::cond_mentions_caller_name","file":"src/interp/interp.mbt","line":3112,"stmt":0,"name":"Interp::cond_mentions_caller_name","value":"2","tainted":true,"trial":1,"detail":""}
-{"k":"cond","fn":"Interp::cond_mentions_caller_name","file":"src/interp/interp.mbt","line":3113,"stmt":212,"name":"if","value":"?","tainted":true,"trial":1,"detail":"self"}
+{"k":"cond","fn":"Interp::cond_mentions_caller_name","file":"src/interp/interp.mbt","line":3113,"stmt":212,"name":"if","value":"?","tainted":false,"trial":1,"detail":"self"}
 {"k":"return","fn":"Interp::cond_mentions_caller_name","file":"src/interp/interp.mbt","line":3114,"stmt":211,"name":"return","value":"false","tainted":false,"trial":1,"detail":""}
 {"k":"def","fn":"Interp::cond_mentions_caller_name","file":"src/interp/interp.mbt","line":3112,"stmt":-1,"name":"<ret>","value":"false","tainted":false,"trial":1,"detail":""}
 {"k":"source","fn":"Interp::cond_mentions_caller_name","file":"src/interp/interp.mbt","line":3112,"stmt":0,"name":"self","value":"1","tainted":true,"trial":2,"detail":"parameter"}
 {"k":"source","fn":"Interp::cond_mentions_caller_name","file":"src/interp/interp.mbt","line":3112,"stmt":0,"name":"cond","value":"?","tainted":true,"trial":2,"detail":"parameter"}
 {"k":"enter","fn":"Interp::cond_mentions_caller_name","file":"src/interp/interp.mbt","line":3112,"stmt":0,"name":"Interp::cond_mentions_caller_name","value":"2","tainted":true,"trial":2,"detail":""}
-{"k":"cond","fn":"Interp::cond_mentions_caller_name","file":"src/interp/interp.mbt","line":3113,"stmt":212,"name":"if","value":"?","tainted":true,"trial":2,"detail":"self"}
+{"k":"cond","fn":"Interp::cond_mentions_caller_name","file":"src/interp/interp.mbt","line":3113,"stmt":212,"name":"if","value":"?","tainted":false,"trial":2,"detail":"self"}
 {"k":"return","fn":"Interp::cond_mentions_caller_name","file":"src/interp/interp.mbt","line":3114,"stmt":211,"name":"return","value":"false","tainted":false,"trial":2,"detail":""}
 {"k":"def","fn":"Interp::cond_mentions_caller_name","file":"src/interp/interp.mbt","line":3112,"stmt":-1,"name":"<ret>","value":"false","tainted":false,"trial":2,"detail":""}
 {"k":"source","fn":"Interp::cond_mentions_caller_name","file":"src/interp/interp.mbt","line":3112,"stmt":0,"name":"self","value":"2","tainted":true,"trial":3,"detail":"parameter"}
 {"k":"source","fn":"Interp::cond_mentions_caller_name","file":"src/interp/interp.mbt","line":3112,"stmt":0,"name":"cond","value":"?","tainted":true,"trial":3,"detail":"parameter"}
 {"k":"enter","fn":"Interp::cond_mentions_caller_name","file":"src/interp/interp.mbt","line":3112,"stmt":0,"name":"Interp::cond_mentions_caller_name","value":"2","tainted":true,"trial":3,"detail":""}
-{"k":"cond","fn":"Interp::cond_mentions_caller_name","file":"src/interp/interp.mbt","line":3113,"stmt":212,"name":"if","value":"?","tainted":true,"trial":3,"detail":"self"}
+{"k":"cond","fn":"Interp::cond_mentions_caller_name","file":"src/interp/interp.mbt","line":3113,"stmt":212,"name":"if","value":"?","tainted":false,"trial":3,"detail":"self"}
 {"k":"return","fn":"Interp::cond_mentions_caller_name","file":"src/interp/interp.mbt","line":3114,"stmt":211,"name":"return","value":"false","tainted":false,"trial":3,"detail":""}
 {"k":"def","fn":"Interp::cond_mentions_caller_name","file":"src/interp/interp.mbt","line":3112,"stmt":-1,"name":"<ret>","value":"false","tainted":false,"trial":3,"detail":""}
 {"k":"source","fn":"Interp::analyze_fn","file":"src/interp/interp.mbt","line":3127,"stmt":0,"name":"self","value":"-1","tainted":true,"trial":0,"detail":"parameter"}
@@ -1795,13 +1795,13 @@
 {"k":"def","fn":"Interp::analyze_fn","file":"src/interp/interp.mbt","line":3127,"stmt":-1,"name":"<ret>","value":"?","tainted":false,"trial":3,"detail":"refined"}
 {"k":"source","fn":"join_vals","file":"src/interp/interp.mbt","line":3278,"stmt":0,"name":"vals","value":"[]","tainted":true,"trial":0,"detail":"parameter"}
 {"k":"enter","fn":"join_vals","file":"src/interp/interp.mbt","line":3278,"stmt":0,"name":"join_vals","value":"1","tainted":true,"trial":0,"detail":""}
-{"k":"cond","fn":"join_vals","file":"src/interp/interp.mbt","line":3279,"stmt":257,"name":"if","value":"true","tainted":true,"trial":0,"detail":"vals"}
+{"k":"cond","fn":"join_vals","file":"src/interp/interp.mbt","line":3279,"stmt":257,"name":"if","value":"true","tainted":false,"trial":0,"detail":"vals"}
 {"k":"call","fn":"join_vals","file":"src/interp/interp.mbt","line":3280,"stmt":0,"name":"AType","value":"1","tainted":false,"trial":0,"detail":""}
 {"k":"return","fn":"join_vals","file":"src/interp/interp.mbt","line":3280,"stmt":256,"name":"return","value":"?","tainted":false,"trial":0,"detail":""}
 {"k":"def","fn":"join_vals","file":"src/interp/interp.mbt","line":3278,"stmt":-1,"name":"<ret>","value":"?","tainted":false,"trial":0,"detail":""}
 {"k":"source","fn":"join_vals","file":"src/interp/interp.mbt","line":3278,"stmt":0,"name":"vals","value":"[0]","tainted":true,"trial":1,"detail":"parameter"}
 {"k":"enter","fn":"join_vals","file":"src/interp/interp.mbt","line":3278,"stmt":0,"name":"join_vals","value":"1","tainted":true,"trial":1,"detail":""}
-{"k":"cond","fn":"join_vals","file":"src/interp/interp.mbt","line":3279,"stmt":257,"name":"if","value":"false","tainted":true,"trial":1,"detail":"vals"}
+{"k":"cond","fn":"join_vals","file":"src/interp/interp.mbt","line":3279,"stmt":257,"name":"if","value":"false","tainted":false,"trial":1,"detail":"vals"}
 {"k":"def","fn":"join_vals","file":"src/interp/interp.mbt","line":3282,"stmt":258,"name":"acc","value":"?","tainted":false,"trial":1,"detail":"ABottom"}
 {"k":"def","fn":"join_vals","file":"src/interp/interp.mbt","line":3283,"stmt":260,"name":"v","value":"0","tainted":true,"trial":1,"detail":"vals"}
 {"k":"call","fn":"join_vals","file":"src/interp/interp.mbt","line":3284,"stmt":0,"name":"vjoin","value":"2","tainted":true,"trial":1,"detail":"acc,v"}
@@ -1811,7 +1811,7 @@
 {"k":"def","fn":"join_vals","file":"src/interp/interp.mbt","line":3278,"stmt":-1,"name":"<ret>","value":"()","tainted":false,"trial":1,"detail":"acc"}
 {"k":"source","fn":"join_vals","file":"src/interp/interp.mbt","line":3278,"stmt":0,"name":"vals","value":"[0, 1, -1]","tainted":true,"trial":2,"detail":"parameter"}
 {"k":"enter","fn":"join_vals","file":"src/interp/interp.mbt","line":3278,"stmt":0,"name":"join_vals","value":"1","tainted":true,"trial":2,"detail":""}
-{"k":"cond","fn":"join_vals","file":"src/interp/interp.mbt","line":3279,"stmt":257,"name":"if","value":"false","tainted":true,"trial":2,"detail":"vals"}
+{"k":"cond","fn":"join_vals","file":"src/interp/interp.mbt","line":3279,"stmt":257,"name":"if","value":"false","tainted":false,"trial":2,"detail":"vals"}
 {"k":"def","fn":"join_vals","file":"src/interp/interp.mbt","line":3282,"stmt":258,"name":"acc","value":"?","tainted":false,"trial":2,"detail":"ABottom"}
 {"k":"def","fn":"join_vals","file":"src/interp/interp.mbt","line":3283,"stmt":260,"name":"v","value":"0","tainted":true,"trial":2,"detail":"vals"}
 {"k":"call","fn":"join_vals","file":"src/interp/interp.mbt","line":3284,"stmt":0,"name":"vjoin","value":"2","tainted":true,"trial":2,"detail":"acc,v"}
@@ -1831,7 +1831,7 @@
 {"k":"def","fn":"join_vals","file":"src/interp/interp.mbt","line":3278,"stmt":-1,"name":"<ret>","value":"()","tainted":false,"trial":2,"detail":"acc"}
 {"k":"source","fn":"join_vals","file":"src/interp/interp.mbt","line":3278,"stmt":0,"name":"vals","value":"[1, 0]","tainted":true,"trial":3,"detail":"parameter"}
 {"k":"enter","fn":"join_vals","file":"src/interp/interp.mbt","line":3278,"stmt":0,"name":"join_vals","value":"1","tainted":true,"trial":3,"detail":""}
-{"k":"cond","fn":"join_vals","file":"src/interp/interp.mbt","line":3279,"stmt":257,"name":"if","value":"false","tainted":true,"trial":3,"detail":"vals"}
+{"k":"cond","fn":"join_vals","file":"src/interp/interp.mbt","line":3279,"stmt":257,"name":"if","value":"false","tainted":false,"trial":3,"detail":"vals"}
 {"k":"def","fn":"join_vals","file":"src/interp/interp.mbt","line":3282,"stmt":258,"name":"acc","value":"?","tainted":false,"trial":3,"detail":"ABottom"}
 {"k":"def","fn":"join_vals","file":"src/interp/interp.mbt","line":3283,"stmt":260,"name":"v","value":"1","tainted":true,"trial":3,"detail":"vals"}
 {"k":"call","fn":"join_vals","file":"src/interp/interp.mbt","line":3284,"stmt":0,"name":"vjoin","value":"2","tainted":true,"trial":3,"detail":"acc,v"}

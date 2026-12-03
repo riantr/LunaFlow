@@ -2,11 +2,10 @@
 /// THE SELF-SCAN'S CLAIMS ABOUT THIS SOURCE, AND THE GUARDS THAT ANSWER
 /// THEM.
 ///
-/// MEASURED (2026-11-25), at level 3: the analyser over its own source
-/// reports 62 findings in `src/` and `src/command/` -- and every one of them
+/// MEASURED (2026-11-28), at level 3: the analyser over its own source
+/// reports 35 findings in `src/` and `src/command/` -- and every one of them
 /// is a MAY-claim about an index or a divisor, answered by a guard that is IN
-/// the source, or (for `srcs_label`) by a MEASURED property of the standard
-/// library.  None of them is a defect.
+/// the source.  None of them is a defect.
 ///
 /// THE REGISTER IS CHECKED, NOT ONLY WRITTEN.  It had drifted: it was
 /// measured against 26 claims, and the tree made 29 -- three of them in a
@@ -16,19 +15,52 @@
 /// claim must be here, with the count that was measured, and every claim
 /// here must still be made.
 ///
+/// WHY IT IS 35 NOW, AND WHY TWENTY-SEVEN CLAIMS ARE GONE.  It was 62.
+/// The twenty-seven are not claims that were ANSWERED -- they are claims the
+/// analyser STOPPED MAKING, and the two rules that made them are the two
+/// this release removed:
+///
+///   * the DYNAMIC layer's blanket loop rule, which tainted every NUMBER a
+///     tainted loop condition read.  The COUNTER of a loop is not one of the
+///     tainted values -- the BOUND is -- so every claim that rested on that
+///     rule was false.  The ABSTRACT layer never had the rule: its value
+///     domain states the relation instead ("the counter's VALUE is bounded by
+///     the bound"), so a tainted bound makes a tainted RANGE and not a
+///     tainted counter.  The two layers disagreed, and the abstract one was
+///     right.  See `docs/qa/IFDS_PHASE1.md`.
+///
+///   * the inheritance of a container's CONTENTS taint by its LENGTH.  How
+///     many elements there are says nothing about the taint of the values in
+///     them, so a length is the SIZE's taint and never the contents'.
+///
+/// The claims that are LEFT are the ones that rest on neither rule: an index
+/// that is tainted because the VALUE it selects is untrusted, and an index
+/// that may be out of bounds because the analyser cannot relate two numbers.
+/// The cross-check is in `docs/qa/IFDS_PHASE1.md`.  MEASURED on
+/// `riantr/moonbit_openssh@0.2.4`: of the 500 rows the repair removed, 490
+/// sit at sites where the abstract layer makes NO tainted-index claim at all
+/// -- the dynamic layer had invented them -- and the 10 that do sit at sites
+/// where the abstract layer's claim SURVIVES and is STRONGER: it names the
+/// parameter, where the one that went away was a warning about a range.
+///
+/// A CLAIM THAT DISAPPEARED IS NOT A CLAIM THAT WAS ANSWERED, and this
+/// table does not pretend otherwise: a row is here if and only if the
+/// analyser still makes the claim, and the check FAILS when one of the two
+/// disagrees.
+///
 /// WHY THE COUNT DOUBLED, AND WHY THAT IS THE POINT.  The default scan used
 /// to enter only the first 150 functions in file order, and that is not a
 /// sample of the module -- it is its FIRST DIRECTORY.  On this tree the cap
 /// interpreted 8 of 64 files, all of them in `src/app/`, and made 29 claims
 /// about its own source.  The default scan now enters EVERY function,
-/// bounded by the module's step budget rather than by a count, so it
-/// interprets 61 of the 64 files and makes 60 claims.  The claims about
-/// `parser.mbt`, `minimize.mbt`, `contract.mbt`, `analyze.mbt` and
-/// `command.mbt` are claims the analyser had never made, because it had
+/// bounded by the module's step budget rather than by a count, so it parses
+/// every file of the module and makes its claims about all of them.  The
+/// claims about `parser.mbt`, `minimize.mbt`, `contract.mbt`, `analyze.mbt`
+/// and `command.mbt` are claims the analyser had never made, because it had
 /// never looked at that code.
 ///
-/// AND WHY IT WAS 61 AFTER THE PER-PACKAGE MODE.  The per-package mode
-/// added code of its own --
+/// AND WHY THE CLAIM COUNTS MOVED AGAIN WHEN THE PER-PACKAGE MODE CAME.
+/// The per-package mode added code of its own --
 /// `src/app/package.mbt` and the trace splitter in `src/command` -- and the
 /// analyser made FIVE new claims about it.  FOUR of them were FIXED rather
 /// than registered, because a guard can answer them:
@@ -44,7 +76,7 @@
 /// The FIFTH is `parser.mbt parse_file BUDGET-EXCEEDED`, and it is
 /// REGISTERED: the interpreter's own 2,000-step budget ran out inside
 /// `parse_file`, which is the same family as the `is_op`, `ffi_signature`,
-/// `run_function` and `top_funcs` rows above.  A budget cannot be answered
+/// `run_function` and `top_funcs` rows below.  A budget cannot be answered
 /// by a guard -- the budget IS the bound, and the claim it makes is the
 /// honest one: *the rest of this function was not executed, so no claim
 /// about it was decided*.  The claim appeared because the tree changed:
@@ -52,15 +84,16 @@
 /// after it moved, and the interpreter now exhausts its budget one statement
 /// later.
 ///
-/// AND WHY IT IS 62 NOW.  The RECURSION DEPTH budget is a CLAIM the analyser
-/// makes, not a truncation it makes silently.  `parser.mbt` is a
-/// recursive-descent parser: `parse_if` calls `parse_expr`, and when the
-/// analyser interprets its OWN source it follows THAT call chain -- its own
-/// recursion -- six levels deep before the depth budget stops it.  The claim
-/// is REGISTERED, and it is the same family as the step-budget rows above: a
-/// budget cannot be answered by a guard, because the budget IS the bound, and
-/// the honest claim is *the call chain was not followed past this depth, so no
-/// claim about the rest of it was decided*.
+/// AND WHY THE BUDGET CLAIMS ARE CLAIMS AT ALL.  The RECURSION DEPTH budget
+/// is a CLAIM the analyser makes, not a truncation it makes silently.
+/// `parser.mbt` is a recursive-descent parser: `parse_if` calls
+/// `parse_expr`, and when the analyser interprets its OWN source it follows
+/// THAT call chain -- its own recursion -- six levels deep before the depth
+/// budget stops it.  The claim is REGISTERED, and it is the same family as
+/// the step-budget rows above: a budget cannot be answered by a guard,
+/// because the budget IS the bound, and the honest claim is *the call chain
+/// was not followed past this depth, so no claim about the rest of it was
+/// decided*.
 ///
 /// BEFORE THE FIX, THAT TRUNCATION WAS SILENT.  The value the call would have
 /// returned was simply absent, and an absent claim is indistinguishable from a
@@ -69,8 +102,8 @@
 /// reports what it could not decide, with the same family and the same
 /// UNDECIDED verdict as the step budget above it.
 ///
-///
-/// The list below is the REGISTER: what the analyser claims, and what makes
+////
+/// The list below is THE REGISTER: what the analyser claims, and what makes
 /// the claim false.  A claim that is registered is a claim that has been
 /// looked at; a claim that is NOT registered is a claim nobody has answered,
 /// and that is the kind that hides a real defect.
@@ -81,48 +114,27 @@
 ///                                         TAINT-INDEX           `line <= length`
 ///                                         INDEX-OOB             the same two ends
 ///   value.mbt synthesize                  3 x INDEX-OOB         `j < n`, `k >= 0`
-///   interp.mbt sort_values                4 x TAINT-INDEX-RANGE `j + 1 < len - i`
-///                                         4 x INDEX-OOB         the same bound
-///   interp.mbt call_user                  TAINT-INDEX           `i < params.len` and `i < args.len`
-///   interp.mbt tail_value                 TAINT-INDEX-RANGE     `length == 0`
+///   interp.mbt sort_values                4 x INDEX-OOB         `j + 1 < len - i`
 ///   interp.mbt run_function               BUDGET-EXCEEDED       the interpreter's step budget
-///   conc.mbt conc_cycle_key               2 x TAINT-INDEX-RANGE `(min+i) % len`
-///                                         TAINT-INDEX           and `len != 0`
-///                                         INDEX-OOB             the same guard
+///   conc.mbt conc_cycle_key               TAINT-INDEX           `(min+i) % len`
+///                                         INDEX-OOB             and `len != 0`
 ///   conc.mbt conc_cycle_walk              DIVISION-BY-ZERO      the loop bound
 ///                                         2 x INDEX-OOB         `0..<len`
-///   conc.mbt conc_reach_from              TAINT-INDEX-RANGE     `i < frontier.len`
 ///   contract.mbt contract_above           2 x TAINT-INDEX       `k >= 0 && k < lines.len`
 ///   command.mbt arg_value                 TAINT-INDEX           `i >= 0 &&`
 ///                                         INDEX-OOB             `i + 1 < len`
-///   command.mbt cli_args                  TAINT-INDEX-RANGE     `i < args.len`
-///   command.mbt parse_args                TAINT-INDEX-RANGE     `arg_value`'s own bound
-///   abs.mbt srcs_label                    TAINT-INDEX           `split` yields at least one part
-///   abs.mbt branch_returns                TAINT-INDEX-RANGE     `len == 0`
-///   analyze.mbt slice_graph               TAINT-INDEX           `i < nodes.len`
-///   cfg.mbt last_node                     TAINT-INDEX-RANGE     `len == 0`
-///   cfg.mbt cfg_findings                  TAINT-INDEX           `i < nodes.len`
-///   ffi.mbt ffi_check_signature_conflicts TAINT-INDEX-RANGE     `len == 0`
-///   ffi.mbt ffi_join                      TAINT-INDEX-RANGE     `len == 0`
-///   ffi.mbt ffi_escaped_names             TAINT-INDEX           the body's own
 ///   ffi.mbt ffi_signature                 BUDGET-EXCEEDED       the interpreter's step budget
 ///   ipc.mbt ipc_last_part                 TAINT-INDEX-RANGE     `i >= 0`
-///   minimize.mbt candidate_index          TAINT-INDEX-RANGE     `i < cands.len`
 ///   minimize.mbt Minimizer::minimize_for  INDEX-OOB             `i < trials.len`
-///   minimize.mbt value_arr_eq             TAINT-INDEX-RANGE     `i < a.len` and `i < b.len`
 ///   minimize_wbtest.mbt chosen_value      2 x TAINT-INDEX       the analyser's own indices
-///   minimize_wbtest.mbt inputs_before     TAINT-INDEX-RANGE     `i < trials.len`
 ///   parser.mbt P::peek                    TAINT-INDEX           `i >= 0 && i < toks.len`
 ///   parser.mbt P::peek_at                 TAINT-INDEX           `j >= 0 && j < toks.len`
-///   parser.mbt guard_body_returns         TAINT-INDEX-RANGE     `length == 0`
 ///   parser.mbt is_op                      BUDGET-EXCEEDED       the interpreter's step budget
 ///   parser.mbt parse_file                 BUDGET-EXCEEDED       the interpreter's step budget
 ///   parser.mbt parse_expr                 INFINITE-LOOP         the `break` is in a construct the parser does not model
 ///   parser.mbt parse_if                   BUDGET-EXCEEDED       the recursion depth budget
 ///   report.mbt rule_dimension_matrix      3 x INDEX-OOB         `a < len` and `b < len`
 ///   report.mbt top_funcs                  BUDGET-EXCEEDED       the interpreter's step budget
-///                                         TAINT-INDEX-RANGE     `j + 1 < len - i` and `k < len`
-///                                         3 x TAINT-INDEX       the same bound
 ///
 /// TWO OF THE CLAIMS BELOW POINTED AT SOMETHING THAT WAS FIXED.  The claims
 /// themselves STAY -- the analyser cannot discharge a taint, and it will keep
@@ -142,24 +154,25 @@
 ///                                 `P::peek_at` stated it.  It is stated
 ///                                 now.
 ///
-/// THE `srcs_label` CLAIM, MEASURED.  Its answer is not a guard in the
-/// source: it is `String::split`'s contract.  MEASURED on the toolchain
-/// this tree is written against: `"".split(":")` has length 1 -- `split`
-/// yields at least one part for every input -- so `parts[parts.length() - 1]`
-/// is `parts[0]`, and it reads inside the array.  The claim is a MAY-claim
-/// the analyser cannot discharge, because the interpreter does not model
-/// `split` and so does not know the array's length.  It is REGISTERED, not
-/// fixed: there is nothing to reach.  The counterexample the minimiser
-/// found for it (`srcs = [""]`) reproduces the CLAIM, not a defect.
+/// THE `srcs_label` CLAIM IS GONE, AND WHY THAT IS A REPAIR.  Its answer
+/// was never a guard in the source: it was `String::split`'s contract.
+/// MEASURED on the toolchain this tree is written against: `"".split(":")`
+/// has length 1 -- `split` yields at least one part for every input -- so
+/// `parts[parts.length() - 1]` is `parts[0]`, and it reads inside the
+/// array.  The claim was a MAY-claim the analyser could not discharge,
+/// because the index was the array's LENGTH and the length inherited the
+/// array's CONTENTS' taint.  The length has no taint of its own now: it is
+/// the SIZE, and the size says nothing about the values in the array.  The
+/// claim is gone for the same reason the other twenty-six are, and the test
+/// below still pins the guard.
 ///
-/// ONE MORE CLAIM CAME WITH THE COUNTEREXAMPLE FIX, and it is REGISTERED like
-/// the others.  The minimisation now reads the candidate index of every input
-/// BEFORE it runs anything -- the function under analysis may WRITE INTO the
-/// array it was given, and then the value is no longer the value the walk
-/// chose -- and that read is `trials[i]`, with the loop's own
-/// `i < trials.length()` as its guard.  The analyser cannot relate the length
-/// of an array it has not measured to the bound that guards it, so the claim
-/// is a MAY-claim; the guard is there, and the read is inside it.
+/// ONE MORE CLAIM CAME WITH THE COUNTEREXAMPLE FIX, and it is gone as well.
+/// The minimisation reads the candidate index of every input BEFORE it runs
+/// anything -- the function under analysis may WRITE INTO the array it was
+/// given, and then the value is no longer the value the walk chose -- and
+/// that read is `trials[i]`, with the loop's own `i < trials.length()` as
+/// its guard.  The claim rested on the length's taint, and the length has
+/// no taint of its own now.
 ///
 /// TWO OF THEM WERE NOT answered when this register was written, and both
 /// were FIXED rather than registered:
@@ -180,14 +193,23 @@
 /// `minimize_for`, whose claim is the loop's own bound and reaches no test
 /// the package can write honestly.
 ///
-/// WHAT THE TWO FIXES DID TO THESE CLAIMS.  `render_tokens` had TWO claims
+/// SOME OF THOSE GUARDS NO LONGER ANSWER A CLAIM.  The analyser does not
+/// ask about `srcs_label`, `branch_returns`, `last_node`, `cfg_findings`,
+/// `ffi_join`, `ffi_check_signature_conflicts`, `value_arr_eq`,
+/// `candidate_index` or `guard_body_returns` any more, so the tests below
+/// no longer answer a live question: they PIN the guard, which is what the
+/// reader of this file wants to know.  A guard that holds and is not asked
+/// about is not a claim nobody answered -- it is a claim the analyser
+/// stopped making, and the table above says so.
+///
+/// WHAT THE FIXES DID TO THESE CLAIMS.  `render_tokens` had TWO claims
 /// (`TAINT-INDEX` + `INDEX-OOB`), and both are GONE from the self-scan.
 /// `arg_value`'s claim SURVIVES -- the analyser still cannot prove the
 /// array's length -- but its evidence moved from
 /// `index [-999999,1000001]` to `index [1,1000001]`, which is the analyser
 /// SEEING the new lower bound.  `contract_above`'s and `P::peek`'s claims
-/// SURVIVE as well, and for the same reason: a taint is not a range, and the
-/// analyser cannot discharge one.  What changed is that the read is now
+/// SURVIVE as well, and for the same reason: a taint is not a range, and
+/// the analyser cannot discharge one.  What changed is that the read is now
 /// inside the array by the guard's own terms, and a test below says so.
 ///
 /// WHAT IS NOT PINNED HERE, STATED RATHER THAN PAPERED OVER.
@@ -198,8 +220,9 @@
 /// covers `ffi_signature`, `run_function`, `is_op` and `top_funcs` -- in
 /// `verdict_wbtest.mbt`, where it is the UNDECIDED claim the verdict exists
 /// for.  `slice_graph`, `conc_reach_from`, `call_user`, `tail_value` and
-/// `ffi_escaped_names` are not pinned either: their guards are loop bounds
-/// and empty checks that a test would have to fake to reach.
+/// `ffi_escaped_names` make NO claim any more -- the repair took them away
+/// -- so there is nothing there to pin; before the repair their guards were
+/// loop bounds and empty checks that a test would have to fake to reach.
 ///
 /// The limit is stated rather than papered over: a guard is pinned by a test
 /// only where a test can reach it honestly.

@@ -150,17 +150,31 @@ test "range union keeps the observed interval" {
 }
 
 ///|
+
+///|
+/// The fixture's taint sink is the one that is TRUE: the length of an
+/// untrusted STRING selects an element of the buffer, and the taint follows
+/// the assignment -- `let n = user.length()` and then `buffer[n]`.
+///
+/// It used to be the loop instead -- `buffer[i]` under `while i < len`, where
+/// `len` is untrusted. That sink was the dynamic layer's blanket rule, and
+/// the rule made a claim about the counter that was false: the tainted value
+/// is the BOUND, and the bound does not reach the index. The rule is gone
+/// (`src/app/loop_taint_wbtest.mbt`), so the fixture asks for a sink the
+/// layer can actually justify.
 test "fixture pipeline produces taint and control-flow findings" {
   let sf = parse_file(
     "fixtures/vuln_demo/lib.mbt",
     (
-      #|pub fn copy_prefix(buffer : Array[Int], len : Int) -> Int {
+      #|pub fn copy_prefix(buffer : Array[Int], len : Int, user : String) -> Int {
       #|  let mut total = 0
       #|  let mut i = 0
       #|  while i < len {
       #|    total = total + buffer[i]
       #|    i = i + 1
       #|  }
+      #|  let n = user.length()
+      #|  total = total + buffer[n]
       #|  total
       #|}
     ),

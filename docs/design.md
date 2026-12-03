@@ -183,7 +183,7 @@ Unsupported constructs are counted, not hidden: `match` arms, `impl` bodies, fun
 
 | Module | Statements understood | Unsupported | Coverage |
 | --- | --- | --- | ---: |
-| doubleML 0.164.68 | 30,052 | 281 | **99.07 %** |
+| doubleML 0.164.71 | 30,052 | 281 | **99.07 %** |
 | static_analysis 0.4.50 | 15,854 | 738 | **95.55 %** |
 | quickcheck 0.15.1 | 1,549 | 355 | **81.3 %** |
 
@@ -229,6 +229,12 @@ The analyzer exposes three proof strengths over the same parsed program. They ar
 ### 4.1 Level 1 — Interpreter Mode
 
 This is the dynamic-first engine described in §5.3: parse the function, synthesize boundary inputs by annotated type, execute, and record every `def`/`cond`/`index`/`alloc`/`call` event. It clears obvious issues fastest and produces the trace that drives CFG path coverage, dynamic taint, observed ranges and slicing. Its claims are always "observed on these inputs", never "true for all inputs".
+
+**There is no implicit flow in this layer either, and there was until a report against a real module showed what it cost.** The L1 used to taint every number a tainted loop condition read, so that `for i = 0; i < s.length(); i = i + 1 { s[i] }` made the COUNTER tainted — and every `s[i]` in the body then fired `TAINT-INDEX`. The claim was false for the reason it was false in the L2: the tainted value is the *bound*, and the bound does not reach the index. MEASURED on `riantr/moonbit_openssh@0.2.4`: on the wasm artifact the rule removed **500** rows (`TAINT-INDEX` **600 → 426**, `TAINT-INDEX-RANGE` **352 → 23**), and on the native build **422**. The cross-check is the abstract layer, which never had the rule: of the **500** removed rows, **490** are at sites where the L2 makes no tainted-index claim at all, and **10** are at sites where the L2 does claim it — and there the claim SURVIVES as the L2's stronger **error** naming the parameter. The L2's own rows did not move: **313 → 313, 0 gone, 0 added**. The rule is gone; the honest claim survives where it belongs, in the abstract layer's value domain, which states the counter/bound relation and says "the index may be out of bounds". `docs/qa/OPENSSH_REPORT.md` has the measurement, the falsification and the adjudication.
+
+**The L1's LENGTH is the container's SIZE, and the size is not the contents — with one split that matters.** An array's length is its size, so it does not carry the contents' taint; a string's length is a function of the string's OWN bytes, so it does. The abstract layer says both (`src/app/abs.mbt`: an array's length takes the SIZE's taint, a string's takes the string's own), and the dynamic layer now says the same. GROUND TRUTH 2 and GROUND TRUTH 3 of `src/app/ifds_spike_wbtest.mbt` — a tainted string's length reaches an index, and it controls an allocation size — need the string's half, and nothing needs the array's half.
+
+**WHAT THE L1 LOSES, STATED PLAINLY.** The L1's value domain carries ONE taint bit per value, so it cannot tell "this array's CONTENTS are untrusted" from "this array's SIZE is untrusted" — the L2 can, because `AbsVal::AArr` carries the size's taint as a third component. Giving the L1 the array's half of the split leaves the size's taint where it is decided, at the allocation, and the cost is that a size that is an ARRAY's length is clean in the L1: MEASURED, **three** `TAINT-ALLOC` rows on openssh, each of them self-refuting in the L1's own terms (the observed sizes were the constants **1**, **16** and **1**), and the abstract layer still carries the may-claim for all three.
 
 ### 4.2 Level 2 — Value Mode (abstract interpretation)
 
@@ -361,7 +367,7 @@ Budgets: 2000 steps per trial, 64 iterations per loop, 6 frames of call depth, a
 
 **THE BUDGET IS SPENT PER PACKAGE, AND THAT IS NOW THE DEFAULT.** A MoonBit package is the directory that holds its `moon.pkg`, and the work of a module is the work of its packages — so a module-wide budget is spent on the FIRST packages in file order, and the rest of the tree is never interpreted. `--per-package` gives each package its own budget, so a module of N packages has a budget of N times the one; **since 0.1.37 it is what a scan does with no flag at all**, and `--module-wide` asks for the old behaviour by name. The `--max-functions` count cap stays module-wide, because a reader who asked for "150 functions" did not ask for "150 functions per package". The trace is written one file per package, and the report gains a package table that says what each package cost and whether its own budget was reached.
 
-MEASURED on `riantr/moonbit_static_analysis@0.6.0` (17 packages): the module-wide budget enters **711** of 1,457 functions and stops inside `src/flow`, while the per-package mode enters **1,231** and reaches every other package whole. On `riantr/moonbit_doubleML@0.164.68` the mode does **nothing at all** — that module is FLAT, one `moon.pkg` at its root, so all 220 of its files sit in the root package and there is only one package. §7.2 has the sizes.
+MEASURED on `riantr/moonbit_static_analysis@0.6.1` (17 packages): the module-wide budget enters **718** of 1,464 functions and stops inside `src/flow`, while the per-package mode enters **1,238** and reaches every other package whole. On `riantr/moonbit_doubleML@0.164.71` the mode does **nothing at all** — that module is FLAT, one `moon.pkg` at its root, so all 220 of its files sit in the root package and there is only one package. §7.2 has the sizes.
 
 **Implicit flows.** When a loop condition is tainted, numeric variables read by that condition are marked tainted (control dependence). This is what lets `while i < len { buffer[i] }` report a tainted index even though `i` is initialized to `0`. It is deliberately conservative; see §5.5 for the precision cost.
 
@@ -1253,11 +1259,24 @@ in.
 different facts: the dot says *this lens considered the module and made no such
 claim*, which is the useful reading when the column is sparse.
 
-**What it found on this tree.** 30 families over 8 methods; **exactly one**,
-`TAINT-INDEX`, is corroborated by two lenses (`dynamic+symbolic` and
-`L2-abstract`). The other 29 rest on one kind of evidence. That is a coverage
+**What it found on this tree.** 30 families over 8 methods; **three** of them —
+`TAINT-INDEX`, `TAINT-ALLOC` and `INFINITE-LOOP` — are corroborated by two
+lenses (`dynamic+symbolic` and `L2-abstract`). The other 27 rest on one kind
+of evidence. That is a coverage
 statement about this module and about the analyser, and it was not visible
-anywhere in the report before.
+anywhere in the report before. **AND THE LOOP-TAINT REPAIR MOVED IT, IN BOTH
+DIRECTIONS.** MEASURED on the live self-scan: `TAINT-INDEX` **29 → 20**,
+`TAINT-INDEX-RANGE` **22 → 2**, and the grand total **121 → 92**.
+`INDEX-OOB` **24 → 24** and `TAINT-ALLOC` **4 → 4**: everything else is
+unchanged. **AND ONE FAMILY APPEARED AND THEN DISAPPEARED AGAIN.** The FFI
+repair introduced a `match` **statement** in `src/app/ffi.mbt`, and the
+analyser reads a match statement as a statement it does not model — so the
+flag the new code sets inside one was invisible to the abstract layer, which
+read the guard below it as always true and reported the branch as
+**unreachable**. That claim was FALSE: the branch is reached whenever the
+analyser cannot name an object's length. The code was rewritten so the flag is
+set by an `if`, the abstract layer can see it, and the `UNREACHABLE` row is
+gone: the family count went **30 → 31 → 30**.
 
 **The matrix creates no finding, and that is measured.** Adding §5.11 to the
 renderer leaves the three committed artefacts' **traces and findings sidecars
@@ -1622,12 +1641,12 @@ cap (the default scan's bound is the **step budget**, not a count):
 
 | Module | Files | Statements | L1 events | L2 findings | L3 proved/failed/unknown | Dead | Taint sinks | Wall time | Report | Trace |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| doubleML 0.164.68 | 220 | 30,333 | 508,422 | **3,356** | 0 / 0 / 0 (no specs) | 0 | 265 | **16.0 s** | **416 KB** | 76.3 MB |
-| static_analysis 0.6.0 | 270 | 18,336 | 676,331 | **190** | 0 / 0 / 0 (no specs) | 0 | 293 | **12.3 s** | **281 KB** | **107.0 MB** in 17 (largest 75.2 MB) |
+| doubleML 0.164.71 | 220 | 30,333 | 507,978 | **3,356** | 0 / 0 / 0 (no specs) | 0 | 77 | **8.4 s** | **386 KB** | 76.4 MB |
+| static_analysis 0.6.1 | 270 | 18,397 | 677,003 | **190** | 0 / 0 / 0 (no specs) | 0 | 144 | **12.5 s** | **249 KB** | **107.3 MB** in 17 (largest 75.5 MB) |
 | fixtures/vuln_demo | 1 | 32 | 604 | 15 | 2 / 1 / 3 | 3 | 8 | 4 ms | 37 KB | 79 KB |
 
 Sizes are in **KB = 1024 bytes**, against a 512 KB limit, so the doubleML report
-(425,947 B) sits at **81 %** of A12. The L2 column moved from 187 / 8 to 1,282 / 184
+(426,028 B) sits at **81 %** of A12. The L2 column moved from 187 / 8 to 1,282 / 184
 because the abstract layer's scope stopped being the interpreter's entry-point cap
 and became the whole module, then to **3,305 / 190** because the five dead
 `::`-spelled rules were repaired (the allocation family could not fire at all)
@@ -1653,7 +1672,7 @@ and the fixture still 604.
 
 **The count cap is not part of the recipe, and adding it moves the dynamic layer's
 numbers.** With `--max-functions 120` the doubleML run produces **198,694** trace
-events; without it, **508,422**. The cap binds the **dynamic** layer's entry
+events; without it, **507,978**. The cap binds the **dynamic** layer's entry
 points, and with them the trace.
 
 **What bounds the recipe now is the STEP BUDGET, not a count of functions.** The
@@ -1661,18 +1680,22 @@ default scan enters **every** function of the module and stops when the
 **100,000**-step budget is spent — **per package**, because that is the default
 since 0.1.37. Measured on the committed artefacts: the doubleML run is **one**
 package, so its budget is the module's, and it stops after **100,020** steps and
-**508,422** trace events; the static-analysis one has **17** packages, and it
-spends **137,326** steps across them for **676,331** events — **sixteen of the
+**507,978** trace events; the static-analysis one has **17** packages, and it
+spends **137,437** steps across them for **677,003** events — **sixteen of the
 seventeen packages whole**, and only `src/flow` spending its own budget; and the
 fixture's budget is never reached, so **every one of its 12** functions is
 entered. `--max-total-steps <n>` raises the budget; `--per-function` lifts it, and `--module-wide` spends it once for the whole module.
 
-**THE PER-PACKAGE MODE's SIZES, because the PUBLISH envelope is where its cost shows.** The envelope is the one the registry has already accepted (`docs/qa/PUBLISH_ENVELOPE.json`): **46,274,868** bytes unpacked and a **39,479,846**-byte largest entry. Measured with `--trials 4`: on this tree the split takes the trace from **22,729,567** bytes in one file to the same **22,729,567** bytes in ten, with the largest entry down to **21,961,574**; on the static-analysis module it GROWS, from **76,591,727** bytes in one file to **112,175,918** in seventeen, the largest entry up to **78,902,704**, because the mode interprets more and the evidence is more; on doubleML it does not change a byte, because there is one package — one file, **80,035,384** bytes. The ceiling is a limit on the TOTAL, and a split does not touch the total.
+**THE PER-PACKAGE MODE's SIZES, because the PUBLISH envelope is where its cost shows.** The envelope is the one the registry has already accepted (`docs/qa/PUBLISH_ENVELOPE.json`): **46,274,868** bytes unpacked and a **39,479,846**-byte largest entry. Measured with `--trials 4`: on this tree the split takes the trace from **22,818,603** bytes in one file to the same **22,818,603** bytes in ten, with the largest entry down to **22,050,335**; on the static-analysis module it GROWS, from **76,894,898** bytes in one file to **112,505,229** in seventeen, the largest entry up to **79,109,599**, because the mode interprets more and the evidence is more; on doubleML it does not change a byte, because there is one package — one file, **80,173,782** bytes. The ceiling is a limit on the TOTAL, and a split does not touch the total.
 
 **AND THE MEASUREMENT IS OF A MOVING TARGET, so the table moves with it.** The "this tree" row
 measures **this** repository: between 2026-11-24 and 2026-11-26 the source changed, this
 tree's own trace grew by **15,998** bytes (**22,691,389** → **22,707,387**), and again on
-2026-11-28, by **22,180** more (**22,707,387** → **22,729,567**); each time the table
+2026-11-28, by **22,180** more (**22,707,387** → **22,729,567**), and again on 2026-12-02,
+by **142** more (**22,729,567** → **22,729,709**), and again on 2026-12-03, by **88,894**
+more (**22,729,709** → **22,818,603**) — the last move is the **loop-taint repair**, and
+the trace is where the taint the blanket rule invented was recorded, so removing it grew
+the trace; each time the table
 kept the earlier measurement until a check caught it. The two corpus rows measure **pinned**
 corpora, so they move only when the registry moves. So `scripts/qa/measure_per_package.mjs`
 prints the README's rows ready to paste, and `scripts/qa/readme_table.mjs` compares the
@@ -1913,7 +1936,7 @@ These are verdicts on what fits **here**, not on the peer: the repair loop, the 
 - unsound: unexecuted inputs/paths are invisible; absence of a finding is not a proof;
 - `match`, closures, `impl` bodies and functional `for` are gaps (1.06 % / 4.39 % of statements in the validation modules);
 - taint is field- and index-insensitive, no alias analysis, depth-6 interprocedural cutoff;
-- loop-counter implicit taint is conservative and can over-report;
+- the dynamic layer's value domain has one taint bit per value, so it cannot separate a container's SIZE taint from its CONTENTS taint the way the abstract layer does;
 - ranges are sampled unions, not fixpoints;
 - slices are trace-exact and name-scoped, not package-scoped;
 - the coverage bridge needs a buildable target; the interpreter is a model, not the production binary.
@@ -1944,32 +1967,32 @@ are what made it unreadable.
 | ID | Criterion | Threshold | Measured |
 | --- | --- | --- | --- |
 | A1 | Build | `moon build src/cli --target native` exits 0 | 0 |
-| A2 | Tests | `moon test src/app --target native` ≥ 360 passed, 0 failed | 360/360 |
-| A3 | Acquisition | both coordinates resolve; resolved version recorded in §1 | 0.164.68, 0.6.0 |
-| A4 | Frontend coverage | ≥ 95 % statements understood on both modules | 99.08 %, 95.88 % |
+| A2 | Tests | `moon test src/app --target native` ≥ 360 passed, 0 failed | 369/369 |
+| A3 | Acquisition | both coordinates resolve; resolved version recorded in §1 | 0.164.71, 0.6.1 |
+| A4 | Frontend coverage | ≥ 95 % statements understood on both modules | 99.07 %, 95.78 % |
 | A5 | CFG | ≥ 1 diagram per module; every diagram ≤ 90 nodes; Mermaid validator reports 0 issues | 8 diagrams each; validator clean |
 | A6 | Dead code | fixture reports exactly 3 `DEAD-CODE` + 1 `UNREACHABLE` | 3 / 1 |
 | A7 | Infinite loop | fixture `spin` yields ≥ 1 `INFINITE-LOOP`; unit test pins it | 1 |
-| A8 | Taint | fixture yields ≥ 1 `TAINT-INDEX`; each target yields ≥ 1 sink | fixture 8; doubleML 265; static 291 |
+| A8 | Taint | fixture yields ≥ 1 `TAINT-INDEX`; each target yields ≥ 1 sink | fixture 8; doubleML 77; static 144 |
 | A9 | Ranges | per-point table non-empty; ≥ 1 numeric variable per module | non-empty on all reports |
 | A10 | Slicing | doubleML `theta_hat@aggregate_coef_se` ≥ 4 nodes; static `buf@render_reports` ≥ 1 node | 4, 1 |
-| A11 | Runtime | ≤ 60 s per module (sliced, warm cache), and ≤ 180 s for a full uncapped doubleML run at the default recipe | 16.0 s, 14.2 s; full run 36.5 s idle / 90.7 s under the gate's own load |
-| A12 | Artifact size | report ≤ 512 KB; trace ≤ 128 MB | 416 KB / 76.3 MB; 279 KB / 106.2 MB |
+| A11 | Runtime | ≤ 60 s per module (sliced, warm cache), and ≤ 180 s for a full uncapped doubleML run at the default recipe | 8.4 s, 12.5 s; full run 36.5 s idle / 90.7 s under the gate's own load |
+| A12 | Artifact size | report ≤ 512 KB; trace ≤ 128 MB | 386 KB / 76.5 MB; 249 KB / 107.3 MB |
 | A13 | Determinism | two runs produce identical `summary.json` except `elapsed_ms` | verified |
 | A14 | Verifier | `node scripts/verify.mjs` exits 0 | 87/87 checks pass |
-| A15 | L2 runs | `abstract_findings ≥ 1` on both targets and the fixture | 3326 / 188 / 15 |
+| A15 | L2 runs | `abstract_findings ≥ 1` on both targets and the fixture | 3356 / 190 / 15 |
 | A16 | L3 on fixture | ≥ 1 `proved` and ≥ 1 `failed` VC | 2 proved, 1 failed, 3 unknown |
 | A17 | Funnel report | every report contains the funnel Mermaid diagram and L1/L2/L3 rows | present in all three |
 | A18 | Cumulative levels | `--level N` runs levels 1..N; `--funnel` runs all three | covered by unit + E2E runs |
 
 A6/A7 are pinned by unit tests rather than by the report, so they remain valid even if the fixture changes; A8–A10 and A15–A17 are checked from the generated reports by `scripts/verify.mjs`.
 
-**A11 has TWO bounds because it bounds two different recipes.** The 60 s bound covers the sliced module runs (measured 3.0 s and 3.9 s — a 15–20× margin) and the committed artefacts' own `elapsed_ms` (16.0 s and 14.2 s, read from a file and therefore load-independent). The **180 s** bound covers the only run that has ever been load-sensitive: the full uncapped doubleML scan at the default `--trials 8`, measured **36,490 ms idle** and **90,709 ms under the gate's own sequential load** — 1.64× and 0.66× headroom at the old 60 s. A gate step whose verdict depends on what ran before it is not a measurement, so that one bound moved to 2× the worst observation; it still catches a gross regression (11× the artefact-recipe time, 5× the idle time). The other two A11 checks were deliberately left where they were: they have never varied with load, and raising them would only weaken checks that are doing real work.
+**A11 has TWO bounds because it bounds two different recipes.** The 60 s bound covers the sliced module runs (measured 3.0 s and 3.9 s — a 15–20× margin) and the committed artefacts' own `elapsed_ms` (8.4 s and 12.5 s, read from a file and therefore load-independent). The **180 s** bound covers the only run that has ever been load-sensitive: the full uncapped doubleML scan at the default `--trials 8`, measured **36,490 ms idle** and **90,709 ms under the gate's own sequential load** — 1.64× and 0.66× headroom at the old 60 s. A gate step whose verdict depends on what ran before it is not a measurement, so that one bound moved to 2× the worst observation; it still catches a gross regression (11× the artefact-recipe time, 5× the idle time). The other two A11 checks were deliberately left where they were: they have never varied with load, and raising them would only weaken checks that are doing real work.
 
 **Where the "Measured" column comes from.** It records the **committed artefacts** in
 `reports/`, regenerated with the release recipe — `--funnel --trials 4` and
 one slice each, with **no** `--max-functions` cap — when `@latest` resolved to
-**0.164.68** and **0.6.0**. Every cell is that artefact's own counter, so it is
+**0.164.71** and **0.6.1**. Every cell is that artefact's own counter, so it is
 traceable to a file: A4 is `(statements − unsupported) / statements`, A11 is the
 artefact's `elapsed_ms`, A12 is the artefact's size on disk, and A10 is the node
 count of the slice section. `scripts/qa/e2e.mjs` re-measures the same thresholds

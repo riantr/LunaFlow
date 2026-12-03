@@ -131,8 +131,8 @@ runModel('truth', clone(TRUTH), null);
 // the repository carries it and the package does not.
 {
   const m = clone(TRUTH);
-  const report = 'reports/riantr_moonbit_doubleML@latest_0.164.68.md';
-  m.packed = [...m.packed, { path: report, bytes: 426_043 }];
+  const report = 'reports/riantr_moonbit_doubleML@latest_0.164.71.md';
+  m.packed = [...m.packed, { path: report, bytes: 426_028 }];
   runModel('F3 a report that is packed', m, 'no report, sidecar or summary is packed');
 }
 
@@ -155,7 +155,7 @@ runModel('truth', clone(TRUTH), null);
   const m = clone(TRUTH);
   m.packed = [
     ...m.packed,
-    { path: 'reports/riantr_moonbit_doubleML@latest_0.164.68_root_trace.jsonl', bytes: 80_044_077 },
+    { path: 'reports/riantr_moonbit_doubleML@latest_0.164.71_root_trace.jsonl', bytes: 80_044_077 },
   ];
   runModel('F4 a raw trace in the package', m, 'no raw trace is packed');
 }

@@ -5,7 +5,7 @@
 [![mooncakes](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmooncakes.io%2Fapi%2Fv0%2Fmodules%2Friantr%2FLunaFlow&query=%24.version&label=mooncakes&prefix=v)](https://mooncakes.io/docs/riantr/LunaFlow)
 [![release](https://img.shields.io/github/v/release/riantr/LunaFlow)](https://github.com/riantr/LunaFlow/releases)
 [![license](https://img.shields.io/github/license/riantr/LunaFlow)](LICENSE)
-[![tests](https://img.shields.io/badge/tests-220%2F220-brightgreen)](https://mooncakes.io/docs/riantr/LunaFlow)
+[![tests](https://img.shields.io/badge/tests-369%2F369-brightgreen)](https://mooncakes.io/docs/riantr/LunaFlow)
 
 Trace-driven, three-proof-strength control-flow, taint, value-range, slicing and
 contract analysis for MoonBit modules published on
@@ -54,14 +54,16 @@ One analyzer · three evidence strengths · one Markdown report.
   the *set* of parameters whose values may have reached the value, the set is
   killed at an assignment and re-bound with the right-hand side's sources, and
   a taint finding says which parameter was untrusted — *"tainted value from
-  parameter `len` may reach an array index"*. The abstract layer has **no
-  implicit flow**: a tainted loop condition does not taint the loop's counter,
-  because the counter does not carry the bound's taint. What the counter does
+  parameter `len` may reach an array index"*. **Neither layer has implicit
+  flow**: a tainted loop condition does not taint the loop's counter, because
+  the counter does not carry the bound's taint. What the counter does
   carry is a *bound* — and the layer states that relation where a relation
   between two numbers belongs, in its value domain, so the honest claim (the
   index may be out of bounds) survives. The measurement is in
-  `docs/qa/IFDS_PHASE1.md`. The **dynamic** layer keeps its implicit flow: it
-  reports what it observed on a concrete path.
+  `docs/qa/IFDS_PHASE1.md` for the abstract layer, and the **dynamic** layer
+  kept the rule until a report against a real module showed what it cost —
+  **863** rows on one module, every one of them false. That is
+  `docs/qa/OPENSSH_REPORT.md`.
 
 * Values at every point
 
@@ -241,7 +243,7 @@ The module is a library plus an executable, so "what you get" is a set of
 | `LunaFlow analyze --level 2` + the EVA | the memory-safety and undefined-behaviour classes | report §5.3 |
 | `LunaFlow --explain <code>` | one family's contract — property, assumption, exclusions | three clauses, no scan |
 | `LunaFlow --explain-all` | the roster of every family and the property it asserts | one block, no scan |
-| `@app.load_module(root, coord, version, limit)` | the parsed module and its ingestion statistics | `(ModuleAst, ScanStats)` |
+| `@app.load_module(root, coord, version, limit)` | the parsed module and its ingestion statistics (it is `async`, so it is awaited) | `(ModuleAst, ScanStats)` |
 | `@app.check_contracts(ast, ["f"])` | the verification conditions of a function | `ProofResult` |
 | `@app.run_abstract(ast, max_functions, max_steps)` | the L2 findings of a module | `AbsResult` |
 
@@ -252,15 +254,15 @@ repository's own claims.
 
 The three artefacts are the point of the tool. The **report** is the human
 artefact — ten sections, Mermaid diagrams, `file:line` on every claim. The
-**trace** is the audit evidence: one JSON object per event, 34 MB for a
-doubleML run, and the reason the numbers above are checkable rather than
-asserted. The **summary** is the machine artefact: counters a CI gate can read
-without parsing prose.
+**trace** is the audit evidence: one JSON object per event, **80.0 MB** for a
+doubleML run (`--module-wide`, `--trials 4`), and the reason the numbers above
+are checkable rather than asserted. The **summary** is the machine artefact:
+counters a CI gate can read without parsing prose.
 
 ## Install
 
 ```sh
-moon add riantr/LunaFlow@0.1.40
+moon add riantr/LunaFlow@0.1.41
 ```
 
 That is a **module** dependency, and it belongs in the consumer's `moon.mod`.
@@ -268,7 +270,7 @@ That is a **module** dependency, and it belongs in the consumer's `moon.mod`.
 
 ```toml
 import {
-  "riantr/LunaFlow@0.1.40",
+  "riantr/LunaFlow@0.1.41",
 }
 ```
 
@@ -319,7 +321,7 @@ declaration here. Move this declaration to `moon.pkg`."*
 
 `src/cli` is the executable in the same module — the command line over the same
 library. Registry entry:
-[mooncakes.io/docs/riantr/LunaFlow@0.1.40](https://mooncakes.io/docs/riantr/LunaFlow@0.1.40).
+[mooncakes.io/docs/riantr/LunaFlow@0.1.41](https://mooncakes.io/docs/riantr/LunaFlow@0.1.41).
 
 From a checkout of the module directory, the same executable runs directly:
 
@@ -382,11 +384,21 @@ local path needs the `./`.
 and the one the whole gate was run against for this release. The CI runner
 installs whatever the CDN serves as `latest` on the day it runs, so this row is
 a measurement of a moving target, and it is kept honest by re-running the whole
-gate against the newest toolchain before every release. The older
-`moon 0.1.20261102`, carrying `moonc v0.10.19+bee578715`, is still
-supported and is what the core-compatibility contract is measured against, so
-both build this module. The reason that is checked rather than hoped for is
-under [The core compatibility contract](#the-core-compatibility-contract).
+gate against the newest toolchain before every release.
+
+**AND THE CORE-COMPATIBILITY CONTRACT IS MEASURED AGAINST WHATEVER CORES THE
+MACHINE AND THE REGISTRY HAVE, NOT AGAINST A FIXED ONE.** MEASURED 2026-12-02:
+the check compares **two** cores — the registry's newest
+(`moonbitlang/core@0.1.20261126+3c0520448`) and the one the machine has
+installed (`moonc v1.0.0-rc1+3c0520448`, the same build the toolchain above
+carries) — and the older `moon 0.1.20261102` / `moonc v0.10.19+bee578715` is
+**not among them any more**, because it is not on this machine and the
+registry has moved past it. The contract is therefore about the cores a user
+*may* have, not about a number this README carries: the **count** of cores is
+the machine's and it moves, and the invariant is that every declaration this
+module uses is identical in every core compared. The reason that is checked
+rather than hoped for is under
+[The core compatibility contract](#the-core-compatibility-contract).
 
 The module is **native, wasm and js**. The analyzer reaches the filesystem and
 spawns `moon fetch`, and the async runtime implements both on native and wasm
@@ -439,14 +451,14 @@ alike. So wasm-gc stays out of the published set, and it is upstream's to fix.
 
 ### The host contract
 
-The published wasm is not self-contained. It imports **108 host symbols**, and
+The published wasm is not self-contained. It imports **107 host symbols**, and
 the HOST has to provide every one of them when the module is instantiated:
 `moonx` supplies them from the async runtime bundled with the *user's*
 MoonBit toolchain.
 
 | Import module | Symbols | Served by |
 |---|---:|---|
-| `moonbitlang/async` | 95 | the toolchain's bundled core |
+| `moonbitlang/async` | 94 | the toolchain's bundled core |
 | `__moonbit_fs_unstable` | 12 | the toolchain's bundled core |
 | `wasi_snapshot_preview1` | 1 | the host runtime's WASI |
 
@@ -458,10 +470,23 @@ What changed is the SET of symbols, and the set grew — so the floor is a
 standalone `moonbitlang/async` module cannot instantiate this artifact.
 
 MEASURED against the toolchain this release was verified on:
-`moonbitlang/core` 0.10.19+bee578715 declares 272 host symbols and covers
-**107 of 107** of the artifact's core-extern imports. The contract is measured
-from the artifact's own import section by `scripts/qa/host_requirements.mjs`
-and recorded in `docs/host_requirements.txt`.
+`moonbitlang/core` 0.1.20261126+3c0520448 declares **271** host symbols in
+**13** modules and covers **106 of 106** of the artifact's core-extern
+imports; the **one** remaining import is `wasi_snapshot_preview1`, which the
+host runtime serves through WASI. The contract is measured from the artifact's
+own import section by `scripts/qa/host_requirements.mjs` and recorded in
+`docs/host_requirements.txt`.
+
+**AND THE SET MOVES WITH THE TOOLCHAIN, WHICH IS WHY IT IS MEASURED AND NOT
+WRITTEN DOWN.** The record was written on **2026-11-12**, against
+`moon 0.1.20261102`; it named **108** imports, **95** of them
+`moonbitlang/async`, and two thread-pool jobs the current core does not
+declare — `thread_pool/make_fsync_job` and `thread_pool/make_open_stat_job` —
+while the current core declares `thread_pool/make_openat_job` instead. The
+artifact's own import section therefore reads **107** now, and the check
+prints the difference rather than the old number: the contract is read out of
+the artifact every run, so a toolchain that changes the floor changes the
+floor, and the record that is committed follows it.
 
 ### The core compatibility contract
 
@@ -541,10 +566,10 @@ the ordinary run stays green.
 finds every core on the machine, and compares the declarations this module
 actually uses — the parameters it passes and the return type, because a
 parameter it does not pass may change shape without breaking anything, while
-a return type that changes always does. MEASURED: **12 declarations, identical in
-every core compared** — the registry's newest (`moonbitlang/core@0.1.20261117+06da1ed44`
+a return type that changes always does. MEASURED: **15 declarations, identical in
+every core compared** — the registry's newest (`moonbitlang/core@0.1.20261126+3c0520448`
 at the time of writing) plus every core on the machine. **The count of cores is the
-machine's, and it moves**; the invariant is the 12 declarations, all of them
+machine's, and it moves**; the invariant is the 15 declarations, all of them
 identical.
 
 **And ONE MORE declaration, which is TEST-ONLY.** The property-based tests import
@@ -557,12 +582,12 @@ import {
 } for "test"
 ```
 
-So the gate compares a **13th** declaration, `quickcheck.check`, and it is counted
+So the gate compares a **16th** declaration, `quickcheck.check`, and it is counted
 separately because the two contracts are different:
 
 | | what it is | what a core without it means |
 |---|---|---|
-| the **12** | dependencies of the published library | the library does not build there |
+| the **15** | dependencies of the published library | the library does not build there |
 | the **1** | a dependency of this module's **tests** only | the library still builds there; only the tests do not |
 
 The gate therefore reports a missing **test-only** declaration as a NOTE, not as a
@@ -639,6 +664,71 @@ every package that uses it says so in
 `options("allow-experimental-packages": ...)`. And the minimum host toolchain
 moved up with the swap, because the artifact now asks the host for more symbols
 than the standalone module provided.
+
+### What changed in 0.1.41
+
+**THE ANALYSER CRASHED ON THE LARGEST PUBLISHED MOONBIT MODULE IN THE REGISTRY, AND THE CRASH WAS THE ANALYSER'S OWN BUG: AN EMPTY ARGUMENT LIST WAS READ AS AN ARRAY. 0.1.41 IS THE RELEASE THAT CARRIES THE FIX — and it is the first crash that was found by SCANNING the ecosystem rather than by a user. The published interface does not change: the `.mbti` this release publishes is byte-identical to the one 0.1.40 published, so no consumer's build can break.**
+
+**THE DEFECT, MEASURED ON THE ECOSYSTEM'S LARGEST MODULE.** `moonx riantr/LunaFlow@0.1.40 moonbitlang/typst@latest --funnel --metrics` exits **1** with `RuntimeError: unreachable`, and it prints **not one line** before it dies — the whole report is lost. `moonbitlang/typst` is the largest published MoonBit module: **803,441** lines of `.mbt` in **1,335** files. The fault is in the analyser, not in the target.
+
+**THE CAUSE: A `push` WITH NO ARGUMENTS.** `conc_collect_arrays_in` in `src/app/conc.mbt` walked the arguments of a `push` call and read `args[0]` without asking whether there was one. `typst`'s `pdf/convert.mbt` has **4** such calls — `fc.push()`, an empty argument list — and each one indexed an empty array. A **six-line** reproduction, an empty `push` and nothing else, reaches the **same wasm offset** as the 803,441-line module, which is what makes the claim checkable instead of plausible.
+
+**THE FIX IS A GUARD, AND THE TEST IS A CRASH TEST.** The walk now asks `args.length() > 0` before it reads the first argument. The new test — *"a push with no arguments puts no closure into the array"* — is a crash test **first**: with the guard removed the analysis **panics** and takes the whole test binary with it, so the suite does not report a count at all, and the test cannot pass while the defect is there. MEASURED both ways, and re-measured after `moon fmt`: guard removed **the run dies**, guard restored **369 / 369** on native, wasm and js.
+
+**AND THE SCAN THAT FOUND IT IS PUBLISHED HERE.** Seven targets — the three largest published modules, the three with the most dependents, and one stress case. One crashed; six did not:
+
+| target | published `.mbt` | result |
+| --- | ---: | --- |
+| `moonbitlang/typst` | 803,441 lines / 1,335 files | **exit 1** — `RuntimeError: unreachable`, the crash above |
+| `moonbitlang/core` | 324,496 lines / 1,542 files | exit 0 — 1,217 findings (990 error / 151 warning / 76 info) |
+| `moonbitlang/pdflite` | 220,465 lines / 957 files | exit 0 — 774 findings (593 / 142 / 39) |
+| `moonbitlang/parser` | 182,614 lines / 225 files | exit 0 — 1,404 findings (1,321 / 64 / 19) |
+| `moonbitlang/async` | 46,842 lines / 363 files | exit 0 — 49 findings (36 / 7 / 6) |
+| `moonbitlang/x` | 38,289 lines / 185 files | exit 0 — 185 findings (148 / 31 / 6) |
+| `moonbitlang/pagelayout` | 13.7 MB / 104 files | exit 0 — 95 findings (82 / 11 / 2) — the stress case |
+
+**AND THE REPAIR CHANGES NONE OF THE PUBLISHED TOOL'S CONCLUSIONS.** On `riantr/moonbit_openssh@0.2.2` — **383** `.mbt` files, **106,801** lines, **103** packages, published 2026-11-30 — the published `0.1.40` and this build agree on **19 of 19** counters (only `elapsed_ms` differs), and their findings sidecars are **IDENTICAL**: **1,821** rows each, and **not one** row differs in its rule, severity, method, function, file or message. `typst` could not be compared this way, because the published tool crashes on that tree — so this is the first module on which the repair can be shown to **preserve** the published tool's conclusions, and not merely to survive a tree the published tool cannot analyse at all.
+
+**AND THEN A USER REPORTED THREE THINGS THAT WERE ALL FALSE POSITIVES, AND ALL THREE WERE THIS ANALYSER'S OWN BUGS. MEASURED ON `riantr/moonbit_openssh@0.2.4`** — **383** files, **103** packages, the same module as the paragraph above:
+
+| the report | the measurement | the verdict |
+| --- | ---: | --- |
+| `FFI-LENGTH-MISMATCH` — all false | **27** rows, **0** true | **the check compared NAMES, not LENGTHS** |
+| `TAINT-INDEX` / `TAINT-INDEX-RANGE` — systematic | **500** rows removed (wasm), **0** true | **the dynamic layer still had the blanket loop rule** |
+| `DEAD-CODE` — all false | **0** rows | **not reproduced on 0.2.4** |
+| the scan crashes — **455** events overflow the wasm memory | **5,033,310** events, **749.1 MB** of trace, exit **0** | **not reproduced on 0.2.4** |
+
+**THE FFI CHECK WAS COMPARING NAMES WHEN IT SHOULD HAVE COMPARED LENGTHS.** The family says "the C side is told the length of an object it was NOT given" — that is a claim about LENGTHS. The check compared the **name** the length was spelled with against the **name** the object was passed under, so `let view = Bytes::from_array(bytes); c_call(view, bytes.length())` was reported as a disagreement: *"'c_call' is given the length of 'bytes', which is not one of the objects it is given ('view')"*. `view` IS `bytes`, with the same length — the copy is a different object holding the same data. The same shape runs through an ALLOCATION: `let bytes = FixedArray::make(path.length(), b'\x00')` is `path.length()` bytes long. The repair follows the bindings — a length-preserving copy, and an allocation named by its size — and compares the **DATA** each object holds. **27 → 0** on openssh, and the family is not silenced: a length of an object the call is **not** given is still reported, and a pin proves it.
+
+**THE DYNAMIC LAYER STILL HAD THE BLANKET LOOP RULE, AND THE ABSTRACT LAYER HAD DROPPED IT EIGHT RELEASES EARLIER.** The rule: when a loop's condition is tainted, every NUMBER it reads is tainted too. So `for i = 0; i < s.length(); i = i + 1 { s[i] }` made the **counter** tainted — it was compared with a tainted bound and incremented by one — and every `s[i]` in the body fired `TAINT-INDEX`. The counter's value was the observed **0, 1, 2, …**. On the wasm artifact the repair removes **500** rows — `TAINT-INDEX` **600 → 426** and `TAINT-INDEX-RANGE` **352 → 23** — and on the native build **422** (**581 → 422** and **282 → 16**). The abstract layer lost that rule in IFDS Phase 1 for exactly this reason — *"the tainted value is the BOUND, and the counter does not carry the bound's taint"* — and `docs/qa/IFDS_PHASE1.md` recorded that the dynamic layer kept it, and left the repair to a later release. That is this release. **The honest claim survives where it belongs:** the counter's value is BOUNDED by the bound, so the index MAY be out of bounds — and the abstract layer says so in its value domain.
+
+**AND THE CROSS-CHECK IS THE EVIDENCE THAT NONE OF THOSE WAS TRUE.** The abstract layer NEVER had the blanket rule, so its verdict on every one of those sites is an independent adjudication of the row the dynamic layer published there. MEASURED: of the **500** removed rows, **490** are at sites where the abstract layer makes **no** tainted-index claim at all — the dynamic layer had invented them — and **10** are at sites where the abstract layer **does** claim it, and there the claim SURVIVES: the row that remains is the abstract layer's, an **error** that names the parameter (`tainted value from parameter 'buffer_len' may reach an array index`), where the one that went away was the dynamic layer's weaker **warning** about the same site. **NOT ONE CLAIM WAS LOST.** And the abstract layer's own rows did not move: **313 → 313, 0 gone, 0 added** — the repair touched the dynamic layer and the abstract layer's output is bit-for-bit the same, which is what the design says it should be.
+
+**AND THE LENGTH IS THE CONTAINER'S SIZE, WHICH IS A SPLIT AND NOT A BLANKET.** The repair follows the abstract layer, which says it in two parts: an ARRAY's length takes the **size's** taint (*"the sources that decide HOW MANY elements there are. It is NOT the contents' taint"*), and a STRING's length takes the **string's own** taint, because a string's length is a function of the string's bytes. GROUND TRUTH 2 and GROUND TRUTH 3 of `src/app/ifds_spike_wbtest.mbt` need the string's half — `let n = user.length(); ys[n]` is a real sink, and `Array::make(user.length(), 0)` is a real tainted allocation — and nothing needs the array's half. MEASURED on this toolchain, `"é".length()` is **1**, so a string's length is a character count, not a byte count.
+
+**AND EVERY PIN IS FALSIFIABLE, WHICH IS THE ONLY WAY A PIN IS WORTH ANYTHING.** `src/app/loop_taint_wbtest.mbt` and `src/app/ipc_test.mbt` hold the pins, and `scripts/qa/loop_taint_falsify.mjs` puts the old behaviour back — **three** mutations — and requires the pin that polices each one to go red: the blanket rule returning (2 pins red), an array's length inheriting its contents' taint again (1), and the FFI check comparing names again (2, while the pin that must stay green stays green). The mode is the gate's own: **exit 1 when a pin stayed green**, because a pin that cannot fail is not a pin. **AND IT RUNS ON A COPY, BECAUSE A GATE STEP THAT CANNOT RUN WHEN THE TREE IS DIRTY IS NOT A GATE STEP.** The first version rewrote the tracked files and refused to run while they carried uncommitted work — and the files it polices are uncommitted by definition until the release is made, so the step was **UNKNOWN** (exit 2) exactly when it was most needed. It now copies the tree into a scratch directory outside the repository, mutates the **copy**, runs `moon test` there, and checks a control: the **unmodified** copy must be green, or "the pin went red" would say nothing.
+
+**AND THE REGISTER OF THE ANALYSER'S CLAIMS ABOUT ITS OWN SOURCE WENT RED, WHICH IS HOW THE REPAIR WAS CHECKED.** `src/app/selfscan_guards_wbtest.mbt` holds the register: every claim the analyser makes about its **own** source, and the guard that answers it, and `scripts/qa/selfscan_register.mjs` re-measures it on every gate run. It said **62** claims. The analyser now makes **35** — the twenty-seven that went are the claims that rested on the two rules this release removed, and each of them is accounted for: the abstract layer, which never had the blanket rule, makes **no** claim at **490** of the **500** sites the repair removed on `openssh`, and a **stronger** one at the other ten. The register was rewritten from the measurement, row by row, and the checker now reports **35 registered and 35 measured**. A register that kept the twenty-seven would be stating claims the analyser does not make; a register that dropped them without saying why would be hiding the repair.
+
+**AND THE ANALYSER FOUND A FALSE CLAIM OF ITS OWN IN THE CODE THE REPAIR ADDED — AND THE CAUSE WAS A BLIND SPOT IT HAS ALWAYS HAD.** The same check reported one claim the analyser still made and the register did not carry: an **unreachable** branch in `src/app/ffi.mbt`, in the FFI repair's own new code. The claim was **FALSE** — the branch is reached whenever the analyser cannot name an object's length — and the cause was that the analyser reads a `match` **statement** as a statement it does not model, so the flag the new code sets inside one is invisible to the abstract layer, which read the guard below it as always true. The code was rewritten to set the flag with an `if`, the abstract layer can see it, and the `UNREACHABLE` row is gone: the family count went **30 → 31 → 30**. The blind spot itself is **not** fixed — a `match` statement is still not modelled — and it is recorded here rather than left for the next reader to find.
+
+**AND TWO OF THE THREE REPORTS DID NOT REPRODUCE, AND THE HONEST THING TO SAY ABOUT THAT IS THAT THEY DID NOT.** The `DEAD-CODE` report: **0** rows on `openssh@0.2.4` — native, wasm and the published `0.1.40` all report **0** — so whatever was reported was not this module at this version. The crash: **5,033,310** events, **749.1 MB** of trace, exit **0**, on native, on wasm and through `moonx` — so the crash is not in this analyser on this module either. **Neither of those is closed by this release, because neither was reproduced here.**
+
+**AND THE CORPUS MOVED WITH THE REPAIR, BECAUSE THE CORPUS IS WHAT THE ANALYSER SEES.** `reports/` was regenerated with the published recipe: doubleML's taint sinks **265 → 77**, static-analysis's **293 → 144**, doubleML's events **508,422 → 507,978** — and the L2 column did **not** move at all (**3,356** and **190**), because the abstract layer had already dropped the rule. The ecosystem baseline moved with it: `moonbitlang/x` **194 → 187** findings, `moonbitlang/async` **268 → 265**, and the `FFI-LENGTH-MISMATCH` row in `moonbitlang/async` is **gone**. A repair that removes false positives is not a repair that changes nothing, and the numbers here say which of the two happened.
+
+**AND THE DEFECT WAS FOUND BY A USER, NOT BY THE HARNESS — WHICH IS THE PART THIS PROJECT OWES.** The three reports came from someone pointing the published tool at `riantr/moonbit_openssh@latest` and reading the output. The harness that should have caught it did not: the ecosystem regression set measures three targets, and none of them is a module with loops over network data, so the blanket rule was invisible to it — **the set is three modules chosen by DOWNLOAD RANK, and a rule that only shows up in code that reads the network is not exercised by three cryptographic libraries.** That is a real gap in the harness, and the honest thing to say about it is that the release notes now name it rather than the harness quietly becoming "complete". The regression set is still three targets; what changed is that this tree's own source is now a regression target for the rule (`src/app/loop_taint_wbtest.mbt`), and the repair is falsifiable.
+
+**AND THE ECOSYSTEM HAS A FIXED REGRESSION SET NOW.** The three modules the ecosystem points at most, by the registry's own download ranking (`GET /api/v0/modules?popular=N`, the `trends` field — downloads in the last 7 days): `moonbitlang/x` **32,435**, `moonbitlang/async` **28,985**, `moonbitlang/lexer` **10,706**. The set is **fixed** and the versions are **pinned** — 0.5.9, 0.22.11, 0.4.5 — because a ranking that moved with the check would compare this week's code with last week's baseline. The expected counters, the expected finding families, the expected per-file counts and the expected sidecar hash live in `docs/qa/ecosystem/baseline.json`, and the check **reads** them: a checker that carries the numbers it is looking for cannot tell a fix from a coincidence. **Three verdicts, not two** — a target the registry will not serve is **UNKNOWN** (exit 2), a target the analyser **crashed** on is a **FAIL** (exit 1), a difference from the baseline is a FAIL. `scripts/qa/ecosystem_regression_falsify.mjs` proves the check can go red, with **16** assertions over a drifted counter, a drifted family count, a drifted per-file count, a drifted sidecar hash, an unobtainable target and a crashing analyser. The step is **local only, on purpose**: the CI runner installs the newest toolchain, and a count the newest parser reads differently would fail there for a reason that has nothing to do with this tree.
+
+**THE PUBLISHED INTERFACE DOES NOT CHANGE.** The `.mbti` at `v0.1.40` and the one this release publishes are **byte-identical** — **26,207** bytes, **1,279** lines each — so `scripts/qa/release_interface.mjs` finds **0** breaks a consumer can see.
+
+**THE MEASUREMENT MOVED, BECAUSE THIS TREE MEASURES ITSELF.** The per-package measurement was re-run with the driver after the version bump, not edited by hand: this tree's trace grew by **142** bytes, **22,729,567 → 22,729,709**, and the largest per-package entry **21,961,574 → 21,961,716**. The two corpus rows moved too, because the corpus they measure moved: they now read the **0.6.1** and **0.164.71** corpora, and their byte counts are **76,698,408 / 112,282,734** and **80,035,384**. **AND THE MEASUREMENT WAS RE-RUN AGAIN AFTER THE LOOP-TAINT REPAIR, AND IT MOVED AGAIN** — this tree's trace is now **22,818,603** bytes with a largest entry of **22,050,335**, and the corpus rows are **76,894,898 / 112,505,229** and **80,173,782**. The repair removed the taint the blanket loop rule invented, and the trace is where that taint was recorded: the **events** moved and the **bytes** moved with them.
+
+**AND THE COMMITTED CORPUS WAS REGENERATED, BECAUSE THE REGISTRY HAD MOVED UNDER IT.** MEASURED 2026-12-03: `@latest` resolved to doubleML **0.164.71** — three releases past the **0.164.68** the artefacts named — and static-analysis **0.6.1**, and `node scripts/qa/release_rehearsal.mjs` printed the rows the README would have to publish. So `reports/` was regenerated with the published recipe against the corpora the registry serves, and every published number was rewritten from the new artefacts: static-analysis statements **18,336 → 18,397**, events **676,331 → 677,028**, steps **137,326 → 137,437**, unsupported **774 → 776**, functions **3,305 → 3,318**; doubleML moved its version three times and **not one** number the report shows moved with it — **220** files, **30,333** statements, **508,422** events, **3,356** L2 findings and **265** taint sinks are identical across 0.164.68, 0.164.70 and 0.164.71. The rehearsal exits **0** against the regenerated corpus; it will exit **1** the day the registry moves again, and that is what it is for.
+
+**AND THE README WAS AUDITED, LINE BY LINE, AGAINST THE TREE — because a release note is also a set of claims, and a claim that was true when it was written is not a claim that is true now.** Every number in the live text was re-measured: the badge, the trace size, the host contract, the compatibility contract, the file and test counts, the harness population, the matrix and counterexample numbers, the funnel, the coverage formats, the `.mbti` baseline, the published-artefact pin — and the ones that had drifted were rewritten from the measurement, not from memory. **A WHAT IS NOT VERIFIED section now says plainly what this project does not claim**: that a target which cannot be found still exits **0** (a defect, still open), that the corpus is a snapshot, that no production-load test and no same-workload head-to-head has been run, that the performance numbers are one machine's, and that the `.mbti` has not changed since 0.1.36. **AND ONE OF THOSE CLAIMS WAS WRONG IN THE OTHER DIRECTION, AND THE AUDIT CAUGHT IT.** The page used to say "**355 of 361** tests run on wasm-gc"; MEASURED 2026-12-03, with `supported_targets` widened so the toolchain would compile there at all, `moon test src/app --target wasm-gc` exits **1** on `Error: [4021] Value run_async_main not found in package 'async'` — the one white-box test file that asks for a runtime entry point the core's wasm-gc stub does not have stops the **compiler**, so it costs the whole test target and not the six tests it used to be credited with costing. Move that file aside and **363 of 369** pass, and `moon build src/app --target wasm-gc` is exit **0**. The honest statement is the stricter one, and it is the one now published.
+
+**AND THE GATE IS GREEN, ALL OF IT: 68 steps, 68 passed, 0 failed, 0 unknown.** The tests are **369** on all three targets. The new step is the falsifier of the loop-taint repair — the check that puts the old behaviour back and requires the pins to go red, because a pin that cannot go red is not a pin — and the two ecosystem steps are **local only** — the parity invariant is one-way ("every check CI runs must also run in the local gate"), so a gate-only step is the harmless direction.
 
 ### What changed in 0.1.40
 
@@ -841,18 +931,18 @@ That is the release verified through the artefact a reader actually gets. It can
 
 | corpus | mode | trace files | total bytes | largest entry |
 |---|---|---|---|---|
-| this tree | module-wide | 1 | 22,729,567 | 22,729,567 |
-| this tree | `--per-package` | **10** | 22,729,567 | **21,961,574** |
-| `static_analysis` | module-wide | 1 | 76,591,727 | 76,591,727 |
-| `static_analysis` | `--per-package` | **17** | **112,175,918** | **78,902,704** |
-| `doubleML` | module-wide | 1 | 80,035,384 | 80,035,384 |
-| `doubleML` | `--per-package` | **1** | 80,035,384 | 80,035,384 |
+| this tree | module-wide | 1 | 22,818,603 | 22,818,603 |
+| this tree | `--per-package` | **10** | 22,818,603 | **22,050,335** |
+| `static_analysis` | module-wide | 1 | 76,894,898 | 76,894,898 |
+| `static_analysis` | `--per-package` | **17** | **112,505,229** | **79,109,599** |
+| `doubleML` | module-wide | 1 | 80,173,782 | 80,173,782 |
+| `doubleML` | `--per-package` | **1** | 80,173,782 | 80,173,782 |
 
 **THE ANSWER IS NO, AND THERE ARE THREE REASONS, ALL MEASURED.**
 
-1. **The TOTAL is the binding constraint, and a split does not touch it.** The parts sum to the whole: this tree's ten files add up to the same **22,729,567** bytes its one file held. And the mode interprets MORE, so the total GROWS — on the static-analysis module from **76,591,727** to **112,175,918** bytes, because the extra coverage is extra evidence.
-2. **The LARGEST ENTRY does not reliably shrink either.** On the static-analysis module it GREW, from **76,591,727** to **78,902,704** bytes: `src/flow` holds **478,594** of the module's **676,287** events, so the coverage gain inside the biggest package outweighed the split. The split only helps when one package does not hold the whole module — and on this tree it took the largest entry from **22,729,567** to **21,961,574**, a **3.4 %** shave, because `src/app` holds almost everything.
-3. **The module whose trace BROKE the envelope is a single-package module.** The upload that 0.1.35's first attempt refused carried an **80,863,997**-byte entry — the doubleML trace, `reports/riantr_moonbit_doubleML@latest_0.164.64_trace.jsonl` as it was named then — and doubleML's files are all in its root package, so that trace **cannot be split at all**: one package, one file, **80,035,384** bytes either way.
+1. **The TOTAL is the binding constraint, and a split does not touch it.** The parts sum to the whole: this tree's ten files add up to the same **22,818,603** bytes its one file held. And the mode interprets MORE, so the total GROWS — on the static-analysis module from **76,894,898** to **112,505,229** bytes, because the extra coverage is extra evidence.
+2. **The LARGEST ENTRY does not reliably shrink either.** On the static-analysis module it GREW, from **76,894,898** to **79,109,599** bytes: `src/flow` holds **478,594** of the module's **676,984** events, so the coverage gain inside the biggest package outweighed the split. The split only helps when one package does not hold the whole module — and on this tree it took the largest entry from **22,818,603** to **22,050,335**, a **3.4 %** shave, because `src/app` holds almost everything.
+3. **The module whose trace BROKE the envelope is a single-package module.** The upload that 0.1.35's first attempt refused carried an **80,863,997**-byte entry — the doubleML trace, `reports/riantr_moonbit_doubleML@latest_0.164.64_trace.jsonl` as it was named then — and doubleML's files are all in its root package, so that trace **cannot be split at all**: one package, one file, **80,173,782** bytes either way.
 
 **SO THE WAY PAST THE PUBLISH CEILING IS THE ONE 0.1.35 TOOK**: the raw traces stay in the repository and out of the package. The per-package mode's contribution is to the ANALYSIS cap, and that one is real.
 
@@ -1300,7 +1390,7 @@ bound** — every one of them is in the report's `_findings.jsonl` sidecar, one
 JSON object per finding, and the count table above the rows is the **whole set,
 family by family**: it sums to exactly the number the marker names. Measured on
 the committed doubleML artefact, the L2's table shows 300 of **2,541**, its count
-table sums to **2,541**, and the sidecar holds **3,640**.
+table sums to **2,541**, and the sidecar holds **3,452**.
 
 **D1 — five rules that could never fire.** Five rules matched only the `::`
 spelling of a qualified path, and the parser renders a qualified path with a
@@ -1309,7 +1399,7 @@ DOT — so `Array::make` never arrived, and the rules were **dead code**: the
 allocation-size VC and the L1's allocation taint never fired either. They answer
 to both spellings now, and the same repair covers the other route to the same
 call (`Array.make(n, 0)` is a *method* call, not a qualified path). The family
-that could not fire now reports **969** findings in the committed artefact.
+that could not fire now reports **918** findings in the committed artefact.
 
 **D2 — the de-duplication dropped the file.** The findings array is the
 module's, and the key that kept it from growing had no file in it: the same
@@ -3306,10 +3396,37 @@ implements both on native and wasm only — on js and on wasm-gc the `fs` and
 guards and the package builds without them.
 
 The wasm-gc column is measured with the target set widened past what the
-module publishes: the LIBRARIES compile and their 73 tests pass there, but the
-EXECUTABLES cannot, because the core's wasm-gc async stub has no
-`run_async_main`. So `supported_targets` is `+native+wasm+js` and wasm-gc is
-not published — publishing it would break the build.
+module publishes: the two LIBRARIES compile there — `moon build src/app
+--target wasm-gc` is exit **0** — and the **TESTS DO NOT BUILD**. MEASURED
+2026-12-03, with `supported_targets` widened to include `wasm-gc` and the file
+restored byte for byte afterwards:
+
+| measurement | result |
+| --- | --- |
+| `moon build src/app --target wasm-gc` | exit **0** |
+| `moon test src/app --target wasm-gc` | exit **1** — `Error: [4021] Value run_async_main not found in package 'async'`, at `src/app/ifds_spike_wbtest.mbt:1574` |
+| the same, with that one file moved aside | exit **0** — **363 / 363** pass |
+
+**AND THE OLDER CLAIM — "355 of 361 pass, the other 6 are in one white-box test
+file" — NO LONGER REPRODUCES, AND THE DIRECTION OF THE TRUTH IS THE OTHER WAY.**
+It was true when it was written; it is not true now, and the difference is not
+a rounding error: the file that cannot compile there does not cost **six**
+tests, it costs the **whole test target**. The toolchain refuses to build a
+target the package does not declare, so the measurement is only possible with
+`supported_targets` widened, and with it widened the compiler reaches
+`ifds_spike_wbtest.mbt` and stops. **363** is the number of tests in this tree
+that are backend-clean, and **6** is the number in that one file. So the honest
+statement is **363 of 369**, and the honest statement about the target itself is
+that **`moon test src/app --target wasm-gc` does not run at all** — not that it
+runs with a gap.
+
+The blocker is upstream and unchanged: the core's wasm-gc async stub has no
+`run_async_main`, and `async fn main` is the only way to reach the async
+runtime. The library's own code is backend-clean; the gap is one test file that
+asks the runtime for an entry point wasm-gc does not have.
+
+So `supported_targets` is `+native+wasm+js` and wasm-gc is not published —
+publishing it would break the build.
 
 ## CLI reference
 
@@ -3338,7 +3455,7 @@ moonx riantr/moonbit_static_analysis@latest <target> [flags]
 | `--forward` | the slice direction: forward from the criterion. |
 | `--backward` | the slice direction: backward to the criterion (the default). |
 | `--coverage <path>` | a compiled-coverage file to bridge in. |
-| `--max-cfg <n>` | the CFG depth cap (default `8`). |
+| `--max-cfg <n>` | how many CFG diagrams the report renders (default `8`), taken by cyclomatic complexity. |
 | `--max-cfg-functions <n>` | how many functions get a CFG (default `600`). |
 | `--max-taint <n>` | how many taint sinks are rendered (default `40`). |
 | `--max-slice <n>` | how many slice rows are rendered (default `40`). |
@@ -3369,14 +3486,30 @@ moonx riantr/moonbit_static_analysis@latest riantr/moonbit_static_analysis@lates
 
 Each fetches its own published version with `moon fetch`, materialises it
 under `.repos/`, and analyses it there — measured, not asserted: the peer
-scanned `217 files under .repos/riantr/moonbit_static_analysis/0.4.46`, and
-this analyzer scanned `39 files` under `.repos/riantr/LunaFlow/0.1.14`.
+scanned `270 files under .repos/riantr/moonbit_static_analysis/0.6.1`, and
+this analyzer scanned `68 files` under `.repos/riantr/LunaFlow/0.1.40`.
 
-> **The CLI cannot exit non-zero.** MoonBit exposes no process-exit entry point
-> in the packages available here, so a target that cannot be located prints an
-> error and still exits 0 — **a caller must read the output, not the exit
-> code**. MEASURED on both tools: a missing target exits 0 on this analyzer
-> and on the peer.
+> **A TARGET THAT CANNOT BE FOUND STILL EXITS 0, so a caller must read the
+> output, not the exit code.** MEASURED on this analyzer: a coordinate the
+> registry does not serve prints `ERROR could not resolve …` and exits **0**,
+> and a directory that does not exist prints `files 0 / findings 0` and exits
+> **0**. The peer behaves the same way.
+>
+> **THE REASON IS NOT THAT THE LANGUAGE CANNOT EXIT.** MoonBit **does** expose a
+> process-exit entry point: the toolchain's own `moonbitlang/core/env` declares
+> `pub fn[T] exit(code : Int32) -> T`, and it works on native, on js (through
+> `process.exit`) and on wasm (through WASI `proc_exit`). This module's
+> executables already import that package — for `@env.args()` — so `@env.exit`
+> is one call away and needs no new dependency.
+>
+> **THE REASON IS THAT THIS CLI DOES NOT CALL IT.** The exit code was never
+> wired to the outcome, so "the target is not there" and "the analysis found
+> nothing" reach the caller as the same **0**. That is a **defect**, not a
+> platform limit: it is the same defect the 0.1.40 notes record as **still
+> open** — *"the non-existent target that exits 0 … still claims a clean scan
+> of a tree that is not there"*. The 0.1.40 release fixed where the artefacts
+> land (a build directory, not the committed corpus); it did not fix the exit
+> code, and nothing here claims it does.
 
 ## Layout
 
@@ -3387,13 +3520,14 @@ LICENSE                    MIT
 moon.mod                   module metadata (native, wasm and js)
 moon.pkg                    the ROOT package: the executable moonx resolves
 main.mbt                    the root entrypoint, a forwarder to src/command
-src/app/                   21 library files: parser, CFG, L1 interpreter,
+src/app/                   25 library files: parser, CFG, L1 interpreter,
                            L2 abstract interpreter, L3 contracts, funnel,
                            taint/slice, family roster, evolved value
                            analysis, memory layout model, foreign address
                            space model, concurrency model, IPC and buffer
                            model, index/length relation, report renderer
-src/app/*_test.mbt         223 tests in 20 files
+src/app/*_test.mbt         243 tests in 21 files
+src/app/*_wbtest.mbt       126 white-box tests in 14 files -- 369 in all
 src/command/                the CLI implementation, as a library
 src/cli/main.mbt           the published CLI entrypoint
 fixtures/vuln_demo/        taint / dead-code / infinite-loop / contract fixture
@@ -3420,7 +3554,10 @@ docs/qa/REPORT_0_1_29.md   deep QA report of the 0.1.29 pass, kept as that
                            pass's record (security, coverage, metrics, the
                            registry self-check and the peer scan)
 docs/qa/REPORT.md          the deep QA report of the 0.1.3 pass — kept as
-                           that pass's record
+                           that pass's record — PLUS the 2026-12-02
+                           ecosystem round appended to it (the registry
+                           sweep, the openssh module, and the fixed
+                           regression set, §3.15-§3.17)
 docs/qa/IFDS_SPIKE.md      the Phase-0 IFDS spike: four measurements and
                            their verdict
 docs/qa/IFDS_PHASE1.md    IFDS Phase 1: the labelled, kill-exact taint
@@ -3448,6 +3585,92 @@ claim.
 
 ## Verification
 
+**The whole gate is one command, and it is the command this release was verified
+with:**
+
+```sh
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\qa\gate.ps1
+```
+
+It runs the **67** steps in `scripts/qa/gate-steps.json` and prints one line per
+step — `ok`, `FAIL(n)` or `UNKNOWN(2)` — and then the totals. MEASURED on
+`moon 0.1.20261126` (ccd306a, 2026-11-26), native backend, Windows 11, warm
+`.repos` cache:
+
+```text
+GATE: 68 passed, 0 failed, 0 unknown (could not be verified)
+```
+
+**AND THE FOUR COMMANDS UNDER IT, ON THEIR OWN**, for a reader who wants to
+re-check the tree without the harness:
+
+```sh
+moon fmt --check
+moon check --target native
+moon test src/app --target native
+```
+
+**THREE VERDICTS, NOT TWO.** Exit **0** is a pass, exit **1** is a FAIL, and exit
+**2** is an **UNKNOWN** — the check could not produce a verdict, because the
+registry was unreachable or there was nothing to compare. An UNKNOWN still
+blocks; it is reported as *unverified* rather than as a broken tree, so it is
+re-run rather than "fixed". The gate's own exit code says which of the two bad
+things happened: **1** for a FAIL, **2** for an UNKNOWN with no FAIL.
+
+### What is NOT verified
+
+Stated here rather than left to be inferred, because a reader who finds one of
+these the hard way has been told a falsehood by omission:
+
+* **A target that cannot be found still exits 0.** The CLI prints the error and
+  exits **0**, so a caller must read the output, not the exit code. The reason
+  is NOT that the language cannot exit — `moonbitlang/core/env` declares
+  `exit(code : Int32)` — it is that this CLI never calls it. This is a **defect**
+  and it is **still open**.
+* **wasm-gc is not published**, and its tests do not build there at all. The
+  library compiles (`moon build src/app --target wasm-gc` is exit **0**), but
+  `moon test src/app --target wasm-gc` exits **1** on `Error: [4021] Value
+  run_async_main not found in package 'async'` — one white-box test file asks
+  for a runtime entry point the core's wasm-gc stub does not have, and the
+  compiler stops there. Move that one file aside and **363 of 369** pass. An
+  earlier version of this page said "**355 of 361** pass, the other **6** are in
+  one white-box test file"; MEASURED 2026-12-03, that no longer reproduces,
+  and the truth runs the other way — the file does not cost six tests, it costs
+  the whole target.
+* **A `match` STATEMENT is not modelled, and a value set inside one is invisible to
+  the abstract layer.** `src/app/parser.mbt` reads a match statement as a statement
+  it does not model, so an assignment inside one — the flag
+  `every_object_measurable = false` in `src/app/ffi.mbt`, say — is invisible to the
+  abstract layer, which can then read a guard that depends on it as always true and
+  report the branch as **unreachable**. The analyser found this by scanning its own
+  source during the 0.1.41 repair, and the code was rewritten so the flag is set by
+  an `if`. **The blind spot is not fixed**: a reader who meets an `UNREACHABLE`
+  claim should know that a `match` statement above it can make that claim false.
+* **The committed corpus is a snapshot, and a snapshot goes stale.** `reports/`
+  was regenerated on **2026-12-03** from doubleML **0.164.71** and
+  static-analysis **0.6.1** — the versions the registry served that day — with
+  the published recipe, and the rehearsal re-runs that recipe against
+  `@latest` and exits **0** on that day. It will exit **1** the day the
+  registry moves again, and re-generating `reports/` is a **release** decision,
+  not a QA one.
+* **No production-load testing has been done**, and **no head-to-head
+  comparison against another analyser on the same workload** has been run — the
+  two analysers were pointed at different modules, so the numbers are not
+  comparable. The comparison baseline in `docs/design.md` §8 covers Frama-C /
+  TrustInSoft Analyzer, Joern, CodeQL, SVF and Soot as a **design** comparison,
+  not as a measured head-to-head.
+* **Performance was measured on one machine**, with a warm `.repos` cache and
+  no cold-cache or Linux measurement. The wall clock in the table below is an
+  observation of this machine; the counts are the claim.
+* **The tree's own `.mbti` is byte-identical to every release since 0.1.36** —
+  MEASURED over all **41** tags: `v0.1.36` … `v0.1.40` all carry the same
+  **26,207** bytes as this tree, and every earlier one differs (`v0.1.35` was
+  **25,583** bytes, `v0.1.30` **24,120**). So the published interface has not
+  changed across those five releases — the analyser has gained checks, not
+  surface.
+
+### The gate, step by step
+
 The gate, and the result it produced for this version:
 
 | Command | Result |
@@ -3456,12 +3679,12 @@ The gate, and the result it produced for this version:
 | `moon check --target native` | exit 0, 82 warnings, 0 errors |
 | `moon check --target wasm` | exit 0, 82 warnings, 0 errors |
 | `moon check --target js` | exit 0, 93 warnings, 0 errors |
-| `moon test src/app --target native` | **361 passed, 0 failed** |
-| `moon test src/app --target wasm` | **361 passed, 0 failed** |
-| `moon test src/app --target js` | **361 passed, 0 failed** |
+| `moon test src/app --target native` | **369 passed, 0 failed** |
+| `moon test src/app --target wasm` | **369 passed, 0 failed** |
+| `moon test src/app --target js` | **369 passed, 0 failed** |
 | `node scripts/qa/coverage_route.mjs` | **2 passed, 0 failed** (no reserved identifier, no stale trace) — and it reads the **whole** tree: the string-stripper it uses understands MoonBit's multi-line string, which has **no terminator**, so nothing after one is invisible to it |
 | `node scripts/qa/coverage_route_falsify.mjs` | **11 passed, 0 failed** — the coverage-route check goes red on a reserved identifier planted **after a multi-line literal**, in a file with no literal and before any literal, and names the file; and it stays green on a control (on **copies** of the tree; the tracked sources are never touched) |
-| `moon coverage report -f simp_caret` | exit 0 — the **default** format reads the whole tree |
+| `moon coverage report -f simp_caret` | exit 0 — `simp_caret` is the format that reads the whole tree; the reporter's own default is `bisect` |
 | `moon build src/cli --target native` | exit 0 |
 | `moon build src/cli --target js` | exit 0 |
 | `moon build . --target wasm` | exit 0 |
@@ -3489,18 +3712,19 @@ The gate, and the result it produced for this version:
 | `node scripts/qa/ecosystem_regression_falsify.mjs` | **every check agrees** — the regression check goes red on a drifted counter, a drifted family count, a drifted per-file count and a drifted sidecar hash, and it says an **unobtainable** target is UNKNOWN rather than a failure while an analyser that **crashes** is a failure; and it stays green against the committed baseline, which it never writes to (on **copies**; the tracked baseline is never touched) |
 | `node scripts/qa/tree_intact.mjs` | **4 passed, 0 failed** — the tree is still the tree: every tracked file is still on disk, the committed corpus is byte-identical to the index, and no stray file was left under the corpus. Git's own three answers, and the step is **last** on purpose — a step that runs early cannot see what a later step did |
 | `node scripts/qa/tree_intact_falsify.mjs` | **8 passed, 0 failed** — the tree-intact check goes red on a tracked file **deleted**, on a corpus file **overwritten**, and on a **stray** file left under the corpus, and it says the right reason each time. Every case runs against a git repository of its own |
-| `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\qa\gate.ps1` | **67 passed, 0 failed, 0 unknown** — the local gate, all of it: **67** steps on this release, and the last two are the tree checks. The runner reads the three verdicts apart — **0** is a pass, **1** is a failure, **2** is "could not be verified" — and an unexpected exit code is a failure, because the gate fails closed |
+| `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\qa\gate.ps1` | **68 passed, 0 failed, 0 unknown** — the local gate, all of it: **68** steps on this release, and the last two are the tree checks. The runner reads the three verdicts apart — **0** is a pass, **1** is a failure, **2** is "could not be verified" — and an unexpected exit code is a failure, because the gate fails closed |
 | `node scripts/qa/gate_parity.mjs` | **every check agrees** — every check CI runs is also a step of the local gate (the one-way invariant that a CI-only check broke once: a local 55/55 sat beside a red CI for five commits). The comparison is per SCRIPT, not per argument string, because CI runs `readme_table.mjs --no-selfscan` and `moon test --enable-coverage` where the gate runs the stricter full forms — those are reported as argument differences, not drift. The harmless direction (a gate check CI does not run) is **noted**, not failed. Proved to go red on **copies**: a local step removed is reported, a CI check that vanished stops being reported, and the unmodified pair gives the same answer |
 | `node scripts/qa/selfscan_register.mjs` | **every check agrees** — the register of the analyser's claims about its own source against a live self-scan: every claim is registered with the count that was measured, every registered claim is still made, the headline is the measured count, the rows add up to it, every family it names is a family the analyser has, every site it names is still in the source, and every claim an execution produced is either reproduced by an input or **listed in the report as one no input reproduced** |
 | `node scripts/qa/selfscan_register_falsify.mjs` | **every check agrees** — the register check goes red on a dropped claim, a count that was not measured, a stale headline, a claim that is not made and a family that does not exist, and it stays green on a rewording it must not notice (on a **copy** of the register; the tracked source is never touched) |
+| `node scripts/qa/loop_taint_falsify.mjs` | **6 passed, 0 failed** — the falsifier of this release's loop-taint repair: it copies the tree into a scratch directory **outside** the repository, puts the old behaviour back in the **copy**, and requires the pin that polices it to go **red** — the blanket loop rule returning (2 pins), an array's length inheriting its contents' taint again (1), the FFI check comparing names again (2, while the pin that must stay green stays green) — with a **control**: the unmodified copy must be green, or "the pin went red" would say nothing. It runs on a copy because a gate step that cannot run while the tree is dirty is not a gate step |
 | `node scripts/qa/l1_coverage.mjs` | **every check agrees** — the default scan's coverage rule, measured: the default scan is truncated by no bound at all, the step budget stops it when it is made small, the count cap stops it when it is made small, the budget the run used is the one the source declares, and the report's coverage rows agree with the metrics that state them |
 | `node scripts/qa/l1_coverage_falsify.mjs` | **every check agrees** — the coverage check goes red when the metrics and the report disagree about how many functions were entered, when a truncation the report does not state is in the metrics, and when the report states the old count cap; and it stays green on a change that says nothing about the coverage (on **copies** of the artefacts; the tracked files are never touched) |
 | `node scripts/qa/package_envelope.mjs` | **6 passed, 0 failed** — the package the registry can read: the tree's own file set (**git's** ignore rules, not a re-implementation of them) is measured against the envelope the registry has already accepted, read from `docs/qa/PUBLISH_ENVELOPE.json`, and it says in both directions whether the corpus is packed (it must **not** be — neither the raw traces nor the reports, the sidecars and the summaries) and tracked (it must be); when one of them is not tracked it says WHICH ignore rule matched it and prints the command that stages it, because the rule that keeps the corpus out of the package is the same rule that makes a plain `git add` refuse it |
 | `node scripts/qa/package_envelope_falsify.mjs` | **25 passed, 0 failed** — the envelope check goes red on a package that carries more unpacked bytes than the registry has accepted, on one that carries a single file bigger than the registry has accepted, on a report that IS packed, on a report that is not tracked, and on a trace that is packed or untracked; it goes red on a package with no trace at all, so it cannot pass vacuously; the failure it reports NAMES the way out — which ignore rule matched the trace, and the command that stages it — and it says `git add` alone when no rule matches, so the advice is never the wrong one; that command is then taken from the check's OWN output and run against a replica of this tree, so the advice is **proved to work**, not merely printed; and it stays green on a control (on **copies**; the tracked files are never touched) |
 | `node scripts/qa/per_package.mjs` | **21 passed, 0 failed** — the per-package mode: every package the report names is a directory that holds a `moon.pkg`, the per-package traces hold every event exactly once and every event belongs to its own package, the report's package table adds up to the module, the report states the rule it followed, the two modes agree when no budget was reached, and with the **same one-step budget** the module-wide scan enters **1** function while the per-package scan enters one in **every** package — and, since the mode is the DEFAULT, that the **default** scan writes one trace per package, states the per-package rule and is identical to the explicit `--per-package` scan, while `--module-wide` writes one trace and no package table |
 | `node scripts/qa/per_package_falsify.mjs` | **12 passed, 0 failed** — the per-package check goes red when an event lands in the wrong package's trace, when a trace loses an event, when the report's package table does not add up, when the report states the module-wide rule, and when the **default** scan's metrics carry no packages line at all; and it stays green on a control (on **copies**; the tracked files are never touched) |
-| `node scripts/qa/published_items.mjs 0.1.39` | **14 passed, 0 failed** — the **published** artefact over the fixture corpus: the bounded tables, the lossless sidecar, D1, D2, and now the counterexample section — its table and its sidecar agree, and they are byte-identical to the local build's |
-| `node scripts/qa/published_items_falsify.mjs 0.1.39` | **6 passed, 0 failed** — the published-artefact check goes red when the local counterexamples differ by one byte, and when they are absent altogether (on a **copy** of the local artefacts) |
+| `node scripts/qa/published_items.mjs 0.1.40` | **14 passed, 0 failed** — the **published** artefact over the fixture corpus: the bounded tables, the lossless sidecar, D1, D2, and now the counterexample section — its table and its sidecar agree, and they are byte-identical to the local build's |
+| `node scripts/qa/published_items_falsify.mjs 0.1.40` | **6 passed, 0 failed** — the published-artefact check goes red when the local counterexamples differ by one byte, and when they are absent altogether (on a **copy** of the local artefacts) |
 | `node scripts/qa/gherkin.mjs` | **7 passed, 0 failed** — the acceptance scenarios, and a tree where the CLI binary was never built is **UNKNOWN** (exit 2) rather than a failure: a check that cannot RUN says nothing about the tree, and reporting it as a failure accuses the tree of being broken |
 | `node scripts/qa/e2e.mjs` | **70 passed, 0 failed** — the fixture, the two validation modules and the full doubleML run, with the trace **found** in the output directory and **summed** over the packages, and the output directory emptied before the run so no earlier run's file can be read |
 | `node scripts/qa/fuzz.mjs` | **110 passed, 0 failed** |
@@ -3514,7 +3738,7 @@ The gate, and the result it produced for this version:
 | `node scripts/qa/counterexamples_falsify.mjs` | **every check agrees** — the counterexample check goes red when an argument is not its candidate, when a counterexample names a finding the report does not show, when a row disagrees with the sidecar and when a prose count is unsupported (on **copies** of the artefacts; the tracked files are never touched), and it stays green on a rewording it must not notice |
 | `node scripts/qa/host_requirements.mjs` | **107 imports, 106/106 covered** (+1 WASI import served by the host runtime) |
 | `node scripts/qa/core_compat.mjs` | **15 library + 1 test-only declaration(s) identical in every core compared** |
-| `node scripts/qa/verify_published.mjs 0.1.39` | **4 passed, 0 failed** |
+| `node scripts/qa/verify_published.mjs 0.1.40` | **4 passed, 0 failed** |
 `moon 0.1.20261126` (ccd306a, 2026-11-26), native backend, Windows 11, warm `.repos` cache.
 
 **The gate has THREE verdicts, not two.** A check can end in three ways, and
@@ -3561,12 +3785,33 @@ public; a cell with no findings reads `·`, so a lens that did not fire is visib
 rather than blank; and it **names** the families more than one method found,
 because that is the fact a reader deciding what to act on actually needs.
 
-MEASURED on this tree: 30 families over 8 methods, and **exactly one** of them —
-`TAINT-INDEX` — is corroborated by two lenses (`dynamic+symbolic` and
-`L2-abstract`). The other 29 rest on a single kind of evidence. That is a fact
+MEASURED on this tree: 30 families over 8 methods, and **three** of them —
+`TAINT-INDEX`, `TAINT-ALLOC` and `INFINITE-LOOP` — are corroborated by two
+lenses (`dynamic+symbolic` and `L2-abstract`). The other 27 rest on a single
+kind of evidence. That is a fact
 about coverage that no per-family count can express, and it is the difference
 between a report that lists findings and a report that tells you how much to
 trust each one.
+
+**AND THE REPAIR MOVED THIS MATRIX, IN BOTH DIRECTIONS.** The dynamic layer's
+blanket loop rule was one of the two lenses that put `TAINT-INDEX` on this
+tree, and it was also what put `TAINT-INDEX-RANGE` there at all. MEASURED on
+the live self-scan: `TAINT-INDEX` **29 → 20**, `TAINT-INDEX-RANGE` **22 → 2**,
+and the grand total **121 → 92**. `INDEX-OOB` did not move (**24 → 24**),
+`TAINT-ALLOC` did not move (**4 → 4**), and every other family is unchanged.
+
+**AND ONE FAMILY APPEARED AND THEN DISAPPEARED AGAIN, WHICH IS THE MORE
+INTERESTING HALF OF THE STORY.** The FFI repair introduced a `match` in
+`src/app/ffi.mbt`, and the analyser reads a match **statement** as a statement
+it does not model — so the flag the new code sets inside that `match` was
+invisible to the abstract layer, which read the guard below it as always true
+and reported the branch as **unreachable**. That claim was FALSE: the branch
+is reached whenever the analyser cannot name an object's length. The code was
+rewritten so the flag is set by an `if`, the abstract layer can see it, and
+the `UNREACHABLE` row is gone — the family count went **30 → 31 → 30**. The
+matrix is a rendering of the findings, so a repair that changes the findings
+changes the matrix; the table above is regenerated with the report, not kept
+beside it.
 
 **The matrix is pinned by eight tests, and those tests are pinned by a
 falsifier.** The tests run in `moon test src/app` on all three targets, so a
@@ -3587,7 +3832,7 @@ three **committed artefacts** (the published reports, where a wrong matrix is
 wrong in public) and over a **live run** of the analyser, which is what proves
 the wiring on the tree as it stands now. MEASURED: **56 of 56 checks pass**, and
 the live self-scan's matrix agrees with its own tables cell for cell — 30
-families over 8 methods, 76 findings, no truncation.
+families over 8 methods, 92 findings, no truncation.
 
 `scripts/qa/matrix_falsify.mjs` is the proof that these checks can fail: **a
 manual, local tool**, because it mutates the real source, and it is deliberately
@@ -3627,17 +3872,18 @@ value is exactly what the smaller input changes.
 SUBSTITUTE FOR THE LIST.** The L2 families are may-claims over the whole input
 set and the CFG families are claims about the program's shape: neither has an
 input to minimise, and §5.12 says how many findings were in that class —
-**67** on this tree. The findings an execution produced and **no** input
-reproduced are **listed**, with their message, and on this tree there is
-**one** — and it is the most honest answer the feature can give:
-`BUDGET-EXCEEDED` at `src/app/ffi.mbt:391` is a claim about the analyser's
-own step budget, and no input reproduces a budget.
+**68** on this tree. The findings an execution produced and **no** input
+reproduced are **listed**, with their message, and on this tree there are
+**4** — and the most honest answer the feature can give is one of them:
+`BUDGET-EXCEEDED` is a claim about the analyser's own step budget, and no
+input reproduces a budget.
 
-MEASURED on this tree: **9** findings an execution produced, **8** of them
-with a counterexample, **1** without, and **22** inputs tried in total. The
-minimisation is opt-in (`--counterexamples`), because it re-runs the analyser,
-and it is bounded — a limit on the findings and a budget on the inputs tried —
-and the report says when a bound stopped it.
+MEASURED on this tree: **23** findings an execution produced, **19** of them
+minimised into a counterexample, **4** without one, **68** findings that are
+not claims about an input, **0** left out by the limit, and **76** inputs
+tried in total. The minimisation is opt-in (`--counterexamples`), because it
+re-runs the analyser, and it is bounded — a limit on the findings and a budget
+on the inputs tried — and the report says when a bound stopped it.
 
 **The MINIMALITY is pinned by a unit test, and the pin has teeth.** The test
 module guards its index, so the **first** input of the product does not reach
@@ -3744,27 +3990,27 @@ honest by re-running it against the newest one before every release.
 `moon 0.1.20261126` (ccd306a, 2026-11-26), the toolchain this release was
 verified on: `moon check` gave **82 / 82 / 93** warnings and **0** errors on
 native / wasm / js — the same three cells the gate table above publishes — and
-`moon test src/app` gave **361 passed, 0 failed** on each of the three. The measured
+`moon test src/app` gave **369 passed, 0 failed** on each of the three. The measured
 runs committed with the reports — the
 **Time** column is the `elapsed_ms` of the committed artefact itself, so every cell is
 traceable to a file in `reports/`:
 
 | Module | Files | Statements | L1 events | L2 findings | L3 VCs | Dead | Taint sinks | Time |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `riantr/moonbit_doubleML@latest` → 0.164.68 | 220 | 30,333 | 508,422 | 3,356 | 0 (no specs) | 0 | 265 | 16.0 s |
-| `riantr/moonbit_static_analysis@latest` → 0.6.0 | 270 | 18,336 | 676,331 | 190 | 0 (no specs) | 0 | 293 | 12.3 s |
+| `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,333 | 507,978 | 3,356 | 0 (no specs) | 0 | 77 | 8.4 s |
+| `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,397 | 677,003 | 190 | 0 (no specs) | 0 | 144 | 12.5 s |
 | `fixtures/vuln_demo` | 1 | 32 | 604 | 15 | 2 / 1 / 3 | 3 | 8 | 4 ms |
-| `LunaFlow` itself (`--dir .`) | 68 | 7,930 | 230,893 | 48 | 2 / 1 / 3 | 0 | 45 | 1,245 ms |
+| `LunaFlow` itself (`--dir .`) | 69 | 7,984 | 231,354 | 48 | 2 / 1 / 3 | 0 | 16 | 1,308 ms |
 
 The last row has no committed artefact — the self-scan is a run over this
 tree — so its time is the **minimum of five** runs, which is also how the deltas
 below are measured. The wall clock is the **one noisy cell** in that table: five
-runs over the tree this commit names read **2,092 ms** to **2,168 ms**, while every
+runs over the tree this commit names read **1,308 ms** to **1,476 ms**, while every
 count — files, statements, events, L2 findings, VCs, dead, sinks — came back
 **identical on every one of them**. The counts are the deterministic measure; the time is
 an observation of this machine under this load.
 
-**THE JUMP FROM 1,108 ms IS THE MACHINE, MEASURED PAIRED, NOT THE CHANGE.** The same tree **without** the recursion fix — the fix is one claim and one trace event — read **2,036 ms** to **2,343 ms** over five runs on this machine minutes earlier, and the tree **with** it read **2,092 ms** to **2,168 ms** minutes later. The two ranges overlap, and the medians — **2,100 ms** without the fix, **2,142 ms** with it — differ by **42 ms**, which is smaller than the **307 ms** spread the same binary showed over its own five runs. One further run, taken **immediately after the rebuild**, read **4,687 ms**: the binary was cold, and it is not in the published set. The change costs one claim and one event, and the wall clock does not see them.
+**THE JUMP FROM 1,108 ms IS THE MACHINE, MEASURED PAIRED, NOT THE CHANGE.** The same tree **without** the recursion fix — the fix is one claim and one trace event — read **2,036 ms** to **2,343 ms** over five runs on this machine minutes earlier, and the tree **with** it read **2,092 ms** to **2,168 ms** minutes later, in that session. The two ranges overlap, and the medians — **2,100 ms** without the fix, **2,142 ms** with it — differ by **42 ms**, which is smaller than the **307 ms** spread the same binary showed over its own five runs. One further run, taken **immediately after the rebuild**, read **4,687 ms**: the binary was cold, and it is not in the published set. The change costs one claim and one event, and the wall clock does not see them.
 
 The same holds for the three
 committed artefacts: the committed doubleML artefact read **16.0 s**, and the
@@ -3987,18 +4233,20 @@ arrays' lengths — and they are gone: the relation is in the value domain now,
 and a paired fixture says the layer can tell that shape from the same code with
 one of the two pushes removed. The number to read is the one in the table above.
 
-On this tree the row reads **68 files, 7,930 statements, 230,893 events, 48 L2
-findings, 0 dead and 45 taint sinks**, and it moved for the three reasons this
+On this tree the row reads **69 files, 7,984 statements, 231,354 events, 48 L2
+findings, 0 dead and 16 taint sinks**, and it moved for the four reasons this
 paragraph has been naming all along: the new checks are new source, and the
 analyzer is one of the modules it analyses. The **L2** column moved for a third
 reason — the layer's blanket taint rule was replaced, and the five findings it
 had invented on this tree (four in `src/app/interp.mbt`, one in the fixture) are
-not in the 47 — and for a fourth: the value domain now relates two arrays'
-lengths, so the eight false positives in `family_count_table` are not in the 47
+not in the 48 — and for a fourth: the value domain now relates two arrays'
+lengths, so the eight false positives in `family_count_table` are not in the 48
 either. And it moved for a fifth reason, the one the **QA round of 2026-11-22**
 brought: two of the claims the analyzer made about this tree were claims it
 could not decide, and the guards that answer them were **incomplete**. They are
 complete now, and the two claims are gone — see [the QA round](#the-qa-round-of-2026-11-22).
+
+**AND THE TAINT SINKS FELL FROM 45 TO 16, AND THAT IS THE REPAIR THIS RELEASE CARRIES.** The dynamic layer used to taint every number a tainted loop condition read, so a counter compared with a tainted bound was tainted, and every index under that counter fired `TAINT-INDEX`. On this tree that was **29** sinks, and the layer could not tell them from the real ones: the value it observed for the counter was **0, 1, 2, …**. The rule is gone, and the sink count with it. The L2 column moved by **one** for the same reason — the L2's own blanket rule was removed long ago, and the two layers now agree about what a counter carries.
 
 The row moved once more after that round, and the reason is the same one again:
 **§5.11, the rule × dimension matrix, is new source in `src/app/report.mbt`**, and
@@ -4081,7 +4329,7 @@ many functions there are — and since 0.1.37 that budget is **each package's
 own**. Measured on the committed artefacts: the doubleML run is **one**
 package, so its budget is the module's, and it stops after **100,020** steps
 and **508,422** trace events; the static-analysis one has **17** packages and
-spends **137,326** steps across them for **676,331** events — **sixteen of the
+spends **137,437** steps across them for **677,028** events — **sixteen of the
 seventeen packages whole**, and only `src/flow` spending its own budget; and
 the fixture's budget is never reached, so **every one of its 12** functions is
 entered. `--max-total-steps <n>` raises the budget; `--per-function` lifts it, and `--module-wide` spends it once for the whole module.
@@ -4138,7 +4386,10 @@ report of the last deep QA pass is
 published 0.1.28 plus the Phase-0 IFDS spike, the abstract layer's scope fix and the
 deprecation migration), is dated 2026-11-19, and measures sixteen dimensions plus
 the registry self-check and a peer scan. The 0.1.3 pass is kept as
-`docs/qa/REPORT.md`: it is a record of that pass, not a claim about this version.
+`docs/qa/REPORT.md`: it is a record of that pass, not a claim about this
+version — and it now also carries the **2026-12-02** ecosystem round
+(§3.15–§3.17: the registry sweep, the `riantr/moonbit_openssh` module, and
+the fixed regression set), because those measurements had nowhere else to go.
 
 Two things deliberately **not** claimed. No production-load testing has been
 done, and no head-to-head comparison against another analyzer **on the same
@@ -4206,26 +4457,53 @@ the artefact is. Nothing compared the artefact against what `@latest` resolves t
 and the gap was not hypothetical: measured on **2026-11-26**, both corpora had
 moved while every check stayed green.
 
-**IT FOUND DRIFT, AND THE DRIFT WAS REPAIRED.** The committed artefacts were
-regenerated with the same recipe against the corpus the registry serves — doubleML
-**0.164.68**, static-analysis **0.6.0** — and every published number was
-rewritten from the new artefacts. The rehearsal now exits **0**: every corpus still
-resolves to the version its artefact records.
+**IT FOUND DRIFT, AND THE DRIFT WAS REPAIRED — TWICE. The committed artefacts were
+regenerated with the same recipe against the corpus the registry serves, and every
+published number was rewritten from the new artefacts. The first repair, on
+2026-11-26, moved doubleML 0.164.66 → 0.164.68 and static-analysis 0.5.4 → 0.6.0:**
 
 | corpus | the artefact that was | the artefact that is | what moved |
 | --- | --- | --- | --- |
 | `riantr/moonbit_doubleML` | 0.164.66 | **0.164.68** | statements 30,284 → 30,333; L2 3,326 → 3,356; findings 3,610 → 3,640 |
 | `riantr/moonbit_static_analysis` | 0.5.4 | **0.6.0** | files 263 → 270; statements 17,843 → 18,336; events 673,492 → 676,331; sinks 291 → 293; findings 513 → 517 |
 
+**AND THE REGISTRY MOVED AGAIN, AND THE SECOND REPAIR IS THIS RELEASE. MEASURED
+2026-12-03: `@latest` resolved to doubleML **0.164.71** — three releases past
+0.164.68 — and static-analysis **0.6.1**, and the rehearsal printed what the
+README would have to publish:**
+
+| corpus | the committed artefact | `@latest` then | what moved, same recipe |
+| --- | --- | --- | --- |
+| `riantr/moonbit_doubleML` | 0.164.68 | **0.164.71** | nothing that the report shows: **220** files, **30,333** statements, **508,422** events, **3,356** L2 findings, **265** taint sinks — all identical |
+| `riantr/moonbit_static_analysis` | 0.6.0 | **0.6.1** | functions 3,305 → **3,318**; statements 18,336 → **18,397**; unsupported 774 → **776**; events 676,331 → **677,028**; steps 137,326 → **137,437** |
+
+**SO THE CORPUS WAS REGENERATED, AND THE REHEARSAL EXITS 0 AGAIN — AND THAT IS
+THE POINT OF IT.** `reports/` now carries doubleML **0.164.71** and
+static-analysis **0.6.1**; the README's live table names those versions, and
+`node scripts/qa/release_rehearsal.mjs` re-runs the published recipe against
+`@latest` and agrees with the committed artefacts. **AND NOTE WHAT doubleML DID
+NOT DO: its version moved three times and not one number the report shows moved
+with it.** A corpus version is not a change in what the analyser sees, and the
+rehearsal says which of the two happened — that is the difference between a
+version bump and real drift. The static-analysis module is the other case: its
+version moved once and five counters moved with it, and that is what this
+release rewrote.
+
+**REGENERATING `reports/` IS A RELEASE DECISION, NOT A QA ONE — it moves the
+artefacts' file names, and `verify.mjs` pins them by name — so it is never done
+by a QA pass. This release does it, because a corpus that names a version the
+registry no longer serves is not evidence.**
+
 **AND THE RECIPE WAS PROVED, NOT ASSUMED.** The recipe is RECONSTRUCTED from the
 artefact, so a difference could have been the recipe rather than the corpus.
-Measured: re-running **0.164.66** with the recipe the committed artefact states —
-`--funnel --trials 4 --slice theta_hat@aggregate_coef_se` — reproduces it
-**counter for counter** (all **19** counters identical), and the report differs in
-**three lines** only: the coordinate asked for, the pinning strategy, and the wall
-clock. The same recipe on **0.6.0** reproduces the static-analysis artefact the same
-way — the same **19** counters, and the module coordinate the only difference. So the
-difference the rehearsal reports is the CORPUS and nothing else.
+Measured on 2026-11-26: re-running **0.164.66** with the recipe the
+then-committed artefact stated — `--funnel --trials 4 --slice
+theta_hat@aggregate_coef_se` — reproduces THAT artefact **counter for counter**
+(all **19** counters identical), and the report differs in **three lines** only:
+the coordinate asked for, the pinning strategy, and the wall clock. The same
+recipe on the static-analysis module of that day reproduces its artefact the same
+way — the same **19** counters, and the module coordinate the only difference. So
+the difference the rehearsal reports is the CORPUS and nothing else.
 
 `node scripts/qa/release_rehearsal.mjs` re-runs the **published recipe** against
 `@latest` for every registry corpus that has a committed artefact, and compares the
@@ -4392,7 +4670,7 @@ no abort — and with it they pass **9 of 9**. A test that aborts the binary tak
 other tests' results down with it, so every read of a claim is guarded.
 
 **THE RECURSION FIX MOVED NOTHING IN THE COMMITTED ARTEFACTS, AND THAT WAS MEASURED, NOT ASSUMED.**
-`doubleML` 0.164.68 and `static_analysis` 0.6.0 each report **0** depth-budget
+`doubleML` 0.164.71 and `static_analysis` 0.6.1 each report **0** depth-budget
 findings — **19** and **34** step-budget findings, unchanged — so the fix itself
 changed no published total. (`reports/` WAS regenerated afterwards, and for a
 different reason: the **registry** moved the corpora, not the fix. See the
@@ -4804,7 +5082,9 @@ construct -- and `usage()`'s value is now byte-identical to the toolchain's
   the abstract input set cannot exclude. L3 proves individual VCs from
   specifications. Absence of a finding is never a proof.
 * **Not a full MoonBit frontend.** Unsupported syntax is measured and reported
-  (1.06 % of statements on doubleML, 4.39 % on static_analysis). Expression and
+  (0.93 % of statements on doubleML, 4.22 % on static_analysis — **281** of
+  **30,333** and **776** of **18,397**, from the committed artefacts' own
+  summaries). Expression and
   statement nesting beyond 256 levels is refused as a recorded parse gap rather
   than risked on the native stack.
 * **Not alias-aware.** Taint is field- and index-insensitive, with a depth-6
@@ -4863,16 +5143,19 @@ moon run src/cli --target native -- analyze <coord> --coverage cov.xml --out rep
 ```
 
 The `-- -f summary` is not decoration for a module that uses a **reserved word**.
-The default report format (`simp_caret`) is the only one that **parses** the
-covered sources, and the reporter's own lexer reserves a few identifiers that
-the MoonBit compiler accepts — `method` and `abstract` are two of them. A module
-that uses one of them makes the default format fail with *"cannot parse source
-file '…': N lexical error(s)"*, and then the run produces no coverage data at
-all. This module's own tree avoids them, so the bare `moon coverage analyze`
-works here; the other **8 of the 9** formats read the same data without parsing
-the source, so `-- -f summary` (or `-f caret`, `-f cobertura`, …) is the route
-that works for every module. The Cobertura bridge is one of them, so the
-compiled-coverage path above is unaffected.
+The reporter has **nine** formats — `bisect`, `caret`, `simp_caret`, `coveralls`,
+`cobertura`, `html`, `summary`, `full_summary`, `sorted_summary` — and its own
+default is **`bisect`** (MEASURED: `moon coverage report --help`). The
+`simp_caret` format is the one that **parses** the covered sources, and the
+reporter's own lexer reserves a few identifiers that the MoonBit compiler
+accepts — `method` and `abstract` are two of them. A module that uses one of
+them makes that format fail with *"cannot parse source file '…': N lexical
+error(s)"*, and then the run produces no coverage data at all. This module's
+own tree avoids them, so the bare `moon coverage analyze` works here; the other
+**8 of the 9** formats read the same data without parsing the source, so
+`-- -f summary` (or `-f caret`, `-f cobertura`, …) is the route that works for
+every module. The Cobertura bridge is one of them, so the compiled-coverage
+path above is unaffected.
 
 The binary is `_build/native/debug/build/src/cli/cli.exe`, and the root
 package's is `_build/native/debug/build/LunaFlow.exe`.
@@ -4890,33 +5173,38 @@ same list under the same name.
 
 ## Example
 
-The funnel section is computed, not narrated. This is the fixture run:
+The funnel section is computed, not narrated. This is the fixture run — the
+numbers below are the committed artefact's own (`reports/local_module_0.0.0.md`
+§3.2), so a reader can check them against the file:
 
 ```text
-L1 concrete: 12 findings
-L2 abstract: 11 findings, 4 new
+L1 concrete: 16 findings
+L2 abstract: 15 findings, 7 new
 L3 contracts: 2 proved / 1 failed / 3 unknown
 ```
 
 ```mermaid
 flowchart LR
-  L1["L1 concrete: 12 findings"] -->|"dedup, escalate"| L2["L2 abstract: 11 findings, 4 new"]
+  L1["L1 concrete: 16 findings"] -->|"dedup, escalate"| L2["L2 abstract: 15 findings, 7 new"]
   L2 -->|"critical functions"| L3["L3 contracts: 2 proved / 1 failed / 3 unknown"]
 ```
 
-The contract table for the same run (excerpt):
+The contract table for the same run (excerpt — the report carries the
+`Location` and `Detail` columns too, and six rows, one per VC):
 
 | Function | VC kind | Status | Goal |
 | --- | --- | --- | --- |
 | `get_checked` | index-bounds | proved | `((n >= 0) && (n < values.length()))` |
 | `get_checked` | ensures | unknown | `(values[n] >= 0)` |
 | `get_unsafe` | index-bounds | unknown | `((n >= 0) && (n < values.length()))` |
+| `get_unsafe` | ensures | unknown | `(values[n] >= 0)` |
 | `get_negative` | index-bounds | failed | `((n >= 0) && (n < values.length()))` |
 | `double` | ensures | proved | `((n + n) >= 0)` |
 
 `get_negative`'s contract says `n < 0`, which refutes `0 <= n`; that is a
 failed proof, reported as one. `get_unsafe` has no upper bound, so the index
-condition is unknown rather than guessed.
+condition is unknown rather than guessed — and it is unknown for **both** of its
+VCs, which is what the report says as well.
 
 ## Gates and drift detectors
 
@@ -4969,12 +5257,14 @@ condition is unknown rather than guessed.
   library.
 - `src/command` — the CLI implementation, shared by `src/cli` and the root
   package that `moonx` resolves.
-- `scripts/qa/` — sixty-eight `.mjs` harnesses and tools (plus the `cli_bin.mjs`
-  helper the drivers share and the `gate.ps1` + `gate-steps.json` runner). Most
-  are dependency-free; twenty-eight of them drive the built binary as a real
-  process against the fixture, the two registry modules and a hostile-input
-  corpus, two more drive the **published** module through `moonx`, and the rest
-  read committed artefacts or run the compiler.
+- `scripts/qa/` — **71** `.mjs` harnesses and tools, including the `cli_bin.mjs`
+  resolver they share, beside the `gate.ps1` + `gate-steps.json` runner. Most
+  are dependency-free; **28** of them import that resolver to find and run the
+  built binary, and **1** more — `release_rehearsal.mjs` — runs it without the
+  resolver, on purpose. **3** of them run a **published** module through
+  `moonx`: `published_items.mjs` against LunaFlow itself, and `peer_scan.mjs`
+  and `peer_scan_falsify.mjs` against the peer analyser. The rest read
+  committed artefacts or run the compiler.
 - `docs/design.md` — the design record for the implementation in `src/app`.
 
 Outside this repository: **none that the registry knows about.** The registry

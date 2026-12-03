@@ -1133,11 +1133,184 @@ fn ffi_bytes_literal_len(e : Expr) -> Int32? {
 
 ///|
 /// The root name of an expression: the variable it is.
+///
+/// A byte container BUILT from another one keeps its length, so the root name
+/// of `Bytes::from_array(pb)` is `pb` -- and the length that describes it is
+/// `pb.length()`. MEASURED on `riantr/moonbit_openssh@0.2.4`: the analyzer
+/// could not see through the constructor, so it reported that the C call was
+/// given "none" of the objects the length described -- 27 rows, and every one
+/// of them false.
 fn ffi_root_name(e : Expr) -> String {
   match e.kind {
     EName(n) => n
+    ECall(name, args) =>
+      if args.length() == 1 && ffi_is_length_preserving_constructor(name) {
+        ffi_root_name(args[0])
+      } else {
+        ""
+      }
     _ => ""
   }
+}
+
+///|
+/// True when the call builds a byte container from another one and KEEPS its
+/// length: `Bytes::from_array(pb)` is a container of exactly `pb`'s length.
+///
+/// A constructor that takes a length of its own -- `FixedArray::make(n, x)` --
+/// does not keep one, and is not one of these: the number `n` is not the
+/// length of anything the caller can name.
+fn ffi_is_length_preserving_constructor(name : String) -> Bool {
+  let n = norm_name(name)
+  n == "Bytes.from_array" || n == "Array.from_array"
+}
+
+///|
+/// True when the call ALLOCATES a container whose size the caller names:
+/// `FixedArray::make(n, x)` is exactly `n` elements long, so the length that
+/// describes it is `n`.
+///
+/// MEASURED on this toolchain: `moonbitlang/core/array`'s `make(size, init)`
+/// builds an array of exactly `size` elements, and `FixedArray::make` is the
+/// same construction.
+fn ffi_is_sized_constructor(name : String) -> Bool {
+  let n = norm_name(name)
+  n == "Array.make" ||
+  n == "Array.new" ||
+  n == "FixedArray.make" ||
+  n == "FixedArray.new"
+}
+
+///|
+/// The name of the DATA whose LENGTH an expression describes.
+///
+///   - `x` names `x`;
+///   - `x.length()` names `x`;
+///   - a length-preserving copy names what it copies -- `Bytes::from_array(b)`
+///     is exactly as long as `b`;
+///   - an allocation names the size it was made with -- `FixedArray::make(n, x)`
+///     is exactly `n` elements long.
+///
+/// None when the analyzer cannot tell. The length of such an expression is
+/// not something the check may compare, and an object whose length the
+/// analyzer cannot name is an object it cannot rule out.
+fn ffi_length_root(e : Expr) -> String? {
+  match e.kind {
+    EName(n) => Some(n)
+    EMethod(recv, m, _) =>
+      if m == "length" {
+        match recv.kind {
+          EName(n) => Some(n)
+          _ => None
+        }
+      } else {
+        None
+      }
+    ECall(name, args) =>
+      if args.length() == 1 && ffi_is_length_preserving_constructor(name) {
+        ffi_length_root(args[0])
+      } else if args.length() >= 1 && ffi_is_sized_constructor(name) {
+        ffi_length_root(args[0])
+      } else {
+        None
+      }
+    _ => None
+  }
+}
+
+///|
+/// The expression a local was bound to, if it was bound in this function.
+///
+/// The statements are searched in order, and the FIRST binding wins: that is
+/// the binding in scope at the point the call is made, for the shapes this
+/// check sees (a `let` in the same block).
+fn ffi_binding_of(stmts : Array[Stmt], name : String) -> Expr? {
+  for s in stmts {
+    match s.kind {
+      SLet(n, _, init) => if n == name { return Some(init) }
+      SAssign(lhs, rhs) =>
+        match lhs.kind {
+          EName(n) => if n == name { return Some(rhs) }
+          _ => ()
+        }
+      SIf(_, then_body, else_body) =>
+        match ffi_binding_of(then_body, name) {
+          Some(e) => return Some(e)
+          None =>
+            match ffi_binding_of(else_body, name) {
+              Some(e) => return Some(e)
+              None => ()
+            }
+        }
+      SWhile(_, body) =>
+        match ffi_binding_of(body, name) {
+          Some(e) => return Some(e)
+          None => ()
+        }
+      SFor(_, _, _, _, body) =>
+        match ffi_binding_of(body, name) {
+          Some(e) => return Some(e)
+          None => ()
+        }
+      SForIn(_, _, body) =>
+        match ffi_binding_of(body, name) {
+          Some(e) => return Some(e)
+          None => ()
+        }
+      SBlock(body) =>
+        match ffi_binding_of(body, name) {
+          Some(e) => return Some(e)
+          None => ()
+        }
+      STry(body) =>
+        match ffi_binding_of(body, name) {
+          Some(e) => return Some(e)
+          None => ()
+        }
+      _ => ()
+    }
+  }
+  None
+}
+
+///|
+/// The name of the DATA an object's LENGTH is the length of, followed through
+/// the bindings that keep it.
+///
+/// MEASURED on `riantr/moonbit_openssh@0.2.4`: `let view = Bytes::from_array(bytes)`
+/// and then `mb_agentpipe_server_create(view, bytes.length())` was reported as
+/// a disagreement -- "the length of 'bytes', which is not one of the objects
+/// it is given ('view')" -- and every one of those rows was false: `view` IS
+/// `bytes`, with the same length. The same shape runs through an
+/// ALLOCATION: `let bytes = FixedArray::make(path.length(), b'\x00')` and
+/// then `let b = Bytes::from_array(bytes)` -- `b` is `path.length()` bytes
+/// long, so the length the C side is told is the length of the object it was
+/// handed.
+///
+/// None when the chain reaches something the analyzer cannot measure. The
+/// chain is followed to a fixed depth, and a cycle stops it.
+fn ffi_object_length_root(f : Func, e : Expr) -> String? {
+  let mut cur = ffi_length_root(e)
+  let mut depth = 0
+  while depth < 8 {
+    match cur {
+      Some(name) =>
+        match ffi_binding_of(f.body, name) {
+          Some(expr) =>
+            match ffi_length_root(expr) {
+              Some(next) => if next == name { break } else { cur = Some(next) }
+              None => {
+                cur = None
+                break
+              }
+            }
+          None => break
+        }
+      None => break
+    }
+    depth = depth + 1
+  }
+  cur
 }
 
 ///|
@@ -1192,13 +1365,34 @@ fn ffi_check_length_mismatch(
   if len_idx >= args.length() {
     return
   }
-  // The names of the objects this call is given.
+  // The objects this call is given, and the DATA their lengths come from.
+  //
+  // The comparison this check makes is between LENGTHS, and the length of an
+  // object is the length of the data it holds: a length-preserving copy --
+  // `let view = Bytes::from_array(bytes)` -- is a DIFFERENT object with the
+  // SAME length, and an allocation -- `let bytes = FixedArray::make(path.length(), x)`
+  // -- is as long as the size it was made with.
   let obj_names : Array[String] = []
+  let mut every_object_measurable = true
   for i in obj_idx {
     if i < args.length() {
       let n = ffi_root_name(args[i])
       if n != "" {
         obj_names.push(n)
+      }
+      // An object whose LENGTH the analyzer cannot name is an object it
+      // cannot rule out.
+      //
+      // The question is asked with an `if` and NOT with a `match`, and that is
+      // not a matter of taste.  The analyzer reads a match STATEMENT as a
+      // statement it does not model (`src/app/parser.mbt` turns it into an
+      // unsupported statement), so a flag that is set inside one is INVISIBLE
+      // to the abstract layer: it reads the guard below as always true and
+      // reports the branch as unreachable.  That claim would be FALSE -- the
+      // branch is reached whenever the analyzer cannot name an object's
+      // length -- and the analyzer found it by scanning its own source.
+      if ffi_object_length_root(f, args[i]) == None {
+        every_object_measurable = false
       }
     }
   }
@@ -1207,26 +1401,53 @@ fn ffi_check_length_mismatch(
   let suffix = ".length()"
   if len_text.has_suffix(suffix) {
     let other = len_text[0:len_text.length() - suffix.length()].to_owned()
-    if !obj_names.contains(other) {
-      findings.push(
-        Finding::new(
-          FFfiLengthMismatch,
-          f.file,
-          s.span.start_line,
-          f.name,
-          "'" +
-          d.name +
-          "' is given the length of '" +
-          other +
-          "', which is not one of the objects it is given (" +
-          ffi_join(obj_names) +
-          "). The C side is told how many bytes to move, and the number describes a different object, so it may read or write outside the one the C side was handed.",
-          "L2-FFI",
-          0.7,
-          d.name + " @ " + f.file + ":" + s.span.start_line.to_string(),
-        ),
-      )
+    // The name of the DATA the length describes. A length the analyzer
+    // cannot name is a length it cannot compare.
+    let len_root = match ffi_length_root(args[len_idx]) {
+      Some(r) => r
+      None => return
     }
+    // The length describes an object this call IS given -- the names agree,
+    // or the object HOLDS the data the length describes.
+    let mut described = false
+    for i in obj_idx {
+      if i < args.length() {
+        let n = ffi_root_name(args[i])
+        if n == other || n == len_root {
+          described = true
+        }
+        let r = ffi_object_length_root(f, args[i])
+        if r == Some(other) || r == Some(len_root) {
+          described = true
+        }
+      }
+    }
+    if described {
+      return
+    }
+    // And an object the analyzer cannot rule out is not a disagreement this
+    // check has established.
+    if !every_object_measurable {
+      return
+    }
+    findings.push(
+      Finding::new(
+        FFfiLengthMismatch,
+        f.file,
+        s.span.start_line,
+        f.name,
+        "'" +
+        d.name +
+        "' is given the length of '" +
+        other +
+        "', which is not one of the objects it is given (" +
+        ffi_join(obj_names) +
+        "). The C side is told how many bytes to move, and the number describes a different object, so it may read or write outside the one the C side was handed.",
+        "L2-FFI",
+        0.7,
+        d.name + " @ " + f.file + ":" + s.span.start_line.to_string(),
+      ),
+    )
     return
   }
   // (2) The length is a literal and the ONE object is a literal of another

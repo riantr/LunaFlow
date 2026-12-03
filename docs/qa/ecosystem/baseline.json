@@ -1,6 +1,6 @@
 {
  "what": "The baseline of the ecosystem regression set: the three most-downloaded modules in the MoonBit ecosystem, measured with this tree.",
- "measured_on": "2026-12-02",
+ "measured_on": "2026-12-03",
  "metric": {
   "name": "the registry's own download ranking",
   "endpoint": "https://mooncakes.io/api/v0/modules?popular=N",
@@ -24,7 +24,7 @@
     "dead_code": 0,
     "unreachable": 0,
     "infinite_loop": 0,
-    "taint_sinks": 43,
+    "taint_sinks": 36,
     "range_vars": 214,
     "level": 3,
     "abstract_findings": 116,
@@ -32,16 +32,16 @@
     "vcs_failed": 0,
     "vcs_unknown": 0,
     "slices": 0,
-    "findings": 194
+    "findings": 187
    },
    "findings": {
-    "rows": 194,
-    "sha256": "3cd61b195c34cfe52184f443ce5efa2d70667c18772d0e0fd9f88cbbab1e7701",
+    "rows": 187,
+    "sha256": "6e44ab677a235a82bef245876acc7264a2d417967f0260b76fa6dc62f391170f",
     "by_rule": {
      "BUDGET-EXCEEDED": 15,
      "TAINT-ALLOC": 7,
-     "TAINT-INDEX": 53,
-     "TAINT-INDEX-RANGE": 4,
+     "TAINT-INDEX": 49,
+     "TAINT-INDEX-RANGE": 1,
      "UNREACHABLE": 5,
      "UNSUPPORTED": 1,
      "RANGE-VIOLATION": 1,
@@ -52,8 +52,8 @@
      "FFI-UNANNOTATED-OWNERSHIP": 11
     },
     "by_severity": {
-     "warning": 32,
-     "error": 156,
+     "warning": 29,
+     "error": 152,
      "info": 6
     },
     "by_file": {
@@ -66,9 +66,8 @@
      "crypto/ripemd160.mbt": 16,
      "encoding/internal/benchmark/lib.mbt": 1,
      "fs/file.mbt": 2,
-     "fs/fs_wasm.mbt": 1,
      "time/plain_date.mbt": 6,
-     "bcrypt/base64.mbt": 13,
+     "bcrypt/base64.mbt": 7,
      "crypto/chacha.mbt": 13,
      "crypto/byte_source.mbt": 3,
      "crypto/chacha_simd.mbt": 4,
@@ -103,12 +102,12 @@
     "functions": 1713,
     "statements": 8628,
     "unsupported_statements": 1834,
-    "trace_events": 170147,
+    "trace_events": 170139,
     "steps": 14961,
     "dead_code": 4,
     "unreachable": 0,
     "infinite_loop": 0,
-    "taint_sinks": 22,
+    "taint_sinks": 20,
     "range_vars": 90,
     "level": 3,
     "abstract_findings": 23,
@@ -116,16 +115,16 @@
     "vcs_failed": 0,
     "vcs_unknown": 0,
     "slices": 0,
-    "findings": 268
+    "findings": 265
    },
    "findings": {
-    "rows": 268,
-    "sha256": "61b52f08e928647ec741a6c489e4cbae265306cf9fbf9b18e45668023e809331",
+    "rows": 265,
+    "sha256": "64c58e108a77ddf7345f266dd8870c81ce54d7ee4d7b630ef4ac20a5fd26d2f5",
     "by_rule": {
      "DEAD-CODE": 2,
      "TAINT-INDEX": 23,
-     "TAINT-INDEX-RANGE": 3,
-     "TAINT-ALLOC": 6,
+     "TAINT-INDEX-RANGE": 2,
+     "TAINT-ALLOC": 5,
      "RANGE-VIOLATION": 4,
      "UNREACHABLE": 1,
      "UNSUPPORTED": 1,
@@ -133,29 +132,28 @@
      "FFI-SIGNATURE-CONFLICT": 12,
      "FFI-UNANNOTATED-OWNERSHIP": 49,
      "FFI-TARGET-MISMATCH": 158,
-     "FFI-USE-AFTER-MOVE": 1,
-     "FFI-LENGTH-MISMATCH": 1
+     "FFI-USE-AFTER-MOVE": 1
     },
     "by_severity": {
      "info": 4,
-     "error": 207,
-     "warning": 57
+     "error": 206,
+     "warning": 55
     },
     "by_file": {
      "src/fs/file.mbt": 2,
      "src/socket/addr_utils.mbt": 1,
      "src/fs/watch.mbt": 5,
      "src/fs/watch_kqueue.mbt": 2,
-     "src/shell/glob.mbt": 12,
+     "src/shell/glob.mbt": 11,
      "src/signal/signal.mbt": 3,
      "src/internal/fd_util/stat.mbt": 3,
      "src/internal/gzip_internal/encoder.mbt": 6,
      "src/internal/gzip_internal/huffman.mbt": 4,
      "src/internal/cancellable_queue/cancellable_queue.mbt": 3,
-     "src/async.mbt": 3,
      "src/gzip/gzip_test.mbt": 2,
      "src/internal/gzip_internal/decoder.mbt": 3,
      "src/internal/cancellable_queue/cancellable_queue_wbtest.mbt": 1,
+     "src/async.mbt": 2,
      "src/tls/crypto_util.mbt": 4,
      "src/internal/event_loop/io_unix.mbt": 2,
      "src/internal/event_loop/io_windows.mbt": 2,
@@ -196,8 +194,7 @@
      "src/js_async/js_async.mbt": 12,
      "src/js_async/js_async_test.mbt": 3,
      "src/js_async/readable_stream.mbt": 7,
-     "src/js_async/readable_stream_test.mbt": 1,
-     "src/internal/event_loop/fs.mbt": 1
+     "src/js_async/readable_stream_test.mbt": 1
     }
    }
   },
@@ -215,7 +212,7 @@
     "dead_code": 1,
     "unreachable": 0,
     "infinite_loop": 0,
-    "taint_sinks": 2,
+    "taint_sinks": 0,
     "range_vars": 6,
     "level": 3,
     "abstract_findings": 2,
@@ -223,23 +220,22 @@
     "vcs_failed": 0,
     "vcs_unknown": 0,
     "slices": 0,
-    "findings": 5
+    "findings": 3
    },
    "findings": {
-    "rows": 5,
-    "sha256": "333a7600fb3d71388ef3dc43b309b050f723abd136e8977253a6dbd17689128f",
+    "rows": 3,
+    "sha256": "8a0bfeb53b2c4d5ad7fd8d2d74c4a8b9dfb6f9c2105a28cf099cb4b3826fa90a",
     "by_rule": {
      "DEAD-CODE": 1,
-     "TAINT-INDEX-RANGE": 2,
      "UNREACHABLE": 1,
      "RANGE-VIOLATION": 1
     },
     "by_severity": {
      "info": 2,
-     "warning": 3
+     "warning": 1
     },
     "by_file": {
-     "lex_env.mbt": 3,
+     "lex_env.mbt": 1,
      "lexer.mbt": 1,
      "asi_test.mbt": 1
     }

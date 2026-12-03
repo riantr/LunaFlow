@@ -1,8 +1,12 @@
 # Deep QA report — LunaFlow (`riantr/LunaFlow`) @ 0.1.3
 
 > **This is the 0.1.3 pass, dated 2026-11-10, and it is kept as that pass's record.**
-> The current deep QA report is `docs/qa/REPORT_0_1_29.md`, which covers the current
-> tree and adds the registry self-check and a peer scan.
+> The 2026-11-19 deep QA pass is `docs/qa/REPORT_0_1_29.md`, which covers the
+> 0.1.29 release candidate tree and adds the registry self-check and a peer scan.
+> This file also carries the **2026-12-02** ecosystem round (§3.15–§3.17): the
+> registry sweep, the `riantr/moonbit_openssh` module, and the fixed regression
+> set. Sections 1 and 2 are the 0.1.3 verdict; the later sections are later
+> passes, each dated.
 
 Date: 2026-11-10
 Scope: the whole repository in `D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow`
