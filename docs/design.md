@@ -1641,12 +1641,12 @@ cap (the default scan's bound is the **step budget**, not a count):
 
 | Module | Files | Statements | L1 events | L2 findings | L3 proved/failed/unknown | Dead | Taint sinks | Wall time | Report | Trace |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| doubleML 0.164.71 | 220 | 30,333 | 507,978 | **3,356** | 0 / 0 / 0 (no specs) | 0 | 77 | **8.4 s** | **386 KB** | 76.4 MB |
-| static_analysis 0.6.1 | 270 | 18,397 | 677,003 | **190** | 0 / 0 / 0 (no specs) | 0 | 144 | **12.5 s** | **249 KB** | **107.3 MB** in 17 (largest 75.5 MB) |
-| fixtures/vuln_demo | 1 | 32 | 604 | 15 | 2 / 1 / 3 | 3 | 8 | 4 ms | 37 KB | 79 KB |
+| doubleML 0.164.71 | 220 | 30,333 | 507,978 | **3,356** | 0 / 0 / 0 (no specs) | 0 | 77 | **8.4 s** | **386 KB** | 76.5 MB |
+| static_analysis 0.6.1 | 270 | 18,397 | 677,003 | **190** | 0 / 0 / 0 (no specs) | 0 | 144 | **12.5 s** | **249 KB** | **107.3 MB** in 17 (largest 75.4 MB) |
+| fixtures/vuln_demo | 1 | 32 | 604 | 15 | 2 / 1 / 3 | 3 | 7 | 33 ms | 37 KB | 79 KB |
 
 Sizes are in **KB = 1024 bytes**, against a 512 KB limit, so the doubleML report
-(426,028 B) sits at **81 %** of A12. The L2 column moved from 187 / 8 to 1,282 / 184
+(395,042 B) sits at **75 %** of A12. The L2 column moved from 187 / 8 to 1,282 / 184
 because the abstract layer's scope stopped being the interpreter's entry-point cap
 and became the whole module, then to **3,305 / 190** because the five dead
 `::`-spelled rules were repaired (the allocation family could not fire at all)
@@ -1720,7 +1720,7 @@ bytes and a **39,479,846**-byte entry.
 
 **AND NOW NEITHER DO THE REPORTS, THE SIDECARS AND THE SUMMARIES: the rule is
 `/reports/`, the whole corpus, and all of it stays in the repository.** The
-corpus is evidence *about* this tree — **nine** files, **1,871,067** bytes
+corpus is evidence *about* this tree — **nine** files, **1,713,238** bytes
 unpacked, measured on the committed corpus — and the repository carries it; a
 package a reader downloads does not need a copy of the measurements of the
 project that shipped it.

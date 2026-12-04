@@ -668,8 +668,11 @@ fn eval_method(
     // CONTENTS' taint, so `for i = 0; i < s.length(); i = i + 1 { s[i] }` over
     // a container that came from the network made the LOOP COUNTER tainted --
     // the counter was compared with a tainted bound and incremented by one --
-    // and every `s[i]` in the body then fired TAINT-INDEX. That is 952 rows on
-    // one module, and every one of them was false: the index was 0, 1, 2 ...
+    // and every `s[i]` in the body then fired TAINT-INDEX. With the rule in
+    // place the two taint-index families held 952 rows on the wasm artifact of
+    // that module; the repair took 500 of them away, 490 of them at sites
+    // where the abstract layer makes no tainted-index claim at all. See
+    // `docs/qa/OPENSSH_REPORT.md`.
     //
     // The abstract layer already says what the right rule is, in
     // `src/app/abs.mbt`, and it says it in TWO parts:
@@ -1269,8 +1272,13 @@ fn exec_stmt(
         // ... -- clean.
         //
         // MEASURED on `riantr/moonbit_openssh@0.2.4`: with the rule in place,
-        // 952 rows of TAINT-INDEX / TAINT-INDEX-RANGE came out of loops whose
-        // index was the observed 0, 1, 2, ... -- every one of them false.
+        // the two taint-index families held 952 rows on the wasm artifact --
+        // 600 `TAINT-INDEX` and 352 `TAINT-INDEX-RANGE`. The repair took 500
+        // of them away: 490 sat at sites where the abstract layer makes NO
+        // tainted-index claim at all -- the dynamic layer had invented those
+        // -- and 10 sat at sites where its claim survives in the STRONGER
+        // form. The families hold 449 rows now, 227 of them the abstract
+        // layer's own.
         //
         // What survives the rule is the honest claim, and the layer that can
         // make it is the abstract one: the counter's value is BOUNDED by the
@@ -1350,8 +1358,13 @@ fn exec_stmt(
         // ... -- clean.
         //
         // MEASURED on `riantr/moonbit_openssh@0.2.4`: with the rule in place,
-        // 952 rows of TAINT-INDEX / TAINT-INDEX-RANGE came out of loops whose
-        // index was the observed 0, 1, 2, ... -- every one of them false.
+        // the two taint-index families held 952 rows on the wasm artifact --
+        // 600 `TAINT-INDEX` and 352 `TAINT-INDEX-RANGE`. The repair took 500
+        // of them away: 490 sat at sites where the abstract layer makes NO
+        // tainted-index claim at all -- the dynamic layer had invented those
+        // -- and 10 sat at sites where its claim survives in the STRONGER
+        // form. The families hold 449 rows now, 227 of them the abstract
+        // layer's own.
         //
         // What survives the rule is the honest claim, and the layer that can
         // make it is the abstract one: the counter's value is BOUNDED by the

@@ -26,6 +26,26 @@
 // press release can hide the regression it was meant to expose.  It PRINTS the
 // row each corpus should publish, and a human applies it.
 //
+// AND THE SECOND QUESTION, WHICH IS THE ONE THAT ACTUALLY BIT.  The question above
+// is a VERSION question: does the registry still serve what the reports record?
+// The fixture corpus CANNOT move -- it is a directory in this repository -- and so
+// for it the same recipe has to reproduce the committed artefact EXACTLY.  Any
+// counter that differs there is the ANALYSER that moved, and the committed
+// artefact is then stale evidence: a report of what the analyser used to say.
+//
+// MEASURED 2026-12-03, and this is not hypothetical either.  The blanket loop
+// rule's repair removed ONE finding from the fixture corpus -- taint sinks 8 ->
+// 7, findings 29 -> 28 -- and the committed fixture artefact still carried the
+// pre-repair run.  So the PUBLISHED 0.1.41, which ships the repaired analyser,
+// reported 28 findings over the fixture corpus while the committed artefact
+// said 29, and every check in the harness was green: `readme_table.mjs` compares
+// the README with the ARTEFACT, and the artefact was self-consistent.
+//
+// The fixture's recipe is RECONSTRUCTED from its artefact the same way the
+// registry corpora's is: the slice target from the report heading, and the
+// SOURCE ROOT from the report's own acquisition table (`| Source root | ... |`),
+// because the fixture was analysed with `--dir` and not with a coordinate.
+//
 // Usage:
 //   node scripts/qa/release_rehearsal.mjs [--corpus <substr>] [--only-version]
 //
@@ -36,8 +56,10 @@
 //                   and currently changes nothing)
 //
 // Exit codes, the harness convention:
-//   0  every corpus still resolves to the version its artefact records
-//   1  a corpus MOVED -- the published numbers have to be rewritten
+//   0  every corpus still resolves to the version its artefact records, and the
+//      analyser still produces what the committed artefacts record
+//   1  a corpus MOVED, or the ANALYSER moved -- the published numbers have to
+//      be rewritten
 //   2  a corpus could not be checked (registry unreachable, CLI missing)
 import { readFileSync, readdirSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
@@ -99,6 +121,41 @@ function sliceOf(mdPath) {
   return m ? m[1] : null;
 }
 
+// The SOURCE ROOT of a LOCAL corpus, read from the artefact's own acquisition
+// table.  The fixture was analysed with `--dir` and not with a coordinate, so
+// the recipe names a directory and not a module.
+function sourceRootOf(mdPath) {
+  if (!existsSync(mdPath)) return null;
+  const md = readFileSync(mdPath, 'utf8');
+  const m = /\| Source root \| `([^`]*)` \|/.exec(md);
+  return m ? m[1] : null;
+}
+
+// The LOCAL corpus: the committed artefact of a directory in this repository.
+// It is found by its module name, never named, and it is the one corpus whose
+// recipe has to reproduce the artefact EXACTLY -- a directory cannot move, so
+// any difference is the ANALYSER.
+function localCorpus() {
+  const dir = join(ROOT, 'reports');
+  if (!existsSync(dir)) return null;
+  for (const f of readdirSync(dir)) {
+    if (!f.endsWith('_summary.json')) continue;
+    const stem = f.slice(0, -'_summary.json'.length);
+    let summary;
+    try {
+      summary = JSON.parse(readFileSync(join(dir, f), 'utf8'));
+    } catch {
+      continue;
+    }
+    // The registry corpora are re-measured against `@latest` above; this is
+    // the one that is re-measured against ITSELF.
+    if (!/^local\//.test(summary.module ?? '')) continue;
+    if (onlyCorpus && !summary.module.includes(onlyCorpus)) continue;
+    return { stem, summary, mdPath: join(dir, stem + '.md') };
+  }
+  return null;
+}
+
 // ---------------------------------------------------------------------------
 // Re-run the published recipe against @latest.
 // ---------------------------------------------------------------------------
@@ -110,6 +167,45 @@ function rehearse(art) {
   mkdirSync(out, { recursive: true });
 
   const args = ['analyze', moduleName, '--out', out, '--funnel', '--trials', TRIALS];
+  if (slice) args.push('--slice', slice);
+
+  const exe = cliExe();
+  if (!exe) return { error: 'the CLI is not built (`moon build src/cli --target native`)' };
+
+  const r = spawnSync(exe, args, {
+    cwd: ROOT,
+    encoding: 'utf8',
+    timeout: 1800000,
+    maxBuffer: 128 * 1024 * 1024,
+  });
+  if (r.status !== 0) {
+    return { error: `the run exited ${r.status}: ${((r.stderr ?? '') + (r.stdout ?? '')).slice(-300)}` };
+  }
+  const files = readdirSync(out).filter((f) => f.endsWith('_summary.json'));
+  if (files.length === 0) return { error: 'the run wrote no summary' };
+  const fresh = JSON.parse(readFileSync(join(out, files[0]), 'utf8'));
+  return { fresh, slice, recipe: args.slice(1).join(' ') };
+}
+
+// ---------------------------------------------------------------------------
+// Re-run a LOCAL corpus's recipe against the corpus itself.
+//
+// This is the same recipe, reconstructed the same way, with one difference:
+// the corpus is a DIRECTORY, so it is analysed with `--dir` and the source
+// root comes from the artefact's own acquisition table.  A directory cannot
+// move, so every counter that differs is the analyser.
+// ---------------------------------------------------------------------------
+function rehearseLocal(art) {
+  const root = sourceRootOf(art.mdPath);
+  if (!root) return { error: 'the artefact does not name its source root, so the recipe cannot be reconstructed' };
+  const source = join(ROOT, root);
+  if (!existsSync(source)) return { error: `the source root ${root} is not in the tree any more` };
+  const slice = sliceOf(art.mdPath);
+  const out = join(SCRATCH, art.stem.replace(/[^A-Za-z0-9_@.-]/g, '_') + '_local');
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(out, { recursive: true });
+
+  const args = ['analyze', '--dir', root, '--out', out, '--funnel', '--trials', TRIALS];
   if (slice) args.push('--slice', slice);
 
   const exe = cliExe();
@@ -144,8 +240,9 @@ const FIELDS = [
 ];
 
 const arts = committed();
-if (arts.length === 0) {
-  console.log('no registry corpus with a committed artefact was found under reports/');
+const local = localCorpus();
+if (arts.length === 0 && !local) {
+  console.log('no corpus with a committed artefact was found under reports/');
   process.exit(2);
 }
 
@@ -203,6 +300,54 @@ console.log(
   '\n(The Time cell is the run\'s own `elapsed_ms` on THIS machine; it is not comparable across runs, so it is left as `—` for a human to fill from the artefact.)',
 );
 
+// ---------------------------------------------------------------------------
+// THE SECOND QUESTION: does THIS ANALYSER still produce what the committed
+// artefacts record?
+//
+// The local corpus is a directory in this repository, so it cannot move: the
+// same recipe has to reproduce its committed artefact EXACTLY.  Any counter
+// that differs is the ANALYSER, and the artefact is then a report of what the
+// analyser used to say.
+//
+// MEASURED 2026-12-03: it was stale.  The blanket loop rule's repair removed
+// one finding from the fixture corpus and the committed artefact still
+// carried the pre-repair run, so the published 0.1.41 reported 28 findings
+// over the fixture corpus while the committed artefact said 29 -- and every
+// check in the harness was green, because the README was compared with the
+// ARTEFACT and the artefact was self-consistent.
+// ---------------------------------------------------------------------------
+let analyserMoved = 0;
+if (local) {
+  const was = local.summary;
+  console.log(`\n=== ${was.module} (the LOCAL corpus: the ANALYSER question) ===`);
+  console.log(`  committed artefact : ${local.stem}`);
+  console.log(`  committed version  : ${was.version}`);
+
+  const res = rehearseLocal(local);
+  if (res.error) {
+    console.log(`  UNKNOWN            ${res.error}`);
+    unchecked += 1;
+  } else {
+    const now = res.fresh;
+    console.log(`  recipe re-run      : --${res.recipe}`);
+    if (res.slice) console.log(`  slice (from the artefact's own report): ${res.slice}`);
+    console.log(`  the corpus is a directory in this tree, so it CANNOT move -- a difference is the ANALYSER`);
+
+    const drift = [];
+    for (const f of FIELDS) {
+      if (was[f] === undefined || now[f] === undefined) continue;
+      if (was[f] !== now[f]) drift.push(`${f}: ${was[f]} -> ${now[f]}`);
+    }
+    if (drift.length > 0) {
+      console.log(`  THE ANALYSER MOVED -- the committed artefact is stale evidence:`);
+      for (const d of drift) console.log(`      ${d}`);
+      analyserMoved += 1;
+    } else {
+      console.log(`  every counter agrees  (${FIELDS.filter((f) => was[f] !== undefined).length} fields)`);
+    }
+  }
+}
+
 console.log('');
 if (unchecked > 0) {
   console.log(`RESULT: ${unchecked} corpus/corpora could not be checked -- UNKNOWN, not drift.`);
@@ -212,5 +357,13 @@ if (moved > 0) {
   console.log(`RESULT: ${moved} corpus/corpora MOVED. The published numbers are stale and have to be rewritten.`);
   process.exit(1);
 }
-console.log(`RESULT: every corpus still resolves to the version its artefact records (${arts.length} checked).`);
+if (analyserMoved > 0) {
+  console.log(
+    `RESULT: the ANALYSER moved and the committed artefact no longer reproduces it. The corpus is evidence ABOUT this tree, so it has to be regenerated.`,
+  );
+  process.exit(1);
+}
+console.log(
+  `RESULT: every corpus still resolves to the version its artefact records, and the analyser still produces what the artefacts record (${arts.length} registry corpus/corpora and 1 local corpus checked).`,
+);
 process.exit(0);

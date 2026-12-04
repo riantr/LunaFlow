@@ -9,7 +9,7 @@
 | Requested coordinate | `local/module` |
 | Resolved version | `0.0.0` |
 | Pinning strategy | explicit local directory without moon.mod |
-| Source root | `fixtures/vuln_demo` |
+| Source root | `fixtures\vuln_demo` |
 | Declared target | `` |
 | Direct dependencies | (none) |
 
@@ -35,9 +35,9 @@ The scan ran package by package, and each package was a run of its own with its 
 
 | Package | Functions entered | Functions skipped | Steps | Trace events | Findings | Its own budget |
 | --- | --- | --- | --- | --- | --- | --- |
-| `` | 12 | 0 | 156 | 561 | 50 | not reached |
+| `` | 12 | 0 | 156 | 561 | 47 | not reached |
 
-| Wall time (analyzer) | 4 ms |
+| Wall time (analyzer) | 33 ms |
 | Selected level | L3 (funnel: L1 → L2 → L3) |
 
 ## 3. Proof-strength levels and funnel
@@ -59,7 +59,7 @@ flowchart LR
   classDef l1 fill:#dcedc8,stroke:#33691e
   classDef l2 fill:#fff9c4,stroke:#f9a825
   classDef l3 fill:#e1bee7,stroke:#6a1b9a
-  L1["L1 concrete: 16 findings"]:::l1
+  L1["L1 concrete: 15 findings"]:::l1
   L2["L2 abstract: 15 findings, 7 new"]:::l2
   L3["L3 contracts: 2 proved / 1 failed / 3 unknown"]:::l3
   L1 -->|"dedup, escalate"| L2
@@ -68,7 +68,7 @@ flowchart LR
 
 | Level | Checks | New vs previous | Functions / VCs | Note |
 | --- | --- | --- | --- | --- |
-| L1 concrete | 16 findings | — | 12 functions | observed facts |
+| L1 concrete | 15 findings | — | 12 functions | observed facts |
 | L2 abstract | 15 findings | 7 | 12 functions, 182 steps | exhaustive over the input abstraction |
 | L3 contracts | 6 VCs | 1 failed, 3 unknown | 9 critical functions | specs required |
 
@@ -323,64 +323,61 @@ flowchart LR
   t3["source: len"]:::src
   t4["source: buffer"]:::src
   t5["source: len"]:::src
-  t6[["index: buffer[0]"]]:::sink
-  t7["total = ?"]:::step
-  t8["#lt;ret#gt; = ?"]:::step
-  t9["source: buffer"]:::src
-  t10["source: len"]:::src
-  t11[["index: buffer[0]"]]:::sink
-  t12["total = ?"]:::step
-  t13[["index: buffer[1]"]]:::sink
-  t14["total = ?"]:::step
-  t15["#lt;ret#gt; = ?"]:::step
-  t16["source: values"]:::src
-  t17["source: index"]:::src
-  t18["source: values"]:::src
-  t19["source: index"]:::src
-  t20[["index: values[0]"]]:::sink
-  t21["#lt;ret#gt; = ?"]:::step
-  t22["source: values"]:::src
-  t23["source: index"]:::src
-  t24[["index: values[1]"]]:::sink
-  t25["#lt;ret#gt; = ?"]:::step
-  t26["source: values"]:::src
-  t27["source: index"]:::src
-  t28[["index: values[2]"]]:::sink
+  t6["total = ?"]:::step
+  t7["#lt;ret#gt; = ?"]:::step
+  t8["source: buffer"]:::src
+  t9["source: len"]:::src
+  t10["total = ?"]:::step
+  t11["total = ?"]:::step
+  t12["#lt;ret#gt; = ?"]:::step
+  t13["source: values"]:::src
+  t14["source: index"]:::src
+  t15["source: values"]:::src
+  t16["source: index"]:::src
+  t17[["index: values[0]"]]:::sink
+  t18["#lt;ret#gt; = ?"]:::step
+  t19["source: values"]:::src
+  t20["source: index"]:::src
+  t21[["index: values[1]"]]:::sink
+  t22["#lt;ret#gt; = ?"]:::step
+  t23["source: values"]:::src
+  t24["source: index"]:::src
+  t25[["index: values[2]"]]:::sink
+  t26["#lt;ret#gt; = ?"]:::step
+  t27["source: n"]:::src
+  t28[["alloc: Array.make[-1]"]]:::sink
   t29["#lt;ret#gt; = ?"]:::step
   t30["source: n"]:::src
-  t31[["alloc: Array.make[-1]"]]:::sink
-  t32["#lt;ret#gt; = ?"]:::step
+  t31[["alloc: Array.make[0]"]]:::sink
+  t32["#lt;ret#gt; = []"]:::step
   t33["source: n"]:::src
-  t34[["alloc: Array.make[0]"]]:::sink
-  t35["#lt;ret#gt; = []"]:::step
+  t34[["alloc: Array.make[1]"]]:::sink
+  t35["#lt;ret#gt; = [0]"]:::step
   t36["source: n"]:::src
-  t37[["alloc: Array.make[1]"]]:::sink
-  t38["#lt;ret#gt; = [0]"]:::step
-  t39["source: n"]:::src
-  t4 -->|reaches-sink| t6
-  t7 -->|propagates| t7
-  t4 -->|propagates| t7
-  t7 -->|propagates| t8
-  t7 -->|reaches-sink| t11
-  t9 -->|reaches-sink| t11
-  t12 -->|propagates| t12
-  t9 -->|propagates| t12
-  t12 -->|reaches-sink| t13
-  t9 -->|reaches-sink| t13
-  t14 -->|propagates| t14
-  t9 -->|propagates| t14
-  t14 -->|propagates| t15
-  t18 -->|reaches-sink| t20
-  t19 -->|reaches-sink| t20
-  t18 -->|propagates| t21
-  t19 -->|propagates| t21
-  t22 -->|reaches-sink| t24
-  t23 -->|reaches-sink| t24
-  t22 -->|propagates| t25
-  t23 -->|propagates| t25
-  t26 -->|reaches-sink| t28
+  t37[["alloc: Array.make[2]"]]:::sink
+  t38["#lt;ret#gt; = [0, 0]"]:::step
+  t39["source: s"]:::src
+  t6 -->|propagates| t6
+  t4 -->|propagates| t6
+  t6 -->|propagates| t7
+  t10 -->|propagates| t10
+  t8 -->|propagates| t10
+  t11 -->|propagates| t11
+  t8 -->|propagates| t11
+  t11 -->|propagates| t12
+  t15 -->|reaches-sink| t17
+  t16 -->|reaches-sink| t17
+  t15 -->|propagates| t18
+  t16 -->|propagates| t18
+  t19 -->|reaches-sink| t21
+  t20 -->|reaches-sink| t21
+  t19 -->|propagates| t22
+  t20 -->|propagates| t22
+  t23 -->|reaches-sink| t25
+  t24 -->|reaches-sink| t25
+  t23 -->|propagates| t26
+  t24 -->|propagates| t26
   t27 -->|reaches-sink| t28
-  t26 -->|propagates| t29
   t27 -->|propagates| t29
   t30 -->|reaches-sink| t31
   t30 -->|propagates| t32
@@ -394,7 +391,6 @@ flowchart LR
 
 | Rule | Severity | Verdict | Function | Location | Message | Method | Confidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TAINT-INDEX | error | certain | copy_prefix | lib.mbt:6 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
 | TAINT-INDEX | error | certain | lookup | lib.mbt:17 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
 | TAINT-ALLOC | error | certain | make_window | lib.mbt:22 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
 | TAINT-ALLOC | error | certain | parse_len | lib.mbt:28 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
@@ -538,14 +534,14 @@ _Every claim the analyser made was decided; nothing was left unverified._
 
 | Family | L2-abstract | dynamic+symbolic | L2-EVA | static | dynamic | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| TAINT-INDEX | 5 | 6 | · | · | · | 11 |
+| TAINT-INDEX | 5 | 5 | · | · | · | 10 |
 | INDEX-OOB | · | · | 6 | · | · | 6 |
 | TAINT-ALLOC | 2 | 2 | · | · | · | 4 |
 | DEAD-CODE | · | · | · | 3 | · | 3 |
 | INFINITE-LOOP | 1 | · | · | 1 | 1 | 3 |
 | UNREACHABLE | · | · | · | 1 | · | 1 |
 | RANGE-VIOLATION | 1 | · | · | · | · | 1 |
-| **Total** | **9** | **8** | **6** | **5** | **1** | **29** |
+| **Total** | **9** | **7** | **6** | **5** | **1** | **28** |
 
 7 families over 5 method(s); 3 of them were found by MORE THAN ONE method and so rest on more than one kind of evidence: TAINT-INDEX, TAINT-ALLOC, INFINITE-LOOP.
 
@@ -676,7 +672,7 @@ Specification gaps (escalated, no `//@ requires`/`//@ ensures`): `copy_prefix (l
 ## 10. Reproduction
 
 ```text
-LunaFlow analyze local/module@latest --out reports/ --funnel
+LunaFlow analyze local/module@latest --funnel
 ```
 
 The findings tables above are bounded, so this report may not carry every finding. The ones it does not carry are in the `_findings.jsonl` sidecar beside this file -- one JSON object per finding, with the family, the severity, the function, the file, the line, the message, the method and the confidence. The sidecar holds EVERY finding the report rendered, so nothing is lost to the bound.

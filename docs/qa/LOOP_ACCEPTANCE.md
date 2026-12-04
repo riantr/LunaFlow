@@ -29,7 +29,7 @@ node scripts/qa/published_items.mjs 0.1.30
 Measured on the tree this commit names.
 
 **Item 1.** The fixture scan with `--max-findings 3` produced **4** bounded
-tables — of 6, 8, 9 and 6 findings — and the sidecar kept all **29** fixture
+tables — of 6, 7, 9 and 6 findings — and the sidecar kept all **28** fixture
 findings. The committed doubleML artefact shows the cap of **300 of 2,541**,
 its count table sums to **2,541**, and its sidecar holds **3,452** findings.
 

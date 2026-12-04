@@ -1,19 +1,19 @@
 {
   "module": "local/module",
   "version": "0.0.0",
-  "report": "reports/local_module_0.0.0.md",
-  "findings_jsonl": "reports/local_module_0.0.0_findings.jsonl",
+  "report": "_build\\qa\\fixture_recipe/local_module_0.0.0.md",
+  "findings_jsonl": "_build\\qa\\fixture_recipe/local_module_0.0.0_findings.jsonl",
   "files": 1,
   "functions": 12,
   "statements": 32,
   "unsupported_statements": 0,
   "trace_events": 604,
   "steps": 156,
-  "elapsed_ms": 4,
+  "elapsed_ms": 33,
   "dead_code": 3,
   "unreachable": 1,
   "infinite_loop": 1,
-  "taint_sinks": 8,
+  "taint_sinks": 7,
   "range_vars": 13,
   "level": 3,
   "abstract_findings": 15,
@@ -21,5 +21,5 @@
   "vcs_failed": 1,
   "vcs_unknown": 3,
   "slices": 1,
-  "findings": 29
+  "findings": 28
 }
