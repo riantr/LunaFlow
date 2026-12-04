@@ -3655,9 +3655,14 @@ these the hard way has been told a falsehood by omission:
   module name `moonbitlang/async`, and that set **grows** with the core — so the
   oldest toolchain that can instantiate this artifact moves with the toolchain's
   own history, and this project **measures** that coverage instead of pinning it.
-  Nothing in the module metadata, the registry entry or `docs/host_requirements.txt`
-  publishes a floor, and this page does not invent one. What IS measured is stated:
-  the release is verified against `moon 0.1.20261126`
+  **MoonBit's [module manifest](https://docs.moonbitlang.com/en/latest/toolchain/moon/module.html)
+  has no field for a toolchain requirement at all** — nothing in its documented
+  fields (identity, dependencies, publishing metadata, targets, source layout,
+  build settings) says which toolchain a consumer must have — **and the registry
+  entry carries no such field either**;
+  `docs/host_requirements.txt` records the artifact's 107 imports and nothing
+  else, and this page does not invent a floor. What IS measured is stated: the
+  release is verified against `moon 0.1.20261126`
   (core `0.1.20261126+3c0520448`), which declares **271** host symbols and covers
   **106 of 106** of the artifact's core-extern imports. **A reader on an older
   toolchain gets the answer by running the check** — `moon build . --target wasm`,
