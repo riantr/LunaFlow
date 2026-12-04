@@ -3650,6 +3650,20 @@ these the hard way has been told a falsehood by omission:
   one white-box test file"; MEASURED 2026-12-03, that no longer reproduces,
   and the truth runs the other way — the file does not cost six tests, it costs
   the whole target.
+* **NO MINIMUM TOOLCHAIN IS PUBLISHED, BECAUSE THE FLOOR IS A TOOLCHAIN AND NOT A
+  VERSION.** The published wasm asks its host for **107** symbols under the ABI
+  module name `moonbitlang/async`, and that set **grows** with the core — so the
+  oldest toolchain that can instantiate this artifact moves with the toolchain's
+  own history, and this project **measures** that coverage instead of pinning it.
+  Nothing in the module metadata, the registry entry or `docs/host_requirements.txt`
+  publishes a floor, and this page does not invent one. What IS measured is stated:
+  the release is verified against `moon 0.1.20261126`
+  (core `0.1.20261126+3c0520448`), which declares **271** host symbols and covers
+  **106 of 106** of the artifact's core-extern imports. **A reader on an older
+  toolchain gets the answer by running the check** — `moon build . --target wasm`,
+  then `node scripts/qa/host_requirements.mjs` — which names the symbols their own
+  core does not declare, and the failure mode on a toolchain that is too old is
+  *"function import requires a callable"* at instantiation, not at build time.
 * **A `match` STATEMENT is not modelled, and a value set inside one is invisible to
   the abstract layer.** `src/app/parser.mbt` reads a match statement as a statement
   it does not model, so an assignment inside one — the flag
