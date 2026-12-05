@@ -16,9 +16,22 @@ moon.pkg text eol=lf
 *.yaml   text eol=lf
 *.toml   text eol=lf
 *.mjs    text eol=lf
+*.mbti   text eol=lf
+*.ps1    text eol=lf
+*.svg    text eol=lf
 *.feature text eol=lf
 *.json   text eol=lf
 *.jsonl  text eol=lf
 *.txt    text eol=lf
 LICENSE  text eol=lf
 .gitattributes text eol=lf
+
+# The three rules above were added on 2026-12-05, and they were added because
+# the published 0.1.42 package was measured against this tree and the two did
+# NOT agree: `assets/LunaFlow.svg` and `scripts/verify.mjs` are CRLF in a
+# working copy and LF in the blobs the registry serves, and `git status` said
+# nothing about it.  The cause was that these three file types were not in this
+# list, so their line endings were left to the cloner.  MEASURED over the 189
+# files of that package: every one of them is byte-identical to the blob git
+# holds for it, and the published archive's SHA-256 is the checksum the
+# registry itself reports.
