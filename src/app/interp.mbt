@@ -472,13 +472,47 @@ fn eval(p : Interp, env : Map[String, Val], e : Expr) -> Val {
           }
           _ => false
         }
+        // The evidence names the SOURCE's index expression, and then the VALUE
+        // the model computed for it -- and it says that the value is the
+        // model's.
+        //
+        // The old evidence printed the model's value where a reader looks for
+        // the source's: `b[-1] of length 0` for a `b[off]` in a function
+        // whose `b` is a parameter with content in it. That reads as a claim
+        // about the code -- the array is empty, the index is minus one --
+        // and it is a claim about the SYNTHESIZED INPUT the interpreter ran
+        // with. An index that is a constant in the source (`buf[64]`) was
+        // printed the same way, so one field carried two meanings: the
+        // source's value when the source had one, and the model's when it
+        // did not.
+        //
+        // The format now says which is which:
+        //
+        //   b[off] = -1 (synthesized input; array length 0 as modelled)
+        //   buf[n] = 64 (synthesized input)
+        //
+        // The index expression is the SOURCE's, so the reader can find it in
+        // the code; the value is the model's, and it is marked as such; and
+        // the length is marked `as modelled` -- it is the length the analyser
+        // had, and for a PARAMETER array that is not the length the source
+        // declares. The QA round measured exactly that: `of length 0` on
+        // arrays whose source has content in it.
+        //
+        // The value is the analyser's own. A tainted index is a value that
+        // came out of a tainted input, and the tainted inputs are the
+        // synthesized ones, so the value is what the analyser computed on
+        // those inputs -- never a number the source states.
         let evidence = base.render() +
           "[" +
+          idx.render() +
+          "] = " +
           iv.v.repr() +
-          "]" +
           (match len {
-            Some(n) => " of length " + n.to_string()
-            None => ""
+            Some(n) =>
+              " (synthesized input; array length " +
+              n.to_string() +
+              " as modelled)"
+            None => " (synthesized input)"
           })
         if witnessed_in_range {
           p.findings.push(

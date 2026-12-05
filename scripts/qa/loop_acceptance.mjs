@@ -42,6 +42,9 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { join, resolve } from 'node:path';
 import { resolveCli } from './cli_bin.mjs';
 import { committedArtefactStem } from './committed_artefact.mjs';
+// The count table's header is the SHARED one (`report_matrix.mjs`): a second
+// copy of a string the tool owns is a second thing to forget to update.
+import { COUNT_HEADER, LEGACY_COUNT_HEADER } from './report_matrix.mjs';
 
 const root = resolve(process.cwd());
 const work = join(root, '_build', 'qa', 'loop_acceptance');
@@ -74,8 +77,17 @@ const runQuoted = (cmd, args, cwd = root) =>
   );
 
 ///|
-/// A two-column table row: "| family | count |".
-const twoCell = (l) => /^\|\s*([^|]+?)\s*\|\s*([\d,]+)\s*\|$/.exec(l);
+/// A count-table row: "| family | project | dependency | total |".
+///
+/// The count table splits each family by SCOPE, so it has FOUR cells, and
+/// the count of the family is the TOTAL -- the two scopes together. A row
+/// with a different shape is not a row of this table.
+const fourCell = (l) =>
+  /^\|\s*([^|]+?)\s*\|\s*([\d,]+)\s*\|\s*([\d,]+)\s*\|\s*([\d,]+)\s*\|$/.exec(l);
+
+///|
+/// A row of the PUBLISHED 0.1.42 count table: "| family | count |".
+const legacyTwoCell = (l) => /^\|\s*([^|]+?)\s*\|\s*([\d,]+)\s*\|$/.exec(l);
 
 ///|
 /// The count tables of a report, each paired with the marker row of the
@@ -88,15 +100,34 @@ const twoCell = (l) => /^\|\s*([^|]+?)\s*\|\s*([\d,]+)\s*\|$/.exec(l);
 function countTables(lines) {
   const out = [];
   for (let i = 0; i < lines.length; i++) {
-    if (!/^\|\s*Family\s*\|\s*Findings\s*\|/.test(lines[i])) continue;
+    // BOTH shapes: the current one, and the PUBLISHED 0.1.42 one. The
+    // committed corpus is the artefact the registry served, and it carries
+    // the old shape; it is regenerated with the published recipe, not with a
+    // local build, so the reader has to know both.
+    const legacy = lines[i].trim() === LEGACY_COUNT_HEADER;
+    if (lines[i].trim() !== COUNT_HEADER && !legacy) continue;
     let j = i + 1;
     // the separator
     if (j < lines.length && /^\|[\s|:-]+\|$/.test(lines[j].trim())) j += 1;
     const rows = [];
     for (; j < lines.length; j++) {
-      const m = twoCell(lines[j]);
+      const m = legacy ? legacyTwoCell(lines[j]) : fourCell(lines[j]);
       if (!m) break;
-      rows.push({ family: m[1].trim(), count: Number(m[2].replace(/,/g, '')) });
+      rows.push(
+        legacy
+          ? {
+              family: m[1].trim(),
+              project: Number(m[2].replace(/,/g, '')),
+              dependency: 0,
+              count: Number(m[2].replace(/,/g, '')),
+            }
+          : {
+              family: m[1].trim(),
+              project: Number(m[2].replace(/,/g, '')),
+              dependency: Number(m[3].replace(/,/g, '')),
+              count: Number(m[4].replace(/,/g, '')),
+            },
+      );
     }
     // the marker row of the table this count table describes
     let marker = null;

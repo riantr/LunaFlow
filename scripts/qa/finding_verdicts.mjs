@@ -203,7 +203,7 @@ check(
 // ---------------------------------------------------------------------------
 check(
   'the findings table has a Verdict column',
-  report.includes('| Rule | Severity | Verdict | Function | Location | Message | Method | Confidence |'),
+  report.includes('| Rule | Severity | Verdict | Function | Location | Scope | Message | Method | Confidence |'),
 );
 check(
   '  and an undecided row says so in the table',
@@ -244,8 +244,14 @@ check(
 // the FFI and memory rows silently stopped matching, and only the one
 // POSITIVE check over a row went red.  So the shape is checked here, once,
 // for every row of every findings table in the report.
+//
+// And it happened AGAIN when the SCOPE column was added.  The header is the
+// SHARED one (`report_matrix.mjs`), not a copy: a second copy of a string
+// the tool owns is a second thing to forget to update, and the day one of
+// them is updated is the day the check stops finding the table at all --
+// which is a check that passes for the wrong reason.
 // ---------------------------------------------------------------------------
-const HEADER = '| Rule | Severity | Verdict | Function | Location | Message | Method | Confidence |';
+import { FINDINGS_HEADER as HEADER } from './report_matrix.mjs';
 function rowCells(line) {
   return line.split('|').length - 2;
 }

@@ -641,27 +641,10 @@ async fn write_package_traces(
 /// The key is the finding's identity -- its family, its place, its function
 /// and its message -- and not its position, so a reader can count the
 /// findings without counting a table twice.
-fn unique_findings(fs : Array[@app.Finding]) -> Array[@app.Finding] {
-  let out : Array[@app.Finding] = []
-  let seen : Map[String, Bool] = Map([])
-  for f in fs {
-    let key = f.kind.code() +
-      "|" +
-      f.file +
-      "|" +
-      f.line.to_string() +
-      "|" +
-      f.fn_name +
-      "|" +
-      f.message
-    if seen.get_or_default(key, false) {
-      continue
-    }
-    seen[key] = true
-    out.push(f)
-  }
-  out
-}
+///
+/// THE RULE LIVES IN THE APP PACKAGE (`@app.unique_findings_exact`), because
+/// the report's scope table counts with it too, and two copies of one rule
+/// are two rules the day one of them is edited.
 
 ///|
 /// The COUNTEREXAMPLE RUN BUDGET: how many executions the minimisation may
@@ -822,6 +805,12 @@ fn findings_jsonl(fs : Array[@app.Finding]) -> String {
     out.write_string(@app.json_escape(f.fn_name))
     out.write_string("\",\"file\":\"")
     out.write_string(@app.json_escape(f.file))
+    // The SCOPE: whether this finding is about the analysed module's own code
+    // or about a vendored dependency's.  A consumer that wants to know what
+    // is wrong with THIS module filters on it; the rule is `scope.mbt`'s,
+    // and the report's tables carry the same word.
+    out.write_string("\",\"scope\":\"")
+    out.write_string(@app.scope_of(f.file))
     out.write_string("\",\"line\":")
     out.write_string(f.line.to_string())
     out.write_string(",\"message\":\"")
@@ -853,7 +842,7 @@ fn summary_json(
   input : @app.ReportInput,
   report_path : String,
   findings_path : String,
-  findings_count : Int32,
+  findings : Array[@app.Finding],
 ) -> String {
   let out = StringBuilder()
   out.write_string("{\n")
@@ -911,7 +900,23 @@ fn summary_json(
   out.write_string("  \"vcs_failed\": " + failed.to_string() + ",\n")
   out.write_string("  \"vcs_unknown\": " + unknown.to_string() + ",\n")
   out.write_string("  \"slices\": " + input.slices.length().to_string() + ",\n")
-  out.write_string("  \"findings\": " + findings_count.to_string() + "\n")
+  // The SCOPE SPLIT of the finding set: the analysed module's own code
+  // against a vendored dependency's.  The total is the same number the
+  // sidecar holds, because it is counted with the same rule.
+  let mut project_n = 0
+  let mut dependency_n = 0
+  for f in findings {
+    if @app.is_dependency_file(f.file) {
+      dependency_n = dependency_n + 1
+    } else {
+      project_n = project_n + 1
+    }
+  }
+  out.write_string("  \"findings\": " + findings.length().to_string() + ",\n")
+  out.write_string("  \"findings_project\": " + project_n.to_string() + ",\n")
+  out.write_string(
+    "  \"findings_dependency\": " + dependency_n.to_string() + "\n",
+  )
   out.write_string("}\n")
   out.to_string()
 }
@@ -1291,6 +1296,49 @@ async fn analyze(opts : Opts) -> Unit {
     max_findings: opts.max_findings,
   }
   let elapsed = (@async.now() - t0).to_int()
+  // ONE FINDING, ONCE.
+  //
+  // The report's tables, the summary's counts and the sidecar have to
+  // describe the SAME set of findings. They did not: the sidecar
+  // deduplicated by the finding's identity (its family, its place, its
+  // function and its message) and the report's tables did not, so a family
+  // could say 16 in the summary, show 16 rows and hold 7 in the sidecar.
+  //
+  // The duplicates are real: the CFG reports a dead statement once per NODE
+  // it made for it, and the interpreter reports an index sink once per
+  // TRIAL it observed it in. Both are one statement and one site.
+  //
+  // The dedup happens HERE, after the family profile and after the funnel,
+  // the taint graph and the stability check have had the raw list -- so
+  // those keep seeing what they saw before, and only the report, the
+  // counts and the sidecar change.
+  let uniq_run = @app.unique_findings_exact(run.findings)
+  run.findings.clear()
+  for f in uniq_run {
+    run.findings.push(f)
+  }
+  let uniq_cfg = @app.unique_findings_exact(cfg_findings)
+  cfg_findings.clear()
+  for f in uniq_cfg {
+    cfg_findings.push(f)
+  }
+  // The THREE MODELS carry their own findings, and their tables are findings
+  // tables too -- so the same dedup applies to them.
+  let uniq_ffi = @app.unique_findings_exact(ffi_model.findings)
+  ffi_model.findings.clear()
+  for f in uniq_ffi {
+    ffi_model.findings.push(f)
+  }
+  let uniq_conc = @app.unique_findings_exact(conc_model.findings)
+  conc_model.findings.clear()
+  for f in uniq_conc {
+    conc_model.findings.push(f)
+  }
+  let uniq_ipc = @app.unique_findings_exact(ipc_model.findings)
+  ipc_model.findings.clear()
+  for f in uniq_ipc {
+    ipc_model.findings.push(f)
+  }
   let input : @app.ReportInput = {
     coord,
     version: version2,
@@ -1398,10 +1446,10 @@ async fn analyze(opts : Opts) -> Unit {
     }
     trace_paths.push(trace_path)
   }
-  let uniq = unique_findings(rendered)
+  let uniq = @app.unique_findings_exact(rendered)
   let _ = write_text(
     summary_path,
-    summary_json(input, report_path, findings_path, uniq.length()),
+    summary_json(input, report_path, findings_path, uniq),
   ) catch {
     _ => false
   }

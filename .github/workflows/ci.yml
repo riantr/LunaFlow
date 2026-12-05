@@ -373,7 +373,22 @@ jobs:
       - name: Check that the counterexample check can fail
         run: node scripts/qa/counterexamples_falsify.mjs
 
-      # THE REGISTER OF THE ANALYSER'S CLAIMS ABOUT ITS OWN SOURCE,
+      # THE BYTE LITERAL, AND THE LINE A FINDING IS FILED ON.  A QA round on
+      # `riantr/moonbit_openssl` found findings filed one line too early --
+      # the lexer read `b'\x00'` as three tokens and the third one ate the
+      # newline that ended the line -- and a finding that names an index must
+      # be filed on a line that HAS an index on it.  The check builds a corpus
+      # with a vendored copy in it, runs the analyser, and reads the answer out
+      # of the artefacts.
+      - name: Check the byte literal and the scope of every finding
+        run: node scripts/qa/byte_literal.mjs
+
+      # The proof that the pins can fail is LOCAL: it copies the tree, puts
+      # the old behaviour back in the copy, and runs the whole test suite five
+      # times.  That is too slow for the runner, and the loop-taint falsifier
+      # is local for the same reason.
+      #
+      # The register of the analyser's claims about its OWN source,
       # CHECKED AGAINST THE ANALYSER.  `src/app/selfscan_guards_wbtest.mbt`
       # holds the register: every claim the analyser makes about its OWN
       # source, and the guard that answers it.  It had drifted -- it was

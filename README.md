@@ -3612,6 +3612,10 @@ docs/qa/IFDS_PHASE1.md    IFDS Phase 1: the labelled, kill-exact taint
                            defect and the coverage accounting
 docs/qa/LOOP_ACCEPTANCE.md  the LOOP's three items and the one command that
                            re-checks each of them
+docs/qa/OPENSSL_REPORT.md  the openssl round: six tool-side defects reported
+                           from outside the project, each one reproduced on
+                           the same tree with the same command, each number
+                           carrying the rule that produced it
 docs/host_requirements.txt  the published wasm's host contract, measured
 reports/                   generated reports for the validation modules
 scripts/verify.mjs         dependency-free acceptance checker
@@ -3639,13 +3643,13 @@ with:**
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\qa\gate.ps1
 ```
 
-It runs the **68** steps in `scripts/qa/gate-steps.json` and prints one line per
+It runs the **70** steps in `scripts/qa/gate-steps.json` and prints one line per
 step — `ok`, `FAIL(n)` or `UNKNOWN(2)` — and then the totals. MEASURED on
 `moon 0.1.20261126` (ccd306a, 2026-11-26), native backend, Windows 11, warm
 `.repos` cache:
 
 ```text
-GATE: 68 passed, 0 failed, 0 unknown (could not be verified)
+GATE: 70 passed, 0 failed, 0 unknown (could not be verified)
 ```
 
 **AND THE THREE COMMANDS UNDER IT, ON THEIR OWN**, for a reader who wants to
@@ -3731,12 +3735,17 @@ these the hard way has been told a falsehood by omission:
 * **Performance was measured on one machine**, with a warm `.repos` cache and
   no cold-cache or Linux measurement. The wall clock in the table below is an
   observation of this machine; the counts are the claim.
-* **The tree's own `.mbti` is byte-identical to every release since 0.1.36** —
-  MEASURED over all **43** tags: `v0.1.36` … `v0.1.42` all carry the same
-  **26,207** bytes as this tree, and every earlier one differs (`v0.1.35` was
-  **25,583** bytes, `v0.1.30` **24,120**). So the published interface has not
-  changed across those seven releases — the analyser has gained checks, not
-  surface.
+* **The tree's own `.mbti` was byte-identical to every release since 0.1.36, and
+  it is not any more.** MEASURED over all **43** tags: `v0.1.36` … `v0.1.42` all
+  carry the same **26,207** bytes, and every earlier one differs (`v0.1.35` was
+  **25,583** bytes, `v0.1.30` **24,120`). The tree's own is now **26,349**
+  bytes over **1,285** lines: the scope repair added **three** public
+  functions — `scope_of`, `is_dependency_file` and `unique_findings_exact` — so
+  the published interface has **grown** where it had not changed across seven
+  releases. **A new public function is not a break**: no consumer's build
+  breaks, and `scripts/qa/release_interface.mjs` still finds **0** breaks a
+  consumer can see. What ends here is the *byte-identical* claim, not the
+  compatibility one.
 ### The gate, step by step
 
 The gate, and the result it produced for this version:
@@ -3747,9 +3756,9 @@ The gate, and the result it produced for this version:
 | `moon check --target native` | exit 0, 82 warnings, 0 errors |
 | `moon check --target wasm` | exit 0, 82 warnings, 0 errors |
 | `moon check --target js` | exit 0, 93 warnings, 0 errors |
-| `moon test src/app --target native` | **371 passed, 0 failed** |
-| `moon test src/app --target wasm` | **371 passed, 0 failed** |
-| `moon test src/app --target js` | **371 passed, 0 failed** |
+| `moon test src/app --target native` | **387 passed, 0 failed** |
+| `moon test src/app --target wasm` | **387 passed, 0 failed** |
+| `moon test src/app --target js` | **387 passed, 0 failed** |
 | `node scripts/qa/coverage_route.mjs` | **2 passed, 0 failed** (no reserved identifier, no stale trace) — and it reads the **whole** tree: the string-stripper it uses understands MoonBit's multi-line string, which has **no terminator**, so nothing after one is invisible to it |
 | `node scripts/qa/coverage_route_falsify.mjs` | **11 passed, 0 failed** — the coverage-route check goes red on a reserved identifier planted **after a multi-line literal**, in a file with no literal and before any literal, and names the file; and it stays green on a control (on **copies** of the tree; the tracked sources are never touched) |
 | `moon coverage report -f simp_caret` | exit 0 — `simp_caret` is the format that reads the whole tree; the reporter's own default is `bisect` |
@@ -3780,11 +3789,13 @@ The gate, and the result it produced for this version:
 | `node scripts/qa/ecosystem_regression_falsify.mjs` | **every check agrees** — the regression check goes red on a drifted counter, a drifted family count, a drifted per-file count and a drifted sidecar hash, and it says an **unobtainable** target is UNKNOWN rather than a failure while an analyser that **crashes** is a failure; and it stays green against the committed baseline, which it never writes to (on **copies**; the tracked baseline is never touched) |
 | `node scripts/qa/tree_intact.mjs` | **4 passed, 0 failed** — the tree is still the tree: every tracked file is still on disk, the committed corpus is byte-identical to the index, and no stray file was left under the corpus. Git's own three answers, and the step is **last** on purpose — a step that runs early cannot see what a later step did |
 | `node scripts/qa/tree_intact_falsify.mjs` | **8 passed, 0 failed** — the tree-intact check goes red on a tracked file **deleted**, on a corpus file **overwritten**, and on a **stray** file left under the corpus, and it says the right reason each time. Every case runs against a git repository of its own |
-| `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\qa\gate.ps1` | **68 passed, 0 failed, 0 unknown** — the local gate, all of it: **68** steps on this release, and the last two are the tree checks. The runner reads the three verdicts apart — **0** is a pass, **1** is a failure, **2** is "could not be verified" — and an unexpected exit code is a failure, because the gate fails closed |
+| `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\qa\gate.ps1` | **70 passed, 0 failed, 0 unknown** — the local gate, all of it: **70** steps on this release, and the last two are the tree checks. The runner reads the three verdicts apart — **0** is a pass, **1** is a failure, **2** is "could not be verified" — and an unexpected exit code is a failure, because the gate fails closed |
 | `node scripts/qa/gate_parity.mjs` | **every check agrees** — every check CI runs is also a step of the local gate (the one-way invariant that a CI-only check broke once: a local 55/55 sat beside a red CI for five commits). The comparison is per SCRIPT, not per argument string, because CI runs `readme_table.mjs --no-selfscan` and `moon test --enable-coverage` where the gate runs the stricter full forms — those are reported as argument differences, not drift. The harmless direction (a gate check CI does not run) is **noted**, not failed. Proved to go red on **copies**: a local step removed is reported, a CI check that vanished stops being reported, and the unmodified pair gives the same answer |
 | `node scripts/qa/selfscan_register.mjs` | **every check agrees** — the register of the analyser's claims about its own source against a live self-scan: every claim is registered with the count that was measured, every registered claim is still made, the headline is the measured count, the rows add up to it, every family it names is a family the analyser has, every site it names is still in the source, and every claim an execution produced is either reproduced by an input or **listed in the report as one no input reproduced** |
 | `node scripts/qa/selfscan_register_falsify.mjs` | **every check agrees** — the register check goes red on a dropped claim, a count that was not measured, a stale headline, a claim that is not made and a family that does not exist, and it stays green on a rewording it must not notice (on a **copy** of the register; the tracked source is never touched) |
 | `node scripts/qa/loop_taint_falsify.mjs` | **6 passed, 0 failed** — the falsifier of this release's loop-taint repair: it copies the tree into a scratch directory **outside** the repository, puts the old behaviour back in the **copy**, and requires the pin that polices it to go **red** — the blanket loop rule returning (2 pins), an array's length inheriting its contents' taint again (1), the FFI check comparing names again (2, while the pin that must stay green stays green) — with a **control**: the unmodified copy must be green, or "the pin went red" would say nothing. It runs on a copy because a gate step that cannot run while the tree is dirty is not a gate step |
+| `node scripts/qa/byte_literal.mjs` | **17 passed, 0 failed** — the byte literal and the scope of every finding, on a corpus the check builds itself: a byte literal at the end of a line, a byte literal inside a call, an index on a later line, and a **vendored copy** of the module under `.ref/`. Every index finding is filed on a line that HAS an index on it, the report's rows are the sidecar's rows, no table shows the same row twice, every table row has the shape of its header, the evidence names the source's index expression and says the value is the analyser's, and every finding says which side of the tree it is on — the report's scope section, the summary's two counts and the sidecar's per-row scope all agree |
+| `node scripts/qa/byte_literal_falsify.mjs` | **11 passed, 0 failed** — the falsifier of the byte-literal repair: it copies the tree into a scratch directory **outside** the repository, puts the old behaviour back in the **copy**, and requires the pin that polices it to go **red** — the byte-literal branch gone (3 pins), the literal reader the old one (9 pins), the evidence the old one (1 pin), the vendored tree unrecognised (2 pins) — with a **control**, and with the **historical file** taken from git: the lexer as it was before the repair must make **exactly** the same pins red as the two minimal mutations together, or the minimal mutations are not the old behaviour. The mutations are **marked, not quoted**: a mutation that quotes the text it replaces stops matching the day `moon fmt` re-lays the source out, and a mutation that silently does nothing is worse than one that fails |
 | `node scripts/qa/l1_coverage.mjs` | **every check agrees** — the default scan's coverage rule, measured: the default scan is truncated by no bound at all, the step budget stops it when it is made small, the count cap stops it when it is made small, the budget the run used is the one the source declares, and the report's coverage rows agree with the metrics that state them |
 | `node scripts/qa/l1_coverage_falsify.mjs` | **every check agrees** — the coverage check goes red when the metrics and the report disagree about how many functions were entered, when a truncation the report does not state is in the metrics, and when the report states the old count cap; and it stays green on a change that says nothing about the coverage (on **copies** of the artefacts; the tracked files are never touched) |
 | `node scripts/qa/package_envelope.mjs` | **6 passed, 0 failed** — the package the registry can read: the tree's own file set (**git's** ignore rules, not a re-implementation of them) is measured against the envelope the registry has already accepted, read from `docs/qa/PUBLISH_ENVELOPE.json`, and it says in both directions whether the corpus is packed (it must **not** be — neither the raw traces nor the reports, the sidecars and the summaries) and tracked (it must be); when one of them is not tracked it says WHICH ignore rule matched it and prints the command that stages it, because the rule that keeps the corpus out of the package is the same rule that makes a plain `git add` refuse it |
@@ -4058,7 +4069,7 @@ honest by re-running it against the newest one before every release.
 `moon 0.1.20261126` (ccd306a, 2026-11-26), the toolchain this release was
 verified on: `moon check` gave **82 / 82 / 93** warnings and **0** errors on
 native / wasm / js — the same three cells the gate table above publishes — and
-`moon test src/app` gave **371 passed, 0 failed** on each of the three. The measured
+`moon test src/app` gave **387 passed, 0 failed** on each of the three. The measured
 runs committed with the reports — the
 **Time** column is the `elapsed_ms` of the committed artefact itself, so every cell is
 traceable to a file in `reports/`:
@@ -4068,7 +4079,7 @@ traceable to a file in `reports/`:
 | `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,333 | 507,978 | 3,429 | 0 (no specs) | 0 | 77 | 10.8 s |
 | `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,397 | 677,003 | 218 | 0 (no specs) | 0 | 144 | 18.5 s |
 | `fixtures/vuln_demo` | 1 | 32 | 604 | 16 | 2 / 1 / 3 | 3 | 7 | 8 ms |
-| `LunaFlow` itself (`--dir .`) | 69 | 8,003 | 231,610 | 84 | 2 / 1 / 3 | 0 | 16 | 936 ms |
+| `LunaFlow` itself (`--dir .`) | 72 | 8,215 | 232,358 | 107 | 2 / 1 / 3 | 0 | 16 | 936 ms |
 
 The last row has no committed artefact — the self-scan is a run over this
 tree — so its time is the **minimum of five** runs, which is also how the deltas
@@ -4301,7 +4312,7 @@ arrays' lengths — and they are gone: the relation is in the value domain now,
 and a paired fixture says the layer can tell that shape from the same code with
 one of the two pushes removed. The number to read is the one in the table above.
 
-On this tree the row reads **69 files, 8,003 statements, 231,610 events, 84 L2
+On this tree the row reads **72 files, 8,215 statements, 232,358 events, 107 L2
 findings, 0 dead and 16 taint sinks**, and it moved for the four reasons this
 paragraph has been naming all along: the new checks are new source, and the
 analyzer is one of the modules it analyses. The **L2** column moved for a third
@@ -5333,9 +5344,9 @@ VCs, which is what the report says as well.
   library.
 - `src/command` — the CLI implementation, shared by `src/cli` and the root
   package that `moonx` resolves.
-- `scripts/qa/` — **71** `.mjs` harnesses and tools, including the `cli_bin.mjs`
+- `scripts/qa/` — **74** `.mjs` harnesses and tools, including the `cli_bin.mjs`
   resolver they share, beside the `gate.ps1` + `gate-steps.json` runner. Most
-  are dependency-free; **28** of them import that resolver to find and run the
+  are dependency-free; **29** of them import that resolver to find and run the
   built binary, and **1** more — `release_rehearsal.mjs` — runs it without the
   resolver, on purpose. **3** of them run a **published** module through
   `moonx`: `published_items.mjs` against LunaFlow itself, and `peer_scan.mjs`

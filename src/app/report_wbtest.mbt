@@ -63,10 +63,17 @@ test "a findings table is bounded, and says what it left out" {
   )
   inspect(md.contains("t.mbt:3"), content="false")
   inspect(md.contains("(truncated at 2 of 5 rows)"), content="true")
-  // The count table is the shape of the WHOLE set, family by family.
-  inspect(md.contains("| Family | Findings |"), content="true")
-  inspect(md.contains("| RANGE-VIOLATION | 3 |"), content="true")
-  inspect(md.contains("| INDEX-OOB | 2 |"), content="true")
+  // The count table is the shape of the WHOLE set, family by family, and it
+  // splits each family by SCOPE: a reader who wants to know what is wrong
+  // with THIS module must not have to filter a third party's findings out.
+  inspect(
+    md.contains("| Family | Project | Dependency | Total |"),
+    content="true",
+  )
+  inspect(md.contains("| RANGE-VIOLATION | 3 | 0 | 3 |"), content="true")
+  inspect(md.contains("| INDEX-OOB | 2 | 0 | 2 |"), content="true")
+  // And every row of the table says which side it is on.
+  inspect(md.contains("| t.mbt:1 | project |"), content="true")
   // And the notice names the number that was left out.
   inspect(md.contains("first 2 of 5 findings"), content="true")
   inspect(md.contains("the 3 not shown here"), content="true")
@@ -88,7 +95,7 @@ test "the count table is sorted by count, then by family code" {
   // first -- and the order does not depend on the order the findings came
   // in, or the same report would read differently on two runs.
   inspect(
-    md.contains("| RANGE-VIOLATION | 3 |\n| INDEX-OOB | 1 |"),
+    md.contains("| RANGE-VIOLATION | 3 | 0 | 3 |\n| INDEX-OOB | 1 | 0 | 1 |"),
     content="true",
   )
 }

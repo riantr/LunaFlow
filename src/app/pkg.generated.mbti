@@ -138,6 +138,8 @@ pub fn ipc_families() -> Array[FindingKind]
 
 pub fn is_array_type(String) -> Bool
 
+pub fn is_dependency_file(String) -> Bool
+
 pub fn is_digit(Char) -> Bool
 
 pub fn is_ident_char(Char) -> Bool
@@ -228,6 +230,8 @@ pub fn run_module_packages(ModuleAst, RunOptions, per_function? : Bool, max_tota
 
 pub fn safe_stem(String) -> String
 
+pub fn scope_of(String) -> String
+
 pub fn slice_graph(DepGraph, ModuleAst, String, SliceDirection, Int32) -> SliceResult
 
 pub fn slice_mermaid(SliceResult, Int32) -> String
@@ -263,6 +267,8 @@ pub fn undecided_findings(Array[Finding]) -> Array[Finding]
 pub fn undecided_severity(FindingKind) -> String
 
 pub fn unique_findings(Array[Finding]) -> Array[Finding]
+
+pub fn unique_findings_exact(Array[Finding]) -> Array[Finding]
 
 pub fn validate_mermaid(String) -> Array[String]
 

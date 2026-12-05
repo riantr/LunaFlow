@@ -335,6 +335,8 @@ fn finding_row(f : Finding) -> String {
   ":" +
   f.line.to_string() +
   " | " +
+  scope_of(f.file) +
+  " | " +
   md_escape(f.message) +
   " | " +
   f.mode +
@@ -379,14 +381,14 @@ fn findings_table(
     out.write_string("\n")
   }
   out.write_string(
-    "| Rule | Severity | Verdict | Function | Location | Message | Method | Confidence |\n",
+    "| Rule | Severity | Verdict | Function | Location | Scope | Message | Method | Confidence |\n",
   )
-  out.write_string("| --- | --- | --- | --- | --- | --- | --- | --- |\n")
+  out.write_string("| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n")
   let mut shown = 0
   for f in fs {
     if shown >= cap {
       out.write_string(
-        "| ... | ... | ... | ... | ... | (truncated at " +
+        "| ... | ... | ... | ... | ... | ... | (truncated at " +
         cap.to_string() +
         " of " +
         fs.length().to_string() +
@@ -412,13 +414,42 @@ fn findings_table(
 }
 
 ///|
-/// How many findings there are of each family.
+/// How many findings there are of each family, and of each SCOPE.
 ///
-/// The table is sorted by count, then by family code, so it is the same on
-/// every run and the biggest family is first.
+/// The scope is the analysed module's own code or a vendored dependency's,
+/// and the two are counted side by side: a reader who wants to know what is
+/// wrong with THEIR code must not have to filter a table of a third party's
+/// findings to find out. See `scope.mbt` for the rule.
+///
+/// The table is sorted by the TOTAL count, then by family code, so it is the
+/// same on every run and the biggest family is first.
+///
+/// THE HEADER IS A PARAMETER, and the two callers ask for different ones.
+/// The table that sits above a truncated findings table is a COUNT TABLE: it
+/// says how many findings of each family the whole set holds, and it is the
+/// thing a reader (and the harness) reads to know the size of what the table
+/// below did not show. The table in §10.1 is the SAME shape over the WHOLE
+/// report -- a different set, and a different question -- so it says so in
+/// its header. Two tables of the same shape and the same header are one
+/// table seen twice, and the count table's reader would read the wrong one.
 fn family_count_table(fs : Array[Finding]) -> String {
+  family_table(fs, "| Family | Project | Dependency | Total |")
+}
+
+///|
+/// The family breakdown of the WHOLE report, by scope. See the note on
+/// `family_count_table` for why this one has its own header.
+fn scope_family_table(fs : Array[Finding]) -> String {
+  family_table(
+    fs, "| Family | Project findings | Dependency findings | Total |",
+  )
+}
+
+///|
+fn family_table(fs : Array[Finding], header : String) -> String {
   let codes : Array[String] = []
-  let counts : Array[Int32] = []
+  let proj : Array[Int32] = []
+  let dep : Array[Int32] = []
   for f in fs {
     let code = f.kind.code()
     let mut at = -1
@@ -432,9 +463,14 @@ fn family_count_table(fs : Array[Finding]) -> String {
     }
     if at < 0 {
       codes.push(code)
-      counts.push(1)
+      proj.push(0)
+      dep.push(0)
+      at = codes.length() - 1
+    }
+    if is_dependency_file(f.file) {
+      dep[at] = dep[at] + 1
     } else {
-      counts[at] = counts[at] + 1
+      proj[at] = proj[at] + 1
     }
   }
   // Insertion sort: the biggest family first, and the families with the same
@@ -445,24 +481,41 @@ fn family_count_table(fs : Array[Finding]) -> String {
     let mut j = i
     while j > 0 &&
           (
-            counts[j] > counts[j - 1] ||
-            (counts[j] == counts[j - 1] && codes[j] < codes[j - 1])
+            proj[j] + dep[j] > proj[j - 1] + dep[j - 1] ||
+            (
+              proj[j] + dep[j] == proj[j - 1] + dep[j - 1] &&
+              codes[j] < codes[j - 1]
+            )
           ) {
       let tc = codes[j]
       codes[j] = codes[j - 1]
       codes[j - 1] = tc
-      let tn = counts[j]
-      counts[j] = counts[j - 1]
-      counts[j - 1] = tn
+      let tn = proj[j]
+      proj[j] = proj[j - 1]
+      proj[j - 1] = tn
+      let td = dep[j]
+      dep[j] = dep[j - 1]
+      dep[j - 1] = td
       j = j - 1
     }
     i = i + 1
   }
   let out = StringBuilder()
-  out.write_string("| Family | Findings |\n| --- | ---: |\n")
+  out.write_string(header + "\n")
+  out.write_string("| --- | ---: | ---: | ---: |\n")
   let mut k = 0
   while k < codes.length() {
-    out.write_string("| " + codes[k] + " | " + counts[k].to_string() + " |\n")
+    out.write_string(
+      "| " +
+      codes[k] +
+      " | " +
+      proj[k].to_string() +
+      " | " +
+      dep[k].to_string() +
+      " | " +
+      (proj[k] + dep[k]).to_string() +
+      " |\n",
+    )
     k = k + 1
   }
   out.to_string()
@@ -571,6 +624,27 @@ fn site_table(events : Array[TraceEvent], cap : Int32) -> String {
 }
 
 ///|
+/// The FUNCTION and the VARIABLE a range key names.
+///
+/// The key is `function::variable`, and a FUNCTION'S NAME can itself contain
+/// `::` -- a method is named `Type::method`. Splitting the key at the FIRST
+/// `::` then put the TYPE in the function column and the METHOD in the
+/// variable column, so every method of that name rendered as the same row
+/// and the report held hundreds of rows that looked like duplicates of each
+/// other. The split is at the LAST `::`.
+fn split_range_key(key : String) -> (String, String) {
+  let n = key.length()
+  let mut i = n - 2
+  while i >= 0 {
+    if key[i:i + 2].to_owned() == "::" {
+      return (key[0:i].to_owned(), key[i + 2:].to_owned())
+    }
+    i = i - 1
+  }
+  (key, "")
+}
+
+///|
 fn ranges_table(ranges : Ranges) -> String {
   let keys = ranges.stats.keys().to_array()
   let sorted = sort_strings(keys)
@@ -585,9 +659,7 @@ fn ranges_table(ranges : Ranges) -> String {
   for key in sorted {
     match ranges.stats.get(key) {
       Some(st) => {
-        let parts = key.split("::").to_array()
-        let fn_name = if parts.length() > 0 { parts[0].to_owned() } else { key }
-        let name = if parts.length() > 1 { parts[1].to_owned() } else { "" }
+        let (fn_name, name) = split_range_key(key)
         out.write_string(
           "| " +
           md_escape(fn_name) +
@@ -790,9 +862,7 @@ fn abstract_ranges_table(ranges : Map[String, AbsRange]) -> String {
   for key in keys {
     match ranges.get(key) {
       Some(r) => {
-        let parts = key.split("::").to_array()
-        let fn_name = if parts.length() > 0 { parts[0].to_owned() } else { key }
-        let name = if parts.length() > 1 { parts[1].to_owned() } else { "" }
+        let (fn_name, name) = split_range_key(key)
         out.write_string(
           "| " +
           md_escape(fn_name) +
@@ -1337,7 +1407,13 @@ fn ffi_call_table(m : FfiModel) -> String {
   for c in m.calls {
     let args : Array[String] = []
     for a in c.args {
-      let mut text = "`" + a.text + "`"
+      // The cell is ESCAPED. An argument's text is the source of the
+      // expression, and a call's arguments are often written across several
+      // lines -- and a newline inside a Markdown table cell ENDS the row, so
+      // the table broke in half and the rest of the row was read as another
+      // one. The duplicate rows this left in the report were an artifact of
+      // the broken table, not two calls.
+      let mut text = "`" + md_escape(a.text) + "`"
       if a.region != "" {
         text = text + " (" + a.region + " region)"
       }
@@ -1345,17 +1421,17 @@ fn ffi_call_table(m : FfiModel) -> String {
     }
     out.write_string(
       "| `" +
-      c.decl_name +
+      md_escape(c.decl_name) +
       "` | `" +
-      c.symbol +
+      md_escape(c.symbol) +
       "` | " +
       (if args.length() == 0 { "none" } else { args.join(", ") }) +
       " | " +
-      c.file +
+      md_escape(c.file) +
       ":" +
       c.line.to_string() +
       " in " +
-      c.fn_name +
+      md_escape(c.fn_name) +
       " |\n",
     )
   }
@@ -2445,7 +2521,39 @@ pub fn render_report(
   )
   out.write_string("```\n\n")
   out.write_string(
-    "The findings tables above are bounded, so this report may not carry every finding. The ones it does not carry are in the `_findings.jsonl` sidecar beside this file -- one JSON object per finding, with the family, the severity, the function, the file, the line, the message, the method and the confidence. The sidecar holds EVERY finding the report rendered, so nothing is lost to the bound.\n\n",
+    "The findings tables above are bounded, so this report may not carry every finding. The ones it does not carry are in the `_findings.jsonl` sidecar beside this file -- one JSON object per finding, with the family, the severity, the function, the file, the line, the scope, the message, the method and the confidence. The sidecar holds EVERY finding the report rendered, so nothing is lost to the bound.\n\n",
+  )
+  // WHICH CODE THE FINDINGS ARE ABOUT.  A module's tree can hold a copy of
+  // somebody else's code, and a finding about that copy is not a finding
+  // about this module.  The counts are over the DEDUPLICATED set -- the same
+  // set the sidecar holds -- so the two cannot disagree, and the rule is the
+  // one `scope.mbt` states.
+  out.write_string("### 10.1 Which code the findings are about\n\n")
+  out.write_string(
+    "A module's tree can hold a copy of somebody else's code: the toolchain writes a module's vendored dependencies into `.mooncakes`, `moon fetch` writes the modules it fetched into `.repos`, and a project may keep its own checked-in copy under `.ref` -- `riantr/moonbit_openssl` keeps `moonbitlang/core` there, and that directory carries its own `moon.mod`. A finding is the **project's** when its file is not under one of those directories, and a **dependency's** when it is. The rule is the FIRST segment of the path, so `md/digest.mbt` is the project's and `md/vendor/digest.mbt` is too.\n\n",
+  )
+  let scoped = unique_findings_exact(findings_out)
+  let mut project_n = 0
+  let mut dependency_n = 0
+  for f in scoped {
+    if is_dependency_file(f.file) {
+      dependency_n = dependency_n + 1
+    } else {
+      project_n = project_n + 1
+    }
+  }
+  out.write_string(
+    "| Scope | Findings |\n| --- | ---: |\n| project | " +
+    project_n.to_string() +
+    " |\n| dependency | " +
+    dependency_n.to_string() +
+    " |\n| **total** | " +
+    (project_n + dependency_n).to_string() +
+    " |\n\n",
+  )
+  out.write_string(scope_family_table(scoped))
+  out.write_string(
+    "\nThe counts are the DISTINCT findings -- a finding two layers both reported is one row, exactly as the sidecar has it -- and they are the whole set the tables above rendered, not a sample of it.\n",
   )
   out.write_string(
     "Full method description, comparison with Frama-C/TIS, Joern, CodeQL, SVF and Soot, and the acceptance tests are in `" +

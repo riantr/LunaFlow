@@ -3,9 +3,19 @@
 /// THEM.
 ///
 /// MEASURED (2026-12-05), at level 3: the analyser over its own source
-/// reports 70 findings in `src/` and `src/command/` -- and every one of them
+/// reports 93 findings in `src/` and `src/command/` -- and every one of them
 /// is a MAY-claim about an index, a divisor or an arithmetic result,
 /// answered by a guard that is IN the source.  None of them is a defect.
+///
+/// THE COUNT MOVED FROM 70 TO 93, AND THE THREE THAT CAME WITH IT ARE THE
+/// REPAIRS OF THIS ROUND.  `lex_quoted` and `read_unicode_escape` are new
+/// (the byte-literal repair), and `family_table` is the count table the
+/// scope split needed: it holds one number per family and per scope, so it
+/// indexes three arrays of the same length.  The claims are the analyser's
+/// own may-claims about those indices -- the same class as the ones it has
+/// always made about `lex_at` and `lex_block_string` -- and the guards are
+/// the same shape: the index is bounded by the length of the array it
+/// indexes.
 ///
 /// THE REGISTER IS CHECKED, NOT ONLY WRITTEN.  It had drifted: it was
 /// measured against 26 claims, and the tree made 29 -- three of them in a
@@ -161,6 +171,11 @@
 ///   lexer.mbt lex_at                      2 x INTEGER-OVERFLOW  the index is an offset into
 ///                                                                     the source
 ///   lexer.mbt lex_block_string            17 x INTEGER-OVERFLOW the same offsets
+///   lexer.mbt lex_quoted                  10 x INTEGER-OVERFLOW the same offsets, in the
+///                                                                     literal reader: `i` and
+///                                                                     `i + 1` are offsets
+///   lexer.mbt read_unicode_escape         2 x INTEGER-OVERFLOW  `code * 16 + v`, and both
+///                                                                     are counted here
 ///   minimize.mbt Minimizer::minimize_for  INDEX-OOB             `i < trials.len`
 ///   minimize_wbtest.mbt chosen_value      2 x TAINT-INDEX       the analyser's own indices
 ///   parser.mbt P::peek                    TAINT-INDEX           `i >= 0 && i < toks.len`
@@ -175,6 +190,10 @@
 ///   report.mbt cfg_coverage               INTEGER-OVERFLOW      `total - have`, and both
 ///                                                                     are counted here
 ///   report.mbt findings_table             INTEGER-OVERFLOW      `fs.length() - cap`
+///   report.mbt family_table               11 x INDEX-OOB        `at < codes.length()`, and
+///                                                                     `j` and `k` walk the
+///                                                                     three arrays the
+///                                                                     table keeps
 ///   report.mbt top_funcs                  BUDGET-EXCEEDED       the interpreter's step budget
 ///
 /// TWO OF THE CLAIMS BELOW POINTED AT SOMETHING THAT WAS FIXED.  The claims

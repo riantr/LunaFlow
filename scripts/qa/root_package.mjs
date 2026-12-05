@@ -62,8 +62,12 @@ function moon(args, opts = {}) {
 // The findings are the ROWS of the findings table, and the table is found
 // by its HEADER: a section added to the report cannot change which rows
 // are the findings.
-const FINDINGS_HEADER =
-  '| Rule | Severity | Verdict | Function | Location | Message | Method | Confidence |';
+//
+// The header is the SHARED one (`report_matrix.mjs`), not a copy: a second
+// copy of a string that the tool owns is a second thing to forget to
+// update, and the day one of them is updated is the day the check stops
+// finding the table.
+import { FINDINGS_HEADER } from './report_matrix.mjs';
 
 const findingRows = (text) => {
   const rows = [];

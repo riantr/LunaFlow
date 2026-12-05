@@ -154,32 +154,12 @@ pub fn lex_at(src : String, base_line : Int32) -> Array[Tok] {
       continue
     }
     if c == '\'' {
-      let start_col = col
       let start_line = line
-      i = i + 1
-      col = col + 1
-      let mut ch = ' '
-      if i < n {
-        ch = src.get_char(i).unwrap_or(' ')
-        if ch == '\\' && i + 1 < n {
-          i = i + 1
-          col = col + 1
-          let e = src.get_char(i).unwrap_or(' ')
-          ch = if e == 'n' { '\n' } else if e == 't' { '\t' } else { e }
-        }
-        i = i + 1
-        col = col + 1
-      }
-      if i < n && src.get_char(i) == Some('\'') {
-        i = i + 1
-        col = col + 1
-      }
-      toks.push({
-        kind: TChar,
-        text: ch.to_string(),
-        line: start_line,
-        col: start_col,
-      })
+      let start_col = col
+      let (ni, ncol, text) = lex_quoted(src, i, col)
+      toks.push({ kind: TChar, text, line: start_line, col: start_col, })
+      i = ni
+      col = ncol
       continue
     }
     if is_digit(c) {
@@ -257,6 +237,25 @@ pub fn lex_at(src : String, base_line : Int32) -> Array[Tok] {
           break
         }
       }
+      // A BYTE literal: `b'x'`. The `b` is the TYPE MARKER, not a name: the
+      // MoonBit toolchain reads `b'\x00'` as ONE byte (checked against it),
+      // and the old lexer read it as the identifier `b`, the character `x` and
+      // the integer `00` -- three tokens, and the third one ate whatever came
+      // next: the newline that ended the line, or the `)` that closed the
+      // call around it. The newline is the worse of the two: every line
+      // after the first byte literal in a file was then reported one line
+      // too early, and one line too early again for every further byte
+      // literal in the same file.
+      if i - start == 1 &&
+        src.get_char(start) == Some('b') &&
+        i < n &&
+        src.get_char(i) == Some('\'') {
+        let (ni, ncol, text) = lex_quoted(src, i, col)
+        toks.push({ kind: TChar, text, line, col: start_col, })
+        i = ni
+        col = ncol
+        continue
+      }
       // The effect marker `~` belongs to the name it follows: `x~` is ONE
       // identifier, not an identifier and an operator. Left as a separate
       // token it became a statement of its own -- and a statement that
@@ -329,6 +328,136 @@ pub fn lex_at(src : String, base_line : Int32) -> Array[Tok] {
   }
   toks.push({ kind: TEOF, text: "", line, col, })
   toks
+}
+
+///|
+/// Lex a SINGLE-QUOTED literal: a CHAR (`'x'`) or a BYTE (`b'x'`).
+///
+/// `start` points at the OPENING QUOTE and `start_col` is its column. The
+/// result is the position AFTER the literal, the column after it, and the
+/// DECODED text of the literal.
+///
+/// TWO RULES, and both of them are there because the old lexer broke them:
+///
+///   * The literal NEVER crosses a newline. A literal that is not closed on
+///     its own line stops at the end of that line, and the newline is left
+///     to the caller. The old lexer let a char literal eat the newline, and
+///     the line numbers of the whole file after it were one too low -- one
+///     more too low for every further literal in the same file. A finding
+///     was then reported on the line ABOVE the code it was about, and on a
+///     blank line or a doc comment when the drift was big enough.
+///   * The escapes are the ones MoonBit writes: `\n`, `\r`, `\t`, `\b`, `\f`,
+///     `\0`, `\\`, `\'`, `\"`, `\xHH` and `\u{HHHHHH}`. The old lexer
+///     resolved only `\n` and `\t`, so it read `\x00` as the character `x`
+///     followed by the integer `00` -- and the closing quote of the literal
+///     was never found.
+///
+/// The value of a literal is its character, and the tool models a character
+/// as a one-character string. A byte above 127 is therefore two bytes of
+/// UTF-8 where the source has one byte; the length of a byte literal is the
+/// one thing this model cannot state exactly, and nothing in the analysis
+/// reads it.
+fn lex_quoted(
+  src : String,
+  start : Int32,
+  start_col : Int32,
+) -> (Int32, Int32, String) {
+  let n = src.length()
+  let mut i = start + 1
+  let buf = StringBuilder()
+  while i < n {
+    let d = src.get_char(i).unwrap_or(' ')
+    if d == '\n' {
+      // An unterminated literal stops at the end of its line. The newline
+      // belongs to the CALLER: consuming it here would take one line off
+      // the count of every line after this one.
+      break
+    }
+    if d == '\'' {
+      i = i + 1
+      break
+    }
+    if d == '\\' && i + 1 < n {
+      let e = src.get_char(i + 1).unwrap_or(' ')
+      if e == 'x' && i + 3 < n {
+        let h1 = hex_value(src.get_char(i + 2).unwrap_or(' '))
+        let h2 = hex_value(src.get_char(i + 3).unwrap_or(' '))
+        if h1 >= 0 && h2 >= 0 {
+          buf.write_char(Int32::unsafe_to_char(h1 * 16 + h2))
+          i = i + 4
+          continue
+        }
+      } else if e == 'u' && i + 2 < n && src.get_char(i + 2) == Some('{') {
+        let (code, end) = read_unicode_escape(src, i + 3)
+        if code >= 0 {
+          buf.write_char(Int32::unsafe_to_char(code))
+          i = end
+          continue
+        }
+      }
+      buf.write_char(
+        match e {
+          'n' => '\n'
+          'r' => '\r'
+          't' => '\t'
+          'b' => '\b'
+          'f' => '\f'
+          '\\' => '\\'
+          '\'' => '\''
+          '"' => '"'
+          _ => e
+        },
+      )
+      i = i + 2
+      continue
+    }
+    buf.write_char(d)
+    i = i + 1
+  }
+  (i, start_col + (i - start), buf.to_string())
+}
+
+///|
+/// Read a `\u{HHHHHH}` escape: the CODE POINT and the position AFTER the
+/// closing brace. When the text is not that escape, the code point is -1 and
+/// the position is the one it was given.
+fn read_unicode_escape(src : String, from : Int32) -> (Int32, Int32) {
+  let n = src.length()
+  let mut j = from
+  let mut code = 0
+  let mut digits = 0
+  while j < n {
+    let h = src.get_char(j).unwrap_or(' ')
+    if h == '}' {
+      break
+    }
+    let v = hex_value(h)
+    if v < 0 || digits >= 6 {
+      return (-1, from)
+    }
+    code = code * 16 + v
+    digits = digits + 1
+    j = j + 1
+  }
+  if digits == 0 || j >= n || src.get_char(j) != Some('}') || code > 0x10FFFF {
+    return (-1, from)
+  }
+  (code, j + 1)
+}
+
+///|
+/// The value of a HEXADECIMAL DIGIT, or -1 when the character is not one.
+fn hex_value(c : Char) -> Int32 {
+  let n = c.to_int()
+  if n >= 48 && n <= 57 {
+    n - 48
+  } else if n >= 97 && n <= 102 {
+    n - 87
+  } else if n >= 65 && n <= 70 {
+    n - 55
+  } else {
+    -1
+  }
 }
 
 ///|
