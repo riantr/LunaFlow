@@ -9,17 +9,17 @@
   "unsupported_statements": 776,
   "trace_events": 677003,
   "steps": 137437,
-  "elapsed_ms": 12513,
+  "elapsed_ms": 18478,
   "dead_code": 0,
   "unreachable": 0,
   "infinite_loop": 0,
   "taint_sinks": 144,
   "range_vars": 734,
   "level": 3,
-  "abstract_findings": 190,
+  "abstract_findings": 218,
   "vcs_proved": 0,
   "vcs_failed": 0,
   "vcs_unknown": 0,
   "slices": 1,
-  "findings": 368
+  "findings": 396
 }

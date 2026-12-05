@@ -37,7 +37,7 @@ The scan ran package by package, and each package was a run of its own with its 
 | --- | --- | --- | --- | --- | --- | --- |
 | `` | 12 | 0 | 156 | 561 | 47 | not reached |
 
-| Wall time (analyzer) | 33 ms |
+| Wall time (analyzer) | 8 ms |
 | Selected level | L3 (funnel: L1 → L2 → L3) |
 
 ## 3. Proof-strength levels and funnel
@@ -60,7 +60,7 @@ flowchart LR
   classDef l2 fill:#fff9c4,stroke:#f9a825
   classDef l3 fill:#e1bee7,stroke:#6a1b9a
   L1["L1 concrete: 15 findings"]:::l1
-  L2["L2 abstract: 15 findings, 7 new"]:::l2
+  L2["L2 abstract: 16 findings, 8 new"]:::l2
   L3["L3 contracts: 2 proved / 1 failed / 3 unknown"]:::l3
   L1 -->|"dedup, escalate"| L2
   L2 -->|"critical functions"| L3
@@ -69,14 +69,14 @@ flowchart LR
 | Level | Checks | New vs previous | Functions / VCs | Note |
 | --- | --- | --- | --- | --- |
 | L1 concrete | 15 findings | — | 12 functions | observed facts |
-| L2 abstract | 15 findings | 7 | 12 functions, 182 steps | exhaustive over the input abstraction |
-| L3 contracts | 6 VCs | 1 failed, 3 unknown | 9 critical functions | specs required |
+| L2 abstract | 16 findings | 8 | 12 functions, 182 steps | exhaustive over the input abstraction |
+| L3 contracts | 6 VCs | 1 failed, 3 unknown | 10 critical functions | specs required |
 
 ### 3.3 Escalation and specification gaps
 
-Escalated functions (have at least one L1/L2 finding or a contract): `copy_prefix`, `lookup`, `make_window`, `parse_len`, `spin`, `get_checked`, `get_unsafe`, `get_negative`, `double`
+Escalated functions (have at least one L1/L2 finding or a contract): `copy_prefix`, `lookup`, `make_window`, `parse_len`, `spin`, `get_checked`, `get_unsafe`, `get_negative`, `unreachable_demo`, `double`
 
-Functions escalated without any contract (spec gap at L3): `copy_prefix (lib.mbt:2)`, `lookup (lib.mbt:13)`, `make_window (lib.mbt:21)`, `parse_len (lib.mbt:26)`, `spin (lib.mbt:40)`
+Functions escalated without any contract (spec gap at L3): `copy_prefix (lib.mbt:2)`, `lookup (lib.mbt:13)`, `make_window (lib.mbt:21)`, `parse_len (lib.mbt:26)`, `unreachable_demo (lib.mbt:33)`, `spin (lib.mbt:40)`
 
 ## 4. Control-flow analysis
 
@@ -427,10 +427,11 @@ The index class is proved by the interval the abstract domain already computes �
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | INDEX-OOB | error | certain | copy_prefix | lib.mbt:6 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
 | INDEX-OOB | error | certain | lookup | lib.mbt:17 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | parse_len | lib.mbt:29 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | unreachable_demo | lib.mbt:35 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
 | INDEX-OOB | error | certain | get_checked | lib.mbt:73 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
 | INDEX-OOB | error | certain | get_unsafe | lib.mbt:81 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
 | INDEX-OOB | error | certain | get_negative | lib.mbt:88 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | double | lib.mbt:96 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
 
 ### 5.4 The global region
 
@@ -532,18 +533,19 @@ _Every claim the analyser made was decided; nothing was left unverified._
 
 ### 5.11 Which dimension found which rule
 
-| Family | L2-abstract | dynamic+symbolic | L2-EVA | static | dynamic | Total |
+| Family | L2-abstract | L2-EVA | dynamic+symbolic | static | dynamic | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| TAINT-INDEX | 5 | 5 | · | · | · | 10 |
-| INDEX-OOB | · | · | 6 | · | · | 6 |
-| TAINT-ALLOC | 2 | 2 | · | · | · | 4 |
+| TAINT-INDEX | 5 | · | 5 | · | · | 10 |
+| INDEX-OOB | · | 5 | · | · | · | 5 |
+| TAINT-ALLOC | 2 | · | 2 | · | · | 4 |
 | DEAD-CODE | · | · | · | 3 | · | 3 |
 | INFINITE-LOOP | 1 | · | · | 1 | 1 | 3 |
+| INTEGER-OVERFLOW | · | 2 | · | · | · | 2 |
 | UNREACHABLE | · | · | · | 1 | · | 1 |
 | RANGE-VIOLATION | 1 | · | · | · | · | 1 |
-| **Total** | **9** | **7** | **6** | **5** | **1** | **28** |
+| **Total** | **9** | **7** | **7** | **5** | **1** | **29** |
 
-7 families over 5 method(s); 3 of them were found by MORE THAN ONE method and so rest on more than one kind of evidence: TAINT-INDEX, TAINT-ALLOC, INFINITE-LOOP.
+8 families over 5 method(s); 3 of them were found by MORE THAN ONE method and so rest on more than one kind of evidence: TAINT-INDEX, TAINT-ALLOC, INFINITE-LOOP.
 
 
 ### 5.12 Counterexamples: the smallest input that reproduces each finding
@@ -597,21 +599,20 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | Function | Variable | May-range | Observations |
 | --- | --- | --- | --- |
 | spin | n | [0, 1000001] | 6 |
-| double | n | [-1000000, 1000000] | 1 |
-| sum_to | n | [-1000000, 1000000] | 1 |
-| classify | x | [-1000000, 1000000] | 1 |
-| parse_len | n | [0, 16] | 1 |
-| get_unsafe | n | [-1000000, 1000000] | 1 |
-| lookup | index | [-1000000, 1000000] | 1 |
+| double | n | [-2147483648, 2147483647] | 1 |
+| sum_to | n | [-2147483648, 2147483647] | 1 |
+| classify | x | [-2147483648, 2147483647] | 1 |
+| get_unsafe | n | [-2147483648, 2147483647] | 1 |
+| lookup | index | [-2147483648, 2147483647] | 1 |
 | sum_to | total | [0, 0] | 2 |
-| copy_prefix | i | [0, 1000000] | 6 |
-| get_checked | n | [-1000000, 1000000] | 1 |
-| make_window | n | [-1000000, 1000000] | 1 |
-| get_negative | n | [-1000000, 1000000] | 1 |
-| copy_prefix | len | [-1000000, 1000000] | 1 |
+| copy_prefix | i | [0, 1000001] | 6 |
+| get_checked | n | [-2147483648, 2147483647] | 1 |
+| make_window | n | [-2147483648, 2147483647] | 1 |
+| get_negative | n | [-2147483648, 2147483647] | 1 |
+| copy_prefix | len | [-2147483648, 2147483647] | 1 |
 | copy_prefix | total | [0, 0] | 1 |
-| unreachable_demo | x | [-1000000, 1000000] | 1 |
-| unreachable_demo | y | [-999999, 1000001] | 1 |
+| unreachable_demo | x | [-2147483648, 2147483647] | 1 |
+| unreachable_demo | y | [-2147483647, 2147483647] | 1 |
 
 ## 7. Program slicing
 
@@ -650,7 +651,7 @@ Deductive verification is WP-style: each contract becomes verification condition
 | get_negative | index-bounds | lib.mbt:87 | failed | `((n >= 0) && (n < values.length()))` | preconditions or intervals refute the goal |
 | double | ensures | lib.mbt:95 | proved | `((n + n) >= 0)` | entailed by preconditions or interval arithmetic |
 
-Specification gaps (escalated, no `//@ requires`/`//@ ensures`): `copy_prefix (lib.mbt:2)`, `lookup (lib.mbt:13)`, `make_window (lib.mbt:21)`, `parse_len (lib.mbt:26)`, `spin (lib.mbt:40)`
+Specification gaps (escalated, no `//@ requires`/`//@ ensures`): `copy_prefix (lib.mbt:2)`, `lookup (lib.mbt:13)`, `make_window (lib.mbt:21)`, `parse_len (lib.mbt:26)`, `unreachable_demo (lib.mbt:33)`, `spin (lib.mbt:40)`
 
 ## 9. Method summary
 

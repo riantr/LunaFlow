@@ -53,7 +53,7 @@ The scan ran package by package, and each package was a run of its own with its 
 | `src/statecheck` | 4 | 0 | 1356 | 2018 | 0 | not reached |
 | `` | 3 | 0 | 32 | 72 | 0 | not reached |
 
-| Wall time (analyzer) | 12513 ms |
+| Wall time (analyzer) | 18478 ms |
 | Selected level | L3 (funnel: L1 → L2 → L3) |
 
 ## 3. Proof-strength levels and funnel
@@ -76,7 +76,7 @@ flowchart LR
   classDef l2 fill:#fff9c4,stroke:#f9a825
   classDef l3 fill:#e1bee7,stroke:#6a1b9a
   L1["L1 concrete: 212 findings"]:::l1
-  L2["L2 abstract: 190 findings, 146 new"]:::l2
+  L2["L2 abstract: 218 findings, 174 new"]:::l2
   L3["L3 contracts: 0 proved / 0 failed / 0 unknown"]:::l3
   L1 -->|"dedup, escalate"| L2
   L2 -->|"critical functions"| L3
@@ -85,14 +85,14 @@ flowchart LR
 | Level | Checks | New vs previous | Functions / VCs | Note |
 | --- | --- | --- | --- | --- |
 | L1 concrete | 212 findings | — | 1238 functions | observed facts |
-| L2 abstract | 190 findings | 146 | 1464 functions, 202531 steps | exhaustive over the input abstraction |
-| L3 contracts | 0 VCs | 0 failed, 0 unknown | 130 critical functions | specs required |
+| L2 abstract | 218 findings | 174 | 1464 functions, 202189 steps | exhaustive over the input abstraction |
+| L3 contracts | 0 VCs | 0 failed, 0 unknown | 134 critical functions | specs required |
 
 ### 3.3 Escalation and specification gaps
 
-Escalated functions (have at least one L1/L2 finding or a contract): `ok_segment`, `mm_parsed_with`, `path_tail`, `pred_of`, `bb_is_leader`, `bb_entry`, `bb_exits`, `Bb::dump`, `lower_if`, `Cfg::node_after`, `build_else`, `Cfg::dump`, `cfl_return_site_at`, `cfl_ordinary_from`, `reverse_postorder`, `dominance_frontiers`, `pta_step`, `pta_sweep_heap`, `ir_blocks`, `ssa_check`, `collect_defs`, `place_phis`, `prepare`, `assign_versions`, `rename`, `rename_block`, `phi_version`, `index_of`, `finish`, `subscript`, `reaches`, `ifds_reach_rel`, `ifds_supergraph_returns`, `join_of_nodes`, `solve_propagation`, `solve_round_robin`, `solve_edges`, `cprop_after`, `ir_exits`, `bb_node_line`, `bb_block_lines`, `bb_edges`, `cfl_labels_text`, `ifds_tabulate`, `interval_state_join`, `pta_fs_step`, `solve_worklist`, `cp_store_node`, `cp_call_node`, `cp_return_site`, `cp_count_label`, `dm_param_source`, `dm_recompute`, `as_array`, `closer_ahead`, `Lexer::run`, `Lexer::lex_attribute`, `Lexer::lex_number`, `Lexer::slice`, `Lexer::lex_string`, `Lexer::lex_regex`, `Lexer::lex_template_string`, `Lexer::copy_interp`, `Lexer::at_lambda_head_after`, `Lexer::copy_nested_string`, `Lexer::copy_nested_char`, `Lexer::lex_char`, `Lexer::lex_block_string`, `Lexer::lex_name`, `Lexer::lex_op`, `parse_hex_double`, `ann_to_list_ty`, `sig_at`, `omittable_at`, `Parser::peek`, `Parser::span`, `Parser::bump`, `group_end`, `Parser::tuple_struct_refs`, `starts_variant`, `Parser::skip_indexed`, `Parser::parse_is`, `Parser::rest_binding_at`, `Parser::shorthand_field_at`, `Parser::at_log_payload_brace`, `Parser::skip_log_payload`, `Parser::at_arrow_lambda`, `Parser::at_next`, `Parser::at_struct_literal`, `Parser::peek2`, `merge_group`, `taint_message`, `moonbit_fences`, `fence_census`, `take_n`, `ident_from`, `strip_fn_modifiers`, `mermaid_states`, `resolve_label`, `Cfg::source_order`, `cfl_chain`, `dominators`, `compute_idom`, `intersect`, `new_ssa`, `icfg_of`, `ir_block_succ`, `interval_state_same`, `solve_widening`, `narrow_round`, `reaching_use_defs`, `states_after`, `powerset_of`, `pta_demand_run`, `cprop_whole_and_apart`, `cprop_distributes`, `cprop_distribution_report`, `dl_taint_facts_of`, `dl_same_triple`, `ss_step`, `ss_sweep`, `union_of`, `dl_facts_of`, `dl_has_tuple`, `enter_guard`, `lit_step`, `collect_using`, `declared_name_after_kw`, `file_request`, `taint_findings`
+Escalated functions (have at least one L1/L2 finding or a contract): `ok_segment`, `mm_parsed_with`, `path_tail`, `pred_of`, `bb_is_leader`, `bb_entry`, `bb_exits`, `Bb::dump`, `lower_if`, `Cfg::node_after`, `build_else`, `Cfg::dump`, `cfl_return_site_at`, `cfl_ordinary_from`, `reverse_postorder`, `dominance_frontiers`, `pta_step`, `pta_sweep_heap`, `ir_blocks`, `ssa_check`, `collect_defs`, `place_phis`, `prepare`, `assign_versions`, `rename`, `rename_block`, `phi_version`, `index_of`, `finish`, `subscript`, `reaches`, `ifds_reach_rel`, `ifds_supergraph_returns`, `join_of_nodes`, `solve_propagation`, `solve_round_robin`, `solve_edges`, `cprop_after`, `ir_exits`, `bb_node_line`, `bb_block_lines`, `bb_edges`, `cfl_labels_text`, `ifds_tabulate`, `interval_state_join`, `pta_fs_step`, `solve_worklist`, `cp_store_node`, `cp_call_node`, `cp_return_site`, `cp_count_label`, `dm_param_source`, `dm_recompute`, `as_array`, `closer_ahead`, `Lexer::run`, `Lexer::lex_attribute`, `Lexer::lex_number`, `Lexer::slice`, `Lexer::lex_string`, `Lexer::lex_regex`, `Lexer::lex_template_string`, `Lexer::copy_interp`, `Lexer::at_lambda_head_after`, `Lexer::copy_nested_string`, `Lexer::copy_nested_char`, `Lexer::lex_char`, `Lexer::lex_block_string`, `Lexer::lex_name`, `Lexer::lex_op`, `parse_hex_double`, `ann_to_list_ty`, `sig_at`, `omittable_at`, `Parser::peek`, `Parser::span`, `Parser::bump`, `group_end`, `Parser::tuple_struct_refs`, `starts_variant`, `Parser::skip_indexed`, `Parser::parse_is`, `Parser::rest_binding_at`, `Parser::shorthand_field_at`, `Parser::at_log_payload_brace`, `Parser::skip_log_payload`, `Parser::at_arrow_lambda`, `Parser::at_next`, `Parser::at_struct_literal`, `Parser::peek2`, `merge_group`, `taint_message`, `moonbit_fences`, `fence_census`, `take_n`, `ident_from`, `strip_fn_modifiers`, `mermaid_states`, `civil_from_days`, `resolve_label`, `Cfg::source_order`, `cfl_chain`, `dominators`, `compute_idom`, `intersect`, `new_ssa`, `icfg_of`, `ir_block_succ`, `interval_state_same`, `solve_widening`, `narrow_round`, `reaching_use_defs`, `states_after`, `cg_derive_list`, `powerset_of`, `pta_demand_run`, `cprop_whole_and_apart`, `cprop_distributes`, `cprop_distribution_report`, `dl_taint_facts_of`, `dl_same_triple`, `ss_step`, `ss_sweep`, `union_of`, `dl_facts_of`, `dl_has_tuple`, `enter_guard`, `lit_step`, `Parser::harvest_ctors`, `collect_using`, `declared_name_after_kw`, `Parser::pattern_binding_at`, `file_request`, `taint_findings`
 
-Functions escalated without any contract (spec gap at L3): `ok_segment (src/sa/main.mbt:2231)`, `mermaid_states (src/sa/mermaid.mbt:43)`, `resolve_label (src/sa/provenance.mbt:283)`, `mm_parsed_with (src/sa/mermaid_test.mbt:85)`, `path_tail (src/core/core.mbt:59)`, `bb_is_leader (src/flow/bb.mbt:280)`, `bb_entry (src/flow/bb.mbt:378)`, `bb_exits (src/flow/bb.mbt:415)`, `Bb::dump (src/flow/bb.mbt:455)`, `lower_if (src/flow/ir.mbt:279)`, `Cfg::source_order (src/flow/cfg.mbt:163)`, `Cfg::node_after (src/flow/cfg.mbt:203)`, `pred_of (src/flow/cfg.mbt:268)`, `build_else (src/flow/cfg.mbt:481)`, `Cfg::dump (src/flow/cfg.mbt:508)`, `cfl_return_site_at (src/flow/cfl.mbt:164)`, `cfl_ordinary_from (src/flow/cfl.mbt:278)`, `cfl_chain (src/flow/cfl.mbt:515)`, `dominators (src/flow/dom.mbt:94)`, `dominance_frontiers (src/flow/dom.mbt:137)`, `reverse_postorder (src/flow/dom.mbt:184)`, `compute_idom (src/flow/dom.mbt:229)`, `intersect (src/flow/dom.mbt:280)`, `pta_step (src/flow/pta.mbt:506)`, `pta_sweep_heap (src/flow/pta.mbt:605)`, `ssa_check (src/flow/ssa.mbt:250)`, `new_ssa (src/flow/ssa.mbt:362)`, `collect_defs (src/flow/ssa.mbt:409)`, `place_phis (src/flow/ssa.mbt:446)`, `prepare (src/flow/ssa.mbt:502)`, `assign_versions (src/flow/ssa.mbt:586)`, `rename (src/flow/ssa.mbt:678)`, `rename_block (src/flow/ssa.mbt:704)`, `phi_version (src/flow/ssa.mbt:873)`, `index_of (src/flow/ssa.mbt:937)`, `finish (src/flow/ssa.mbt:950)`, `subscript (src/flow/ssa.mbt:1184)`, `reaches (src/flow/icfg.mbt:250)`, `icfg_of (src/flow/icfg.mbt:284)`, `ifds_reach_rel (src/flow/ifds.mbt:246)`, `ifds_supergraph_returns (src/flow/ifds.mbt:443)`, `cprop_after (src/flow/cprop.mbt:399)`, `ir_blocks (src/flow/ir_cfg.mbt:169)`, `ir_block_succ (src/flow/ir_cfg.mbt:224)`, `ir_exits (src/flow/ir_cfg.mbt:307)`, `bb_node_line (src/flow/bb_test.mbt:127)`, `bb_block_lines (src/flow/bb_test.mbt:133)`, `bb_edges (src/flow/bb_test.mbt:164)`, `join_of_nodes (src/flow/lattice.mbt:104)`, `cfl_labels_text (src/flow/cfl_test.mbt:77)`, `ifds_tabulate (src/flow/ifds_tab.mbt:70)`, `interval_state_join (src/flow/interval.mbt:538)`, `interval_state_same (src/flow/interval.mbt:554)`, `solve_widening (src/flow/interval.mbt:611)`, `narrow_round (src/flow/interval.mbt:675)`, `pta_fs_step (src/flow/pta_flow.mbt:202)`, `reaching_use_defs (src/flow/reaching.mbt:254)`, `solve_round_robin (src/flow/worklist.mbt:36)`, `solve_propagation (src/flow/worklist.mbt:78)`, `states_after (src/flow/worklist.mbt:132)`, `solve_edges (src/flow/worklist.mbt:176)`, `solve_worklist (src/flow/worklist.mbt:261)`, `cp_store_node (src/flow/icfg_test.mbt:95)`, `cp_call_node (src/flow/icfg_test.mbt:122)`, `cp_return_site (src/flow/icfg_test.mbt:136)`, `cp_count_label (src/flow/icfg_test.mbt:153)`, `powerset_of (src/flow/laws_test.mbt:76)`, `dm_param_source (src/flow/pta_demand.mbt:269)`, `dm_recompute (src/flow/pta_demand.mbt:303)`, `pta_demand_run (src/flow/pta_demand.mbt:394)`, `cprop_whole_and_apart (src/flow/ifds_distrib.mbt:90)`, `cprop_distributes (src/flow/ifds_distrib.mbt:135)`, `cprop_distribution_report (src/flow/ifds_distrib.mbt:157)`, `dl_taint_facts_of (src/flow/datalog_taint.mbt:195)`, `dl_same_triple (src/flow/datalog_taint.mbt:361)`, `ss_step (src/flow/pta_storeless.mbt:326)`, `ss_sweep (src/flow/pta_storeless.mbt:401)`, `union_of (src/flow/reaching_test.mbt:59)`, `dl_facts_of (src/flow/datalog_pointer.mbt:85)`, `dl_has_tuple (src/flow/datalog_pointer.mbt:296)`, `as_array (src/walk/walk.mbt:1287)`, `enter_guard (src/walk/guardfacts.mbt:481)`, `closer_ahead (src/lexer/lexer.mbt:330)`, `Lexer::run (src/lexer/lexer.mbt:368)`, `Lexer::lex_attribute (src/lexer/lexer.mbt:523)`, `lit_step (src/lexer/lexer.mbt:582)`, `Lexer::lex_number (src/lexer/lexer.mbt:624)`, `Lexer::slice (src/lexer/lexer.mbt:853)`, `Lexer::lex_string (src/lexer/lexer.mbt:864)`, `Lexer::lex_regex (src/lexer/lexer.mbt:944)`, `Lexer::lex_template_string (src/lexer/lexer.mbt:1005)`, `Lexer::copy_interp (src/lexer/lexer.mbt:1067)`, `Lexer::at_lambda_head_after (src/lexer/lexer.mbt:1254)`, `Lexer::copy_nested_string (src/lexer/lexer.mbt:1407)`, `Lexer::copy_nested_char (src/lexer/lexer.mbt:1430)`, `Lexer::lex_char (src/lexer/lexer.mbt:1483)`, `Lexer::lex_block_string (src/lexer/lexer.mbt:1777)`, `Lexer::lex_name (src/lexer/lexer.mbt:1915)`, `Lexer::lex_op (src/lexer/lexer.mbt:1972)`, `parse_hex_double (src/lexer/lexer.mbt:2335)`, `ann_to_list_ty (src/types/types.mbt:174)`, `sig_at (src/interp/interp.mbt:1112)`, `omittable_at (src/interp/interp.mbt:3374)`, `Parser::peek (src/parser/parser.mbt:308)`, `Parser::span (src/parser/parser.mbt:313)`, `Parser::bump (src/parser/parser.mbt:318)`, `group_end (src/parser/parser.mbt:1346)`, `Parser::tuple_struct_refs (src/parser/parser.mbt:1667)`, `collect_using (src/parser/parser.mbt:1921)`, `starts_variant (src/parser/parser.mbt:1984)`, `Parser::skip_indexed (src/parser/parser.mbt:2630)`, `declared_name_after_kw (src/parser/parser.mbt:3474)`, `Parser::parse_is (src/parser/parser.mbt:5004)`, `Parser::rest_binding_at (src/parser/parser.mbt:5139)`, `Parser::shorthand_field_at (src/parser/parser.mbt:5174)`, `Parser::at_log_payload_brace (src/parser/parser.mbt:5820)`, `Parser::skip_log_payload (src/parser/parser.mbt:5829)`, `Parser::at_arrow_lambda (src/parser/parser.mbt:6664)`, `Parser::at_next (src/parser/parser.mbt:6823)`, `Parser::at_struct_literal (src/parser/parser.mbt:6869)`, `Parser::peek2 (src/parser/parser.mbt:7088)`, `file_request (src/jsoncli/main.mbt:441)`, `merge_group (src/pipeline/pipeline.mbt:496)`, `taint_findings (src/pipeline/taintcheck.mbt:60)`, `taint_message (src/pipeline/taintcheck.mbt:144)`, `moonbit_fences (src/moonfiles/moonfiles.mbt:211)`, `fence_census (src/moonfiles/moonfiles.mbt:257)`, `take_n (src/moonfiles/moonfiles.mbt:460)`, `ident_from (src/moonfiles/moonfiles.mbt:509)`, `strip_fn_modifiers (src/moonfiles/moonfiles.mbt:757)`
+Functions escalated without any contract (spec gap at L3): `ok_segment (src/sa/main.mbt:2231)`, `mermaid_states (src/sa/mermaid.mbt:43)`, `civil_from_days (src/sa/provenance.mbt:157)`, `resolve_label (src/sa/provenance.mbt:283)`, `mm_parsed_with (src/sa/mermaid_test.mbt:85)`, `path_tail (src/core/core.mbt:59)`, `bb_is_leader (src/flow/bb.mbt:280)`, `bb_entry (src/flow/bb.mbt:378)`, `bb_exits (src/flow/bb.mbt:415)`, `Bb::dump (src/flow/bb.mbt:455)`, `lower_if (src/flow/ir.mbt:279)`, `Cfg::source_order (src/flow/cfg.mbt:163)`, `Cfg::node_after (src/flow/cfg.mbt:203)`, `pred_of (src/flow/cfg.mbt:268)`, `build_else (src/flow/cfg.mbt:481)`, `Cfg::dump (src/flow/cfg.mbt:508)`, `cfl_return_site_at (src/flow/cfl.mbt:164)`, `cfl_ordinary_from (src/flow/cfl.mbt:278)`, `cfl_chain (src/flow/cfl.mbt:515)`, `dominators (src/flow/dom.mbt:94)`, `dominance_frontiers (src/flow/dom.mbt:137)`, `reverse_postorder (src/flow/dom.mbt:184)`, `compute_idom (src/flow/dom.mbt:229)`, `intersect (src/flow/dom.mbt:280)`, `pta_step (src/flow/pta.mbt:506)`, `pta_sweep_heap (src/flow/pta.mbt:605)`, `ssa_check (src/flow/ssa.mbt:250)`, `new_ssa (src/flow/ssa.mbt:362)`, `collect_defs (src/flow/ssa.mbt:409)`, `place_phis (src/flow/ssa.mbt:446)`, `prepare (src/flow/ssa.mbt:502)`, `assign_versions (src/flow/ssa.mbt:586)`, `rename (src/flow/ssa.mbt:678)`, `rename_block (src/flow/ssa.mbt:704)`, `phi_version (src/flow/ssa.mbt:873)`, `index_of (src/flow/ssa.mbt:937)`, `finish (src/flow/ssa.mbt:950)`, `subscript (src/flow/ssa.mbt:1184)`, `reaches (src/flow/icfg.mbt:250)`, `icfg_of (src/flow/icfg.mbt:284)`, `ifds_reach_rel (src/flow/ifds.mbt:246)`, `ifds_supergraph_returns (src/flow/ifds.mbt:443)`, `cprop_after (src/flow/cprop.mbt:399)`, `ir_blocks (src/flow/ir_cfg.mbt:169)`, `ir_block_succ (src/flow/ir_cfg.mbt:224)`, `ir_exits (src/flow/ir_cfg.mbt:307)`, `bb_node_line (src/flow/bb_test.mbt:127)`, `bb_block_lines (src/flow/bb_test.mbt:133)`, `bb_edges (src/flow/bb_test.mbt:164)`, `join_of_nodes (src/flow/lattice.mbt:104)`, `cfl_labels_text (src/flow/cfl_test.mbt:77)`, `ifds_tabulate (src/flow/ifds_tab.mbt:70)`, `interval_state_join (src/flow/interval.mbt:538)`, `interval_state_same (src/flow/interval.mbt:554)`, `solve_widening (src/flow/interval.mbt:611)`, `narrow_round (src/flow/interval.mbt:675)`, `pta_fs_step (src/flow/pta_flow.mbt:202)`, `reaching_use_defs (src/flow/reaching.mbt:254)`, `solve_round_robin (src/flow/worklist.mbt:36)`, `solve_propagation (src/flow/worklist.mbt:78)`, `states_after (src/flow/worklist.mbt:132)`, `solve_edges (src/flow/worklist.mbt:176)`, `solve_worklist (src/flow/worklist.mbt:261)`, `cg_derive_list (src/flow/callgraph.mbt:281)`, `cp_store_node (src/flow/icfg_test.mbt:95)`, `cp_call_node (src/flow/icfg_test.mbt:122)`, `cp_return_site (src/flow/icfg_test.mbt:136)`, `cp_count_label (src/flow/icfg_test.mbt:153)`, `powerset_of (src/flow/laws_test.mbt:76)`, `dm_param_source (src/flow/pta_demand.mbt:269)`, `dm_recompute (src/flow/pta_demand.mbt:303)`, `pta_demand_run (src/flow/pta_demand.mbt:394)`, `cprop_whole_and_apart (src/flow/ifds_distrib.mbt:90)`, `cprop_distributes (src/flow/ifds_distrib.mbt:135)`, `cprop_distribution_report (src/flow/ifds_distrib.mbt:157)`, `dl_taint_facts_of (src/flow/datalog_taint.mbt:195)`, `dl_same_triple (src/flow/datalog_taint.mbt:361)`, `ss_step (src/flow/pta_storeless.mbt:326)`, `ss_sweep (src/flow/pta_storeless.mbt:401)`, `union_of (src/flow/reaching_test.mbt:59)`, `dl_facts_of (src/flow/datalog_pointer.mbt:85)`, `dl_has_tuple (src/flow/datalog_pointer.mbt:296)`, `as_array (src/walk/walk.mbt:1287)`, `enter_guard (src/walk/guardfacts.mbt:481)`, `closer_ahead (src/lexer/lexer.mbt:330)`, `Lexer::run (src/lexer/lexer.mbt:368)`, `Lexer::lex_attribute (src/lexer/lexer.mbt:523)`, `lit_step (src/lexer/lexer.mbt:582)`, `Lexer::lex_number (src/lexer/lexer.mbt:624)`, `Lexer::slice (src/lexer/lexer.mbt:853)`, `Lexer::lex_string (src/lexer/lexer.mbt:864)`, `Lexer::lex_regex (src/lexer/lexer.mbt:944)`, `Lexer::lex_template_string (src/lexer/lexer.mbt:1005)`, `Lexer::copy_interp (src/lexer/lexer.mbt:1067)`, `Lexer::at_lambda_head_after (src/lexer/lexer.mbt:1254)`, `Lexer::copy_nested_string (src/lexer/lexer.mbt:1407)`, `Lexer::copy_nested_char (src/lexer/lexer.mbt:1430)`, `Lexer::lex_char (src/lexer/lexer.mbt:1483)`, `Lexer::lex_block_string (src/lexer/lexer.mbt:1777)`, `Lexer::lex_name (src/lexer/lexer.mbt:1915)`, `Lexer::lex_op (src/lexer/lexer.mbt:1972)`, `parse_hex_double (src/lexer/lexer.mbt:2335)`, `ann_to_list_ty (src/types/types.mbt:174)`, `sig_at (src/interp/interp.mbt:1112)`, `omittable_at (src/interp/interp.mbt:3374)`, `Parser::peek (src/parser/parser.mbt:308)`, `Parser::span (src/parser/parser.mbt:313)`, `Parser::bump (src/parser/parser.mbt:318)`, `Parser::harvest_ctors (src/parser/parser.mbt:1293)`, `group_end (src/parser/parser.mbt:1346)`, `Parser::tuple_struct_refs (src/parser/parser.mbt:1667)`, `collect_using (src/parser/parser.mbt:1921)`, `starts_variant (src/parser/parser.mbt:1984)`, `Parser::skip_indexed (src/parser/parser.mbt:2630)`, `declared_name_after_kw (src/parser/parser.mbt:3474)`, `Parser::parse_is (src/parser/parser.mbt:5004)`, `Parser::pattern_binding_at (src/parser/parser.mbt:5091)`, `Parser::rest_binding_at (src/parser/parser.mbt:5139)`, `Parser::shorthand_field_at (src/parser/parser.mbt:5174)`, `Parser::at_log_payload_brace (src/parser/parser.mbt:5820)`, `Parser::skip_log_payload (src/parser/parser.mbt:5829)`, `Parser::at_arrow_lambda (src/parser/parser.mbt:6664)`, `Parser::at_next (src/parser/parser.mbt:6823)`, `Parser::at_struct_literal (src/parser/parser.mbt:6869)`, `Parser::peek2 (src/parser/parser.mbt:7088)`, `file_request (src/jsoncli/main.mbt:441)`, `merge_group (src/pipeline/pipeline.mbt:496)`, `taint_findings (src/pipeline/taintcheck.mbt:60)`, `taint_message (src/pipeline/taintcheck.mbt:144)`, `moonbit_fences (src/moonfiles/moonfiles.mbt:211)`, `fence_census (src/moonfiles/moonfiles.mbt:257)`, `take_n (src/moonfiles/moonfiles.mbt:460)`, `ident_from (src/moonfiles/moonfiles.mbt:509)`, `strip_fn_modifiers (src/moonfiles/moonfiles.mbt:757)`
 
 ## 4. Control-flow analysis
 
@@ -1304,7 +1304,7 @@ flowchart LR
 
 Abstract interpretation joins all paths and widens loops, so these alarms are *may* properties: a hit means the abstract state cannot exclude the defect, not that a concrete input was observed. Three rules keep the may-analysis from crying wolf. A branch that is unreachable in ONE iteration of a loop is not reported, because the loop's state changes between the iterations. A tainted index is only claimed when the container is known to be an array: the analyzer cannot see the type of a struct's field, and a Map's key is not an offset that untrusted input chose. And an allocation size that is PROVABLY CONSTANT is not claimed as one that untrusted input chose: no tainted value controls a size that is the same on every input.
 
-**Scope.** The abstract layer analysed 1464 of 1464 — every function the abstract layer can analyse, in 202531 steps.
+**Scope.** The abstract layer analysed 1464 of 1464 — every function the abstract layer can analyse, in 202189 steps.
 
 | Rule | Severity | Verdict | Function | Location | Message | Method | Confidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -1411,14 +1411,25 @@ The index class is proved by the interval the abstract domain already computes �
 
 | Rule | Severity | Verdict | Function | Location | Message | Method | Confidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| INTEGER-OVERFLOW | error | certain | ok_segment | src/sa/main.mbt:2235 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
 | INDEX-OOB | error | certain | ok_segment | src/sa/main.mbt:2235 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | ok_segment | src/sa/main.mbt:2238 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
 | INDEX-OOB | error | certain | ok_segment | src/sa/main.mbt:2238 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | civil_from_days | src/sa/provenance.mbt:158 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | civil_from_days | src/sa/provenance.mbt:160 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | civil_from_days | src/sa/provenance.mbt:161 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | civil_from_days | src/sa/provenance.mbt:163 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | civil_from_days | src/sa/provenance.mbt:164 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | civil_from_days | src/sa/provenance.mbt:165 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
 | INDEX-OOB | error | certain | resolve_label | src/sa/provenance.mbt:299 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
 | INDEX-OOB | error | certain | mm_parsed_with | src/sa/mermaid_test.mbt:93 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | mm_parsed_with | src/sa/mermaid_test.mbt:94 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
 | INDEX-OOB | error | certain | lower_if | src/flow/ir.mbt:304 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
 | INDEX-OOB | error | certain | lower_if | src/flow/ir.mbt:305 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | lower_if | src/flow/ir.mbt:307 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
 | INDEX-OOB | error | certain | Cfg::source_order | src/flow/cfg.mbt:187 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
 | INDEX-OOB | error | certain | build_else | src/flow/cfg.mbt:494 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | build_else | src/flow/cfg.mbt:497 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
 | INDEX-OOB | error | certain | dominators | src/flow/dom.mbt:116 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
 | INDEX-OOB | error | certain | intersect | src/flow/dom.mbt:289 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
 | INDEX-OOB | error | certain | intersect | src/flow/dom.mbt:290 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
@@ -1467,7 +1478,10 @@ The index class is proved by the interval the abstract domain already computes �
 | INDEX-OOB | error | certain | solve_worklist | src/flow/worklist.mbt:285 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
 | INDEX-OOB | error | certain | solve_worklist | src/flow/worklist.mbt:291 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
 | INDEX-OOB | error | certain | solve_worklist | src/flow/worklist.mbt:292 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | cg_derive_list | src/flow/callgraph.mbt:298 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | cp_store_node | src/flow/icfg_test.mbt:116 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
 | INDEX-OOB | error | certain | cp_store_node | src/flow/icfg_test.mbt:116 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | cp_call_node | src/flow/icfg_test.mbt:131 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
 | INDEX-OOB | error | certain | cp_call_node | src/flow/icfg_test.mbt:131 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
 | INDEX-OOB | error | certain | powerset_of | src/flow/laws_test.mbt:86 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
 | INDEX-OOB | error | certain | pta_demand_run | src/flow/pta_demand.mbt:428 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
@@ -1483,10 +1497,12 @@ The index class is proved by the interval the abstract domain already computes �
 | INDEX-OOB | error | certain | dl_facts_of | src/flow/datalog_pointer.mbt:88 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
 | INDEX-OOB | error | certain | dl_has_tuple | src/flow/datalog_pointer.mbt:307 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
 | INDEX-OOB | error | certain | as_array | src/walk/walk.mbt:1291 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | as_array | src/walk/walk.mbt:1292 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
 | INDEX-OOB | error | certain | closer_ahead | src/lexer/lexer.mbt:337 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
 | INDEX-OOB | error | certain | closer_ahead | src/lexer/lexer.mbt:338 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
 | INDEX-OOB | error | certain | closer_ahead | src/lexer/lexer.mbt:339 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
 | INDEX-OOB | error | certain | closer_ahead | src/lexer/lexer.mbt:340 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | closer_ahead | src/lexer/lexer.mbt:344 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
 | INDEX-OOB | error | certain | closer_ahead | src/lexer/lexer.mbt:344 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
 | INDEX-OOB | error | certain | closer_ahead | src/lexer/lexer.mbt:345 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
 | INDEX-OOB | error | certain | closer_ahead | src/lexer/lexer.mbt:352 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
@@ -1495,18 +1511,30 @@ The index class is proved by the interval the abstract domain already computes �
 | INTEGER-OVERFLOW | error | certain | lit_step | src/lexer/lexer.mbt:586 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
 | INDEX-OOB | error | certain | parse_hex_double | src/lexer/lexer.mbt:2389 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
 | INDEX-OOB | error | certain | parse_hex_double | src/lexer/lexer.mbt:2394 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | Parser::harvest_ctors | src/parser/parser.mbt:1295 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
 | INDEX-OOB | error | certain | group_end | src/parser/parser.mbt:1350 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | group_end | src/parser/parser.mbt:1365 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | group_end | src/parser/parser.mbt:1367 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | collect_using | src/parser/parser.mbt:1927 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
 | INDEX-OOB | error | certain | collect_using | src/parser/parser.mbt:1929 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
 | INDEX-OOB | error | certain | collect_using | src/parser/parser.mbt:1937 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | starts_variant | src/parser/parser.mbt:1996 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
 | INDEX-OOB | error | certain | starts_variant | src/parser/parser.mbt:1999 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | starts_variant | src/parser/parser.mbt:1999 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | declared_name_after_kw | src/parser/parser.mbt:3475 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
 | INDEX-OOB | error | certain | declared_name_after_kw | src/parser/parser.mbt:3492 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | declared_name_after_kw | src/parser/parser.mbt:3493 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
 | INDEX-OOB | error | certain | declared_name_after_kw | src/parser/parser.mbt:3495 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | declared_name_after_kw | src/parser/parser.mbt:3510 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | Parser::pattern_binding_at | src/parser/parser.mbt:5102 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | Parser::shorthand_field_at | src/parser/parser.mbt:5175 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
 | INDEX-OOB | error | certain | file_request | src/jsoncli/main.mbt:447 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
 | INDEX-OOB | error | certain | file_request | src/jsoncli/main.mbt:448 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
 | INDEX-OOB | error | certain | merge_group | src/pipeline/pipeline.mbt:507 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
 | INDEX-OOB | error | certain | taint_message | src/pipeline/taintcheck.mbt:145 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
 | INDEX-OOB | error | certain | ident_from | src/moonfiles/moonfiles.mbt:512 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
 | INDEX-OOB | error | certain | ident_from | src/moonfiles/moonfiles.mbt:513 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | ident_from | src/moonfiles/moonfiles.mbt:514 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
 
 ### 5.4 The global region
 
@@ -1742,14 +1770,14 @@ _No findings._
 | TAINT-INDEX | 136 | · | 77 | · | 213 |
 | INDEX-OOB | · | 93 | · | · | 93 |
 | BUDGET-EXCEEDED | · | · | · | 47 | 47 |
+| INTEGER-OVERFLOW | · | 30 | · | · | 30 |
 | TAINT-ALLOC | 3 | · | 10 | · | 13 |
 | TAINT-INDEX-RANGE | 5 | · | · | · | 5 |
 | RANGE-VIOLATION | · | · | 3 | · | 3 |
 | UNREACHABLE | · | · | 2 | · | 2 |
 | INFINITE-LOOP | · | · | 2 | · | 2 |
-| INTEGER-OVERFLOW | · | 2 | · | · | 2 |
 | DIVISION-BY-ZERO | · | 1 | · | · | 1 |
-| **Total** | **144** | **96** | **94** | **47** | **381** |
+| **Total** | **144** | **124** | **94** | **47** | **409** |
 
 10 families over 4 method(s); 2 of them were found by MORE THAN ONE method and so rest on more than one kind of evidence: TAINT-INDEX, TAINT-ALLOC.
 
@@ -2816,50 +2844,50 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 
 | Function | Variable | May-range | Observations |
 | --- | --- | --- | --- |
-| cap | n | [-1000000, 1000000] | 1 |
-| lit | i | [-1000000, 1000000] | 1 |
-| fits | n | [-1000000, 1000000] | 1 |
+| cap | n | [-2147483648, 2147483647] | 1 |
+| lit | i | [-2147483648, 2147483647] | 1 |
+| fits | n | [-2147483648, 2147483647] | 1 |
 | main | i | [1, 1000002] | 67 |
-| pad2 | n | [-1000000, 1000000] | 1 |
-| pad3 | n | [-1000000, 1000000] | 2 |
-| pad4 | n | [-1000000, 1000000] | 1 |
-| plus | n | [-1000000, 1000000] | 1 |
+| pad2 | n | [-2147483648, 2147483647] | 1 |
+| pad3 | n | [-2147483648, 2147483647] | 2 |
+| pad4 | n | [-2147483648, 2147483647] | 1 |
+| plus | n | [-2147483648, 2147483647] | 1 |
 | audit | i | [0, 1000001] | 14 |
 | bb_of | v | [0, 1000001] | 7 |
-| chain | i | [0, 64] | 7 |
-| chain | n | [0, 64] | 1 |
-| int_e | i | [-1000000, 1000000] | 1 |
-| p_int | i | [-1000000, 1000000] | 1 |
-| pos | col | [-1000000, 1000000] | 1 |
+| chain | i | [0, 1000001] | 7 |
+| chain | n | [0, 2147483647] | 1 |
+| int_e | i | [-2147483648, 2147483647] | 1 |
+| p_int | i | [-2147483648, 2147483647] | 1 |
+| pos | col | [-2147483648, 2147483647] | 1 |
 | pow10 | i | [0, 1000001] | 6 |
-| pow10 | k | [-1000000, 1000000] | 1 |
+| pow10 | k | [-2147483648, 2147483647] | 1 |
 | pow10 | r | [-10000000, 10000000] | 6 |
-| b_ceil | x | [-1000000, 1000000] | 1 |
-| ci_lit | i | [-1000000, 1000000] | 1 |
+| b_ceil | x | [-2147483648, 2147483647] | 1 |
+| ci_lit | i | [-2147483648, 2147483647] | 1 |
 | dir_of | j | [0, 1000001] | 7 |
 | finish | b | [0, 1000001] | 7 |
 | finish | k | [0, 1000001] | 102 |
 | finish | q | [0, 1000001] | 150 |
-| mk_fn | el | [-1000000, 1000000] | 1 |
-| mk_fn | sl | [-1000000, 1000000] | 1 |
-| pf_int | i | [-1000000, 1000000] | 1 |
-| pos | line | [-1000000, 1000000] | 1 |
+| mk_fn | el | [-2147483648, 2147483647] | 1 |
+| mk_fn | sl | [-2147483648, 2147483647] | 1 |
+| pf_int | i | [-2147483648, 2147483647] | 1 |
+| pos | line | [-2147483648, 2147483647] | 1 |
 | rename | b | [0, 1000001] | 6 |
 | rename | k | [0, 1000001] | 30 |
-| rep | line | [-1000000, 1000000] | 1 |
-| sig_at | i | [-1000000, 1000000] | 1 |
-| ss_run | k | [-1000000, 1000000] | 1 |
-| str_at | i | [-1000000, 1000000] | 1 |
+| rep | line | [-2147483648, 2147483647] | 1 |
+| sig_at | i | [-2147483648, 2147483647] | 1 |
+| ss_run | k | [-2147483648, 2147483647] | 1 |
+| str_at | i | [-2147483648, 2147483647] | 1 |
 | take_n | i | [0, 1000001] | 6 |
-| take_n | n | [-1000000, 1000000] | 1 |
-| after_n | n | [-1000000, 1000000] | 1 |
-| b_floor | x | [-1000000, 1000000] | 1 |
-| cap | limit | [-1000000, 1000000] | 1 |
-| cfl_int | i | [-1000000, 1000000] | 1 |
+| take_n | n | [-2147483648, 2147483647] | 1 |
+| after_n | n | [-2147483648, 2147483647] | 1 |
+| b_floor | x | [-2147483648, 2147483647] | 1 |
+| cap | limit | [-2147483648, 2147483647] | 1 |
+| cfl_int | i | [-2147483648, 2147483647] | 1 |
 | cs_push | i | [0, 0] | 1 |
-| cs_push | k | [-1000000, 1000000] | 1 |
-| dm_site | v | [-1000000, 1000000] | 1 |
-| file_id | i | [-1000000, 1000000] | 1 |
+| cs_push | k | [-2147483648, 2147483647] | 1 |
+| dm_site | v | [-2147483648, 2147483647] | 1 |
+| file_id | i | [-2147483648, 2147483647] | 1 |
 | finish | ib | [0, 1000001] | 6 |
 | finish | pb | [0, 1000001] | 6 |
 | finish | vi | [0, 1000001] | 6 |
@@ -2867,22 +2895,14 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | icfg_of | i | [0, 1000001] | 6 |
 | icfg_of | k | [0, 1000001] | 252 |
 | icfg_of | v | [0, 1000001] | 72 |
-| join_hi | a | [-1000000, 1000000] | 1 |
-| join_hi | b | [-1000000, 1000000] | 1 |
-| join_lo | a | [-1000000, 1000000] | 1 |
-| join_lo | b | [-1000000, 1000000] | 1 |
 | live_in | v | [0, 1000001] | 7 |
-| max_i32 | a | [-1000000, 1000000] | 1 |
-| max_i32 | b | [-1000000, 1000000] | 1 |
-| meet_hi | a | [-1000000, 1000000] | 1 |
-| meet_hi | b | [-1000000, 1000000] | 1 |
-| meet_lo | a | [-1000000, 1000000] | 1 |
-| meet_lo | b | [-1000000, 1000000] | 1 |
-| min_i32 | a | [-1000000, 1000000] | 1 |
-| min_i32 | b | [-1000000, 1000000] | 1 |
-| name_at | i | [-1000000, 1000000] | 1 |
+| max_i32 | a | [-2147483648, 2147483647] | 1 |
+| max_i32 | b | [-2147483648, 2147483647] | 1 |
+| min_i32 | a | [-2147483648, 2147483647] | 1 |
+| min_i32 | b | [-2147483648, 2147483647] | 1 |
+| name_at | i | [-2147483648, 2147483647] | 1 |
 | new_ssa | i | [0, 1000001] | 7 |
-| p_if | line | [-1000000, 1000000] | 1 |
+| p_if | line | [-2147483648, 2147483647] | 1 |
 | pow10 | cap | [400, 400] | 1 |
 | pred_of | i | [0, 1000001] | 7 |
 | pred_of | k | [0, 1000001] | 30 |
@@ -2892,15 +2912,15 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | prepare | k | [0, 1000001] | 35 |
 | reaches | k | [0, 1000001] | 42 |
 | ss_run | fi | [0, 1000001] | 7 |
-| ss_same | k | [-1000000, 1000000] | 1 |
-| ss_step | v | [-1000000, 1000000] | 1 |
+| ss_same | k | [-2147483648, 2147483647] | 1 |
+| ss_step | v | [-2147483648, 2147483647] | 1 |
 | trim_sp | a | [0, 1000001] | 6 |
 | Bb | dump | [0, 1000001] | 6 |
 | Bb | dump | [0, 1000001] | 30 |
 | Bb | dump | [0, 1000001] | 30 |
 | Ir | dump | [0, 1000001] | 7 |
 | arg_list | i | [0, 1000001] | 6 |
-| as_array | i | [-1000000, 1000004] | 7 |
+| as_array | i | [-2147483648, 2147483647] | 7 |
 | avail_in | v | [0, 1000001] | 7 |
 | bb_edges | b | [0, 1000001] | 6 |
 | bb_edges | k | [0, 1000001] | 30 |
@@ -2910,398 +2930,379 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | bb_exits | k | [0, 1000001] | 150 |
 | ci_graph | i | [0, 1000001] | 7 |
 | dir_of | cut | [-1, -1] | 1 |
-| dist_int | i | [-1000000, 1000000] | 1 |
-| dm_expr | fi | [-1000000, 1000000] | 1 |
-| dm_site | fi | [-1000000, 1000000] | 1 |
+| dist_int | i | [-2147483648, 2147483647] | 1 |
+| dm_expr | fi | [-2147483648, 2147483647] | 1 |
+| dm_site | fi | [-2147483648, 2147483647] | 1 |
 | dm_whole | i | [0, 1000001] | 7 |
-| dm_write | v | [-1000000, 1000000] | 1 |
-| eval_add | a | [-1000000, 1000000] | 1 |
-| eval_add | b | [-1000000, 1000000] | 1 |
-| eval_div | a | [-1000000, 1000000] | 1 |
-| eval_div | b | [-1000000, 1000000] | 1 |
-| eval_mul | a | [-1000000, 1000000] | 1 |
-| eval_mul | b | [-1000000, 1000000] | 1 |
-| eval_sub | a | [-1000000, 1000000] | 1 |
-| eval_sub | b | [-1000000, 1000000] | 1 |
+| dm_write | v | [-2147483648, 2147483647] | 1 |
 | index_of | i | [0, 1000001] | 6 |
-| index_of | v | [-1000000, 1000000] | 1 |
+| index_of | v | [-2147483648, 2147483647] | 1 |
 | ir_exits | b | [0, 1000001] | 7 |
 | ir_exits | k | [0, 1000001] | 36 |
 | join_all | i | [0, 1000001] | 6 |
-| kind_at | i~ | [-1000000, 1000000] | 1 |
-| lit_step | d | [-1000000, 1000000] | 1 |
+| kind_at | i~ | [-2147483648, 2147483647] | 1 |
+| lit_step | d | [-2147483648, 2147483647] | 1 |
 | live_out | v | [0, 1000001] | 7 |
-| mk_span | el | [-1000000, 1000000] | 1 |
-| mk_span | sl | [-1000000, 1000000] | 1 |
-| name0570 | i | [-1000000, 1000000] | 1 |
+| mk_span | el | [-2147483648, 2147483647] | 1 |
+| mk_span | sl | [-2147483648, 2147483647] | 1 |
+| name0570 | i | [-2147483648, 2147483647] | 1 |
 | name0570 | n | [0, 0] | 1 |
 | one_body | v | [0, 1000001] | 6 |
-| p_let | line | [-1000000, 1000000] | 1 |
+| p_let | line | [-2147483648, 2147483647] | 1 |
 | prepare | ob | [0, 1000001] | 6 |
 | prepare | vi | [0, 1000001] | 6 |
 | pta_run | fi | [0, 1000001] | 7 |
-| pta_step | v | [-1000000, 1000000] | 1 |
+| pta_step | v | [-2147483648, 2147483647] | 1 |
 | ss_agree | i | [0, 1000001] | 6 |
 | ss_agree | j | [1, 1000005] | 30 |
-| ss_agree | k | [-1000000, 1000000] | 1 |
-| ss_alias | k | [-1000000, 1000000] | 1 |
-| ss_step | fi | [-1000000, 1000000] | 1 |
+| ss_agree | k | [-2147483648, 2147483647] | 1 |
+| ss_alias | k | [-2147483648, 2147483647] | 1 |
+| ss_step | fi | [-2147483648, 2147483647] | 1 |
 | ss_sweep | v | [0, 1000001] | 6 |
-| ss_table | k | [-1000000, 1000000] | 1 |
+| ss_table | k | [-2147483648, 2147483647] | 1 |
 | Cfg | dump | [0, 1000001] | 30 |
 | Cfg | dump | [0, 1000001] | 6 |
-| build_seq | i | [-1, 63] | 3 |
+| build_seq | i | [-1, 2147483646] | 3 |
 | cfl_chain | i | [-1, -1] | 1 |
 | cg_fns_of | i | [0, 1000001] | 6 |
 | count0522 | n | [0, 1000001] | 6 |
 | count0524 | n | [0, 1000001] | 6 |
 | count0555 | n | [0, 1000001] | 6 |
 | count0571 | n | [0, 1000001] | 6 |
-| cx_let | line | [-1000000, 1000000] | 1 |
+| cx_let | line | [-2147483648, 2147483647] | 1 |
 | d_strata | gl | [0, 0] | 36 |
-| dm_let | line | [-1000000, 1000000] | 1 |
-| dm_write | fi | [-1000000, 1000000] | 1 |
+| dm_let | line | [-2147483648, 2147483647] | 1 |
+| dm_write | fi | [-2147483648, 2147483647] | 1 |
 | finish | phis | [0, 0] | 1 |
-| group_end | i | [-1000000, 1000000] | 1 |
-| group_end | j | [-1000000, 1000004] | 6 |
-| hc_let | line | [-1000000, 1000000] | 1 |
-| hi_val_le | a | [-1000000, 1000000] | 1 |
-| hi_val_le | b | [-1000000, 1000000] | 1 |
-| int_e0568 | i | [-1000000, 1000000] | 1 |
-| intersect | a | [-1000000, 1000000] | 1 |
-| intersect | b | [-1000000, 1000000] | 1 |
-| intersect | x | [-1000000, 1000000] | 1 |
-| intersect | y | [-1000000, 1000000] | 1 |
+| group_end | i | [-2147483648, 2147483647] | 1 |
+| group_end | j | [-2147483648, 2147483647] | 2 |
+| hc_let | line | [-2147483648, 2147483647] | 1 |
+| int_e0568 | i | [-2147483648, 2147483647] | 1 |
+| intersect | a | [-2147483648, 2147483647] | 1 |
+| intersect | b | [-2147483648, 2147483647] | 1 |
+| intersect | x | [-2147483648, 2147483647] | 1 |
+| intersect | y | [-2147483648, 2147483647] | 1 |
 | literate | n1 | [0, 1] | 2 |
 | literate | n2 | [0, 0] | 1 |
 | literate | n3 | [0, 0] | 1 |
-| lo_val_le | a | [-1000000, 1000000] | 1 |
-| lo_val_le | b | [-1000000, 1000000] | 1 |
-| mk0523 | line | [-1000000, 1000000] | 1 |
-| mk_low | line | [-1000000, 1000000] | 1 |
-| mm_rep | line | [-1000000, 1000000] | 1 |
-| mm_span | col | [-1000000, 1000000] | 1 |
+| mk0523 | line | [-2147483648, 2147483647] | 1 |
+| mk_low | line | [-2147483648, 2147483647] | 1 |
+| mm_rep | line | [-2147483648, 2147483647] | 1 |
+| mm_span | col | [-2147483648, 2147483647] | 1 |
 | name_list | i | [0, 1000001] | 6 |
 | names0570 | n | [0, 0] | 1 |
-| p_span | line | [-1000000, 1000000] | 1 |
+| p_span | line | [-2147483648, 2147483647] | 1 |
 | path_tail | i | [0, 1000001] | 6 |
 | path_tail | j | [2, 1000006] | 30 |
-| pf_let | line | [-1000000, 1000000] | 1 |
+| pf_let | line | [-2147483648, 2147483647] | 1 |
 | pf_subset | i | [0, 1000001] | 7 |
-| pi_let | line | [-1000000, 1000000] | 1 |
+| pi_let | line | [-2147483648, 2147483647] | 1 |
 | prepare | acc | [0, 0] | 1 |
-| pta_step | fi | [-1000000, 1000000] | 1 |
+| pta_step | fi | [-2147483648, 2147483647] | 1 |
 | rsplit_at | i | [0, 1] | 2 |
 | rsplit_at | j | [0, 1000001] | 18 |
 | run_core | n1 | [0, 0] | 1 |
 | run_core | n2 | [0, 0] | 1 |
 | run_core | n3 | [0, 0] | 1 |
-| show_plan | n | [-1000000, 1000000] | 1 |
-| span_at | col | [-1000000, 1000000] | 1 |
-| span_at | len | [-1000000, 1000000] | 1 |
-| ss_extend | k | [-1000000, 1000000] | 1 |
-| ss_let | line | [-1000000, 1000000] | 1 |
-| ss_sweep | fi | [-1000000, 1000000] | 1 |
+| show_plan | n | [-2147483648, 2147483647] | 1 |
+| span_at | col | [-2147483648, 2147483647] | 1 |
+| span_at | len | [-2147483648, 2147483647] | 1 |
+| ss_extend | k | [-2147483648, 2147483647] | 1 |
+| ss_let | line | [-2147483648, 2147483647] | 1 |
+| ss_sweep | fi | [-2147483648, 2147483647] | 1 |
 | ssa_check | d | [0, 1000001] | 6 |
 | ssa_check | i | [0, 1000001] | 6 |
 | ssa_check | k | [0, 1000001] | 30 |
 | ssa_check | u | [0, 1000001] | 6 |
 | ssa_lines | i | [0, 1000001] | 6 |
 | subscript | i | [-1, 5] | 3 |
-| subscript | n | [-1000000, 1000000] | 1 |
-| subscript | v | [0, 1000000] | 7 |
-| tn_let | line | [-1000000, 1000000] | 1 |
-| tn_str | line | [-1000000, 1000000] | 1 |
-| tv_let | line | [-1000000, 1000000] | 1 |
-| unwind | mark | [-1000000, 1000000] | 1 |
+| subscript | n | [-2147483648, 2147483647] | 1 |
+| subscript | v | [0, 2147483647] | 7 |
+| tn_let | line | [-2147483648, 2147483647] | 1 |
+| tn_str | line | [-2147483648, 2147483647] | 1 |
+| tv_let | line | [-2147483648, 2147483647] | 1 |
+| unwind | mark | [-2147483648, 2147483647] | 1 |
 | bb_leaders | b | [0, 1000001] | 6 |
-| build_else | i | [-1000000, 1000000] | 1 |
-| cfl_let | line | [-1000000, 1000000] | 1 |
-| cfl_ret | line | [-1000000, 1000000] | 1 |
+| build_else | i | [-2147483648, 2147483647] | 1 |
+| cfl_let | line | [-2147483648, 2147483647] | 1 |
+| cfl_ret | line | [-2147483648, 2147483647] | 1 |
 | count_0541 | n | [0, 1000001] | 6 |
 | count_bars | n | [0, 0] | 1 |
 | count_char | n | [0, 1000001] | 6 |
 | count_dots | n | [0, 0] | 1 |
-| cprop_fold | x | [-1000000, 1000000] | 1 |
-| cprop_fold | y | [-1000000, 1000000] | 1 |
-| cx_span | line | [-1000000, 1000000] | 1 |
-| cx_tail | line | [-1000000, 1000000] | 1 |
+| cprop_fold | x | [-2147483648, 2147483647] | 1 |
+| cprop_fold | y | [-2147483648, 2147483647] | 1 |
+| cx_span | line | [-2147483648, 2147483647] | 1 |
+| cx_tail | line | [-2147483648, 2147483647] | 1 |
 | d_strata | lvl | [0, 1000001] | 17 |
 | d_tokenize | i | [0, 1000071] | 133 |
 | d_tokenize | j | [0, 1000071] | 186 |
 | dbind_args | i | [0, 1000001] | 6 |
-| def_key | node | [-1000000, 1000000] | 1 |
-| dm_span | line | [-1000000, 1000000] | 1 |
+| def_key | node | [-2147483648, 2147483647] | 1 |
+| dm_span | line | [-2147483648, 2147483647] | 1 |
 | dominators | b | [0, 1000001] | 6 |
 | dominators | c | [0, 1000001] | 7 |
 | dominators | i | [0, 1000001] | 6 |
-| eval_arith | a | [-1000000, 1000000] | 1 |
-| eval_arith | b | [-1000000, 1000000] | 1 |
 | family_ids | n | [1, 1000] | 7 |
-| hc_span | line | [-1000000, 1000000] | 1 |
-| ident_from | i | [-1000000, 1000004] | 6 |
+| hc_span | line | [-2147483648, 2147483647] | 1 |
+| ident_from | i | [-2147483648, 2147483647] | 2 |
 | ifds_graph | i | [0, 1000001] | 7 |
 | ir_blocks | li | [0, 1000001] | 7 |
 | ir_leaders | i | [0, 1000001] | 6 |
 | ir_leaders | k | [0, 1000001] | 7 |
 | label_type | i | [0, 1000001] | 6 |
-| lit_step | acc | [-1000000, 1000000] | 1 |
-| mm_span | line | [-1000000, 1000000] | 1 |
-| p_bin_at | col | [-1000000, 1000000] | 1 |
-| p_break | line | [-1000000, 1000000] | 1 |
-| p_let_at | col | [-1000000, 1000000] | 1 |
-| p_raise | line | [-1000000, 1000000] | 1 |
-| p_while | line | [-1000000, 1000000] | 1 |
-| pf_span | line | [-1000000, 1000000] | 1 |
-| pi_span | line | [-1000000, 1000000] | 1 |
-| pi_tail | line | [-1000000, 1000000] | 1 |
+| lit_step | acc | [-2147483648, 2147483647] | 1 |
+| mm_span | line | [-2147483648, 2147483647] | 1 |
+| p_bin_at | col | [-2147483648, 2147483647] | 1 |
+| p_break | line | [-2147483648, 2147483647] | 1 |
+| p_let_at | col | [-2147483648, 2147483647] | 1 |
+| p_raise | line | [-2147483648, 2147483647] | 1 |
+| p_while | line | [-2147483648, 2147483647] | 1 |
+| pf_span | line | [-2147483648, 2147483647] | 1 |
+| pi_span | line | [-2147483648, 2147483647] | 1 |
+| pi_tail | line | [-2147483648, 2147483647] | 1 |
 | place_phis | d | [0, 1000001] | 210 |
-| pta_after | c1 | [-1000000, 1000000] | 1 |
-| pta_after | c2 | [-1000000, 1000000] | 1 |
-| pta_after | i1 | [-1000000, 1000000] | 1 |
-| pta_after | i2 | [-1000000, 1000000] | 1 |
-| pta_after | l1 | [-1000000, 1000000] | 1 |
-| pta_after | l2 | [-1000000, 1000000] | 1 |
-| pta_after | t1 | [-1000000, 1000000] | 1 |
-| pta_after | t2 | [-1000000, 1000000] | 1 |
-| pta_sweep | fi | [-1000000, 1000000] | 1 |
-| reaches | from | [-1000000, 1000000] | 1 |
+| pta_after | c1 | [-2147483648, 2147483647] | 1 |
+| pta_after | c2 | [-2147483648, 2147483647] | 1 |
+| pta_after | i1 | [-2147483648, 2147483647] | 1 |
+| pta_after | i2 | [-2147483648, 2147483647] | 1 |
+| pta_after | l1 | [-2147483648, 2147483647] | 1 |
+| pta_after | l2 | [-2147483648, 2147483647] | 1 |
+| pta_after | t1 | [-2147483648, 2147483647] | 1 |
+| pta_after | t2 | [-2147483648, 2147483647] | 1 |
+| pta_sweep | fi | [-2147483648, 2147483647] | 1 |
+| reaches | from | [-2147483648, 2147483647] | 1 |
 | reaches | head | [0, 1000001] | 7 |
-| rep0613 | line | [-1000000, 1000000] | 1 |
-| scale_pow2 | e | [-1000000, 1000000] | 1 |
+| rep0613 | line | [-2147483648, 2147483647] | 1 |
+| scale_pow2 | e | [-2147483648, 2147483647] | 1 |
 | scale_pow2 | i | [0, 1000001] | 6 |
 | scale_pow2 | n | [1200, 1200] | 1 |
-| scale_pow2 | r | [-16000000, 16000000] | 11 |
-| scale_pow2 | x | [-1000000, 1000000] | 1 |
-| span_at | line | [-1000000, 1000000] | 1 |
-| ss_span | line | [-1000000, 1000000] | 1 |
-| stamp_utc | ms | [-1000000, 1000000] | 1 |
+| scale_pow2 | r | [-Infinity, Infinity] | 11 |
+| scale_pow2 | x | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| span_at | line | [-2147483648, 2147483647] | 1 |
+| ss_span | line | [-2147483648, 2147483647] | 1 |
 | state_span | h | [0, 0] | 1 |
-| str_slice | to | [-1000000, 1000000] | 1 |
-| tn_call | line | [-1000000, 1000000] | 1 |
-| tn_expr | line | [-1000000, 1000000] | 1 |
-| tn_name | line | [-1000000, 1000000] | 1 |
-| tn_span | line | [-1000000, 1000000] | 1 |
-| tv_span | line | [-1000000, 1000000] | 1 |
-| tv_tail | line | [-1000000, 1000000] | 1 |
+| str_slice | to | [-2147483648, 2147483647] | 1 |
+| tn_call | line | [-2147483648, 2147483647] | 1 |
+| tn_expr | line | [-2147483648, 2147483647] | 1 |
+| tn_name | line | [-2147483648, 2147483647] | 1 |
+| tn_span | line | [-2147483648, 2147483647] | 1 |
+| tv_span | line | [-2147483648, 2147483647] | 1 |
+| tv_tail | line | [-2147483648, 2147483647] | 1 |
 | type_names | i | [0, 1000005] | 18 |
 | version_gt | i | [0, 1000001] | 6 |
 | SsaIr | dump | [0, 1000001] | 7 |
-| as_array | from | [-1000000, 1000000] | 1 |
-| avail_evals | v | [-1000000, 1000000] | 1 |
-| build_seq | cur | [-1000000, 1000000] | 1 |
-| cfl_span | line | [-1000000, 1000000] | 1 |
+| as_array | from | [-2147483648, 2147483647] | 1 |
+| avail_evals | v | [-2147483648, 2147483647] | 1 |
+| build_seq | cur | [-2147483648, 2147483647] | 1 |
+| cfl_span | line | [-2147483648, 2147483647] | 1 |
 | count_named | n | [0, 1000001] | 6 |
 | count_names | n | [0, 0] | 1 |
 | count_range | n | [0, 0] | 1 |
-| cprop_after | v | [-1000000, 1000000] | 1 |
+| cprop_after | v | [-2147483648, 2147483647] | 1 |
 | cs_sites_of | v | [0, 1000001] | 6 |
 | d_has_match | i | [0, 1000001] | 6 |
 | digit_value | v | [-1, -1] | 1 |
-| dist_let | line | [-1000000, 1000000] | 1 |
-| dist_new | line | [-1000000, 1000000] | 1 |
+| dist_let | line | [-2147483648, 2147483647] | 1 |
+| dist_new | line | [-2147483648, 2147483647] | 1 |
 | dl_facts_of | v | [0, 1000001] | 6 |
 | dl_has_fact | i | [0, 1000001] | 12 |
 | dnum_digits | i | [0, 1000001] | 6 |
 | finish | copies | [0, 0] | 1 |
-| hc_place | line | [-1000000, 1000000] | 1 |
+| hc_place | line | [-2147483648, 2147483647] | 1 |
 | ir_block_of | b | [0, 1000001] | 6 |
 | ir_block_of | k | [0, 1000001] | 30 |
-| lit_step | base | [-1000000, 1000000] | 1 |
+| lit_step | base | [-2147483648, 2147483647] | 1 |
 | lower_stmts | i | [0, 1000001] | 6 |
-| mk_limit | line | [-1000000, 1000000] | 1 |
-| mk_solid | line | [-1000000, 1000000] | 1 |
+| mk_limit | line | [-2147483648, 2147483647] | 1 |
+| mk_solid | line | [-2147483648, 2147483647] | 1 |
 | n_omittable | n | [0, 1000001] | 6 |
-| ok_segment | to | [-1000000, 1000000] | 1 |
-| p_assign | line | [-1000000, 1000000] | 1 |
-| p_bin_at | line | [-1000000, 1000000] | 1 |
-| p_let_at | line | [-1000000, 1000000] | 1 |
-| p_name_at | col | [-1000000, 1000000] | 1 |
-| p_return | line | [-1000000, 1000000] | 1 |
-| p_span_at | col | [-1000000, 1000000] | 1 |
+| ok_segment | to | [-2147483648, 2147483647] | 1 |
+| p_assign | line | [-2147483648, 2147483647] | 1 |
+| p_bin_at | line | [-2147483648, 2147483647] | 1 |
+| p_let_at | line | [-2147483648, 2147483647] | 1 |
+| p_name_at | col | [-2147483648, 2147483647] | 1 |
+| p_return | line | [-2147483648, 2147483647] | 1 |
+| p_span_at | col | [-2147483648, 2147483647] | 1 |
 | paren_parts | i | [0, 1000001] | 6 |
 | parse_count | n | [0, 0] | 1 |
 | parse_iface | d | [0, 0] | 6 |
 | pf_law_maps | i | [0, 4] | 7 |
 | pf_law_maps | j | [0, 4] | 42 |
-| phi_version | b | [-1000000, 1000000] | 1 |
+| phi_version | b | [-2147483648, 2147483647] | 1 |
 | place_phis | vi | [0, 1000001] | 6 |
-| powerset_of | i | [0, 64] | 36 |
-| powerset_of | k | [0, 64] | 1 |
-| pta_fs_step | v | [-1000000, 1000000] | 1 |
+| powerset_of | i | [0, 1000001] | 36 |
+| powerset_of | k | [0, 2147483647] | 1 |
+| pta_fs_step | v | [-2147483648, 2147483647] | 1 |
 | reaching_in | v | [0, 1000001] | 7 |
-| show_plan | cap | [-1000000, 1000000] | 1 |
-| solve_edges | i | [0, 1000000] | 12 |
-| solve_edges | j | [0, 1000000] | 7 |
+| show_plan | cap | [-2147483648, 2147483647] | 1 |
+| solve_edges | i | [0, 1000001] | 12 |
+| solve_edges | j | [0, 1000001] | 7 |
 | solve_edges | k | [0, 1000001] | 60 |
-| solve_edges | n | [-1000000, 1000000] | 1 |
-| solve_edges | v | [0, 1000000] | 6 |
+| solve_edges | n | [-2147483648, 2147483647] | 1 |
+| solve_edges | v | [0, 1000001] | 6 |
 | ss_agree | same | [0, 1000004] | 26 |
-| ss_alias_at | k | [-1000000, 1000000] | 1 |
-| ss_store | line | [-1000000, 1000000] | 1 |
+| ss_alias_at | k | [-2147483648, 2147483647] | 1 |
+| ss_store | line | [-2147483648, 2147483647] | 1 |
 | strip_outer | i | [1, 1000001] | 6 |
-| tchk_let | line | [-1000000, 1000000] | 1 |
-| tchk_span | col | [-1000000, 1000000] | 1 |
-| tchk_stmt | col | [-1000000, 1000000] | 1 |
-| tn_field | line | [-1000000, 1000000] | 1 |
+| tchk_let | line | [-2147483648, 2147483647] | 1 |
+| tchk_span | col | [-2147483648, 2147483647] | 1 |
+| tchk_stmt | col | [-2147483648, 2147483647] | 1 |
+| tn_field | line | [-2147483648, 2147483647] | 1 |
 | unqualified | i | [2, 1000005] | 12 |
-| Lexer | slice | [-1000000, 1000000] | 2 |
-| bb_is_branch | v | [-1000000, 1000000] | 1 |
-| bb_is_leader | v | [-1000000, 1000000] | 1 |
-| build_one | next | [-1000000, 1000000] | 1 |
-| build_seq | next | [-1000000, 1000000] | 1 |
-| closer_ahead | i | [-1000000, 1000000] | 5 |
-| closer_ahead | n | [0, 64] | 1 |
+| Lexer | slice | [-2147483648, 2147483647] | 2 |
+| bb_is_branch | v | [-2147483648, 2147483647] | 1 |
+| bb_is_leader | v | [-2147483648, 2147483647] | 1 |
+| build_one | next | [-2147483648, 2147483647] | 1 |
+| build_seq | next | [-2147483648, 2147483647] | 1 |
+| closer_ahead | i | [-2147483648, 2147483647] | 5 |
+| closer_ahead | n | [0, 2147483647] | 1 |
 | collect_defs | b | [0, 1000001] | 6 |
 | collect_defs | k | [0, 1000001] | 30 |
 | compute_idom | i | [0, 1000001] | 12 |
 | compute_idom | k | [0, 1000001] | 60 |
 | count_family | n | [0, 1000001] | 6 |
-| cp_call_node | f | [-1000000, 1000000] | 1 |
+| cp_call_node | f | [-2147483648, 2147483647] | 1 |
 | cp_call_node | i | [0, 1000001] | 7 |
-| dist_span | line | [-1000000, 1000000] | 1 |
-| dl_facts_of | fi | [-1000000, 1000000] | 1 |
+| dist_span | line | [-2147483648, 2147483647] | 1 |
+| dl_facts_of | fi | [-2147483648, 2147483647] | 1 |
 | dl_has_tuple | i | [0, 1000001] | 12 |
 | dm_recompute | v | [0, 1000001] | 6 |
 | dnum_mag_cmp | i | [0, 1000001] | 6 |
-| ends_variant | i | [-1000000, 1000000] | 1 |
+| ends_variant | i | [-2147483648, 2147483647] | 1 |
 | fence_census | i | [0, 1000008] | 36 |
 | file_request | i | [0, 1000001] | 6 |
-| hc_return | line | [-1000000, 1000000] | 1 |
+| hc_return | line | [-2147483648, 2147483647] | 1 |
 | icfg_of | caller | [0, 1000001] | 6 |
 | ifds_explode | v | [0, 1000001] | 7 |
 | ir_size_text | b | [0, 1000001] | 6 |
-| ist_transfer | v | [-1000000, 1000000] | 1 |
+| ist_transfer | v | [-2147483648, 2147483647] | 1 |
 | measure_file | i | [0, 1000001] | 6 |
-| mk_defect | line | [-1000000, 1000000] | 1 |
-| mk_notice | line | [-1000000, 1000000] | 1 |
-| mk_v0521 | calls | [-1000000, 1000000] | 1 |
-| mk_v0611 | calls | [-1000000, 1000000] | 1 |
-| mk_v0616 | calls | [-1000000, 1000000] | 1 |
-| narrow_round | i | [0, 1000000] | 7 |
-| narrow_round | n | [-1000000, 1000000] | 1 |
-| narrow_round | v | [0, 1000000] | 6 |
-| omittable_at | i | [-1000000, 1000000] | 1 |
-| p_name_at | line | [-1000000, 1000000] | 1 |
-| p_span_at | line | [-1000000, 1000000] | 1 |
-| p_unary_at | col | [-1000000, 1000000] | 1 |
+| mk_defect | line | [-2147483648, 2147483647] | 1 |
+| mk_notice | line | [-2147483648, 2147483647] | 1 |
+| mk_v0521 | calls | [-2147483648, 2147483647] | 1 |
+| mk_v0611 | calls | [-2147483648, 2147483647] | 1 |
+| mk_v0616 | calls | [-2147483648, 2147483647] | 1 |
+| narrow_round | i | [0, 1000001] | 7 |
+| narrow_round | n | [-2147483648, 2147483647] | 1 |
+| narrow_round | v | [0, 1000001] | 6 |
+| omittable_at | i | [-2147483648, 2147483647] | 1 |
+| p_name_at | line | [-2147483648, 2147483647] | 1 |
+| p_span_at | line | [-2147483648, 2147483647] | 1 |
+| p_unary_at | col | [-2147483648, 2147483647] | 1 |
 | parse_double | i | [0, 1000006] | 23 |
-| pf_assign | line | [-1000000, 1000000] | 1 |
-| pf_subset | mask | [-1000000, 1000000] | 1 |
+| pf_assign | line | [-2147483648, 2147483647] | 1 |
+| pf_subset | mask | [-2147483648, 2147483647] | 1 |
 | pfg_solve | head | [0, 0] | 1 |
-| pi_add_edge | st | [-1000000, 1000000] | 1 |
-| pta_site_of | fi | [-1000000, 1000000] | 1 |
-| push_version | v | [-1000000, 1000000] | 1 |
-| reaches | target | [-1000000, 1000000] | 1 |
+| pta_site_of | fi | [-2147483648, 2147483647] | 1 |
+| push_version | v | [-2147483648, 2147483647] | 1 |
+| reaches | target | [-2147483648, 2147483647] | 1 |
 | reaching_gen | v | [0, 1000001] | 7 |
-| rename_block | b | [-1000000, 1000000] | 1 |
+| rename_block | b | [-2147483648, 2147483647] | 1 |
 | rename_block | i | [0, 1000001] | 6 |
 | rename_block | k | [0, 1000001] | 36 |
 | source_sites | k | [0, 1000001] | 13 |
-| states_after | i | [0, 1000000] | 7 |
-| states_after | n | [-1000000, 1000000] | 1 |
-| str_slice | from | [-1000000, 1000000] | 1 |
-| tchk_call | line | [-1000000, 1000000] | 1 |
-| tchk_name | line | [-1000000, 1000000] | 1 |
-| tchk_span | line | [-1000000, 1000000] | 1 |
-| tchk_stmt | line | [-1000000, 1000000] | 1 |
-| tn_assign | line | [-1000000, 1000000] | 1 |
-| tn_dotdot | line | [-1000000, 1000000] | 1 |
-| tn_method | line | [-1000000, 1000000] | 1 |
-| tn_struct | line | [-1000000, 1000000] | 1 |
-| Lexer | emit | [-1000000, 1000000] | 1 |
-| Lexer | emit | [-1000000, 1000000] | 1 |
-| Lexer | slice | [-1000000, 1000000] | 1 |
+| states_after | i | [0, 1000001] | 7 |
+| states_after | n | [-2147483648, 2147483647] | 1 |
+| str_slice | from | [-2147483648, 2147483647] | 1 |
+| tchk_call | line | [-2147483648, 2147483647] | 1 |
+| tchk_name | line | [-2147483648, 2147483647] | 1 |
+| tchk_span | line | [-2147483648, 2147483647] | 1 |
+| tchk_stmt | line | [-2147483648, 2147483647] | 1 |
+| tn_assign | line | [-2147483648, 2147483647] | 1 |
+| tn_dotdot | line | [-2147483648, 2147483647] | 1 |
+| tn_method | line | [-2147483648, 2147483647] | 1 |
+| tn_struct | line | [-2147483648, 2147483647] | 1 |
+| Lexer | emit | [-2147483648, 2147483647] | 1 |
+| Lexer | emit | [-2147483648, 2147483647] | 1 |
+| Lexer | slice | [-2147483648, 2147483647] | 1 |
 | aggregate | total | [0, 0] | 1 |
 | bb_block_succ | b | [0, 1000001] | 6 |
 | bb_block_succ | i | [0, 1000001] | 7 |
 | bb_block_succ | v | [0, 1000001] | 6 |
-| build_else | next | [-1000000, 1000000] | 1 |
+| build_else | next | [-2147483648, 2147483647] | 1 |
 | call_sites_of | v | [0, 1000001] | 6 |
 | cfl_chain | steps | [0, 0] | 1 |
-| cfl_state_key | v | [-1000000, 1000000] | 1 |
-| cg_name_after | i | [-1000000, 1000000] | 1 |
-| collect_using | i | [-1000000, 1000000] | 1 |
-| collect_using | j | [-999999, 1000001] | 2 |
-| collect_using | n | [0, 64] | 1 |
+| cfl_state_key | v | [-2147483648, 2147483647] | 1 |
+| cg_name_after | i | [-2147483648, 2147483647] | 1 |
+| collect_using | i | [-2147483648, 2147483647] | 1 |
+| collect_using | j | [-2147483647, 2147483647] | 2 |
+| collect_using | n | [0, 2147483647] | 1 |
 | count_notices | n | [0, 1000001] | 6 |
-| cp_store_node | f | [-1000000, 1000000] | 1 |
+| cp_store_node | f | [-2147483648, 2147483647] | 1 |
 | cp_store_node | v | [0, 1000001] | 7 |
-| cx_let_ann | line | [-1000000, 1000000] | 1 |
+| cx_let_ann | line | [-2147483648, 2147483647] | 1 |
 | d_strata | guard2 | [0, 64] | 7 |
 | d_strata | passes | [0, 64] | 6 |
 | d_strata | placed | [0, 1000004] | 37 |
 | defs_and_uses | v | [0, 1000001] | 7 |
-| dist_store | line | [-1000000, 1000000] | 1 |
-| dm_recompute | fi | [-1000000, 1000000] | 1 |
+| dist_store | line | [-2147483648, 2147483647] | 1 |
+| dm_recompute | fi | [-2147483648, 2147483647] | 1 |
 | dtest_body_of | i | [0, 1000001] | 6 |
 | finish | versions | [0, 0] | 1 |
 | first_node_at | i | [0, 1000001] | 6 |
 | group_end | depth | [0, 0] | 1 |
 | icfg_of | skipped | [0, 0] | 1 |
-| ident_from | from | [-1000000, 1000000] | 1 |
+| ident_from | from | [-2147483648, 2147483647] | 1 |
 | ifds_tabulate | i | [0, 1000001] | 7 |
 | index_of_name | i | [0, 1000001] | 6 |
 | ir_block_succ | b | [0, 1000001] | 6 |
 | ir_block_succ | i | [0, 1000001] | 7 |
 | ir_block_succ | s | [0, 1000001] | 6 |
-| is_value_exit | w | [-1000000, 1000000] | 1 |
+| is_value_exit | w | [-2147483648, 2147483647] | 1 |
 | join_of_nodes | i | [0, 1000001] | 6 |
-| ok_segment | from | [-1000000, 1000000] | 1 |
+| ok_segment | from | [-2147483648, 2147483647] | 1 |
 | one_sign_body | v | [0, 1000001] | 6 |
-| p_assign_at | col | [-1000000, 1000000] | 1 |
-| p_unary_at | line | [-1000000, 1000000] | 1 |
-| pi_dispatch | ctx | [-1000000, 1000000] | 1 |
-| pi_let_ann | line | [-1000000, 1000000] | 1 |
-| pi_sites_of | ctx | [-1000000, 1000000] | 1 |
+| p_assign_at | col | [-2147483648, 2147483647] | 1 |
+| p_unary_at | line | [-2147483648, 2147483647] | 1 |
+| pi_let_ann | line | [-2147483648, 2147483647] | 1 |
 | pta_inter_run | i | [0, 1000001] | 13 |
 | reaching_kill | i | [0, 1000001] | 7 |
 | reaching_kill | v | [0, 1000001] | 6 |
 | rename_block | ci | [0, 1000001] | 6 |
 | rename_block | si | [0, 1000001] | 6 |
-| rewrite_def | idx | [-1000000, 1000000] | 1 |
+| rewrite_def | idx | [-2147483648, 2147483647] | 1 |
 | rsplit_at | found | [-1, 0] | 2 |
-| source_after | c1 | [-1000000, 1000000] | 1 |
-| source_after | c2 | [-1000000, 1000000] | 1 |
-| source_after | l1 | [-1000000, 1000000] | 1 |
-| source_after | l2 | [-1000000, 1000000] | 1 |
+| source_after | c1 | [-2147483648, 2147483647] | 1 |
+| source_after | c2 | [-2147483648, 2147483647] | 1 |
+| source_after | l1 | [-2147483648, 2147483647] | 1 |
+| source_after | l2 | [-2147483648, 2147483647] | 1 |
 | ss_agree | differ | [0, 1000004] | 26 |
-| Lexer | emit | [-1000000, 1000000] | 1 |
-| ann_to_list_ty | n | [0, 16] | 1 |
+| Lexer | emit | [-2147483648, 2147483647] | 1 |
 | avail_transfer | i | [0, 1000001] | 7 |
 | avail_universe | v | [0, 1000001] | 6 |
-| bb_block_lines | b | [-1000000, 1000000] | 1 |
+| bb_block_lines | b | [-2147483648, 2147483647] | 1 |
 | bb_block_lines | k | [0, 1000001] | 6 |
 | blocks_of_defs | i | [0, 1000001] | 6 |
-| cg_derive_list | i | [-1000000, 1000000] | 1 |
-| cg_derive_list | j | [-1000000, 1000004] | 6 |
-| cg_impl_header | i | [-1000000, 1000000] | 1 |
-| cg_impl_header | j | [-1000000, 1000000] | 1 |
+| cg_derive_list | i | [-2147483648, 2147483647] | 1 |
+| cg_derive_list | j | [-2147483648, 2147483647] | 2 |
+| cg_impl_header | i | [-2147483648, 2147483647] | 1 |
+| cg_impl_header | j | [-2147483648, 2147483647] | 1 |
 | count_newlines | n | [0, 0] | 1 |
 | count_question | n | [0, 0] | 1 |
 | count_rows0521 | n | [0, 1000001] | 6 |
-| cp_call_node | nth | [-1000000, 1000000] | 1 |
+| cp_call_node | nth | [-2147483648, 2147483647] | 1 |
 | cp_count_label | k | [0, 1000001] | 6 |
 | cp_count_label | n | [0, 1000001] | 6 |
-| cp_count_label | v | [-1000000, 1000000] | 1 |
+| cp_count_label | v | [-2147483648, 2147483647] | 1 |
 | cp_return_site | k | [0, 1000001] | 6 |
 | cprop_intra_in | v | [0, 1000001] | 7 |
 | declared_types | i | [0, 1000001] | 6 |
-| digit_value | base | [-1000000, 1000000] | 1 |
+| digit_value | base | [-2147483648, 2147483647] | 1 |
 | dl_same_triple | i | [0, 1000001] | 6 |
-| enum_body_refs | i | [-1000000, 1000000] | 1 |
-| interval_point | i | [-1000000, 1000000] | 1 |
+| enum_body_refs | i | [-2147483648, 2147483647] | 1 |
+| interval_point | i | [-2147483648, 2147483647] | 1 |
 | ir_leader_text | b | [0, 1000001] | 6 |
 | label_type | depth | [-1000001, 1000001] | 11 |
 | literate | n_parse | [0, 0] | 1 |
-| lower_if | elif_at | [-1000000, 1000000] | 1 |
-| mk_v0521 | checked | [-1000000, 1000000] | 1 |
-| mk_v0611 | checked | [-1000000, 1000000] | 1 |
-| mk_v0616 | checked | [-1000000, 1000000] | 1 |
-| mm_parsed_with | n | [-1000000, 1000000] | 1 |
+| lower_if | elif_at | [-2147483648, 2147483647] | 1 |
+| mk_v0521 | checked | [-2147483648, 2147483647] | 1 |
+| mk_v0611 | checked | [-2147483648, 2147483647] | 1 |
+| mk_v0616 | checked | [-2147483648, 2147483647] | 1 |
+| mm_parsed_with | n | [-2147483648, 2147483647] | 1 |
 | mm_state_id | seen | [0, 1000001] | 6 |
 | moonbit_fences | i | [0, 1000008] | 43 |
-| p_assign_at | line | [-1000000, 1000000] | 1 |
+| p_assign_at | line | [-2147483648, 2147483647] | 1 |
 | parse_double | div | [-10000000, 10000000] | 6 |
 | parse_double | exp | [0, 0] | 1 |
 | parse_failures | n | [0, 1000001] | 6 |
@@ -3314,33 +3315,30 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | pta_site_names | k | [0, 0] | 1 |
 | pta_site_names | r | [0, 0] | 1 |
 | pta_site_names | v | [0, 1000001] | 30 |
-| pta_site_of | node | [-1000000, 1000000] | 1 |
+| pta_site_of | node | [-2147483648, 2147483647] | 1 |
 | pta_sweep_heap | v | [0, 1000001] | 6 |
 | reaching_graph | i | [0, 1000001] | 7 |
-| rewrite_inst | idx | [-1000000, 1000000] | 1 |
+| rewrite_inst | idx | [-2147483648, 2147483647] | 1 |
 | run_core | n_parse | [-1000001, 1000001] | 13 |
-| solve_widening | i | [0, 1000000] | 7 |
-| solve_widening | n | [-1000000, 1000000] | 1 |
-| solve_widening | p | [0, 1000000] | 35 |
-| solve_widening | v | [0, 1000000] | 30 |
-| solve_worklist | i | [0, 1000000] | 7 |
+| solve_widening | i | [0, 1000001] | 7 |
+| solve_widening | n | [-2147483648, 2147483647] | 1 |
+| solve_widening | p | [0, 1000001] | 35 |
+| solve_widening | v | [0, 1000001] | 30 |
+| solve_worklist | i | [0, 1000001] | 7 |
 | solve_worklist | k | [0, 1000001] | 60 |
-| solve_worklist | n | [-1000000, 1000000] | 1 |
-| solve_worklist | v | [0, 1000000] | 12 |
-| ssa_if_else | line | [-1000000, 1000000] | 1 |
-| starts_variant | i | [-1000000, 1000000] | 1 |
+| solve_worklist | n | [-2147483648, 2147483647] | 1 |
+| solve_worklist | v | [0, 1000001] | 12 |
+| ssa_if_else | line | [-2147483648, 2147483647] | 1 |
+| starts_variant | i | [-2147483648, 2147483647] | 1 |
 | taint_analyze | fi | [0, 1000002] | 13 |
-| type_expr_refs | i | [-1000000, 1000000] | 1 |
-| Cfg | kind_label | [-1000000, 1000000] | 1 |
-| Cfg | node_after | [-1000000, 1000000] | 1 |
-| Cfg | node_after | [-1000000, 1000000] | 1 |
-| Interp | call | [-1000000, 1000000] | 1 |
-| Interp | eval | [-1000000, 1000000] | 1 |
-| Interval | holds | [-1000000, 1000000] | 1 |
-| Interval | le | [-1000000, 1000000] | 1 |
+| type_expr_refs | i | [-2147483648, 2147483647] | 1 |
+| Cfg | kind_label | [-2147483648, 2147483647] | 1 |
+| Cfg | node_after | [-2147483648, 2147483647] | 1 |
+| Cfg | node_after | [-2147483648, 2147483647] | 1 |
+| Interval | holds | [-2147483648, 2147483647] | 1 |
 | Lexer | lex_char | [0, 0] | 5 |
-| Lexer | slice | [-1000000, 1000000] | 1 |
-| Parser | name_at | [-1000000, 1000000] | 1 |
+| Lexer | slice | [-2147483648, 2147483647] | 1 |
+| Parser | name_at | [-2147483648, 2147483647] | 1 |
 | aggregate | n_calls | [0, 0] | 1 |
 | aggregate | notices | [0, 0] | 1 |
 | assign_versions | a | [0, 6] | 30 |
@@ -3349,10 +3347,9 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | assign_versions | k | [0, 1000001] | 35 |
 | assign_versions | v | [-1, 1000000] | 50 |
 | avail_redundant | v | [0, 1000001] | 7 |
-| bb_entry | block_of | [-1000000, 1000000] | 1 |
-| bb_node_line | node | [-1000000, 1000000] | 1 |
-| cfl_edge_symbol | k | [-1000000, 1000000] | 1 |
-| cfl_edge_symbol | v | [-1000000, 1000000] | 1 |
+| bb_node_line | node | [-2147483648, 2147483647] | 1 |
+| cfl_edge_symbol | k | [-2147483648, 2147483647] | 1 |
+| cfl_edge_symbol | v | [-2147483648, 2147483647] | 1 |
 | cfl_labels_text | k | [0, 1000001] | 42 |
 | cfl_labels_text | v | [0, 1000001] | 7 |
 | cfl_node_of_key | i | [0, 1000001] | 6 |
@@ -3362,24 +3359,23 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | cfl_search_from | i | [0, 1000001] | 7 |
 | cfl_search_from | k | [0, 1000001] | 30 |
 | cg_collect_lets | i | [0, 1000001] | 6 |
-| chain_violation | n | [-1000000, 1000000] | 1 |
-| chain_violation | v | [0, 1000000] | 6 |
-| civil_from_days | d | [-7511320, 7511292] | 1 |
-| civil_from_days | y | [-5575, 9514] | 1 |
-| civil_from_days | z | [-280532, 1719468] | 1 |
-| collect | last_dirs | [0, 1000001] | 3 |
+| chain_violation | n | [-2147483648, 2147483647] | 1 |
+| chain_violation | v | [0, 1000001] | 6 |
+| civil_from_days | d | [-2147483647, 2147483647] | 1 |
+| civil_from_days | y | [-11761116, 11763116] | 1 |
+| civil_from_days | z | [-2146764180, 2147483647] | 1 |
+| collect | last_dirs | [0, 1000001] | 7 |
 | collect | seen_dirs | [0, 1000001] | 7 |
 | count_family_in | n | [0, 1000001] | 6 |
 | count_undefined | n | [0, 1000001] | 6 |
-| cp_store_node | nth | [-1000000, 1000000] | 1 |
-| dist_name_at | line | [-1000000, 1000000] | 1 |
+| cp_store_node | nth | [-2147483648, 2147483647] | 1 |
+| dist_name_at | line | [-2147483648, 2147483647] | 1 |
 | dm_param_source | i | [0, 1000001] | 6 |
-| enum_body_refs | to | [-1000000, 1000000] | 1 |
+| enum_body_refs | to | [-2147483648, 2147483647] | 1 |
 | fence_census | live | [0, 0] | 1 |
 | first_line_of | out | [0, 0] | 1 |
-| interval_range | hi | [-1000000, 1000000] | 1 |
-| interval_range | lo | [-1000000, 1000000] | 1 |
-| ir_entry | block_of | [-1000000, 1000000] | 1 |
+| interval_range | hi | [-2147483648, 2147483647] | 1 |
+| interval_range | lo | [-2147483648, 2147483647] | 1 |
 | is_module_coord | i | [0, 1000001] | 6 |
 | leading_bracket | i | [0, 1000001] | 6 |
 | literate | n_subset | [0, 0] | 1 |
@@ -3397,70 +3393,61 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | pta_demand_site | i | [0, 1000001] | 6 |
 | pta_demand_site | s | [0, 1000001] | 30 |
 | pta_site_names | fi | [0, 1000001] | 6 |
-| pta_sweep_heap | fi | [-1000000, 1000000] | 1 |
+| pta_sweep_heap | fi | [-2147483648, 2147483647] | 1 |
 | resolve_label | ups | [0, 1000001] | 7 |
 | run_core | reason_n | [0, 0] | 1 |
 | top_level_paren | d | [-1000001, 1000001] | 55 |
 | top_level_paren | i | [0, 1000001] | 6 |
 | top_level_paren | j | [0, 1000004] | 30 |
-| type_expr_refs | to | [-1000000, 1000000] | 1 |
-| value_exit_expr | w | [-1000000, 1000000] | 1 |
+| type_expr_refs | to | [-2147483648, 2147483647] | 1 |
+| value_exit_expr | w | [-2147483648, 2147483647] | 1 |
 | version_parts | cur | [-1, 0] | 13 |
-| Builder | link | [-1000000, 1000000] | 1 |
-| Interp | binop | [-1000000, 1000000] | 1 |
-| Interval | le | [-1000000, 1000000] | 1 |
+| Builder | link | [-2147483648, 2147483647] | 1 |
 | aggregate | withheld | [0, 0] | 1 |
 | assign_versions | vi | [0, 1000001] | 6 |
 | build_call_graph | i | [0, 1000001] | 6 |
 | cfl_call_site_at | i | [0, 1000001] | 6 |
-| cfl_call_site_at | v | [-1000000, 1000000] | 1 |
-| civil_from_days | mp | [-122729, 122738] | 1 |
-| closer_ahead | start | [-1000000, 1000000] | 1 |
-| collect | last_files | [0, 100] | 3 |
+| cfl_call_site_at | v | [-2147483648, 2147483647] | 1 |
+| civil_from_days | mp | [-14035840, 14035840] | 1 |
+| closer_ahead | start | [-2147483648, 2147483647] | 1 |
+| collect | last_files | [0, 2147483647] | 7 |
 | count_parse_with | n | [0, 1000001] | 6 |
-| declared_name_at | i | [-1000000, 1000000] | 1 |
-| dl_compare_text | fi | [-1000000, 1000000] | 1 |
-| dl_taint_agrees | fi | [-1000000, 1000000] | 1 |
-| dm_param_source | fi | [-1000000, 1000000] | 1 |
-| emit_file | per_file | [-1000000, 1000000] | 1 |
+| declared_name_at | i | [-2147483648, 2147483647] | 1 |
+| dl_compare_text | fi | [-2147483648, 2147483647] | 1 |
+| dl_taint_agrees | fi | [-2147483648, 2147483647] | 1 |
+| dm_param_source | fi | [-2147483648, 2147483647] | 1 |
+| emit_file | per_file | [-2147483648, 2147483647] | 1 |
 | finish | dead_blocks | [0, 1000001] | 6 |
-| first_node_at | line | [-1000000, 1000000] | 1 |
+| first_node_at | line | [-2147483648, 2147483647] | 1 |
 | icfg_of | unresolved | [0, 0] | 1 |
 | ifds_tabulate | head | [0, 1000001] | 7 |
-| interval_at_most | n | [-1000000, 1000000] | 1 |
+| interval_at_most | n | [-2147483648, 2147483647] | 1 |
 | metrics_lines | n_hi | [0, 0] | 1 |
 | metrics_lines | n_lo | [0, 0] | 1 |
 | metrics_lines | n_un | [0, 0] | 1 |
-| mm_render | per_file | [-1000000, 1000000] | 1 |
-| mm_verdict | notices | [-1000000, 1000000] | 1 |
-| notice_lines | total | [-1000000, 1000000] | 1 |
+| mm_render | per_file | [-2147483648, 2147483647] | 1 |
+| mm_verdict | notices | [-2147483648, 2147483647] | 1 |
+| notice_lines | total | [-2147483648, 2147483647] | 1 |
 | parse_double | whole | [0, 0] | 1 |
 | parse_hex_double | i | [2, 1000006] | 20 |
 | parse_hex_double | j | [0, 1000001] | 8 |
-| pf_after_text | line | [-1000000, 1000000] | 1 |
+| pf_after_text | line | [-2147483648, 2147483647] | 1 |
 | pi_add_reachable | n | [0, 1000001] | 6 |
 | pi_add_reachable | s | [0, 1000001] | 6 |
 | pi_object_types | fi | [0, 1000001] | 6 |
 | pi_pointer_event | s | [0, 1000001] | 6 |
-| pi_process_call | st | [-1000000, 1000000] | 1 |
 | pta_ctx_run_heap | i | [0, 1000001] | 13 |
 | pta_inter_run | head | [0, 1000001] | 6 |
-| pta_inter_text | res | [-1000000, 1000000] | 1 |
 | rep_lens_rank | best | [0, 0] | 1 |
 | scan_to | priv_names | [0, 0] | 1 |
 | ss_deepest | deepest | [0, 0] | 1 |
 | ssa_check | dangling | [0, 0] | 1 |
 | strip_visibility | i | [0, 1000002] | 10 |
-| struct_body_refs | i | [-1000000, 1000000] | 1 |
+| struct_body_refs | i | [-2147483648, 2147483647] | 1 |
 | Cfg | source_order | [1, 1000001] | 6 |
 | Cfg | source_order | [-1, 999999] | 15 |
 | Cfg | source_order | [0, 1000001] | 7 |
-| Interp | report | [-1000000, 1000000] | 1 |
-| Interval | join | [-1000000, 1000000] | 1 |
-| Interval | meet | [-1000000, 1000000] | 1 |
-| Interval | same | [-1000000, 1000000] | 1 |
-| Interval | text | [-1000000, 1000000] | 1 |
-| Parser | lparen_at | [-1000000, 1000000] | 1 |
+| Parser | lparen_at | [-2147483648, 2147483647] | 1 |
 | aggregate | n_checked | [0, 0] | 1 |
 | avail_transfer | scan | [0, 1000001] | 6 |
 | cfl_ordinary_from | e | [0, 1000001] | 42 |
@@ -3468,107 +3455,92 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | cfl_ordinary_from | k | [0, 1000001] | 7 |
 | cfl_program_entry | f | [0, 1000001] | 6 |
 | cfl_program_entry | i | [0, 1000001] | 6 |
-| cfl_push_state | edge | [-1000000, 1000000] | 1 |
-| cfl_push_state | from | [-1000000, 1000000] | 1 |
-| cfl_push_state | node | [-1000000, 1000000] | 1 |
-| civil_from_days | doe | [-1887599, 1865565] | 1 |
-| civil_from_days | doy | [-3755538, 3755784] | 1 |
-| civil_from_days | era | [-1, 11] | 1 |
-| civil_from_days | yoe | [-5175, 5114] | 1 |
-| cp_count_label | want | [-1000000, 1000000] | 1 |
-| cp_return_site | call | [-1000000, 1000000] | 1 |
+| cfl_push_state | edge | [-2147483648, 2147483647] | 1 |
+| cfl_push_state | from | [-2147483648, 2147483647] | 1 |
+| cfl_push_state | node | [-2147483648, 2147483647] | 1 |
+| civil_from_days | doe | [-2147483648, 2147483647] | 1 |
+| civil_from_days | doy | [-2147483648, 2147483647] | 1 |
+| civil_from_days | era | [-14694, 14699] | 1 |
+| civil_from_days | yoe | [-5883516, 5883516] | 1 |
+| cp_count_label | want | [-2147483648, 2147483647] | 1 |
+| cp_return_site | call | [-2147483648, 2147483647] | 1 |
 | cs_result_of_list | i | [0, 1000001] | 6 |
 | dl_taint_facts_of | i | [0, 1000001] | 12 |
-| enum_body_refs | from | [-1000000, 1000000] | 1 |
+| enum_body_refs | from | [-2147483648, 2147483647] | 1 |
 | first_node_at | found | [-1, 1000000] | 6 |
-| has_field0616 | value | [-1000000, 1000000] | 1 |
-| ifds_reach_rel | node | [-1000000, 1000000] | 1 |
-| ifds_tabulate | start | [-1000000, 1000000] | 1 |
-| interval_at_least | n | [-1000000, 1000000] | 1 |
-| lower_branch | target | [-1000000, 1000000] | 1 |
-| mk_v0616 | unresolved | [-1000000, 1000000] | 1 |
-| mm_render | max_files | [-1000000, 1000000] | 1 |
+| has_field0616 | value | [-2147483648, 2147483647] | 1 |
+| ifds_reach_rel | node | [-2147483648, 2147483647] | 1 |
+| ifds_tabulate | start | [-2147483648, 2147483647] | 1 |
+| interval_at_least | n | [-2147483648, 2147483647] | 1 |
+| lower_branch | target | [-2147483648, 2147483647] | 1 |
+| mk_v0616 | unresolved | [-2147483648, 2147483647] | 1 |
+| mm_render | max_files | [-2147483648, 2147483647] | 1 |
 | parse_hex_double | hi | [0, 0] | 1 |
 | parse_hex_double | lo | [0, 0] | 1 |
 | parse_nosec | line_no | [0, 1000001] | 7 |
-| pi_add_reachable | st | [-1000000, 1000000] | 1 |
-| pi_pointer_event | st | [-1000000, 1000000] | 1 |
-| pi_process_call | ctx | [-1000000, 1000000] | 1 |
 | pta_demand_run | head | [0, 1000001] | 6 |
 | reaching_use_defs | v | [0, 1000001] | 7 |
 | reverse_postorder | k | [-1, 5] | 7 |
-| solve_propagation | i | [0, 1000000] | 12 |
-| solve_propagation | j | [0, 1000000] | 7 |
+| solve_propagation | i | [0, 1000001] | 12 |
+| solve_propagation | j | [0, 1000001] | 7 |
 | solve_propagation | k | [0, 1000001] | 60 |
-| solve_propagation | n | [-1000000, 1000000] | 1 |
-| solve_propagation | v | [0, 1000000] | 6 |
-| solve_round_robin | i | [0, 1000000] | 7 |
-| solve_round_robin | n | [-1000000, 1000000] | 1 |
-| solve_round_robin | v | [0, 1000000] | 12 |
-| struct_body_refs | to | [-1000000, 1000000] | 1 |
-| taint_spec_sink | arg | [-1000000, 1000000] | 1 |
-| type_expr_refs | from | [-1000000, 1000000] | 1 |
-| widen_interval | next | [-1000000, 1000000] | 1 |
-| widen_interval | prev | [-1000000, 1000000] | 1 |
-| Interp | exec_alt | [-1000000, 1000000] | 1 |
-| Interp | run_top | [-1000000, 1000000] | 1 |
-| Interval | holds | [-1000000, 1000000] | 1 |
-| Interval | join | [-1000000, 1000000] | 1 |
-| Interval | meet | [-1000000, 1000000] | 1 |
-| Interval | omega | [-1000000, 1000000] | 1 |
-| Interval | same | [-1000000, 1000000] | 1 |
+| solve_propagation | n | [-2147483648, 2147483647] | 1 |
+| solve_propagation | v | [0, 1000001] | 6 |
+| solve_round_robin | i | [0, 1000001] | 7 |
+| solve_round_robin | n | [-2147483648, 2147483647] | 1 |
+| solve_round_robin | v | [0, 1000001] | 12 |
+| struct_body_refs | to | [-2147483648, 2147483647] | 1 |
+| taint_spec_sink | arg | [-2147483648, 2147483647] | 1 |
+| type_expr_refs | from | [-2147483648, 2147483647] | 1 |
+| Interp | exec_alt | [-2147483648, 2147483647] | 1 |
 | aggregate | actionable | [0, 0] | 1 |
 | aggregate | unreliable | [0, 0] | 1 |
 | assign_versions | rank | [0, 1000001] | 150 |
 | base_type_name | state | [0, 2] | 6 |
 | cfl_return_site_at | i | [0, 1000001] | 6 |
-| cfl_return_site_at | v | [-1000000, 1000000] | 1 |
-| cfl_return_site_at | w | [-1000000, 1000000] | 1 |
-| civil_from_days | days | [-1000000, 1000000] | 1 |
+| cfl_return_site_at | v | [-2147483648, 2147483647] | 1 |
+| cfl_return_site_at | w | [-2147483648, 2147483647] | 1 |
+| civil_from_days | days | [-2147483648, 2147483647] | 1 |
 | cp_return_site | found | [-1, -1] | 1 |
 | datalog_solve | passes | [0, 10000] | 12 |
 | datalog_solve | rounds | [0, 1000004] | 11 |
-| dl_pointer_agrees | fi | [-1000000, 1000000] | 1 |
-| dl_pointer_answer | fi | [-1000000, 1000000] | 1 |
-| dl_taint_facts_of | fi | [-1000000, 1000000] | 1 |
+| dl_pointer_agrees | fi | [-2147483648, 2147483647] | 1 |
+| dl_pointer_answer | fi | [-2147483648, 2147483647] | 1 |
+| dl_taint_facts_of | fi | [-2147483648, 2147483647] | 1 |
 | enum_body_refs | depth | [0, 0] | 1 |
 | fence_census | display | [0, 0] | 1 |
 | ifds_tabulate_text | i | [0, 1000001] | 7 |
-| interval_state_bot | i | [0, 1000000] | 7 |
-| interval_state_bot | n | [-1000000, 1000000] | 1 |
+| interval_state_bot | i | [0, 1000001] | 7 |
+| interval_state_bot | n | [-2147483648, 2147483647] | 1 |
 | is_module_coord | segs | [0, 1000001] | 7 |
 | literate | first_error | [0, 0] | 1 |
-| mk_v0616 | dotdot_call | [-1000000, 1000000] | 1 |
-| mk_v0616 | method_call | [-1000000, 1000000] | 1 |
-| mk_v0616 | sig_unknown | [-1000000, 1000000] | 1 |
-| monotone_violation | n | [-1000000, 1000000] | 1 |
-| monotone_violation | v | [0, 1000000] | 6 |
-| notice_lines | printed | [-1000000, 1000000] | 1 |
+| mk_v0616 | dotdot_call | [-2147483648, 2147483647] | 1 |
+| mk_v0616 | method_call | [-2147483648, 2147483647] | 1 |
+| mk_v0616 | sig_unknown | [-2147483648, 2147483647] | 1 |
+| monotone_violation | n | [-2147483648, 2147483647] | 1 |
+| monotone_violation | v | [0, 1000001] | 6 |
+| notice_lines | printed | [-2147483648, 2147483647] | 1 |
 | parse_hex_double | exp | [0, 0] | 2 |
 | pfg_solve | propagated | [0, 0] | 1 |
-| pi_add_reachable | ctx | [-1000000, 1000000] | 1 |
-| pi_pointer_event | ctx | [-1000000, 1000000] | 1 |
-| pick_files | max_files | [-1000000, 1000000] | 1 |
-| pta_demand_site | line | [-1000000, 1000000] | 1 |
+| pick_files | max_files | [-2147483648, 2147483647] | 1 |
+| pta_demand_site | line | [-2147483648, 2147483647] | 1 |
 | pta_heap_ctx_pairs | n | [0, 1000004] | 21 |
-| solve_widening | iters | [0, 1000000] | 6 |
-| solve_widening | widen | [-1000000, 1000000] | 1 |
+| solve_widening | iters | [0, 1000001] | 6 |
 | strip_fn_modifiers | i | [0, 1000002] | 32 |
-| truncated_fn | suspect | [-1, 63] | 3 |
+| truncated_fn | suspect | [-1, 2147483646] | 3 |
 | type_annotation_of | i | [0, 1000001] | 6 |
-| Interp | exec_alt | [-1000000, 1000000] | 1 |
 | Lexer | lex_char | [0, 1000001] | 16 |
 | Parser | alias_refs | [-1, -1] | 1 |
 | aggregate | n_unchecked | [0, 0] | 1 |
 | assign_versions | total | [0, 6] | 5 |
 | build_call_graph | head | [0, 1000001] | 7 |
-| cfl_pair_counts | limit | [-1000000, 1000000] | 1 |
-| cfl_search_from | limit | [-1000000, 1000000] | 1 |
-| cfl_search_from | start | [-1000000, 1000000] | 1 |
+| cfl_pair_counts | limit | [-2147483648, 2147483647] | 1 |
+| cfl_search_from | limit | [-2147483648, 2147483647] | 1 |
+| cfl_search_from | start | [-2147483648, 2147483647] | 1 |
 | collect_trait_table | i | [0, 1000001] | 6 |
 | compute_idom | new_idom | [-1, -1] | 10 |
-| cprop_edge_transfer | _ | [-1000000, 1000000] | 2 |
-| dl_pointer_program | fi | [-1000000, 1000000] | 1 |
+| cprop_edge_transfer | _ | [-2147483648, 2147483647] | 2 |
+| dl_pointer_program | fi | [-2147483648, 2147483647] | 1 |
 | dominance_frontiers | b | [0, 1000001] | 6 |
 | dominance_frontiers | i | [0, 1000001] | 7 |
 | finish | undef_operands | [0, 0] | 1 |
@@ -3577,41 +3549,32 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | interval_state_same | i | [0, 1000001] | 6 |
 | is_module_coord | start | [0, 1000001] | 6 |
 | leading_bracket | depth | [-1000001, 1000001] | 11 |
-| metrics_lines | n_files | [-1000000, 1000000] | 1 |
-| mk_v0611 | arity_agrees | [-1000000, 1000000] | 1 |
-| mk_v0616 | not_callable | [-1000000, 1000000] | 1 |
-| mm_verdict | unreliable | [-1000000, 1000000] | 1 |
-| narrow_round | transfer | [-1000000, 1000000] | 1 |
-| position_in_block | idx | [-1000000, 1000000] | 1 |
+| metrics_lines | n_files | [-2147483648, 2147483647] | 1 |
+| mk_v0611 | arity_agrees | [-2147483648, 2147483647] | 1 |
+| mk_v0616 | not_callable | [-2147483648, 2147483647] | 1 |
+| mm_verdict | unreliable | [-2147483648, 2147483647] | 1 |
+| position_in_block | idx | [-2147483648, 2147483647] | 1 |
 | pta_ctx_run_heap | head | [0, 0] | 1 |
-| pta_inter_cg_text | res | [-1000000, 1000000] | 1 |
 | pta_inter_run | no_body | [0, 0] | 1 |
 | pta_inter_run | skipped | [0, 0] | 1 |
 | raises_with_payload | i | [0, 1000001] | 6 |
 | ssa_cost_over_files | i | [0, 1000001] | 6 |
-| states_after | transfer | [-1000000, 1000000] | 1 |
-| struct_body_refs | from | [-1000000, 1000000] | 1 |
+| struct_body_refs | from | [-2147483648, 2147483647] | 1 |
 | top_level_paren | depth | [-1000001, 1000001] | 11 |
-| Interp | eval_call | [-1000000, 1000000] | 1 |
-| Interp | exec_stmt | [-1000000, 1000000] | 1 |
-| Interp | merge_env | [-1000000, 1000000] | 1 |
-| Interval | is_full | [-1000000, 1000000] | 1 |
 | Lexer | lex_char | [0, 1000001] | 30 |
 | Lexer | lex_number | [10, 10] | 1 |
 | aggregate | n_unknown_fn | [0, 0] | 1 |
 | aggregate | n_unresolved | [0, 0] | 1 |
 | aggregate | parsed_files | [0, 1000001] | 6 |
-| bb_block_succ | block_of | [-1000000, 1000000] | 1 |
 | cfl_search_from | states | [0, 1000001] | 6 |
 | cprop_const_branches | v | [0, 1000001] | 6 |
-| cprop_distributes | node | [-1000000, 1000000] | 1 |
-| cprop_edge_transfer | to | [-1000000, 1000000] | 1 |
+| cprop_distributes | node | [-2147483648, 2147483647] | 1 |
+| cprop_edge_transfer | to | [-2147483648, 2147483647] | 1 |
 | dominance_frontiers | pi | [0, 1000001] | 150 |
 | dominance_frontiers | si | [0, 1000001] | 30 |
 | ifds_supergraph_text | v | [0, 1000001] | 6 |
-| ir_block_succ | block_of | [-1000000, 1000000] | 1 |
-| mk_v0611 | sig_available | [-1000000, 1000000] | 1 |
-| mm_verdict | region_line | [-1000000, 1000000] | 1 |
+| mk_v0611 | sig_available | [-2147483648, 2147483647] | 1 |
+| mm_verdict | region_line | [-2147483648, 2147483647] | 1 |
 | parse_hex_double | total | [0, 6] | 1 |
 | parse_iface | decl_depth | [0, 0] | 1 |
 | pta_inter_run | analyzed | [0, 0] | 1 |
@@ -3621,54 +3584,45 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | struct_body_refs | depth | [0, 0] | 1 |
 | taint_spec_sink_text | k | [0, 2] | 4 |
 | taint_spec_sink_text | n | [0, 0] | 1 |
-| Interp | analyze_fn | [-1000000, 1000000] | 1 |
-| Interp | ctx_ledger | [-1000000, 1000000] | 1 |
-| Interp | exec_block | [-1000000, 1000000] | 1 |
-| Interp | tail_bound | [-1000000, 1000000] | 1 |
-| Interval | is_empty | [-1000000, 1000000] | 1 |
 | Lexer | lex_number | [0, 0] | 1 |
-| Parser | harvest_ctors | [-999999, 1000001] | 2 |
+| Parser | harvest_ctors | [-2147483647, 2147483647] | 2 |
 | aggregate | n_dotdot_call | [0, 0] | 1 |
 | aggregate | n_method_call | [0, 0] | 1 |
 | aggregate | partial_files | [0, 1000001] | 6 |
-| cfl_ordinary_from | start | [-1000000, 1000000] | 1 |
-| mermaid_states | per_file | [-1000000, 1000000] | 1 |
+| cfl_ordinary_from | start | [-2147483648, 2147483647] | 1 |
+| mermaid_states | per_file | [-2147483648, 2147483647] | 1 |
 | metrics_of | scope_limits | [0, 1000001] | 6 |
 | parse_hex_double | n_frac | [0, 1000001] | 7 |
 | pi_process_call | no_body | [0, 0] | 1 |
-| solve_widening | transfer | [-1000000, 1000000] | 1 |
-| solve_worklist | transfer | [-1000000, 1000000] | 1 |
 | soundiness_counts | sound | [0, 0] | 1 |
-| Interp | bind_params | [-1000000, 1000000] | 1 |
 | Lexer | copy_interp | [-1000001, 1000001] | 11 |
 | Parser | at_lambda_head | [-1000001, 1000001] | 11 |
-| Parser | harvest_ctors | [-1000000, 1000000] | 1 |
+| Parser | harvest_ctors | [-2147483648, 2147483647] | 1 |
 | aggregate | n_arity_agrees | [0, 0] | 1 |
 | aggregate | n_not_callable | [0, 0] | 1 |
 | cfl_pair_counts | excluded | [0, 1000004] | 26 |
 | cfl_pair_counts | ordinary | [0, 1000004] | 26 |
 | collect_declared_names | i | [0, 1000001] | 6 |
-| cprop_edge_transfer | from | [-1000000, 1000000] | 1 |
-| declared_name_after_kw | i | [-999999, 1000008] | 31 |
-| dl_taint_compare_text | fi | [-1000000, 1000000] | 1 |
-| interval_state_lattice | n | [-1000000, 1000000] | 1 |
-| mermaid_states | max_files | [-1000000, 1000000] | 1 |
+| cprop_edge_transfer | from | [-2147483648, 2147483647] | 1 |
+| declared_name_after_kw | i | [-2147483647, 2147483647] | 5 |
+| dl_taint_compare_text | fi | [-2147483648, 2147483647] | 1 |
+| interval_state_lattice | n | [-2147483648, 2147483647] | 1 |
+| mermaid_states | max_files | [-2147483648, 2147483647] | 1 |
 | parse_iface | import_depth | [0, 0] | 1 |
 | pi_process_call | analyzed | [0, 0] | 1 |
 | pta_ctx_run_heap | no_body | [0, 0] | 1 |
 | pta_inter_run | propagated | [0, 0] | 1 |
 | pta_inter_run | unresolved | [0, 0] | 1 |
 | pta_site_names | prev_line | [-1, -1] | 1 |
-| solve_widening | max_iters | [-1000000, 1000000] | 1 |
+| solve_widening | max_iters | [-2147483648, 2147483647] | 1 |
 | soundiness_counts | soundy | [0, 0] | 1 |
 | ss_value_deepest | deepest | [0, 0] | 1 |
 | strip_fn_modifiers | depth | [-1000001, 1000001] | 22 |
 | type_annotation_of | depth | [-1000001, 1000001] | 11 |
-| walk_module | trusted_line | [-1000000, 1000000] | 1 |
-| Interp | analyze_entry | [-1000000, 1000000] | 1 |
+| walk_module | trusted_line | [-2147483648, 2147483647] | 1 |
+| Interp | analyze_entry | [-2147483648, 2147483647] | 1 |
 | Interp | ctx_ledger | [0, 1000001] | 6 |
-| Interp | note_context | [-1000000, 1000000] | 1 |
-| Parser | rest_binding_at | [-1000000, 1000000] | 1 |
+| Parser | rest_binding_at | [-2147483648, 2147483647] | 1 |
 | Parser | skip_braces | [-1000001, 1000001] | 11 |
 | Parser | skip_parens | [-1000001, 1000001] | 11 |
 | aggregate | n_sig_available | [0, 0] | 1 |
@@ -3678,40 +3632,34 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | ifds_supergraph_returns | s | [0, 1000001] | 30 |
 | ifds_supergraph_returns | v | [0, 1000001] | 6 |
 | moonbit_fences | start_line | [2, 1000005] | 6 |
-| solve_edges | edge_transfer | [-1000000, 1000000] | 1 |
-| solve_edges | node_transfer | [-1000000, 1000000] | 1 |
 | soundiness_counts | unsound | [0, 0] | 1 |
-| truncated_fn | trusted_line | [-1000000, 1000000] | 1 |
-| Interp | analyze_entry | [-1000000, 1000000] | 1 |
+| truncated_fn | trusted_line | [-2147483648, 2147483647] | 1 |
 | Lexer | lex_attribute | [-1000001, 1000001] | 22 |
-| Lexer | lex_regex | [-1000000, 1000000] | 1 |
-| Parser | harvest_ctors | [-1000000, 1000000] | 1 |
+| Lexer | lex_regex | [-2147483648, 2147483647] | 1 |
+| Parser | harvest_ctors | [-2147483648, 2147483647] | 1 |
 | Parser | skip_indexed | [0, 1000001] | 22 |
 | Parser | skip_pattern | [0, 1] | 2 |
 | cfl_pair_counts | realizable | [0, 1000004] | 26 |
-| cprop_whole_and_apart | node | [-1000000, 1000000] | 1 |
+| cprop_whole_and_apart | node | [-2147483648, 2147483647] | 1 |
 | ifds_supergraph_text | n_c2r | [0, 0] | 1 |
-| solve_propagation | transfer | [-1000000, 1000000] | 1 |
-| solve_round_robin | transfer | [-1000000, 1000000] | 1 |
-| IfaceSig | param_types | [-1000000, 1000000] | 1 |
-| Interp | summarize_sigs | [-1000000, 1000000] | 1 |
-| Lexer | lex_regex | [-1000000, 1000000] | 1 |
-| Parser | after_path_marker | [-1000000, 1000000] | 1 |
+| IfaceSig | param_types | [-2147483648, 2147483647] | 1 |
+| Lexer | lex_regex | [-2147483648, 2147483647] | 1 |
+| Parser | after_path_marker | [-2147483648, 2147483647] | 1 |
 | Parser | harvest_ctors | [0, 0] | 1 |
 | Parser | skip_to_catch | [0, 1] | 2 |
 | build_call_graph | unresolved | [0, 0] | 1 |
-| declared_name_after_kw | kw_i | [-1000000, 1000000] | 1 |
+| declared_name_after_kw | kw_i | [-2147483648, 2147483647] | 1 |
 | ifds_supergraph_text | n_call | [0, 0] | 1 |
 | pta_ctx_run_heap | unresolved | [0, 0] | 1 |
 | Parser | at_lambda_head | [0, 0] | 1 |
 | Parser | indexed_suffix | [-1000001, 1000001] | 11 |
 | Parser | is_c_style_for | [0, 0] | 1 |
-| Parser | pattern_binding_at | [-1000000, 1000000] | 1 |
-| Parser | shorthand_field_at | [-1000000, 1000000] | 1 |
+| Parser | pattern_binding_at | [-2147483648, 2147483647] | 1 |
+| Parser | shorthand_field_at | [-2147483648, 2147483647] | 1 |
 | collect_declared_names | depth | [0, 0] | 1 |
 | collect_declared_names | paren | [0, 0] | 1 |
-| declared_name_after_kw | depth | [0, 0] | 5 |
-| scan | findings_shown_per_file | [-1000000, 1000000] | 1 |
+| declared_name_after_kw | depth | [0, 0] | 2 |
+| scan | findings_shown_per_file | [-2147483648, 2147483647] | 1 |
 | scan_to | printed_notice_count | [0, 0] | 1 |
 | fetch_moon_mod_imports | failed | [0, 1000001] | 6 |
 | ifds_supergraph_text | n_to_ret | [0, 0] | 1 |
@@ -3720,21 +3668,20 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | Parser | skip_decl_braced | [-1000001, 1000001] | 11 |
 | Parser | skip_lambda_body | [-1000001, 1000001] | 11 |
 | Parser | skip_lambda_head | [-1000001, 1000001] | 11 |
-| cprop_distribution_report | node | [-1000000, 1000000] | 1 |
+| cprop_distribution_report | node | [-2147483648, 2147483647] | 1 |
 | native_surface_coverage | covered | [0, 1000001] | 6 |
 | native_surface_coverage | missing | [0, 1000001] | 6 |
-| scan_to | findings_shown_per_file | [-1000000, 1000000] | 1 |
+| scan_to | findings_shown_per_file | [-2147483648, 2147483647] | 1 |
 | Parser | parse_is_pattern | [0, 0] | 1 |
-| Parser | pattern_binding_at | [-999999, 1000001] | 1 |
+| Parser | pattern_binding_at | [-2147483647, 2147483647] | 1 |
 | Parser | skip_rest_of_block | [0, 1000001] | 11 |
-| emit_mmd | findings_shown_per_file | [-1000000, 1000000] | 1 |
+| emit_mmd | findings_shown_per_file | [-2147483648, 2147483647] | 1 |
 | Parser | parse_catch_pattern | [0, 0] | 1 |
 | Parser | parse_match_pattern | [0, 0] | 1 |
 | collect_iface_symtabs | skipped_dot | [0, 1000004] | 73 |
 | Parser | skip_to_arg_boundary | [-1000001, 1000001] | 11 |
 | Parser | parse_external_binding | [0, 2] | 4 |
 | native_surface_coverage | modelled_only | [0, 1000001] | 6 |
-| Interp | cond_mentions_caller_name | [-1000000, 1000000] | 1 |
 | Parser | at_shorthand_struct_pattern | [0, 0] | 1 |
 | Parser | catch_group_has_log_payload | [0, 0] | 1 |
 
@@ -3770,7 +3717,7 @@ Deductive verification is WP-style: each contract becomes verification condition
 
 _No verification condition generated._
 
-Specification gaps (escalated, no `//@ requires`/`//@ ensures`): `ok_segment (src/sa/main.mbt:2231)`, `mermaid_states (src/sa/mermaid.mbt:43)`, `resolve_label (src/sa/provenance.mbt:283)`, `mm_parsed_with (src/sa/mermaid_test.mbt:85)`, `path_tail (src/core/core.mbt:59)`, `bb_is_leader (src/flow/bb.mbt:280)`, `bb_entry (src/flow/bb.mbt:378)`, `bb_exits (src/flow/bb.mbt:415)`, `Bb::dump (src/flow/bb.mbt:455)`, `lower_if (src/flow/ir.mbt:279)`, `Cfg::source_order (src/flow/cfg.mbt:163)`, `Cfg::node_after (src/flow/cfg.mbt:203)`, `pred_of (src/flow/cfg.mbt:268)`, `build_else (src/flow/cfg.mbt:481)`, `Cfg::dump (src/flow/cfg.mbt:508)`, `cfl_return_site_at (src/flow/cfl.mbt:164)`, `cfl_ordinary_from (src/flow/cfl.mbt:278)`, `cfl_chain (src/flow/cfl.mbt:515)`, `dominators (src/flow/dom.mbt:94)`, `dominance_frontiers (src/flow/dom.mbt:137)`, `reverse_postorder (src/flow/dom.mbt:184)`, `compute_idom (src/flow/dom.mbt:229)`, `intersect (src/flow/dom.mbt:280)`, `pta_step (src/flow/pta.mbt:506)`, `pta_sweep_heap (src/flow/pta.mbt:605)`, `ssa_check (src/flow/ssa.mbt:250)`, `new_ssa (src/flow/ssa.mbt:362)`, `collect_defs (src/flow/ssa.mbt:409)`, `place_phis (src/flow/ssa.mbt:446)`, `prepare (src/flow/ssa.mbt:502)`, `assign_versions (src/flow/ssa.mbt:586)`, `rename (src/flow/ssa.mbt:678)`, `rename_block (src/flow/ssa.mbt:704)`, `phi_version (src/flow/ssa.mbt:873)`, `index_of (src/flow/ssa.mbt:937)`, `finish (src/flow/ssa.mbt:950)`, `subscript (src/flow/ssa.mbt:1184)`, `reaches (src/flow/icfg.mbt:250)`, `icfg_of (src/flow/icfg.mbt:284)`, `ifds_reach_rel (src/flow/ifds.mbt:246)`, `ifds_supergraph_returns (src/flow/ifds.mbt:443)`, `cprop_after (src/flow/cprop.mbt:399)`, `ir_blocks (src/flow/ir_cfg.mbt:169)`, `ir_block_succ (src/flow/ir_cfg.mbt:224)`, `ir_exits (src/flow/ir_cfg.mbt:307)`, `bb_node_line (src/flow/bb_test.mbt:127)`, `bb_block_lines (src/flow/bb_test.mbt:133)`, `bb_edges (src/flow/bb_test.mbt:164)`, `join_of_nodes (src/flow/lattice.mbt:104)`, `cfl_labels_text (src/flow/cfl_test.mbt:77)`, `ifds_tabulate (src/flow/ifds_tab.mbt:70)`, `interval_state_join (src/flow/interval.mbt:538)`, `interval_state_same (src/flow/interval.mbt:554)`, `solve_widening (src/flow/interval.mbt:611)`, `narrow_round (src/flow/interval.mbt:675)`, `pta_fs_step (src/flow/pta_flow.mbt:202)`, `reaching_use_defs (src/flow/reaching.mbt:254)`, `solve_round_robin (src/flow/worklist.mbt:36)`, `solve_propagation (src/flow/worklist.mbt:78)`, `states_after (src/flow/worklist.mbt:132)`, `solve_edges (src/flow/worklist.mbt:176)`, `solve_worklist (src/flow/worklist.mbt:261)`, `cp_store_node (src/flow/icfg_test.mbt:95)`, `cp_call_node (src/flow/icfg_test.mbt:122)`, `cp_return_site (src/flow/icfg_test.mbt:136)`, `cp_count_label (src/flow/icfg_test.mbt:153)`, `powerset_of (src/flow/laws_test.mbt:76)`, `dm_param_source (src/flow/pta_demand.mbt:269)`, `dm_recompute (src/flow/pta_demand.mbt:303)`, `pta_demand_run (src/flow/pta_demand.mbt:394)`, `cprop_whole_and_apart (src/flow/ifds_distrib.mbt:90)`, `cprop_distributes (src/flow/ifds_distrib.mbt:135)`, `cprop_distribution_report (src/flow/ifds_distrib.mbt:157)`, `dl_taint_facts_of (src/flow/datalog_taint.mbt:195)`, `dl_same_triple (src/flow/datalog_taint.mbt:361)`, `ss_step (src/flow/pta_storeless.mbt:326)`, `ss_sweep (src/flow/pta_storeless.mbt:401)`, `union_of (src/flow/reaching_test.mbt:59)`, `dl_facts_of (src/flow/datalog_pointer.mbt:85)`, `dl_has_tuple (src/flow/datalog_pointer.mbt:296)`, `as_array (src/walk/walk.mbt:1287)`, `enter_guard (src/walk/guardfacts.mbt:481)`, `closer_ahead (src/lexer/lexer.mbt:330)`, `Lexer::run (src/lexer/lexer.mbt:368)`, `Lexer::lex_attribute (src/lexer/lexer.mbt:523)`, `lit_step (src/lexer/lexer.mbt:582)`, `Lexer::lex_number (src/lexer/lexer.mbt:624)`, `Lexer::slice (src/lexer/lexer.mbt:853)`, `Lexer::lex_string (src/lexer/lexer.mbt:864)`, `Lexer::lex_regex (src/lexer/lexer.mbt:944)`, `Lexer::lex_template_string (src/lexer/lexer.mbt:1005)`, `Lexer::copy_interp (src/lexer/lexer.mbt:1067)`, `Lexer::at_lambda_head_after (src/lexer/lexer.mbt:1254)`, `Lexer::copy_nested_string (src/lexer/lexer.mbt:1407)`, `Lexer::copy_nested_char (src/lexer/lexer.mbt:1430)`, `Lexer::lex_char (src/lexer/lexer.mbt:1483)`, `Lexer::lex_block_string (src/lexer/lexer.mbt:1777)`, `Lexer::lex_name (src/lexer/lexer.mbt:1915)`, `Lexer::lex_op (src/lexer/lexer.mbt:1972)`, `parse_hex_double (src/lexer/lexer.mbt:2335)`, `ann_to_list_ty (src/types/types.mbt:174)`, `sig_at (src/interp/interp.mbt:1112)`, `omittable_at (src/interp/interp.mbt:3374)`, `Parser::peek (src/parser/parser.mbt:308)`, `Parser::span (src/parser/parser.mbt:313)`, `Parser::bump (src/parser/parser.mbt:318)`, `group_end (src/parser/parser.mbt:1346)`, `Parser::tuple_struct_refs (src/parser/parser.mbt:1667)`, `collect_using (src/parser/parser.mbt:1921)`, `starts_variant (src/parser/parser.mbt:1984)`, `Parser::skip_indexed (src/parser/parser.mbt:2630)`, `declared_name_after_kw (src/parser/parser.mbt:3474)`, `Parser::parse_is (src/parser/parser.mbt:5004)`, `Parser::rest_binding_at (src/parser/parser.mbt:5139)`, `Parser::shorthand_field_at (src/parser/parser.mbt:5174)`, `Parser::at_log_payload_brace (src/parser/parser.mbt:5820)`, `Parser::skip_log_payload (src/parser/parser.mbt:5829)`, `Parser::at_arrow_lambda (src/parser/parser.mbt:6664)`, `Parser::at_next (src/parser/parser.mbt:6823)`, `Parser::at_struct_literal (src/parser/parser.mbt:6869)`, `Parser::peek2 (src/parser/parser.mbt:7088)`, `file_request (src/jsoncli/main.mbt:441)`, `merge_group (src/pipeline/pipeline.mbt:496)`, `taint_findings (src/pipeline/taintcheck.mbt:60)`, `taint_message (src/pipeline/taintcheck.mbt:144)`, `moonbit_fences (src/moonfiles/moonfiles.mbt:211)`, `fence_census (src/moonfiles/moonfiles.mbt:257)`, `take_n (src/moonfiles/moonfiles.mbt:460)`, `ident_from (src/moonfiles/moonfiles.mbt:509)`, `strip_fn_modifiers (src/moonfiles/moonfiles.mbt:757)`
+Specification gaps (escalated, no `//@ requires`/`//@ ensures`): `ok_segment (src/sa/main.mbt:2231)`, `mermaid_states (src/sa/mermaid.mbt:43)`, `civil_from_days (src/sa/provenance.mbt:157)`, `resolve_label (src/sa/provenance.mbt:283)`, `mm_parsed_with (src/sa/mermaid_test.mbt:85)`, `path_tail (src/core/core.mbt:59)`, `bb_is_leader (src/flow/bb.mbt:280)`, `bb_entry (src/flow/bb.mbt:378)`, `bb_exits (src/flow/bb.mbt:415)`, `Bb::dump (src/flow/bb.mbt:455)`, `lower_if (src/flow/ir.mbt:279)`, `Cfg::source_order (src/flow/cfg.mbt:163)`, `Cfg::node_after (src/flow/cfg.mbt:203)`, `pred_of (src/flow/cfg.mbt:268)`, `build_else (src/flow/cfg.mbt:481)`, `Cfg::dump (src/flow/cfg.mbt:508)`, `cfl_return_site_at (src/flow/cfl.mbt:164)`, `cfl_ordinary_from (src/flow/cfl.mbt:278)`, `cfl_chain (src/flow/cfl.mbt:515)`, `dominators (src/flow/dom.mbt:94)`, `dominance_frontiers (src/flow/dom.mbt:137)`, `reverse_postorder (src/flow/dom.mbt:184)`, `compute_idom (src/flow/dom.mbt:229)`, `intersect (src/flow/dom.mbt:280)`, `pta_step (src/flow/pta.mbt:506)`, `pta_sweep_heap (src/flow/pta.mbt:605)`, `ssa_check (src/flow/ssa.mbt:250)`, `new_ssa (src/flow/ssa.mbt:362)`, `collect_defs (src/flow/ssa.mbt:409)`, `place_phis (src/flow/ssa.mbt:446)`, `prepare (src/flow/ssa.mbt:502)`, `assign_versions (src/flow/ssa.mbt:586)`, `rename (src/flow/ssa.mbt:678)`, `rename_block (src/flow/ssa.mbt:704)`, `phi_version (src/flow/ssa.mbt:873)`, `index_of (src/flow/ssa.mbt:937)`, `finish (src/flow/ssa.mbt:950)`, `subscript (src/flow/ssa.mbt:1184)`, `reaches (src/flow/icfg.mbt:250)`, `icfg_of (src/flow/icfg.mbt:284)`, `ifds_reach_rel (src/flow/ifds.mbt:246)`, `ifds_supergraph_returns (src/flow/ifds.mbt:443)`, `cprop_after (src/flow/cprop.mbt:399)`, `ir_blocks (src/flow/ir_cfg.mbt:169)`, `ir_block_succ (src/flow/ir_cfg.mbt:224)`, `ir_exits (src/flow/ir_cfg.mbt:307)`, `bb_node_line (src/flow/bb_test.mbt:127)`, `bb_block_lines (src/flow/bb_test.mbt:133)`, `bb_edges (src/flow/bb_test.mbt:164)`, `join_of_nodes (src/flow/lattice.mbt:104)`, `cfl_labels_text (src/flow/cfl_test.mbt:77)`, `ifds_tabulate (src/flow/ifds_tab.mbt:70)`, `interval_state_join (src/flow/interval.mbt:538)`, `interval_state_same (src/flow/interval.mbt:554)`, `solve_widening (src/flow/interval.mbt:611)`, `narrow_round (src/flow/interval.mbt:675)`, `pta_fs_step (src/flow/pta_flow.mbt:202)`, `reaching_use_defs (src/flow/reaching.mbt:254)`, `solve_round_robin (src/flow/worklist.mbt:36)`, `solve_propagation (src/flow/worklist.mbt:78)`, `states_after (src/flow/worklist.mbt:132)`, `solve_edges (src/flow/worklist.mbt:176)`, `solve_worklist (src/flow/worklist.mbt:261)`, `cg_derive_list (src/flow/callgraph.mbt:281)`, `cp_store_node (src/flow/icfg_test.mbt:95)`, `cp_call_node (src/flow/icfg_test.mbt:122)`, `cp_return_site (src/flow/icfg_test.mbt:136)`, `cp_count_label (src/flow/icfg_test.mbt:153)`, `powerset_of (src/flow/laws_test.mbt:76)`, `dm_param_source (src/flow/pta_demand.mbt:269)`, `dm_recompute (src/flow/pta_demand.mbt:303)`, `pta_demand_run (src/flow/pta_demand.mbt:394)`, `cprop_whole_and_apart (src/flow/ifds_distrib.mbt:90)`, `cprop_distributes (src/flow/ifds_distrib.mbt:135)`, `cprop_distribution_report (src/flow/ifds_distrib.mbt:157)`, `dl_taint_facts_of (src/flow/datalog_taint.mbt:195)`, `dl_same_triple (src/flow/datalog_taint.mbt:361)`, `ss_step (src/flow/pta_storeless.mbt:326)`, `ss_sweep (src/flow/pta_storeless.mbt:401)`, `union_of (src/flow/reaching_test.mbt:59)`, `dl_facts_of (src/flow/datalog_pointer.mbt:85)`, `dl_has_tuple (src/flow/datalog_pointer.mbt:296)`, `as_array (src/walk/walk.mbt:1287)`, `enter_guard (src/walk/guardfacts.mbt:481)`, `closer_ahead (src/lexer/lexer.mbt:330)`, `Lexer::run (src/lexer/lexer.mbt:368)`, `Lexer::lex_attribute (src/lexer/lexer.mbt:523)`, `lit_step (src/lexer/lexer.mbt:582)`, `Lexer::lex_number (src/lexer/lexer.mbt:624)`, `Lexer::slice (src/lexer/lexer.mbt:853)`, `Lexer::lex_string (src/lexer/lexer.mbt:864)`, `Lexer::lex_regex (src/lexer/lexer.mbt:944)`, `Lexer::lex_template_string (src/lexer/lexer.mbt:1005)`, `Lexer::copy_interp (src/lexer/lexer.mbt:1067)`, `Lexer::at_lambda_head_after (src/lexer/lexer.mbt:1254)`, `Lexer::copy_nested_string (src/lexer/lexer.mbt:1407)`, `Lexer::copy_nested_char (src/lexer/lexer.mbt:1430)`, `Lexer::lex_char (src/lexer/lexer.mbt:1483)`, `Lexer::lex_block_string (src/lexer/lexer.mbt:1777)`, `Lexer::lex_name (src/lexer/lexer.mbt:1915)`, `Lexer::lex_op (src/lexer/lexer.mbt:1972)`, `parse_hex_double (src/lexer/lexer.mbt:2335)`, `ann_to_list_ty (src/types/types.mbt:174)`, `sig_at (src/interp/interp.mbt:1112)`, `omittable_at (src/interp/interp.mbt:3374)`, `Parser::peek (src/parser/parser.mbt:308)`, `Parser::span (src/parser/parser.mbt:313)`, `Parser::bump (src/parser/parser.mbt:318)`, `Parser::harvest_ctors (src/parser/parser.mbt:1293)`, `group_end (src/parser/parser.mbt:1346)`, `Parser::tuple_struct_refs (src/parser/parser.mbt:1667)`, `collect_using (src/parser/parser.mbt:1921)`, `starts_variant (src/parser/parser.mbt:1984)`, `Parser::skip_indexed (src/parser/parser.mbt:2630)`, `declared_name_after_kw (src/parser/parser.mbt:3474)`, `Parser::parse_is (src/parser/parser.mbt:5004)`, `Parser::pattern_binding_at (src/parser/parser.mbt:5091)`, `Parser::rest_binding_at (src/parser/parser.mbt:5139)`, `Parser::shorthand_field_at (src/parser/parser.mbt:5174)`, `Parser::at_log_payload_brace (src/parser/parser.mbt:5820)`, `Parser::skip_log_payload (src/parser/parser.mbt:5829)`, `Parser::at_arrow_lambda (src/parser/parser.mbt:6664)`, `Parser::at_next (src/parser/parser.mbt:6823)`, `Parser::at_struct_literal (src/parser/parser.mbt:6869)`, `Parser::peek2 (src/parser/parser.mbt:7088)`, `file_request (src/jsoncli/main.mbt:441)`, `merge_group (src/pipeline/pipeline.mbt:496)`, `taint_findings (src/pipeline/taintcheck.mbt:60)`, `taint_message (src/pipeline/taintcheck.mbt:144)`, `moonbit_fences (src/moonfiles/moonfiles.mbt:211)`, `fence_census (src/moonfiles/moonfiles.mbt:257)`, `take_n (src/moonfiles/moonfiles.mbt:460)`, `ident_from (src/moonfiles/moonfiles.mbt:509)`, `strip_fn_modifiers (src/moonfiles/moonfiles.mbt:757)`
 
 ## 9. Method summary
 

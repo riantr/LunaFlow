@@ -1,13 +1,13 @@
 {
  "what": "The baseline of the ecosystem regression set: the three most-downloaded modules in the MoonBit ecosystem, measured with this tree.",
- "measured_on": "2026-12-03",
+ "measured_on": "2026-12-05",
  "metric": {
   "name": "the registry's own download ranking",
   "endpoint": "https://mooncakes.io/api/v0/modules?popular=N",
   "field": "trends",
   "meaning": "downloads in the last 7 days"
  },
- "note": "The set is FIXED and the versions are PINNED: a ranking that moved with the check would compare this week's code with last week's baseline. Re-baselining is a deliberate act (--write-baseline), and the check reports UNKNOWN when a pinned version is no longer what the registry serves.",
+ "note": "The set is FIXED and the versions are PINNED: a ranking that moved with the check would compare this week's code with last week's baseline. Re-baselining is a deliberate act (--write-baseline), and the check reports UNKNOWN when a pinned version is no longer what the registry serves. The counters are what THIS analyser says on those versions, so a change to the analyser moves them: the commit that re-baselines says what changed and why.",
  "toolchain": "moon 0.1.20261126 (ccd306a 2026-11-26)",
  "targets": [
   {
@@ -27,63 +27,64 @@
     "taint_sinks": 36,
     "range_vars": 214,
     "level": 3,
-    "abstract_findings": 116,
+    "abstract_findings": 155,
     "vcs_proved": 0,
     "vcs_failed": 0,
     "vcs_unknown": 0,
     "slices": 0,
-    "findings": 187
+    "findings": 226
    },
    "findings": {
-    "rows": 187,
-    "sha256": "6e44ab677a235a82bef245876acc7264a2d417967f0260b76fa6dc62f391170f",
+    "rows": 226,
+    "sha256": "cac7999de9ce5a6cb5b8e25f2e455849d8f5093d55f7c583381cc6b1184767e4",
     "by_rule": {
      "BUDGET-EXCEEDED": 15,
      "TAINT-ALLOC": 7,
      "TAINT-INDEX": 49,
      "TAINT-INDEX-RANGE": 1,
-     "UNREACHABLE": 5,
+     "UNREACHABLE": 1,
      "UNSUPPORTED": 1,
      "RANGE-VIOLATION": 1,
+     "INTEGER-OVERFLOW": 43,
      "INDEX-OOB": 87,
-     "INTEGER-OVERFLOW": 1,
+     "INVALID-CAST": 1,
      "UNBOUNDED-GROWTH": 1,
      "FFI-SIGNATURE-CONFLICT": 8,
      "FFI-UNANNOTATED-OWNERSHIP": 11
     },
     "by_severity": {
-     "warning": 29,
-     "error": 152,
-     "info": 6
+     "warning": 30,
+     "error": 194,
+     "info": 2
     },
     "by_file": {
-     "bcrypt/blowfish.mbt": 6,
-     "crypto/aes.mbt": 48,
-     "crypto/simd.mbt": 1,
+     "bcrypt/blowfish.mbt": 7,
+     "crypto/aes.mbt": 54,
+     "crypto/simd.mbt": 20,
      "crypto/md5.mbt": 6,
      "crypto/sm3.mbt": 10,
      "crypto/sha1.mbt": 1,
      "crypto/ripemd160.mbt": 16,
      "encoding/internal/benchmark/lib.mbt": 1,
-     "fs/file.mbt": 2,
+     "fs/file.mbt": 3,
      "time/plain_date.mbt": 6,
      "bcrypt/base64.mbt": 7,
      "crypto/chacha.mbt": 13,
      "crypto/byte_source.mbt": 3,
-     "crypto/chacha_simd.mbt": 4,
-     "unicode/charclass.mbt": 7,
+     "crypto/chacha_simd.mbt": 9,
+     "unicode/charclass.mbt": 8,
      "encoding/types.mbt": 3,
      "encoding/decoding.mbt": 17,
-     "jwt/jwt.mbt": 2,
-     "jwt/codec.mbt": 1,
+     "jwt/jwt.mbt": 1,
      "time/local_zone_js.mbt": 1,
-     "codec/base64/decode_v128.mbt": 1,
-     "bcrypt/bcrypt.mbt": 1,
-     "crypto/utils.mbt": 2,
-     "fs/stat_wasm.mbt": 2,
-     "fs/stat_native.mbt": 3,
+     "crypto/utils.mbt": 5,
+     "fs/stat_wasm.mbt": 4,
+     "fs/stat_native.mbt": 5,
+     "path/posix/unix_path.mbt": 1,
+     "path/win32/win_path.mbt": 1,
+     "time/util.mbt": 1,
+     "time/zone_recurring.mbt": 1,
      "crypto/md4.mbt": 4,
-     "rational/compare.mbt": 1,
      "time/zone_windows_data.mbt": 1,
      "fs/fs_native.mbt": 3,
      "fs/file_native.mbt": 8,
@@ -110,16 +111,16 @@
     "taint_sinks": 20,
     "range_vars": 90,
     "level": 3,
-    "abstract_findings": 23,
+    "abstract_findings": 52,
     "vcs_proved": 0,
     "vcs_failed": 0,
     "vcs_unknown": 0,
     "slices": 0,
-    "findings": 265
+    "findings": 294
    },
    "findings": {
-    "rows": 265,
-    "sha256": "64c58e108a77ddf7345f266dd8870c81ce54d7ee4d7b630ef4ac20a5fd26d2f5",
+    "rows": 294,
+    "sha256": "654d7039b7fd17c685110819a50edce749396199a9748dfffe829f45a8a956ea",
     "by_rule": {
      "DEAD-CODE": 2,
      "TAINT-INDEX": 23,
@@ -128,6 +129,7 @@
      "RANGE-VIOLATION": 4,
      "UNREACHABLE": 1,
      "UNSUPPORTED": 1,
+     "INTEGER-OVERFLOW": 29,
      "INDEX-OOB": 7,
      "FFI-SIGNATURE-CONFLICT": 12,
      "FFI-UNANNOTATED-OWNERSHIP": 49,
@@ -136,7 +138,7 @@
     },
     "by_severity": {
      "info": 4,
-     "error": 206,
+     "error": 235,
      "warning": 55
     },
     "by_file": {
@@ -144,16 +146,19 @@
      "src/socket/addr_utils.mbt": 1,
      "src/fs/watch.mbt": 5,
      "src/fs/watch_kqueue.mbt": 2,
-     "src/shell/glob.mbt": 11,
+     "src/shell/glob.mbt": 21,
      "src/signal/signal.mbt": 3,
      "src/internal/fd_util/stat.mbt": 3,
-     "src/internal/gzip_internal/encoder.mbt": 6,
+     "src/internal/gzip_internal/encoder.mbt": 15,
      "src/internal/gzip_internal/huffman.mbt": 4,
      "src/internal/cancellable_queue/cancellable_queue.mbt": 3,
      "src/gzip/gzip_test.mbt": 2,
-     "src/internal/gzip_internal/decoder.mbt": 3,
+     "src/internal/gzip_internal/decoder.mbt": 10,
      "src/internal/cancellable_queue/cancellable_queue_wbtest.mbt": 1,
      "src/async.mbt": 2,
+     "src/io/reader.mbt": 1,
+     "src/tls/crypto_util.wasm.mbt": 2,
+     "src/process/unix.mbt": 9,
      "src/tls/crypto_util.mbt": 4,
      "src/internal/event_loop/io_unix.mbt": 2,
      "src/internal/event_loop/io_windows.mbt": 2,
@@ -164,7 +169,6 @@
      "src/tls/schannel.mbt": 12,
      "src/socket/ffi.mbt": 1,
      "src/socket/addr.mbt": 1,
-     "src/process/unix.mbt": 8,
      "src/process/windows.mbt": 6,
      "src/internal/c_buffer/c_buffer.mbt": 2,
      "src/internal/event_loop/io.mbt": 2,
@@ -172,7 +176,6 @@
      "src/internal/event_loop/io_result.native.mbt": 2,
      "src/fs/tmpdir.wasm.mbt": 3,
      "src/tls/tls.wasm.mbt": 20,
-     "src/tls/crypto_util.wasm.mbt": 1,
      "src/http/client.js.mbt": 8,
      "src/types/types.mbt": 1,
      "src/socket/ffi.wasm.mbt": 11,
@@ -215,29 +218,32 @@
     "taint_sinks": 0,
     "range_vars": 6,
     "level": 3,
-    "abstract_findings": 2,
+    "abstract_findings": 3,
     "vcs_proved": 0,
     "vcs_failed": 0,
     "vcs_unknown": 0,
     "slices": 0,
-    "findings": 3
+    "findings": 4
    },
    "findings": {
-    "rows": 3,
-    "sha256": "8a0bfeb53b2c4d5ad7fd8d2d74c4a8b9dfb6f9c2105a28cf099cb4b3826fa90a",
+    "rows": 4,
+    "sha256": "cca30523fb65fd310a379171d33bb552210f87efcb4f160b5762713879eb96b1",
     "by_rule": {
      "DEAD-CODE": 1,
      "UNREACHABLE": 1,
-     "RANGE-VIOLATION": 1
+     "RANGE-VIOLATION": 1,
+     "INTEGER-OVERFLOW": 1
     },
     "by_severity": {
      "info": 2,
-     "warning": 1
+     "warning": 1,
+     "error": 1
     },
     "by_file": {
      "lex_env.mbt": 1,
      "lexer.mbt": 1,
-     "asi_test.mbt": 1
+     "asi_test.mbt": 1,
+     "asi.mbt": 1
     }
    }
   }

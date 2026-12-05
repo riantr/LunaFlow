@@ -508,22 +508,26 @@ fn abs_binop(
           if bl <= 0 && bh >= 0 {
             AbsCell::new(ATop, t)
           } else {
-            AbsCell::new(AInt(al / bl, ah / bh), t)
+            // The division is done in 64 bits: -2147483648 / -1 overflows in
+            // 32 bits, and the parameter SEEDING puts the lower bound
+            // exactly there.
+            let (lo, hi) = eva_clamp32(
+              al.to_int64() / bl.to_int64(),
+              ah.to_int64() / bh.to_int64(),
+            )
+            AbsCell::new(AInt(lo, hi), t)
           }
         }
         OpMod => {
           eva_check_divzero(ctx, al, ah, bl, bh, a_expr.span.start_line)
-          AbsCell::new(
-            AInt(
-              0,
-              if ah.abs() > bh.abs() {
-                ah.abs() - 1
-              } else {
-                bh.abs() - 1
-              },
-            ),
-            t,
-          )
+          // `Int32::abs` OVERFLOWS on -2147483648 -- and the parameter SEEDING
+          // puts the lower bound exactly there -- so the magnitude is taken
+          // in 64 bits.
+          let ah64 = ah.to_int64().abs()
+          let bh64 = bh.to_int64().abs()
+          let m = if ah64 > bh64 { ah64 - 1 } else { bh64 - 1 }
+          let (lo, hi) = eva_clamp32(0L, if m < 0L { 0L } else { m })
+          AbsCell::new(AInt(lo, hi), t)
         }
         OpEq => {
           let (ct, cf) = abs_cmp(
@@ -643,6 +647,34 @@ fn refine_cond(st : AbsState, cond : Expr, truth : Bool) -> AbsState {
 }
 
 ///|
+/// Saturating +1 / -1 for the Int32 bounds of the value domain.
+///
+/// The refinements below move an interval bound by one (`x > c` narrows the
+/// lower bound to `c + 1`), and the parameter SEEDING puts bounds at the
+/// type's whole range -- `c` can be 2147483647 and an array's lower bound can
+/// be -2147483648. A plain `+ 1` there OVERFLOWS Int32, and the debug build
+/// traps on it with STATUS_INTEGER_OVERFLOW -- MEASURED: `moon test src/app`
+/// died at exactly this refinement while analysing `if v > 0x7FFFFFFFUL`.
+/// Saturating keeps the refinement honest: a bound that cannot move further
+/// stays where it is.
+fn sat_inc(v : Int32) -> Int32 {
+  if v == 2147483647 {
+    v
+  } else {
+    v + 1
+  }
+}
+
+///|
+fn sat_dec(v : Int32) -> Int32 {
+  if v == -2147483647 - 1 {
+    v
+  } else {
+    v - 1
+  }
+}
+
+///|
 fn refine_into(st : AbsState, cond : Expr, truth : Bool) -> Unit {
   match cond.kind {
     EBin(OpAnd, a, b) =>
@@ -668,9 +700,19 @@ fn refine_into(st : AbsState, cond : Expr, truth : Bool) -> Unit {
                   let mut nh = h
                   match eff {
                     OpGe => if c > nl { nl = c }
-                    OpGt => if c + 1 > nl { nl = c + 1 }
+                    OpGt => {
+                      let cc = sat_inc(c)
+                      if cc > nl {
+                        nl = cc
+                      }
+                    }
                     OpLe => if c < nh { nh = c }
-                    OpLt => if c - 1 < nh { nh = c - 1 }
+                    OpLt => {
+                      let cc = sat_dec(c)
+                      if cc < nh {
+                        nh = cc
+                      }
+                    }
                     OpEq => {
                       if c > nl {
                         nl = c
@@ -895,15 +937,25 @@ fn refine_array_length(
             }
             OpNe => {
               if c == l {
-                nl = l + 1
+                nl = sat_inc(l)
               }
               if c == h {
-                nh = h - 1
+                nh = sat_dec(h)
               }
             }
-            OpLt => if c - 1 < nh { nh = c - 1 }
+            OpLt => {
+              let cc = sat_dec(c)
+              if cc < nh {
+                nh = cc
+              }
+            }
             OpLe => if c < nh { nh = c }
-            OpGt => if c + 1 > nl { nl = c + 1 }
+            OpGt => {
+              let cc = sat_inc(c)
+              if cc > nl {
+                nl = cc
+              }
+            }
             OpGe => if c > nl { nl = c }
             _ => ()
           }
@@ -1051,7 +1103,12 @@ fn abs_eval(
     EUn(UnNeg, a) => {
       let ca = abs_eval(ctx, st, eva, a)
       match ca.v {
-        AInt(l, h) => AbsCell::new(AInt(-h, -l), ca.srcs)
+        AInt(l, h) => {
+          // In 64 bits: negating -2147483648 overflows in 32 bits, and the
+          // parameter SEEDING puts the lower bound exactly there.
+          let (lo, hi) = eva_clamp32(-h.to_int64(), -l.to_int64())
+          AbsCell::new(AInt(lo, hi), ca.srcs)
+        }
         ADouble(l, h) => AbsCell::new(ADouble(-h, -l), ca.srcs)
         _ => AbsCell::new(ATop, ca.srcs)
       }
@@ -1347,10 +1404,12 @@ fn abs_eval(
                 Some(cell) =>
                   match cell.v {
                     // The count grows by ONE, and what decides the count does
-                    // not change -- so the size's taint is carried over.
+                    // not change -- so the size's taint is carried over. The
+                    // count saturates at Int32's top: a caller-supplied array
+                    // cannot grow past 2147483647 elements.
                     AArr(l, h, sz) =>
                       st.env[n] = AbsCell::new(
-                        AArr(l + 1, h + 1, sz),
+                        AArr(sat_inc(l), sat_inc(h), sz),
                         cell.srcs,
                       )
                     _ => ()
@@ -1741,7 +1800,10 @@ fn abs_stmt(
           // loses only the end.
           let binder = match (cs.v, ce.v) {
             (AInt(sl, _), AInt(_, eh)) =>
-              AbsCell::new(AInt(sl, if inclusive { eh } else { eh - 1 }), t)
+              AbsCell::new(
+                AInt(sl, if inclusive { eh } else { sat_dec(eh) }),
+                t,
+              )
             (AInt(sl, _), _) => AbsCell::new(AInt(sl, 1000000), t)
             _ => AbsCell::new(ATop, t)
           }
@@ -1915,21 +1977,48 @@ pub struct AbsResult {
 /// A parameter is a taint SOURCE: its value is the untrusted input, so the
 /// cell carries that parameter's own label. The label is what lets a finding
 /// say WHICH value was untrusted instead of leaving the reader to guess.
+///
+/// THE SEED IS THE TYPE'S WHOLE RANGE, NOT A SAMPLE. It used to be a sample
+/// -- an array of length 0..64, one of three literal strings, an int in
+/// [-10^6, 10^6] -- and the samples leaked into the REPORT as if they were
+/// facts about the program: MEASURED on `riantr/moonbit_openssh@0.2.4`,
+/// `if key.length() > block_size` in the HMAC key preparation, `if v > 0x7FFFFFFF`
+/// in the SFTP u64 conversion and `if text.length() == 1` in the octal parser
+/// were each reported "the then-branch is unreachable for the abstract input
+/// set" -- and every one of them IS reachable, because a real caller can pass
+/// a long key, a u64 past 2^31, or a one-character string. A guard must be
+/// refuted by the TYPE, not by the sample.
+///
+/// WHERE THE DOMAIN CANNOT HOLD THE RANGE, THE CELL IS TOP AND SAYS SO.
+/// `AInt` bounds are `Int32`, so an `Int` (32-bit signed) parameter can be
+/// exact -- [-2147483648, 2147483647] -- and so can a `Byte` -- [0, 255].
+/// `Int64`, `UInt` and `UInt64` cannot: their values above 2^31-1 do not fit
+/// the domain, and the only honest seed for those is TOP. `String` and
+/// `Char` are TOP for the same reason: a caller-supplied string has no
+/// literal representation, and seeding it with three literals made
+/// `text.length() == 1` "unreachable".
 fn initial_cell(ty : String, name : String) -> AbsCell {
   let srcs = [param_source(name)]
   if ty.contains("Array") || ty.contains("FixedArray") {
     // The count of a CALLER-SUPPLIED array is the caller's choice, so the
     // size's taint is the parameter's own source -- the same source as the
-    // contents', because the whole value is untrusted.
-    AbsCell::new(AArr(0, 64, srcs), srcs)
+    // contents', because the whole value is untrusted. The COUNT itself is
+    // the type's whole range: any Int32 length is possible.
+    AbsCell::new(AArr(0, 2147483647, srcs), srcs)
   } else if ty.contains("Bool") {
     AbsCell::new(ABool(true, true), srcs)
   } else if ty.contains("Double") {
-    AbsCell::new(ADouble(-1000000.0, 1000000.0), srcs)
-  } else if ty.contains("String") || ty.contains("Char") {
-    AbsCell::new(AStr(["", "abc", "../../etc/passwd"]), srcs)
+    AbsCell::new(ADouble(-1.7976931348623157e308, 1.7976931348623157e308), srcs)
+  } else if ty == "Int" || ty == "Int32" {
+    AbsCell::new(AInt(-2147483647 - 1, 2147483647), srcs)
+  } else if ty == "Byte" {
+    AbsCell::new(AInt(0, 255), srcs)
   } else if ty.contains("Int") || ty.contains("UInt") || ty.contains("Byte") {
-    AbsCell::new(AInt(-1000000, 1000000), srcs)
+    // Int64 / UInt / UInt64: the full range does not fit the Int32 domain,
+    // and a narrower seed would claim values above it unreachable.
+    AbsCell::new(ATop, srcs)
+  } else if ty.contains("String") || ty.contains("Char") {
+    AbsCell::new(ATop, srcs)
   } else {
     AbsCell::new(ATop, srcs)
   }

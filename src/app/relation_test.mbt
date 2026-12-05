@@ -219,8 +219,31 @@ test "a branch that is unreachable in one iteration of a loop is not reported" {
 ///|
 test "a branch that is unreachable outside a loop is reported" {
   // The shape next to the one above: the same condition, but with a number
-  // the parameter's interval cannot hold, so the branch really is
-  // unreachable.
+  // the parameter's TYPE cannot hold, so the branch really is unreachable.
+  //
+  // The parameter is a `Byte`, whose whole range is [0, 255] -- so 300 is
+  // outside it, and the branch cannot be taken. An `Int` parameter could not
+  // carry this test: its range IS the whole Int32 range, so `x == 1000001` is
+  // REACHABLE, and reporting it would be exactly the false claim the
+  // parameter SEEDING was repaired to remove.
+  let src =
+    #|pub fn f(b : Byte) -> Int {
+    #|  if b == 300 {
+    #|    return 1
+    #|  }
+    #|  2
+    #|}
+  inspect(rel_count(src, @app.FUnreachable), content="1")
+}
+
+///|
+test "a branch that an Int parameter can reach is not reported" {
+  // The SEED IS THE TYPE'S WHOLE RANGE: an `Int` parameter holds every Int,
+  // so `x == 1000001` IS reachable and the branch is not reported.
+  //
+  // MEASURED (2026-12-05): the sample seed (-1000000, 1000000) reported this
+  // branch as unreachable, and a caller CAN pass 1000001 -- that was one of
+  // the false UNREACHABLE claims on `riantr/moonbit_openssh@0.2.4`.
   let src =
     #|pub fn f(x : Int) -> Int {
     #|  if x == 1000001 {
@@ -228,7 +251,7 @@ test "a branch that is unreachable outside a loop is reported" {
     #|  }
     #|  2
     #|}
-  inspect(rel_count(src, @app.FUnreachable), content="1")
+  inspect(rel_count(src, @app.FUnreachable), content="0")
 }
 
 ///|

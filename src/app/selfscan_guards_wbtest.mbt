@@ -2,10 +2,10 @@
 /// THE SELF-SCAN'S CLAIMS ABOUT THIS SOURCE, AND THE GUARDS THAT ANSWER
 /// THEM.
 ///
-/// MEASURED (2026-11-28), at level 3: the analyser over its own source
-/// reports 35 findings in `src/` and `src/command/` -- and every one of them
-/// is a MAY-claim about an index or a divisor, answered by a guard that is IN
-/// the source.  None of them is a defect.
+/// MEASURED (2026-12-05), at level 3: the analyser over its own source
+/// reports 70 findings in `src/` and `src/command/` -- and every one of them
+/// is a MAY-claim about an index, a divisor or an arithmetic result,
+/// answered by a guard that is IN the source.  None of them is a defect.
 ///
 /// THE REGISTER IS CHECKED, NOT ONLY WRITTEN.  It had drifted: it was
 /// measured against 26 claims, and the tree made 29 -- three of them in a
@@ -15,10 +15,31 @@
 /// claim must be here, with the count that was measured, and every claim
 /// here must still be made.
 ///
-/// WHY IT IS 35 NOW, AND WHY TWENTY-SEVEN CLAIMS ARE GONE.  It was 62.
-/// The twenty-seven are not claims that were ANSWERED -- they are claims the
-/// analyser STOPPED MAKING, and the two rules that made them are the two
-/// this release removed:
+/// WHY IT IS 70 NOW, AND WHY THIRTY-FIVE CLAIMS CAME WITH THE SEEDING.
+/// It was 35, and the thirty-five that came are all `INTEGER-OVERFLOW` or
+/// `INVALID-CAST`.  They came with the parameter SEEDING, and they are the
+/// honest price of it:
+///
+///   * the seed used to be a SAMPLE -- an `Int` parameter started in
+///     [-1000000, 1000000], an array's count in [0, 64], a `String` in one of
+///     three literals.  A SAMPLE made two things true that are not true of
+///     the PROGRAM: that a comparison the sample could not satisfy was
+///     UNREACHABLE (it is reachable -- a caller can pass 1000001), and that
+///     an arithmetic on a parameter could not overflow (it can).  The seed is
+///     the type's WHOLE RANGE now, so the value domain says what the TYPE
+///     says, and it says it about arithmetic too.
+///
+///   * the claims that came are MAY-claims about the result of an arithmetic
+///     on a value nobody constrained, and they are TRUE: `max_steps * 20`
+///     overflows when the step budget is large enough, `start + 2` overflows
+///     when the offset is, `d.to_int()` saturates when the double is larger
+///     than the integer type.  The rows below answer them the way the other
+///     rows are answered -- with the bound that makes each one harmless IN
+///     THIS PROGRAM, named at the site it belongs to.
+///
+/// The other twenty-seven are not claims that were ANSWERED -- they are
+/// claims the analyser STOPPED MAKING, and the two rules that made them are
+/// the two this release removed:
 ///
 ///   * the DYNAMIC layer's blanket loop rule, which tainted every NUMBER a
 ///     tainted loop condition read.  The COUNTER of a loop is not one of the
@@ -110,21 +131,36 @@
 ///
 ///   site                                  claims                the guard
 ///   ---------------------------------------------------------------------
+///   abs.mbt sat_inc                       INTEGER-OVERFLOW      `v == 2147483647`
+///   abs.mbt sat_dec                       INTEGER-OVERFLOW      `v == -2147483647 - 1`
+///   abs.mbt run_abstract                  INTEGER-OVERFLOW      the step budget is twenty
+///                                                                     times a count the tool
+///                                                                     sets itself
 ///   util.mbt read_line_at                 TAINT-INDEX-RANGE     `line >= 1 &&`
 ///                                         TAINT-INDEX           `line <= length`
 ///                                         INDEX-OOB             the same two ends
+///   util.mbt format_double                2 x INVALID-CAST      the `d.abs() < 1.0e15`
+///                                                                     guard bounds the cast
 ///   value.mbt synthesize                  3 x INDEX-OOB         `j < n`, `k >= 0`
 ///   interp.mbt sort_values                4 x INDEX-OOB         `j + 1 < len - i`
 ///   interp.mbt run_function               BUDGET-EXCEEDED       the interpreter's step budget
 ///   conc.mbt conc_cycle_key               TAINT-INDEX           `(min+i) % len`
 ///                                         INDEX-OOB             and `len != 0`
+///                                         INTEGER-OVERFLOW      `(min+i) % len` is one
+///                                                                     index in `0..<len`
 ///   conc.mbt conc_cycle_walk              DIVISION-BY-ZERO      the loop bound
 ///                                         2 x INDEX-OOB         `0..<len`
 ///   contract.mbt contract_above           2 x TAINT-INDEX       `k >= 0 && k < lines.len`
+///                                         5 x INTEGER-OVERFLOW  the same bound: the line
+///                                                                     number is the index
 ///   command.mbt arg_value                 TAINT-INDEX           `i >= 0 &&`
 ///                                         INDEX-OOB             `i + 1 < len`
+///                                         2 x INTEGER-OVERFLOW  `i >= 0 &&`
 ///   ffi.mbt ffi_signature                 BUDGET-EXCEEDED       the interpreter's step budget
 ///   ipc.mbt ipc_last_part                 TAINT-INDEX-RANGE     `i >= 0`
+///   lexer.mbt lex_at                      2 x INTEGER-OVERFLOW  the index is an offset into
+///                                                                     the source
+///   lexer.mbt lex_block_string            17 x INTEGER-OVERFLOW the same offsets
 ///   minimize.mbt Minimizer::minimize_for  INDEX-OOB             `i < trials.len`
 ///   minimize_wbtest.mbt chosen_value      2 x TAINT-INDEX       the analyser's own indices
 ///   parser.mbt P::peek                    TAINT-INDEX           `i >= 0 && i < toks.len`
@@ -134,6 +170,11 @@
 ///   parser.mbt parse_expr                 INFINITE-LOOP         the `break` is in a construct the parser does not model
 ///   parser.mbt parse_if                   BUDGET-EXCEEDED       the recursion depth budget
 ///   report.mbt rule_dimension_matrix      3 x INDEX-OOB         `a < len` and `b < len`
+///   report.mbt abstract_coverage          INTEGER-OVERFLOW      `universe - analysed`, and
+///                                                                     both are counted here
+///   report.mbt cfg_coverage               INTEGER-OVERFLOW      `total - have`, and both
+///                                                                     are counted here
+///   report.mbt findings_table             INTEGER-OVERFLOW      `fs.length() - cap`
 ///   report.mbt top_funcs                  BUDGET-EXCEEDED       the interpreter's step budget
 ///
 /// TWO OF THE CLAIMS BELOW POINTED AT SOMETHING THAT WAS FIXED.  The claims

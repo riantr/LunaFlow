@@ -349,7 +349,7 @@ if (writeBaseline) {
       field: 'trends',
       meaning: 'downloads in the last 7 days',
     },
-    note: 'The set is FIXED and the versions are PINNED: a ranking that moved with the check would compare this week\'s code with last week\'s baseline. Re-baselining is a deliberate act (--write-baseline), and the check reports UNKNOWN when a pinned version is no longer what the registry serves.',
+    note: 'The set is FIXED and the versions are PINNED: a ranking that moved with the check would compare this week\'s code with last week\'s baseline. Re-baselining is a deliberate act (--write-baseline), and the check reports UNKNOWN when a pinned version is no longer what the registry serves. The counters are what THIS analyser says on those versions, so a change to the analyser moves them: the commit that re-baselines says what changed and why.',
     toolchain: spawnSync('moon', ['version'], { encoding: 'utf8', shell: true }).stdout?.trim() ?? '',
     targets: measuredTargets
       .filter((m) => m.status === 'ok')

@@ -77,6 +77,30 @@ fn plus_count(e : Expr, binds : Array[(String, String)]) -> String {
 }
 
 ///|
+/// The COUNT the layer computed for a `+`-built array, with the caller's
+/// arrays bound to a BOUNDED count.
+///
+/// The parameter SEEDING gives a caller's array the WHOLE Int32 count range,
+/// and the sum of two such counts runs past the domain's top -- so with the
+/// real seed the sum and the LARGER of the two are the same number, and an
+/// assertion on it could no longer tell the sum apart from the maximum. The
+/// count ARITHMETIC is therefore pinned here, on a bounded count, where the
+/// sum is visible; the SEED itself is pinned by the test after it.
+fn plus_count_bounded(e : Expr, binds : Array[(String, Int32)]) -> String {
+  let ctx = plus_ctx()
+  let st = AbsState::new()
+  for b in binds {
+    let srcs = [param_source(b.0)]
+    st.env[b.0] = AbsCell::new(AArr(0, b.1, srcs), srcs)
+  }
+  let eva = EvaState::new(Map([]))
+  match abs_eval(ctx, st, eva, e).v {
+    AArr(l, h, _) => l.to_string() + "," + h.to_string()
+    _ => "none"
+  }
+}
+
+///|
 /// The SIZE's taint of a `+`-built array: the sources that decide HOW MANY
 /// elements there are.
 fn plus_size_srcs(e : Expr, binds : Array[(String, String)]) -> String {
@@ -152,7 +176,7 @@ fn plus_expr_two_params() -> Expr {
 /// between 0 and 64; the literal adds ONE element. The concatenation holds
 /// between 1 and 65 of them -- the SUM, and not the larger of the two.
 test "phase3: the count of a `+`-built array is the sum of the two counts" {
-  assert_eq(plus_count(plus_expr_param(), [("xs", "Array[String]")]), "1,65")
+  assert_eq(plus_count_bounded(plus_expr_param(), [("xs", 64)]), "1,65")
 }
 
 ///|
@@ -160,11 +184,29 @@ test "phase3: the count of a `+`-built array is the sum of the two counts" {
 /// own count.
 test "phase3: the count of a `+`-built array of two caller's arrays is the sum of both" {
   assert_eq(
+    plus_count_bounded(plus_expr_two_params(), [("xs", 64), ("ys", 64)]),
+    "1,129",
+  )
+}
+
+///|
+/// THE SEED IS THE TYPE'S WHOLE RANGE. A caller's array can hold any number
+/// of elements, so `xs + [user]` holds from ONE -- the literal's element --
+/// to the domain's top, and the SUM of two such counts saturates there.
+///
+/// MEASURED (2026-12-05): the sample seed (0..64) made this count read
+/// "1,65", which was a claim about the SAMPLE and not about the program.
+test "phase3: a caller's array's count is the whole Int32 range" {
+  assert_eq(
+    plus_count(plus_expr_param(), [("xs", "Array[String]")]),
+    "1,2147483647",
+  )
+  assert_eq(
     plus_count(plus_expr_two_params(), [
       ("xs", "Array[String]"),
       ("ys", "Array[String]"),
     ]),
-    "1,129",
+    "1,2147483647",
   )
 }
 
@@ -314,11 +356,19 @@ test "phase3: a `+`-built array's size claim names every source that decides the
 ///|
 /// THE SUM IS VISIBLE IN THE CLAIM. The evidence carries the size's interval,
 /// and [1,65] is `xs`'s count plus the literal's ONE -- the sum, measured.
+///
+/// The guard bounds `xs` so that the sum is visible: with a caller's array at
+/// its whole Int32 count range the sum saturates at the domain's top, and
+/// [1,2147483647] is the sum and the maximum alike. The guard is what puts a
+/// NUMBER on the sum, and the number is what this assertion is about.
 test "phase3: the claim's evidence carries the sum of the two counts" {
   let src =
     #|pub fn size_of_plus_parameter(xs : Array[String], user : String) -> Array[Int32] {
-    #|  let a = xs + [user]
-    #|  Array::make(a.length(), 0)
+    #|  if xs.length() <= 64 {
+    #|    let a = xs + [user]
+    #|    Array::make(a.length(), 0)
+    #|  }
+    #|  Array::make(0, 0)
     #|}
     #|
   let found = plus_alloc_findings(src)

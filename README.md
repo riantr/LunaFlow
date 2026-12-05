@@ -5,7 +5,7 @@
 [![mooncakes](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmooncakes.io%2Fapi%2Fv0%2Fmodules%2Friantr%2FLunaFlow&query=%24.version&label=mooncakes&prefix=v)](https://mooncakes.io/docs/riantr/LunaFlow)
 [![release](https://img.shields.io/github/v/release/riantr/LunaFlow)](https://github.com/riantr/LunaFlow/releases)
 [![license](https://img.shields.io/github/license/riantr/LunaFlow)](LICENSE)
-[![tests](https://img.shields.io/badge/tests-369%2F369-brightgreen)](https://mooncakes.io/docs/riantr/LunaFlow)
+[![tests](https://img.shields.io/badge/tests-371%2F371-brightgreen)](https://mooncakes.io/docs/riantr/LunaFlow)
 
 Trace-driven, three-proof-strength control-flow, taint, value-range, slicing and
 contract analysis for MoonBit modules published on
@@ -267,7 +267,7 @@ artefact: counters a CI gate can read without parsing prose.
 ## Install
 
 ```sh
-moon add riantr/LunaFlow@0.1.41
+moon add riantr/LunaFlow@0.1.42
 ```
 
 That is a **module** dependency, and it belongs in the consumer's `moon.mod`.
@@ -275,7 +275,7 @@ That is a **module** dependency, and it belongs in the consumer's `moon.mod`.
 
 ```toml
 import {
-  "riantr/LunaFlow@0.1.41",
+  "riantr/LunaFlow@0.1.42",
 }
 ```
 
@@ -326,7 +326,7 @@ declaration here. Move this declaration to `moon.pkg`."*
 
 `src/cli` is the executable in the same module — the command line over the same
 library. Registry entry:
-[mooncakes.io/docs/riantr/LunaFlow@0.1.41](https://mooncakes.io/docs/riantr/LunaFlow@0.1.41).
+[mooncakes.io/docs/riantr/LunaFlow@0.1.42](https://mooncakes.io/docs/riantr/LunaFlow@0.1.42).
 
 From a checkout of the module directory, the same executable runs directly:
 
@@ -670,6 +670,30 @@ every package that uses it says so in
 moved up with the swap, because the artifact now asks the host for more symbols
 than the standalone module provided.
 
+### What changed in 0.1.42
+
+**THE PARAMETER SEEDING WAS A SAMPLE, AND A SAMPLE MADE THE ANALYSER SAY FALSE THINGS. THIS IS THE RELEASE THAT REPLACES THE SAMPLE WITH THE TYPE'S WHOLE RANGE — and the false things it said were "this branch is unreachable" and "this arithmetic cannot overflow". Both were the sample's opinion, not the program's.**
+
+**THE SEED WAS: an `Int` parameter in [-1000000, 1000000]; an array's count in [0, 64]; a `String` in one of three literals; an `Int64`/`UInt`/`UInt64` squeezed into the same interval it could not hold.** The value domain is an over-approximation of the values a caller may pass, and a sample is not an over-approximation — it is a subset, and every conclusion the analyser draws from it is a conclusion about the subset. MEASURED on `riantr/moonbit_openssh@0.2.4` (branch `loop41-m2-fault-console`, **383** `.mbt` files): **eleven** findings said a branch was unreachable, and **seven** of them were unreachable only because the sample was too small. `if key.length() > block_size` in the HMAC key preparation, `if v > 0x7FFFFFFF` in the SFTP u64 conversion, `if text.length() == 1` in the octal parser — every one of them **is** reachable, because a caller can pass a long key, a u64 past 2^31, or a one-character string. The seven are gone: **`11` → `4`**, and the four that remain have three other root causes, named below.
+
+**THE SEED IS NOW THE TYPE'S WHOLE RANGE.** An `Int`/`Int32` parameter is seeded `[-2147483648, 2147483647]`; a `Byte` is `[0, 255]`; a `Double` is `±1.7976931348623157e308`; an array's count is `[0, 2147483647]`. And **where the domain cannot hold the range, the cell is TOP and says so**: `Int64`, `UInt` and `UInt64` cannot be seeded exactly — their values above 2^31-1 do not fit the domain — and a `String` or a `Char` has no literal representation, so both are TOP. A narrower seed would have re-created the defect it was supposed to fix: a value the type can hold but the seed cannot would be reported unreachable again.
+
+**THE COST IS STATED HERE, NOT BURIED: THE OVERFLOW FAMILY MOVED FROM 4 TO 285 ON THE SAME CORPUS.** With the sample, an arithmetic on a parameter could not overflow — because the sample's numbers were small. With the type's range, it can, and the analyser says so: `k * 16` where `k` is an `Int32` parameter really does leave the range of an `Int32` (`cmd/u128_test/main.mbt:27` in openssh, result up to **34,359,738,352**). MEASURED: openssh **`4` → `285`**, `moonbitlang/x` **`1` → `43`**, `moonbitlang/async` **`0` → `29`**, `moonbitlang/lexer` **`0` → `1`**, this tree's own scan **`0` → `38`**. These are **true** may-claims, and the old count was the sample's lie: "cannot overflow" was false for every one of them. The decision to keep them was taken deliberately, and the reason is the one that matters for a tool people act on: **a finding that is true and numerous is still a finding, and a finding that is false and quiet is a defect in the tool.**
+
+**THE SEED BROKE THE ARITHMETIC, AND THE ARITHMETIC WAS FIXED RATHER THAN THE SEED.** A domain that reaches the type's extremes makes every bound arithmetic an overflow candidate, and the code that maintains the domain was doing `+ 1`, `- 1` and `INT_MIN / -1` in thirty-two bits. **MEASURED: `moon test src/app` died** — `STATUS_INTEGER_OVERFLOW` (`0xC0000095`) in the native build, a `PanicError` in the release build, and the blackbox test binary took the whole suite with it rather than reporting a failure. Six sites were repaired: two new saturating helpers (`sat_inc`, `sat_dec`), and the integer division, the modulo, the negation and the two interval refinements moved to sixty-four bits and clamped back. **A domain that cannot represent its own bounds is not a domain, and this one had just been given the bounds it could not hold.**
+
+**THE FOUR ASSERTIONS THE SEED CHANGED WERE MADE STRONGER, NOT WEAKENED.** A branch that is unreachable because the sample could not satisfy the comparison is a FALSE claim, and the test that pinned it was pinning the false claim: the `Int` version became a `Byte` version (`b == 300` is unreachable for a `Byte`, and is reachable for an `Int` — so a new test pins the `Int` case as *reachable*), and the `+`-built array's count arithmetic moved onto a **bounded** count, because with a caller's array at its whole range the sum saturates at the domain's top and the sum can no longer be told from the maximum. **A check that cannot tell the sum from the maximum is not a check, and the fix was to give it a count where the difference is visible** — plus a new test that pins the seed itself, so the saturation cannot come back unnoticed.
+
+**THE REGISTER OF THE ANALYSER'S CLAIMS ABOUT ITS OWN SOURCE IS 70 CLAIMS NOW, NOT 35.** The thirty-five that came are all `INTEGER-OVERFLOW` or `INVALID-CAST`, and they came with the seed: `max_steps * 20`, `start + 2`, `d.to_int()` on a double that may be larger than an integer type. Every one of them is a may-claim the analyser cannot discharge, and every one of them is now registered **with the guard that answers it** — `src/app/selfscan_guards_wbtest.mbt` grew from 35 rows to 29 rows over **70** claims, and the checker now reports 70 registered and 70 measured.
+
+**THE COMMITTED CORPUS WAS REGENERATED, AND THE L1 TRACE DID NOT MOVE BY ONE BYTE.** The seed is a change in the **abstract** layer, so the **dynamic** layer's output is untouched: every trace file of all three corpora — doubleML's **80,181,891** bytes, the static-analysis module's **79,109,599**, the fixture's **80,882** — is **byte-identical** to the artefact the previous release published. Only the abstract layer's output moved: doubleML's L2 findings **3,356 → 3,429** and its sidecar **3,452 → 3,525**, the static-analysis module's **190 → 218** and **368 → 396**, and the fixture's **15 → 16** and **28 → 29**. `node scripts/qa/release_rehearsal.mjs` re-runs the published recipe against `@latest` and agrees with the committed artefacts again, and the fixture's recipe reproduces its own artefact **exactly**, which is the question that tells a corpus that moved from an analyser that moved.
+
+**AND THE FOUR UNREACHABLE CLAIMS THAT REMAIN ON OPENSSH HAVE THREE OTHER ROOT CAUSES, NAMED SO THEY CAN BE FIXED NEXT.** `src/keyfile/log.mbt:96` and `:102` and `src/sftpserver/longname.mbt:301` are the **`to_string` model**: the analyser says every `to_string` returns the eight-character string `"<string>"`, so a one-character octal digit is "unreachable". `src/sshcopyid/msg.mbt:212` is the **`match` blind spot**: the parser reads a `match` statement as a statement it does not model, so the assignment inside a match arm is invisible and the guard below it looks constant. Neither is the seed, and neither is claimed to be fixed here.
+
+**THE PUBLISHED INTERFACE DOES NOT CHANGE.** The `.mbti` this release publishes is byte-identical to the one 0.1.41 published — **26,207** bytes — so no consumer's build can break, and `scripts/qa/release_interface.mjs` finds **0** breaks a consumer can see.
+
+**AND THE MEASUREMENTS MOVED WITH THE SOURCE, AS THEY ALWAYS DO.** The self-scan over this tree: statements **7,984 → 8,003**, events **231,354 → 231,610**, L2 findings **48 → 84**, findings **91 → 127**. The tests are **371** on all three targets — **369** before, plus the two the seed's change needed. **THE GATE IS GREEN, ALL OF IT: 68 steps, 68 passed, 0 failed, 0 unknown.**
+
 ### What changed in 0.1.41
 
 **THE ANALYSER CRASHED ON THE LARGEST PUBLISHED MOONBIT MODULE IN THE REGISTRY, AND THE CRASH WAS THE ANALYSER'S OWN BUG: AN EMPTY ARGUMENT LIST WAS READ AS AN ARRAY. 0.1.41 IS THE RELEASE THAT CARRIES THE FIX — and it is the first crash that was found by SCANNING the ecosystem rather than by a user. The published interface does not change: the `.mbti` this release publishes is byte-identical to the one 0.1.40 published, so no consumer's build can break.**
@@ -944,8 +968,8 @@ That is the release verified through the artefact a reader actually gets. It can
 
 | corpus | mode | trace files | total bytes | largest entry |
 |---|---|---|---|---|
-| this tree | module-wide | 1 | 22,818,603 | 22,818,603 |
-| this tree | `--per-package` | **10** | 22,818,603 | **22,050,335** |
+| this tree | module-wide | 1 | 22,856,293 | 22,856,293 |
+| this tree | `--per-package` | **10** | 22,856,293 | **22,088,025** |
 | `static_analysis` | module-wide | 1 | 76,894,898 | 76,894,898 |
 | `static_analysis` | `--per-package` | **17** | **112,505,229** | **79,109,599** |
 | `doubleML` | module-wide | 1 | 80,173,782 | 80,173,782 |
@@ -953,8 +977,8 @@ That is the release verified through the artefact a reader actually gets. It can
 
 **THE ANSWER IS NO, AND THERE ARE THREE REASONS, ALL MEASURED.**
 
-1. **The TOTAL is the binding constraint, and a split does not touch it.** The parts sum to the whole: this tree's ten files add up to the same **22,818,603** bytes its one file held. And the mode interprets MORE, so the total GROWS — on the static-analysis module from **76,894,898** to **112,505,229** bytes, because the extra coverage is extra evidence.
-2. **The LARGEST ENTRY does not reliably shrink either.** On the static-analysis module it GREW, from **76,894,898** to **79,109,599** bytes: `src/flow` holds **478,594** of the module's **676,984** events, so the coverage gain inside the biggest package outweighed the split. The split only helps when one package does not hold the whole module — and on this tree it took the largest entry from **22,818,603** to **22,050,335**, a **3.4 %** shave, because `src/app` holds almost everything.
+1. **The TOTAL is the binding constraint, and a split does not touch it.** The parts sum to the whole: this tree's ten files add up to the same **22,856,293** bytes its one file held. And the mode interprets MORE, so the total GROWS — on the static-analysis module from **76,894,898** to **112,505,229** bytes, because the extra coverage is extra evidence.
+2. **The LARGEST ENTRY does not reliably shrink either.** On the static-analysis module it GREW, from **76,894,898** to **79,109,599** bytes: `src/flow` holds **478,594** of the module's **676,984** events, so the coverage gain inside the biggest package outweighed the split. The split only helps when one package does not hold the whole module — and on this tree it took the largest entry from **22,856,293** to **22,088,025**, a **3.4 %** shave, because `src/app` holds almost everything.
 3. **The module whose trace BROKE the envelope is a single-package module.** The upload that 0.1.35's first attempt refused carried an **80,863,997**-byte entry — the doubleML trace, `reports/riantr_moonbit_doubleML@latest_0.164.64_trace.jsonl` as it was named then — and doubleML's files are all in its root package, so that trace **cannot be split at all**: one package, one file, **80,173,782** bytes either way.
 
 **SO THE WAY PAST THE PUBLISH CEILING IS THE ONE 0.1.35 TOOK**: the raw traces stay in the repository and out of the package. The per-package mode's contribution is to the ANALYSIS cap, and that one is real.
@@ -1403,7 +1427,7 @@ bound** — every one of them is in the report's `_findings.jsonl` sidecar, one
 JSON object per finding, and the count table above the rows is the **whole set,
 family by family**: it sums to exactly the number the marker names. Measured on
 the committed doubleML artefact, the L2's table shows 300 of **2,541**, its count
-table sums to **2,541**, and the sidecar holds **3,452**.
+table sums to **2,541**, and the sidecar holds **3,525**.
 
 **D1 — five rules that could never fire.** Five rules matched only the `::`
 spelling of a qualified path, and the parser renders a qualified path with a
@@ -3500,7 +3524,7 @@ moonx riantr/moonbit_static_analysis@latest riantr/moonbit_static_analysis@lates
 Each fetches its own published version with `moon fetch`, materialises it
 under `.repos/`, and analyses it there — measured, not asserted: the peer
 scanned `270 files under .repos/riantr/moonbit_static_analysis/0.6.1`, and
-this analyzer scanned `69 files` under `.repos/riantr/LunaFlow/0.1.41`.
+this analyzer scanned `69 files` under `.repos/riantr/LunaFlow/0.1.42`.
 
 > **A TARGET THAT CANNOT BE FOUND STILL EXITS 0, so a caller must read the
 > output, not the exit code.** MEASURED on this analyzer: a coordinate the
@@ -3698,10 +3722,10 @@ these the hard way has been told a falsehood by omission:
   no cold-cache or Linux measurement. The wall clock in the table below is an
   observation of this machine; the counts are the claim.
 * **The tree's own `.mbti` is byte-identical to every release since 0.1.36** —
-  MEASURED over all **42** tags: `v0.1.36` … `v0.1.41` all carry the same
+  MEASURED over all **43** tags: `v0.1.36` … `v0.1.42` all carry the same
   **26,207** bytes as this tree, and every earlier one differs (`v0.1.35` was
   **25,583** bytes, `v0.1.30` **24,120**). So the published interface has not
-  changed across those six releases — the analyser has gained checks, not
+  changed across those seven releases — the analyser has gained checks, not
   surface.
 ### The gate, step by step
 
@@ -3713,9 +3737,9 @@ The gate, and the result it produced for this version:
 | `moon check --target native` | exit 0, 82 warnings, 0 errors |
 | `moon check --target wasm` | exit 0, 82 warnings, 0 errors |
 | `moon check --target js` | exit 0, 93 warnings, 0 errors |
-| `moon test src/app --target native` | **369 passed, 0 failed** |
-| `moon test src/app --target wasm` | **369 passed, 0 failed** |
-| `moon test src/app --target js` | **369 passed, 0 failed** |
+| `moon test src/app --target native` | **371 passed, 0 failed** |
+| `moon test src/app --target wasm` | **371 passed, 0 failed** |
+| `moon test src/app --target js` | **371 passed, 0 failed** |
 | `node scripts/qa/coverage_route.mjs` | **2 passed, 0 failed** (no reserved identifier, no stale trace) — and it reads the **whole** tree: the string-stripper it uses understands MoonBit's multi-line string, which has **no terminator**, so nothing after one is invisible to it |
 | `node scripts/qa/coverage_route_falsify.mjs` | **11 passed, 0 failed** — the coverage-route check goes red on a reserved identifier planted **after a multi-line literal**, in a file with no literal and before any literal, and names the file; and it stays green on a control (on **copies** of the tree; the tracked sources are never touched) |
 | `moon coverage report -f simp_caret` | exit 0 — `simp_caret` is the format that reads the whole tree; the reporter's own default is `bisect` |
@@ -4024,17 +4048,17 @@ honest by re-running it against the newest one before every release.
 `moon 0.1.20261126` (ccd306a, 2026-11-26), the toolchain this release was
 verified on: `moon check` gave **82 / 82 / 93** warnings and **0** errors on
 native / wasm / js — the same three cells the gate table above publishes — and
-`moon test src/app` gave **369 passed, 0 failed** on each of the three. The measured
+`moon test src/app` gave **371 passed, 0 failed** on each of the three. The measured
 runs committed with the reports — the
 **Time** column is the `elapsed_ms` of the committed artefact itself, so every cell is
 traceable to a file in `reports/`:
 
 | Module | Files | Statements | L1 events | L2 findings | L3 VCs | Dead | Taint sinks | Time |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,333 | 507,978 | 3,356 | 0 (no specs) | 0 | 77 | 8.4 s |
-| `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,397 | 677,003 | 190 | 0 (no specs) | 0 | 144 | 12.5 s |
-| `fixtures/vuln_demo` | 1 | 32 | 604 | 15 | 2 / 1 / 3 | 3 | 7 | 33 ms |
-| `LunaFlow` itself (`--dir .`) | 69 | 7,984 | 231,354 | 48 | 2 / 1 / 3 | 0 | 16 | 1,308 ms |
+| `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,333 | 507,978 | 3,429 | 0 (no specs) | 0 | 77 | 10.8 s |
+| `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,397 | 677,003 | 218 | 0 (no specs) | 0 | 144 | 18.5 s |
+| `fixtures/vuln_demo` | 1 | 32 | 604 | 16 | 2 / 1 / 3 | 3 | 7 | 8 ms |
+| `LunaFlow` itself (`--dir .`) | 69 | 8,003 | 231,610 | 84 | 2 / 1 / 3 | 0 | 16 | 936 ms |
 
 The last row has no committed artefact — the self-scan is a run over this
 tree — so its time is the **minimum of five** runs, which is also how the deltas
@@ -4267,14 +4291,14 @@ arrays' lengths — and they are gone: the relation is in the value domain now,
 and a paired fixture says the layer can tell that shape from the same code with
 one of the two pushes removed. The number to read is the one in the table above.
 
-On this tree the row reads **69 files, 7,984 statements, 231,354 events, 48 L2
+On this tree the row reads **69 files, 8,003 statements, 231,610 events, 84 L2
 findings, 0 dead and 16 taint sinks**, and it moved for the four reasons this
 paragraph has been naming all along: the new checks are new source, and the
 analyzer is one of the modules it analyses. The **L2** column moved for a third
 reason — the layer's blanket taint rule was replaced, and the five findings it
 had invented on this tree (four in `src/app/interp.mbt`, one in the fixture) are
-not in the 48 — and for a fourth: the value domain now relates two arrays'
-lengths, so the eight false positives in `family_count_table` are not in the 48
+not in the 84 — and for a fourth: the value domain now relates two arrays'
+lengths, so the eight false positives in `family_count_table` are not in the 84
 either. And it moved for a fifth reason, the one the **QA round of 2026-11-22**
 brought: two of the claims the analyzer made about this tree were claims it
 could not decide, and the guards that answer them were **incomplete**. They are

@@ -1641,12 +1641,12 @@ cap (the default scan's bound is the **step budget**, not a count):
 
 | Module | Files | Statements | L1 events | L2 findings | L3 proved/failed/unknown | Dead | Taint sinks | Wall time | Report | Trace |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| doubleML 0.164.71 | 220 | 30,333 | 507,978 | **3,356** | 0 / 0 / 0 (no specs) | 0 | 77 | **8.4 s** | **386 KB** | 76.5 MB |
-| static_analysis 0.6.1 | 270 | 18,397 | 677,003 | **190** | 0 / 0 / 0 (no specs) | 0 | 144 | **12.5 s** | **249 KB** | **107.3 MB** in 17 (largest 75.4 MB) |
-| fixtures/vuln_demo | 1 | 32 | 604 | 15 | 2 / 1 / 3 | 3 | 7 | 33 ms | 37 KB | 79 KB |
+| doubleML 0.164.71 | 220 | 30,333 | 507,978 | **3,429** | 0 / 0 / 0 (no specs) | 0 | 77 | **10.8 s** | **424 KB** | 76.5 MB |
+| static_analysis 0.6.1 | 270 | 18,397 | 677,003 | **218** | 0 / 0 / 0 (no specs) | 0 | 144 | **18.5 s** | **253 KB** | **107.3 MB** in 17 (largest 75.4 MB) |
+| fixtures/vuln_demo | 1 | 32 | 604 | 16 | 2 / 1 / 3 | 3 | 7 | 8 ms | 37 KB | 79 KB |
 
 Sizes are in **KB = 1024 bytes**, against a 512 KB limit, so the doubleML report
-(395,042 B) sits at **75 %** of A12. The L2 column moved from 187 / 8 to 1,282 / 184
+(434,564 B) sits at **83 %** of A12. The L2 column moved from 187 / 8 to 1,282 / 184
 because the abstract layer's scope stopped being the interpreter's entry-point cap
 and became the whole module, then to **3,305 / 190** because the five dead
 `::`-spelled rules were repaired (the allocation family could not fire at all)
@@ -1686,16 +1686,20 @@ seventeen packages whole**, and only `src/flow` spending its own budget; and the
 fixture's budget is never reached, so **every one of its 12** functions is
 entered. `--max-total-steps <n>` raises the budget; `--per-function` lifts it, and `--module-wide` spends it once for the whole module.
 
-**THE PER-PACKAGE MODE's SIZES, because the PUBLISH envelope is where its cost shows.** The envelope is the one the registry has already accepted (`docs/qa/PUBLISH_ENVELOPE.json`): **46,274,868** bytes unpacked and a **39,479,846**-byte largest entry. Measured with `--trials 4`: on this tree the split takes the trace from **22,818,603** bytes in one file to the same **22,818,603** bytes in ten, with the largest entry down to **22,050,335**; on the static-analysis module it GROWS, from **76,894,898** bytes in one file to **112,505,229** in seventeen, the largest entry up to **79,109,599**, because the mode interprets more and the evidence is more; on doubleML it does not change a byte, because there is one package — one file, **80,173,782** bytes. The ceiling is a limit on the TOTAL, and a split does not touch the total.
+**THE PER-PACKAGE MODE's SIZES, because the PUBLISH envelope is where its cost shows.** The envelope is the one the registry has already accepted (`docs/qa/PUBLISH_ENVELOPE.json`): **46,274,868** bytes unpacked and a **39,479,846**-byte largest entry. Measured with `--trials 4`: on this tree the split takes the trace from **22,856,293** bytes in one file to the same **22,856,293** bytes in ten, with the largest entry down to **22,088,025**; on the static-analysis module it GROWS, from **76,894,898** bytes in one file to **112,505,229** in seventeen, the largest entry up to **79,109,599**, because the mode interprets more and the evidence is more; on doubleML it does not change a byte, because there is one package — one file, **80,173,782** bytes. The ceiling is a limit on the TOTAL, and a split does not touch the total.
 
 **AND THE MEASUREMENT IS OF A MOVING TARGET, so the table moves with it.** The "this tree" row
 measures **this** repository: between 2026-11-24 and 2026-11-26 the source changed, this
 tree's own trace grew by **15,998** bytes (**22,691,389** → **22,707,387**), and again on
 2026-11-28, by **22,180** more (**22,707,387** → **22,729,567**), and again on 2026-12-02,
 by **142** more (**22,729,567** → **22,729,709**), and again on 2026-12-03, by **88,894**
-more (**22,729,709** → **22,818,603**) — the last move is the **loop-taint repair**, and
-the trace is where the taint the blanket rule invented was recorded, so removing it grew
-the trace; each time the table
+more (**22,729,709** → **22,818,603**), and again on 2026-12-05, by **37,690** more
+(**22,818,603** → **22,856,293**) — that last move is the **parameter-seed repair**, and the
+trace grew because the SOURCE did: the seed is the type's whole range now, and the repair
+brought six saturating arithmetic sites, two changed test files and the register's new rows
+with it, and the trace is this tree's own source being walked. The move before it was the
+**loop-taint repair**, and the trace grew there because the taint the blanket rule invented
+was recorded in it, so removing it grew the trace; each time the table
 kept the earlier measurement until a check caught it. The two corpus rows measure **pinned**
 corpora, so they move only when the registry moves. So `scripts/qa/measure_per_package.mjs`
 prints the README's rows ready to paste, and `scripts/qa/readme_table.mjs` compares the
@@ -1976,18 +1980,18 @@ are what made it unreadable.
 | A8 | Taint | fixture yields ≥ 1 `TAINT-INDEX`; each target yields ≥ 1 sink | fixture 8; doubleML 77; static 144 |
 | A9 | Ranges | per-point table non-empty; ≥ 1 numeric variable per module | non-empty on all reports |
 | A10 | Slicing | doubleML `theta_hat@aggregate_coef_se` ≥ 4 nodes; static `buf@render_reports` ≥ 1 node | 4, 1 |
-| A11 | Runtime | ≤ 60 s per module (sliced, warm cache), and ≤ 180 s for a full uncapped doubleML run at the default recipe | 8.4 s, 12.5 s; full run 36.5 s idle / 90.7 s under the gate's own load |
-| A12 | Artifact size | report ≤ 512 KB; trace ≤ 128 MB | 386 KB / 76.5 MB; 249 KB / 107.3 MB |
+| A11 | Runtime | ≤ 60 s per module (sliced, warm cache), and ≤ 180 s for a full uncapped doubleML run at the default recipe | 10.8 s, 18.5 s; full run 36.5 s idle / 90.7 s under the gate's own load |
+| A12 | Artifact size | report ≤ 512 KB; trace ≤ 128 MB | 424 KB / 76.5 MB; 253 KB / 107.3 MB |
 | A13 | Determinism | two runs produce identical `summary.json` except `elapsed_ms` | verified |
 | A14 | Verifier | `node scripts/verify.mjs` exits 0 | 87/87 checks pass |
-| A15 | L2 runs | `abstract_findings ≥ 1` on both targets and the fixture | 3356 / 190 / 15 |
+| A15 | L2 runs | `abstract_findings ≥ 1` on both targets and the fixture | 3429 / 218 / 16 |
 | A16 | L3 on fixture | ≥ 1 `proved` and ≥ 1 `failed` VC | 2 proved, 1 failed, 3 unknown |
 | A17 | Funnel report | every report contains the funnel Mermaid diagram and L1/L2/L3 rows | present in all three |
 | A18 | Cumulative levels | `--level N` runs levels 1..N; `--funnel` runs all three | covered by unit + E2E runs |
 
 A6/A7 are pinned by unit tests rather than by the report, so they remain valid even if the fixture changes; A8–A10 and A15–A17 are checked from the generated reports by `scripts/verify.mjs`.
 
-**A11 has TWO bounds because it bounds two different recipes.** The 60 s bound covers the sliced module runs (measured 3.0 s and 3.9 s — a 15–20× margin) and the committed artefacts' own `elapsed_ms` (8.4 s and 12.5 s, read from a file and therefore load-independent). The **180 s** bound covers the only run that has ever been load-sensitive: the full uncapped doubleML scan at the default `--trials 8`, measured **36,490 ms idle** and **90,709 ms under the gate's own sequential load** — 1.64× and 0.66× headroom at the old 60 s. A gate step whose verdict depends on what ran before it is not a measurement, so that one bound moved to 2× the worst observation; it still catches a gross regression (11× the artefact-recipe time, 5× the idle time). The other two A11 checks were deliberately left where they were: they have never varied with load, and raising them would only weaken checks that are doing real work.
+**A11 has TWO bounds because it bounds two different recipes.** The 60 s bound covers the sliced module runs (measured 3.0 s and 3.9 s — a 15–20× margin) and the committed artefacts' own `elapsed_ms` (10.8 s and 18.5 s, read from a file and therefore load-independent). The **180 s** bound covers the only run that has ever been load-sensitive: the full uncapped doubleML scan at the default `--trials 8`, measured **36,490 ms idle** and **90,709 ms under the gate's own sequential load** — 1.64× and 0.66× headroom at the old 60 s. A gate step whose verdict depends on what ran before it is not a measurement, so that one bound moved to 2× the worst observation; it still catches a gross regression (11× the artefact-recipe time, 5× the idle time). The other two A11 checks were deliberately left where they were: they have never varied with load, and raising them would only weaken checks that are doing real work.
 
 **Where the "Measured" column comes from.** It records the **committed artefacts** in
 `reports/`, regenerated with the release recipe — `--funnel --trials 4` and

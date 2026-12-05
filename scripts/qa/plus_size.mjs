@@ -7,10 +7,10 @@
 //
 // Two things are checked:
 //
-//   1. THE BEHAVIOUR. A module of six shapes is written into the work
+//   1. THE BEHAVIOUR. A module of seven shapes is written into the work
 //      directory and analysed. Two of the shapes are NEGATIVE -- the count of
 //      the concatenation is fixed by the code, so no claim may be made -- and
-//      four are POSITIVE -- the count really is the caller's to choose, so the
+//      five are POSITIVE -- the count really is the caller's to choose, so the
 //      claim must be made, and it must name the sources that decide the COUNT
 //      and nothing else.
 //
@@ -57,14 +57,14 @@ const check = (name, ok, detail = '') => {
 // against them.
 // ---------------------------------------------------------------------------
 const SHAPES = `///|
-/// THE SIZE OF A \`+\`-BUILT ARRAY -- six shapes.
+/// THE SIZE OF A \`+\`-BUILT ARRAY -- seven shapes.
 ///
 /// \`+\` on arrays is MoonBit's concatenation, so the result's COUNT is the sum
 /// of the two counts, and its SIZE's taint is the union of the two SIZE
 /// taints -- never the elements' taint.
 ///
 /// Two of these are NEGATIVE: the count is fixed by the code, or the claim
-/// would come from the CONTENTS. Four are POSITIVE: the count really is the
+/// would come from the CONTENTS. Five are POSITIVE: the count really is the
 /// caller's to choose, so the claim must be made -- and it must name the
 /// sources that decide the COUNT, and no others.
 
@@ -124,6 +124,22 @@ pub fn size_of_plus_bound(xs : Array[String], user : String) -> Array[Int32] {
 }
 
 ///|
+/// POSITIVE, with the count BOUNDED. The guard says the caller's array holds
+/// at most 64 elements and the literal holds ONE, so the concatenation holds
+/// between 1 and 65 of them -- the SUM, and not the larger of the two.
+///
+/// The bound is what makes the sum VISIBLE: a caller's array at its whole
+/// Int32 count range sums past the domain's top, and there the sum and the
+/// maximum are the same number.
+pub fn size_of_plus_bounded_parameter(xs : Array[String], user : String) -> Array[Int32] {
+  if xs.length() <= 64 {
+    let a = xs + [user]
+    Array::make(a.length(), 0)
+  }
+  Array::make(0, 0)
+}
+
+///|
 /// POSITIVE, and TRUE: the size is the ELEMENT's value, and \`xs\` is
 /// untrusted. The claim must stay.
 pub fn element_of_plus_array(xs : Array[String]) -> Array[Int32] {
@@ -146,6 +162,12 @@ const EXPECT = [
     forbids: ['`user`'],
   },
   { fn: 'size_of_plus_bound', claims: 1, names: ['`xs`'], forbids: ['`user`'] },
+  {
+    fn: 'size_of_plus_bounded_parameter',
+    claims: 1,
+    names: ['`xs`'],
+    forbids: ['`user`'],
+  },
   { fn: 'element_of_plus_array', claims: 1, names: ['`xs`'], forbids: [] },
 ];
 
@@ -194,7 +216,7 @@ const findings = readFileSync(join(out, findingsFile), 'utf8')
   .filter((l) => l.trim())
   .map((l) => JSON.parse(l));
 
-console.log(`the analyser over the six shapes produced ${findings.length} finding(s)\n`);
+console.log(`the analyser over the seven shapes produced ${findings.length} finding(s)\n`);
 
 // --- the claims, per shape ---------------------------------------------------
 // One expectation is inverted on purpose in the falsification mode, so the
@@ -234,13 +256,32 @@ for (const e of expect) {
 }
 
 // THE COUNT IS THE SUM, and the claim says so: the evidence carries the size's
-// interval, and [1,65] is a caller's array (0..64) plus the literal's ONE.
+// interval.
+//
+// The BOUNDED shape is the one that tells the sum from the maximum: the guard
+// says the caller's array holds at most 64 elements, so the concatenation
+// holds between 1 and 65 of them -- the sum, and not the larger of the two.
+const boundedClaims = findings.filter(
+  (f) =>
+    f.fn === 'size_of_plus_bounded_parameter' &&
+    f.rule === 'TAINT-ALLOC' &&
+    f.method === 'L2-abstract',
+);
+check(
+  'size_of_plus_bounded_parameter: the claim carries the SUM of the two counts',
+  boundedClaims.length === 1 && boundedClaims[0].evidence === 'Array.make([1,65])',
+  boundedClaims.map((f) => f.evidence).join(' | '),
+);
+
+// The UNBOUNDED shape carries the same sum at the domain's top: a caller's
+// array may hold any number of elements, so the count runs from ONE -- the
+// literal's element -- to the domain's top.
 const paramClaims = findings.filter(
   (f) => f.fn === 'size_of_plus_parameter' && f.rule === 'TAINT-ALLOC' && f.method === 'L2-abstract',
 );
 check(
-  'size_of_plus_parameter: the claim carries the SUM of the two counts',
-  paramClaims.length === 1 && paramClaims[0].evidence === 'Array.make([1,65])',
+  'size_of_plus_parameter: the claim carries the SUM of the two counts, at the domain\'s top',
+  paramClaims.length === 1 && paramClaims[0].evidence === 'Array.make([1,2147483647])',
   paramClaims.map((f) => f.evidence).join(' | '),
 );
 
