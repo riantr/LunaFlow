@@ -68,7 +68,12 @@ One analyzer · three evidence strengths · one Markdown report.
   `riantr/moonbit_openssh@0.2.4` the repair removed **500** rows on the wasm
   artifact, **490** of them at sites where the abstract layer makes no
   tainted-index claim at all, and **10** where a stronger claim survives. That
-  is `docs/qa/OPENSSH_REPORT.md`.
+  is `docs/qa/OPENSSH_REPORT.md`. **§9 of that report is the same corpus read
+  again with the lexer repaired, and it says what the RELEASED tool missed**:
+  **878** statements it could not read, **336** `TAINT-ALLOC` findings it
+  never reported, **8** infinite loops that were not loops, and **98**
+  findings filed on the wrong line — measured with the corpus held constant,
+  and every one of the four repairs of the same commit accounted for.
 
 * Values at every point
 
@@ -5344,7 +5349,7 @@ VCs, which is what the report says as well.
   library.
 - `src/command` — the CLI implementation, shared by `src/cli` and the root
   package that `moonx` resolves.
-- `scripts/qa/` — **74** `.mjs` harnesses and tools, including the `cli_bin.mjs`
+- `scripts/qa/` — **75** `.mjs` harnesses and tools, including the `cli_bin.mjs`
   resolver they share, beside the `gate.ps1` + `gate-steps.json` runner. Most
   are dependency-free; **29** of them import that resolver to find and run the
   built binary, and **1** more — `release_rehearsal.mjs` — runs it without the

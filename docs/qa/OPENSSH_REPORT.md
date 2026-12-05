@@ -581,3 +581,301 @@ _build\native\debug\build\src\cli\cli.exe analyze \
 The comparison reads both sidecars as **bytes** and compares every field of
 both summaries over their **whole key set**, so a field that exists on one
 side only is a difference too.
+
+---
+
+## 9. The QA round of 2026-12-06 — the same corpus, after the lexer repair
+
+**Date:** 2026-12-06.
+**Corpus:** the same tree, `D:\src\MiniMax\Projects\MoonBit\moonbit_openssh`.
+**Tool:** the published **0.1.42** (by `moonx`), this tree's **pre-repair**
+build (`b93dd54`), the same build with **only** `src/app/lexer.mbt` replaced,
+and this tree's **repaired** build.
+
+Section 8 is the record of the round of 2026-12-05 and it is not rewritten
+here. What this section adds is the reading of **the same corpus with the
+lexer repaired**, and the three questions §8 could not answer:
+
+- what does the **released** tool read?
+- what did the released tool **miss**?
+- is the difference the **lexer**, or something else in the same commit?
+
+Every number below is recomputed by `scripts/qa/openssh_measure.mjs` from
+the artefacts the analyser wrote, with the rule that produced it printed
+next to it. The driver carries none of them.
+
+### 9.1 The corpus is not a checkout, and it moved
+
+The tree has no `.git`:
+
+```text
+$ git -C D:\src\MiniMax\Projects\MoonBit\moonbit_openssh log -1
+fatal: not a git repository (or any of the parent directories): .git
+```
+
+So it **cannot be diffed against itself**, and this section does not claim
+that it was. What can be compared is on disk: the **package table** each
+reading wrote (§2.1 of the report) and the **trace** of each package, whose
+rows name the file they came from. Between §8's tree and the tree now:
+
+| what | §8's tree | the tree now | the rule |
+| --- | ---: | ---: | --- |
+| files the analyser counted | **383** | **385** | the `files` field of the summary |
+| packages | **102** | **102** | the package table |
+| packages whose **function count** differs | — | **2** | `src/aes` **24 → 28**, `src/tcp` **31 → 33** |
+| files that produced trace rows | **341** | **342** | the union of the `"file"` fields of the traces |
+| files that appeared | — | **1** | `src/aes/cipher_wbtest.mbt` |
+
+So the corpus grew, and the growth is **named** rather than guessed: one new
+white-box test file, `src/aes/cipher_wbtest.mbt`, and two packages that
+gained functions — `src/aes` by four and `src/tcp` by two. Every number in
+the rest of this section is measured with the corpus held constant, so none
+of them is this movement.
+
+### 9.2 Four builds on one corpus, and the lexer accounts for all of it
+
+| | published **0.1.42** | pre-repair build | **lexer fix only** | repaired build |
+| --- | ---: | ---: | ---: | ---: |
+| files | 385 | 385 | 385 | 385 |
+| functions | 3,098 | 3,098 | 3,098 | 3,098 |
+| statements | 25,264 | 25,264 | **24,900** | **24,900** |
+| unsupported statements | **3,705** | **3,705** | **2,827** | **2,827** |
+| trace events | 3,234,402 | 3,234,402 | 3,355,792 | 3,355,792 |
+| steps | 664,690 | 664,690 | 667,664 | 667,664 |
+| taint sinks | **216** | **216** | **322** | **322** |
+| range variables | 910 | 910 | 916 | 916 |
+| L2 abstract findings | **1,202** | **1,202** | **1,513** | **1,513** |
+| findings | **1,530** | **1,530** | **1,950** | **1,950** |
+| dead code / unreachable / infinite loop / slices | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 |
+
+**THE RELEASED TOOL AND THE PRE-REPAIR BUILD ARE THE SAME READING, byte for
+byte.** The published artefact was run on this corpus with `moonx
+riantr/LunaFlow@0.1.42`, and its findings sidecar and the pre-repair build's
+are the same file: **sha256 `eb6e926d652b69a836c214e767b3a434cf874a994751d38d722a7c5e7b40d24e`**,
+**1,530** rows each. Every one of the **20** summary fields the driver reads
+is equal — the same **18** that section 8 counted, plus `module` and
+`version`.
+
+**THE LEXER ALONE ACCOUNTED FOR EVERY NUMBER THAT MOVED.** The third column
+is the pre-repair build with **only** `src/app/lexer.mbt` replaced by the
+repaired one — the other four repairs of the same commit (the evidence
+wording, the de-duplication, the scope split, the duplicate rows) are not in
+it. Every field that moved is **entirely** accounted for by that one file,
+and the comparison between the lexer-fix-only build and the fully repaired
+build moves **nothing**: **0** keys added, **0** lost, **0** grew, **0**
+shrank over the (rule, fn, file) identity, and all **20** summary fields
+equal. **Row by row, the two builds agree on all 1,950 rows in every field
+but one: 1,739 are identical, and the 211 that differ differ in the
+`evidence` text alone** — that is the evidence repair — while the repaired
+sidecar carries one column the other does not, `scope`. Not one row
+differs in its rule, its severity, its verdict, its function, its file, its
+**line**, its message, its method or its confidence.
+
+### 9.3 What the released tool missed
+
+| rule | released **0.1.42** | repaired | the difference |
+| --- | ---: | ---: | --- |
+| `TAINT-ALLOC` | **13** | **349** | **+336** |
+| `RANGE-VIOLATION` | **3** | **40** | **+37** |
+| `INTEGER-OVERFLOW` | **275** | **313** | **+38** |
+| `INDEX-OOB` | **629** | **642** | **+13** |
+| `TAINT-INDEX` | 413 | 414 | +1 |
+| `BUDGET-EXCEEDED` | 102 | 105 | +3 |
+| `INFINITE-LOOP` | **44** | **36** | **−8** |
+| `UNREACHABLE` / `UNSUPPORTED` | 5 / 20 | 5 / 20 | same |
+| `FFI-ADDRESS-CONFLICT` + `FFI-ADDRESS-UNKNOWN` | 2 + 8 | 2 + 8 | same |
+
+And by the layer that produced them: `L2-abstract` **298 → 558**,
+`dynamic+symbolic` **216 → 322**, `L2-EVA` **904 → 955**, `dynamic`
+**102 → 105**, `L2-FFI` **10 → 10**.
+
+Over the (rule, fn, file) identity — the line moved and the evidence was
+re-worded, so neither is part of it — the released reading had **658** keys
+that survive unchanged, **298** keys it did not have at all, **9** whose
+count grew, **1** whose count shrank, and **11** it had that the repaired
+reading does not. A key can hold several rows, so the rows behind those
+**298** keys are **421**: `TAINT-ALLOC` **336**, `RANGE-VIOLATION` **37**,
+`INTEGER-OVERFLOW` **36**, `INDEX-OOB` **7**, `BUDGET-EXCEEDED` **5**. In
+**rows** the two readings are **1,530** and **1,950**. The **421** are
+findings the released tool **never reported**, not re-worded ones: the
+worked example below is a finding that was absent, not one that was
+renamed.
+
+**A WORKED EXAMPLE.** `cmd/main/main.mbt` carries four byte literals, on
+lines **54**, **61**, **95** and **106**. The released tool reported **2**
+findings in that file. The repaired tool reports **4**:
+
+```text
+released:    BUDGET-EXCEEDED line=131   INDEX-OOB line=108
+repaired:    BUDGET-EXCEEDED line=132   INDEX-OOB line=108
+             TAINT-ALLOC    line=95   (dynamic+symbolic)
+             TAINT-ALLOC    line=95   (L2-abstract)
+```
+
+Line **95** is
+
+```moonbit
+let arr : FixedArray[Byte] = FixedArray::make(s.length(), b'\x00')
+```
+
+— an allocation whose size is the length of a tainted **parameter**. The
+released tool had no finding there at all; over the whole corpus it had
+**13** `TAINT-ALLOC` rows, and the repaired tool has **349**. Line **54** is
+`let test_packet = @sshwire.make_packet(b'\x14', test_payload)`, and that
+`b'\x14'` is what the old lexer read wrong: the byte literal became the
+identifier `b`, the character `x` and the integer `14`, and the stray quote
+opened a second character literal that ate whatever came next.
+
+### 9.4 The eight infinite loops that were not loops
+
+The `INFINITE-LOOP` family went **44 → 36**, and every one of the eight
+that left is adjudicated against the source, not counted:
+
+| the row the released tool filed | the line it names | the loop is really on |
+| --- | --- | --- |
+| `src/hmac/sha256_update.mbt:114` `pad` | a **blank line** | **116** `while pos < 56 {` |
+| `src/sha256/update.mbt:114` `pad` | a **blank line** | **116** `while pos < 56 {` |
+| `src/sha512/update.mbt:93` `pad` | `}` | **95** `while pos < 112 {` |
+| `src/ed25519/sha512_update.mbt:93` `pad` | `}` | **95** `while pos < 112 {` |
+| `src/hostkey/sha256_update.mbt:114` `s256_pad` | a **blank line** | **116** `while pos < 56 {` |
+| `src/hostkey/ed25519_sha512_update.mbt:93` `pad` | `}` | **95** `while pos < 112 {` |
+| `src/kexc25519/sha256_update.mbt:117` `pad` | a **blank line** | **119** `while pos < 56 {` |
+| `src/hmac_sha512/sha512_update.mbt:93` `pad` | `}` | **95** `while pos < 112 {` |
+
+Every one of them is a `pad` function, and every one of them **terminates**:
+the body advances the induction variable — in `src/sha256/update.mbt` the
+loop is
+
+```moonbit
+while pos < 56 {
+  buffer[pos] = b'\x00'
+  pos = pos + 1
+}
+```
+
+The byte literal **inside** that body is one the old lexer read wrong, and
+the row was filed two lines above the loop; the repaired reading has no such
+row. These are **false positives removed**, and the direction is named for
+each row: a family that goes down here is adjudicated one row at a time,
+not waved through.
+
+### 9.5 The line numbers moved, and the rule that explains them
+
+A finding is a **group** of (rule, fn, file): the sorted line lists of the
+group are compared, so no two rows are ever paired by their order in the
+file.
+
+| | groups |
+| --- | ---: |
+| groups in the released reading | **679** |
+| groups whose lines did not move | **608** |
+| groups that moved | **50**, holding **98** findings |
+| groups that cannot be paired (the repair added or removed findings) | **319** |
+
+The **16** files that moved, with the drift each group moved by:
+
+| file | groups | findings | drift |
+| --- | ---: | ---: | ---: |
+| `src/agent/agent.mbt` | 5 | 8 | 10 |
+| `src/bpacket/packet_ctx.mbt` | 6 | 19 | 1 |
+| `src/ecdsa/wire.mbt` | 7 | 23 | 1 |
+| `src/channel/channel.mbt` | 3 | 13 | 4 |
+| `cmd/channel_test/main.mbt` | 3 | 4 | 2 |
+| `cmd/ctrmac_test/main.mbt` | 3 | 4 | 3 |
+| `src/kexflow/flow.mbt` | 4 | 5 | 4 |
+| `src/bigint/basic.mbt` | 4 | 5 | 1 |
+| `src/sshwire/packet.mbt` | 3 | 5 | 1 |
+| `src/hmac/api.mbt` | 2 | 2 | 2 |
+| `src/hmac_sha512/api.mbt` | 2 | 2 | 2 |
+| `src/scp/localfs_native.mbt` | 1 | 1 | 2 |
+| `src/sshclient/live.mbt` | 3 | 3 | 1 |
+| `src/userauth/userauth.mbt` | 1 | 1 | 2 |
+| `src/bpacket/bpacket_test.mbt` | 2 | 2 | 10 |
+| `cmd/main/main.mbt` | 1 | 1 | 1 |
+
+The rule the openssl round established — a finding moves **down** by one
+line for every byte literal that **ends its line** above it — explains
+**48 of the 50** moved groups. It does **not** explain two, and they are
+named rather than absorbed:
+
+- `cmd/main/main.mbt` `to_hex_str`, `BUDGET-EXCEEDED`, **131 → 132**:
+  drift **1**, end-of-line byte literals above it **0**, byte literals above
+  it **4**.
+- `src/scp/localfs_native.mbt` `split_nul`, `BUDGET-EXCEEDED`,
+  **202 → 204**: drift **2**, end-of-line byte literals above it **0**,
+  byte literals above it **7**.
+
+In both, the byte literals above are followed by a `)` rather than by the
+end of the line, so the stray quote ate the closing parenthesis instead of
+the newline, and this document does not claim a rule for that case.
+
+### 9.6 The reading in this document was right, and the tool was not
+
+§2.1 of this document named `src/keyperm/keyperm_native.mbt:34-39` as "an
+allocation named by its size". The released tool had **no** finding in that
+file. The repaired tool files **two**, both on line **34**:
+
+```text
+TAINT-ALLOC line=34  dynamic+symbolic  FixedArray.make(0, ...)
+TAINT-ALLOC line=34  L2-abstract       FixedArray.make(top)
+```
+
+and line **34** is
+
+```moonbit
+let bytes : FixedArray[Byte] = FixedArray::make(path.length(), b'\x00')
+```
+
+— the allocation whose size is the length of the tainted parameter `path`.
+The reading in this document was **right**; the tool had not caught it, for
+the same reason it had not caught the other **336**.
+
+### 9.7 What §8's numbers mean now
+
+§8's numbers are **not wrong**. They were the reading of the released tool
+over the tree of that day, and they are a frozen record. What this section
+adds is what that reading left out, measured on one corpus with the tool
+held constant:
+
+- **878** more statements were **not** read by the released tool
+  (**3,705** against **2,827**).
+- The family totals moved by **+336** `TAINT-ALLOC`, **+37**
+  `RANGE-VIOLATION`, **+38** `INTEGER-OVERFLOW`, **+13** `INDEX-OOB` and
+  **+1** `TAINT-INDEX` **row** — the deltas of §9.3. Of those, **421** rows
+  in all sit on keys the released reading did not have at all, so they were
+  **absent**, not renamed.
+- **8** `INFINITE-LOOP` rows were **false positives**, each adjudicated
+  against the source in §9.4.
+- The findings the released tool filed on a line were often filed on the
+  **wrong** line: **98** findings in **16** files moved, and the rule
+  explained **48** of the **50** groups that moved.
+
+### 9.8 The reproduction of this round
+
+```sh
+# the published artefact, over the corpus, today
+moonx riantr/LunaFlow@0.1.42 D:\src\MiniMax\Projects\MoonBit\moonbit_openssh \
+  --out _build\qa\openssh_042_published_recheck --funnel --trials 4
+
+# the pre-repair build, over the same corpus
+git worktree add _build/qa/old_tree b93dd54
+(cd _build/qa/old_tree && moon build src/cli --target native)
+_build/qa/old_tree/_build/native/debug/build/src/cli/cli.exe analyze \
+  --dir D:\src\MiniMax\Projects\MoonBit\moonbit_openssh \
+  --out _build\qa\openssh_oldtool_samecorpus --funnel --trials 4 --quiet
+
+# the same build with ONLY the lexer replaced
+git -C _build/qa/old_tree checkout 53ff3de -- src/app/lexer.mbt
+(cd _build/qa/old_tree && moon build src/cli --target native)
+_build/qa/old_tree/_build/native/debug/build/src/cli/cli.exe analyze \
+  --dir D:\src\MiniMax\Projects\MoonBit\moonbit_openssh \
+  --out _build\qa\openssh_lexfix_only --funnel --trials 4 --quiet
+
+# this tree's build, over the same corpus
+_build\native\debug\build\src\cli\cli.exe analyze \
+  --dir D:\src\MiniMax\Projects\MoonBit\moonbit_openssh \
+  --out _build\qa\openssh_after_fix --funnel --trials 4 --quiet
+
+# every number in this section, recomputed from the artefacts
+node scripts\qa\openssh_measure.mjs
+```
