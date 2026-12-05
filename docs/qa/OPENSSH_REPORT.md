@@ -357,3 +357,227 @@ step was therefore **UNKNOWN** (exit 2) exactly when it was needed. It now
 copies the tree into a scratch directory **outside** the repository, mutates
 the **copy**, runs `moon test` there, and checks a **control**: the unmodified
 copy must be green, or "the pin went red" would say nothing.
+
+---
+
+## 8. The QA round of 2026-12-05 — the published 0.1.42, re-read
+
+**Corpus:** `riantr/moonbit_openssh` at **0.2.4** (`loop41-m2-fault-console`,
+`f38791b`), **383** `.mbt` files, work tree clean.
+**Analyser:** the **published** `riantr/LunaFlow@0.1.42` — the registry's own
+artifact, not a local build — plus this tree's local native build.
+**Recipe:** `--funnel --trials 4`, the recipe the committed corpora use.
+
+### 8.1 The published artifact and the local build are the same reading
+
+| | published 0.1.42 (wasm) | this tree (native) |
+| --- | ---: | ---: |
+| files / functions / statements | 383 / 3,077 / 25,088 | 383 / 3,077 / 25,088 |
+| unsupported statements | 3,662 | 3,662 |
+| trace events / steps | 3,227,536 / 664,256 | 3,227,536 / 664,256 |
+| taint sinks / range vars | 216 / 913 | 216 / 913 |
+| L2 findings / findings | 1,221 / 1,548 | 1,221 / 1,548 |
+
+**18 of 18 fields equal, 0 different. The two findings sidecars are
+byte-identical** — sha256 `fce9c98351b7c0a6…`, the same digest the 0.1.42
+release notes recorded. The published artifact is not a different reading of
+this corpus; it is the same one.
+
+### 8.2 The families, and which way each moved
+
+The baseline is the same corpus read by the **pre-seed** analyser (0.1.41's
+tree, `openssh_loop41_native`), so the two columns differ only in the
+seeding.
+
+| family | pre-seed | 0.1.42 | moved |
+| --- | ---: | ---: | ---: |
+| `UNREACHABLE` | 11 | **4** | **−7** |
+| `INTEGER-OVERFLOW` | 4 | **285** | **+281** |
+| `INDEX-OOB` | 626 | 628 | +2 |
+| `TAINT-INDEX` | 422 | 422 | 0 |
+| `TAINT-INDEX-RANGE` | 16 | 16 | 0 |
+| `TAINT-ALLOC` | 13 | 13 | 0 |
+| `INFINITE-LOOP` | 44 | 44 | 0 |
+| `BUDGET-EXCEEDED` | 101 | 101 | 0 |
+| `UNSUPPORTED` | 20 | 20 | 0 |
+| `DIVISION-BY-ZERO` | 4 | 2 | −2 |
+| `RANGE-VIOLATION` | 3 | 3 | 0 |
+| `FFI-ADDRESS-UNKNOWN` / `-CONFLICT` | 8 / 2 | 8 / 2 | 0 |
+| **total** | **1,274** | **1,548** | **+274** |
+
+### 8.3 The seven that left `UNREACHABLE` were false, and each was checked
+
+Every one of the seven was adjudicated against the source line it was
+reported on, and every one of them **is reachable**. All seven are the same
+shape — a comparison between a **parameter-supplied length or value** and a
+constant — so a caller can make the branch true:
+
+| the row that left | the comparison the analyser called impossible | what the source says |
+| --- | --- | --- |
+| `cmd/flow_kat/main.mbt:418` | `s.length() >= 32` | `s` is a `String` **parameter**: a caller can pass 32 characters |
+| `src/hmac/api.mbt:68` | `key.length() > block_size` | `key` is a `FixedArray[Byte]` **parameter**: a caller can pass a long key |
+| `src/sftp/attrs.mbt:194` | `v > 2147483647` | `v` is a `UInt64` **parameter**: a caller can pass a u64 past 2^31 |
+| `src/hostkey/sig_verify.mbt:323` | `n_bytes.length() * 8 < RSA_MIN_MODULUS_BITS` | `n_bytes` is a `FixedArray[Byte]` **parameter**: a caller can pass a short modulus |
+| `src/knownhosts/match.mbt:191` | `key.length() > 64` | `key` is a `FixedArray[Byte]` **parameter** |
+| `src/hmac_sha384/api.mbt:43` | `key.length() > block_size` | as `hmac/api.mbt:68` |
+| `src/hmac_sha512/api.mbt:68` | `key.length() > block_size` | as `hmac/api.mbt:68` |
+
+**Every one of the seven is a length or a value that the CALLER chose**, and
+every one of them was refuted by the old sample rather than by the program.
+The old `String` seed was one of three literals and the old array seed was
+`[0, 64]`, so `s.length() >= 32` was "unreachable" — with a caller in front
+of it, that is false.
+
+**The four that remain have three OTHER root causes, and none of them is the
+seed:**
+
+- `src/keyfile/log.mbt:96` and `:102` — the **`to_string` model**. The
+  analyser says every `to_string` returns the eight-character string
+  `"<string>"` (`src/app/abs.mbt:1423`), so `text.length() == 1` and
+  `text.length() == 2` are both refuted by a string that is really eight
+  characters long.
+- `src/sftpserver/longname.mbt:301` — the same `to_string` model, in
+  `pad4`: `s.length() >= 4` is always true when `s` is `"<string>"`.
+- `src/sshcopyid/msg.mbt:212` — the **`match` blind spot**. `with_usage` is
+  set inside a `match` arm; the parser reads a `match` statement as a
+  statement it does not model (`src/app/parser.mbt:1101`), so the
+  assignment is invisible and the guard below it looks constant.
+
+### 8.4 The overflow family went the other way, and every new row is a TRUE may-claim
+
+**285 against 4** is the honest direction: the old four were true, and the
+new 285 are true, because the old seeder was claiming that overflow was
+impossible. A finding that is true and numerous is still a finding; a finding
+that is false and quiet is a defect in the instrument.
+
+Adjudicated against the source, one family at a time:
+
+- `cmd/u128_test/main.mbt:27` — `let total = k * 16`, where `k` is an `Int32`
+  **parameter**. The evidence says
+  `result [-34359738368,34359738352] vs type [-2147483648,2147483647]`, and
+  the claim is right: a caller can pass `k = 2147483647` and the product
+  leaves the type's range. **The old count of 4 was the sample's lie.**
+- `src/sshclient/framing.mbt:51` — `let unpadded = 2 + payload.length()`,
+  where `payload` is a `FixedArray[Byte]` **parameter**. The count of a
+  caller-supplied array is the caller's choice, and the whole range is
+  `[0, 2147483647]`, so `2 +` that can leave `Int32`.
+- `src/aes/cipher.mbt:290-293` and `:315-318` — the AES key schedule, whose
+  round constants are added to a `UInt32` word.
+
+**Three rows of the old four went the other way and are gone**, and that is
+also correct: `src/aead/chacha_primitives.mbt:77` (and its two copies in
+`src/chacha/` and `src/bpacket/`) is `let a1 = a + b` where `a` and `b` are
+`UInt32` **parameters**. The old row said
+`result [-2000000,2000000] vs type [0,4294967295]` — it claimed the sum of
+two unsigned 32-bit values could be **negative**, which is false. The
+`UInt32` seed is TOP now, so the claim is not made. **A false claim that
+disappeared is a repair, and it is counted as one.**
+
+### 8.5 The two `DIVISION-BY-ZERO` rows that went are a false claim removed
+
+`src/sftpserver/longname.mbt:365` and `:366` are `let q = a / b` and
+`a % b != 0L`, where `b` is an **`Int64` parameter**. The old evidence was
+`divisor [-1000000,1000000]` — the sample, not the type. The `Int64` seed is
+TOP now, and the 64-bit operation is outside the domain's reach, so the
+check is **skipped rather than guessed at** (`src/app/eva.mbt:557`). The row
+is gone, and the claim it carried — *this divisor may be zero* — was true,
+so **one true may-claim was lost with it**. That is stated here rather than
+counted as a repair.
+
+The two `DIVISION-BY-ZERO` rows that remain are `src/aes/cipher.mbt:295` and
+`:306`, and their evidence **widened** from `divisor [0,16]` to
+`divisor [0,536870911]` — the type's range rather than the sample's.
+
+### 8.6 The three `INDEX-OOB` rows that were added are a NEW false positive, named
+
+`src/knownhosts/match.mbt:337`, `:352` and `:357` are **new** rows in this
+round, and all three are **false**:
+
+```moonbit
+let m = pattern.length()
+let states : FixedArray[Int32] = FixedArray::make(m + 1, 0)
+...
+for i = 0; i < m; i = i + 1 {
+  if states[i] == 0 {          // <- line 337
+```
+
+`m` is a `String` **parameter**'s length, so `m + 1` is **at least 1**, and
+`states` always has at least one element: `states[i]` with `i = 0` is
+**always in bounds**. The evidence says `index [0,0] vs length [0,64]` — and
+that `64` is the **fallback** count `AArr(0, 64)` at `src/app/abs.mbt:1297`,
+which is what `FixedArray::make` returns when the size is not a readable
+interval. **The `String` seed is TOP, so `pattern.length()` is TOP, so `m + 1`
+is TOP, so the count falls back to a range that includes 0.**
+
+The old row on the same file was `src/knownhosts/match.mbt:367`, with
+`index [0,16] vs length [1,17]` — and **that** row was right: it named the
+array's true length, `m + 1`, because the old `String` seed made
+`pattern.length()` readable.
+
+**So this round traded one right claim for three wrong ones on this file.**
+
+**This is a defect the 0.1.42 release did not fix and this document does not
+claim to fix: an array whose size is `string.length() + 1` is given a count
+that may be 0, so its first element is reported out of bounds.** The fix is
+in the type of the seed, not in the check: a `String`'s **length** is not
+TOP — it is a non-negative integer — and the `String` seed has to say so.
+
+### 8.7 The `[0,64]` in the corpus is TWO different things, and the count alone does not say which
+
+This is the part a reader has to be careful with, because the number looks
+like it says one thing and says another. A row's evidence names the array's
+length as `length [L,H]`, and **`length [0,64]` came from two mechanisms**:
+
+| mechanism | what the array is | what `[0,64]` means | was the claim true? |
+| --- | --- | --- | --- |
+| the **PARAMETER SEED** | an array the **CALLER** supplied | the count is a **sample** of the caller's choice | **FALSE** — a caller may pass 65 elements |
+| the **FALLBACK** | an array the **CODE** allocated, whose size the analyser cannot read | the count is **unknown**, and the fallback includes 0 | **depends on the code** — here false, because `m + 1 ≥ 1` |
+
+**In the 0.1.41 corpus every `[0,64]` was the parameter seed**, and this
+round's change moved those sites to `[0,2147483647]` — the array
+**parameter's** whole range, which is the truth about a caller-supplied array.
+Measured over the committed corpora:
+
+| corpus | `[0,64]` before | `[0,2147483647]` before → after | sites whose bound changed | sites gone | sites new |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| doubleML | 448 | 64 → **536** | **484** | 0 | 0 |
+| static-analysis | 64 | 0 → **66** | **66** | 0 | 0 |
+| the fixture | 5 | 0 → **5** | **5** | **1** | 0 |
+
+**So the `[0,64]` population shrank because the PARAMETER seed moved, not
+because a defect was repaired.** The same measurement on openssh: **611**
+sites carried `[0,64]` before and **3** carry it now — and **all three of the
+three are the fallback**, the new false positives of §8.6.
+
+The **92** that remain in doubleML and the **1** in static-analysis are a
+**stock that was there before this release**: the measurement shows every one
+of those **92** sites carried `[0,64]` in 0.1.41 as well, so **not one
+fallback site is new** in the corpus. They are the sites whose size the
+analyser has never been able to read.
+
+### 8.8 What this round did NOT reproduce
+
+- The **wasm memory crash** of the 2026-12-03 report: **not reproduced**. The
+  published wasm artifact read this corpus with **3,227,536** events and exit
+  **0**, against the **749.1 MB** of trace the original report names. The
+  original claim needed the exact command, the error text and the machine's
+  memory, and this record does not have them.
+- The **DEAD-CODE** claim: **0** rows, as before.
+- The **`FFI-LENGTH-MISMATCH`** family: **0** rows.
+
+### 8.9 The reproduction of this round
+
+```sh
+# the published artifact, over the corpus
+moonx riantr/LunaFlow@0.1.42 D:\src\moon\moonbit_openssh \
+  --out _build\qa\openssh_042_published --funnel --trials 4
+
+# this tree's build, over the same corpus
+_build\native\debug\build\src\cli\cli.exe analyze \
+  --dir D:\src\moon\moonbit_openssh \
+  --out _build\qa\openssh_042_local --funnel --trials 4 --quiet
+```
+
+The comparison reads both sidecars as **bytes** and compares every field of
+both summaries over their **whole key set**, so a field that exists on one
+side only is a difference too.
