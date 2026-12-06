@@ -426,6 +426,13 @@ fn prec_of(op : BinOp) -> Int32 {
     OpShl | OpShr => 8
     OpAdd | OpSub => 9
     OpMul | OpDiv | OpMod => 10
+    // THE PATTERN TEST sits at the COMPARISON level. MEASURED on the
+    // toolchain (2026-12-06): the compiler reports `x is Some(v) == true`
+    // as "Operator `is` and `==` are ambiguous, add parenthesis to
+    // disambiguate" -- the two are at the same level -- and it reports no
+    // such warning for `x is Some(v) && v > 0`, so `is` binds tighter than
+    // `&&`.
+    OpIs => 6
   }
 }
 
@@ -441,7 +448,26 @@ fn parse_expr(p : P, min_prec : Int32) -> Expr {
       p.skip_all_newlines()
     }
     let t = p.peek()
-    match (if t.kind == TOp { binop_of(t.text) } else { None }) {
+    // THE PATTERN TEST: `x is None`.
+    //
+    // The lexer reads `is` as an IDENTIFIER -- `is` starts with a letter,
+    // and the lexer's identifier rule takes letters -- so the operator is
+    // found by its TEXT here and not by the token's kind. MEASURED on the
+    // toolchain (2026-12-06): `is` is an operator, it binds tighter than
+    // `&&`, and it is at the same level as `==`.
+    //
+    // Before this, `x is None` was read as the expression `x` and the rest
+    // of the test was swallowed as an unmodelled tail: the condition said
+    // nothing, so the branch that the test selects was not narrowed, and
+    // the Option the test guards was reported as possibly None.
+    let op = if t.kind == TOp {
+      binop_of(t.text)
+    } else if t.kind == TIdent && t.text == "is" {
+      Some(OpIs)
+    } else {
+      None
+    }
+    match op {
       Some(op) => {
         let prec = prec_of(op)
         if prec < min_prec {
@@ -1945,12 +1971,24 @@ fn parse_fn(p : P, is_test : Bool, test_name : String) -> Func? {
 /// ownership of a pointer parameter) and `#cfg(...)` (the target scope).
 /// Anything else is recorded and ignored: the analyzer does not need to
 /// understand every attribute to model the boundary.
-fn parse_attr(p : P) -> Attr? {
+///
+/// AN OWNERSHIP ANNOTATION MAY NAME SEVERAL PARAMETERS, and it annotates
+/// every one of them: `#borrow(dev, errbuf)` says both `dev` and `errbuf`
+/// are borrowed. MEASURED on the toolchain (2026-12-06): the declaration
+/// with `#borrow(dev, errbuf)` compiles, and the declaration with only
+/// `#borrow(dev)` is Error [0055] `unannotated_ffi` -- "FFI parameter of
+/// pointer type should be annotated with either `#borrow` or `#owned`" --
+/// ON THE SECOND PARAMETER.
+///
+/// So the attribute is read as ONE RECORD PER NAME. Reading only the first
+/// name left every other parameter of the annotation unannotated, and the
+/// analyzer then reported the module's own annotation as missing.
+fn parse_attr(p : P) -> Array[Attr] {
   let hash = p.bump()
   let name_tok = p.peek()
   if name_tok.kind != TIdent {
     p.skip_to_line_end()
-    return None
+    return []
   }
   ignore(p.bump())
   let mut arg = ""
@@ -1961,13 +1999,38 @@ fn parse_attr(p : P) -> Attr? {
     text = render_tokens(p.toks, start, p.i)
     arg = first_ident_of(text)
   }
-  Some({ name: name_tok.text, arg, text, line: hash.line, })
+  if (name_tok.text == "borrow" || name_tok.text == "owned") && arg != "" {
+    let names = idents_of(text)
+    if names.length() > 1 {
+      let out : Array[Attr] = []
+      for n in names {
+        out.push({ name: name_tok.text, arg: n, text, line: hash.line, })
+      }
+      return out
+    }
+  }
+  [{ name: name_tok.text, arg, text, line: hash.line, }]
 }
 
 ///|
 /// The first identifier inside a piece of text: the parameter an ownership
 /// annotation names.
 fn first_ident_of(text : String) -> String {
+  let names = idents_of(text)
+  if names.length() == 0 {
+    ""
+  } else {
+    names[0]
+  }
+}
+
+///|
+/// Every identifier inside a piece of text.
+///
+/// An ownership annotation names one parameter or several, and each name is
+/// a parameter the annotation applies to.
+fn idents_of(text : String) -> Array[String] {
+  let out : Array[String] = []
   let mut i = 0
   while i < text.length() {
     let c = text.get_char(i).unwrap_or(' ')
@@ -1981,11 +2044,12 @@ fn first_ident_of(text : String) -> String {
           break
         }
       }
-      return text[start:i].to_owned()
+      out.push(text[start:i].to_owned())
+    } else {
+      i = i + 1
     }
-    i = i + 1
   }
-  ""
+  out
 }
 
 ///|
@@ -2301,9 +2365,10 @@ pub fn parse_file(path : String, text : String) -> SourceFile {
       ignore(p.bump())
     } else if depth == 0 && t.kind == TOp && t.text == "#" {
       // An ATTRIBUTE: `#external`, `#borrow(x)`, `#owned(x)`, `#cfg(...)`.
-      match parse_attr(p) {
-        Some(a) => attrs.push(a)
-        None => ()
+      // An ownership attribute that names SEVERAL parameters is one
+      // attribute PER NAME, so each name it lists reaches the declaration.
+      for a in parse_attr(p) {
+        attrs.push(a)
       }
     } else if depth == 0 && t.kind == TIdent && t.text == "extern" {
       // A C EXTERN: `extern "C" fn name(...) = "symbol"`.

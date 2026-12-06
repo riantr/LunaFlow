@@ -626,6 +626,27 @@ jobs:
       - name: Check that the qoder-report check can fail
         run: node scripts/qa/qoder_report_falsify.mjs
 
+      # THE WORKBUDDY ROUND'S REPORT AGAINST ITS MEASUREMENT.
+      #
+      # `docs/qa/WORKBUDDY_REPORT.md` publishes the numbers of the round over the
+      # sixty-seven-project corpus, and `docs/qa/WORKBUDDY_MEASUREMENTS.json` is
+      # what `scripts/qa/workbuddy_measure.mjs` measured: the same corpus read by
+      # the analyser at `79d7e65` and by the analyser with this round's repairs.
+      # This step compares the two, in both directions.
+      - name: Check the workbuddy report against its measurement
+        run: node scripts/qa/workbuddy_report_check.mjs
+
+      # ... and this one proves the check above can go RED, on COPIES.
+      - name: Check that the workbuddy-report check can fail
+        run: node scripts/qa/workbuddy_report_falsify.mjs
+
+      # ... and this one proves the round's REPAIRS are falsifiable: each one is
+      # put BACK into a copy of the tree and the whole package is run there, and
+      # the copy has to go red on the tests that cover it -- with the control
+      # green and every paired control test green in every run.
+      - name: Check that the workbuddy repairs can be undone
+        run: node scripts/qa/workbuddy_falsify.mjs
+
       # THE TREE IS STILL THE TREE -- THE LAST STEP OF THE RUN.
       #
       # MEASURED BUG (2026-11-28): the local gate came back GREEN with all

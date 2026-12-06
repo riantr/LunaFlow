@@ -76,6 +76,17 @@ pub(all) enum BinOp {
   OpBitXor
   OpShl
   OpShr
+  /// The PATTERN TEST: `x is None`, `x is Some(v)`.
+  ///
+  /// It is an operator, not a function: MEASURED on the toolchain
+  /// (2026-12-06), the compiler's own diagnostic for `x is Some(v) == true`
+  /// says "Operator `is` and `==` are ambiguous, add parenthesis to
+  /// disambiguate" -- so the toolchain treats `is` as one.
+  ///
+  /// Its right operand is a PATTERN and not a value. The analyser needs to
+  /// tell `None` from `Some` and nothing else, so the pattern is kept as
+  /// the expression it is written as.
+  OpIs
 }
 
 ///|
@@ -102,6 +113,7 @@ pub fn BinOp::symbol(self : BinOp) -> String {
     OpBitXor => "^"
     OpShl => "<<"
     OpShr => ">>"
+    OpIs => "is"
   }
 }
 

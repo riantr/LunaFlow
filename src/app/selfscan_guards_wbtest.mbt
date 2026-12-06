@@ -3,9 +3,12 @@
 /// THEM.
 ///
 /// MEASURED (2026-12-06), at level 3: the analyser over its own source
-/// reports 108 findings in `src/` and `src/command/` -- and every one of them
-/// is a MAY-claim about an index, a divisor or an arithmetic result,
-/// answered by a guard that is IN the source.  None of them is a defect.
+/// reports 109 findings in `src/` and `src/command/` -- and every one of them
+/// is answered by something that is IN the source.  Most are MAY-claims
+/// about an index, a divisor or an arithmetic result, answered by a guard;
+/// the seven `BUDGET-EXCEEDED` rows are COVERAGE claims, and they say what
+/// they do not know: the step budget ran out, so no claim about the rest of
+/// that function was decided.  None of them is a defect.
 ///
 /// THE COUNT MOVED FROM 105 TO 108, AND THE THREE THAT CAME ARE THE ROUND'S
 /// OWN NEW SOURCE.  `lexer.mbt` gained two functions that take the suffix of
@@ -17,6 +20,24 @@
 /// about, and the answer is the caller's -- the value is the result of an
 /// `Int` operation, and the analyser does not carry that into the callee's
 /// parameter.
+///
+/// AND THE COUNT MOVED FROM 108 TO 109 IN THE WORKBUDDY ROUND, AND THE ONE
+/// THAT CAME IS THE TREE'S PRICE AND NOT THE ANALYSER'S.  The claim is
+/// `ffi_check_signature_conflicts` in `ffi.mbt`, and it says the function's
+/// own step budget (2000) was exhausted -- the rest of that function was
+/// not executed, so no claim about it was decided.  MEASURED, four runs,
+/// with the analyser and the tree held apart: the analyser at `79d7e65`
+/// reading the tree at `79d7e65` makes 108 claims and does not make this
+/// one; the same analyser reading THIS tree makes 109 and makes it; the same
+/// analyser reading the tree at `79d7e65` PLUS the round's new test FILE --
+/// and nothing else of the round -- makes 109 and makes it as well; and the
+/// analyser with the round's three repairs reading THIS tree makes exactly
+/// the same 109, claim for claim, with none added and none dropped.  So the
+/// REPAIRS brought no claim here, and the new TEST FILE is what tipped the
+/// function over its budget: the analyser analyses its own source, and the
+/// analysed program grew.  The claim is a COVERAGE claim and not a defect
+/// -- the rest of that function was not looked at -- and the answer is the
+/// budget, the way it is for the other six `BUDGET-EXCEEDED` rows below.
 ///
 /// THE REGISTER IS CHECKED, NOT ONLY WRITTEN.  It had drifted: it was
 /// measured against 26 claims, and the tree made 29 -- three of them in a
@@ -181,6 +202,7 @@
 ///                                         INDEX-OOB             `i + 1 < len`
 ///                                         2 x INTEGER-OVERFLOW  `i >= 0 &&`
 ///   ffi.mbt ffi_signature                 BUDGET-EXCEEDED       the interpreter's step budget
+///   ffi.mbt ffi_check_signature_conflicts BUDGET-EXCEEDED      the interpreter's step budget
 ///   ipc.mbt ipc_last_part                 TAINT-INDEX-RANGE     `i >= 0`
 ///   lexer.mbt lex_at                      2 x INTEGER-OVERFLOW  the index is an offset into
 ///                                                                     the source

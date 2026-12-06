@@ -9,10 +9,10 @@
   "unsupported_statements": 0,
   "trace_events": 604,
   "steps": 156,
-  "elapsed_ms": 8,
+  "elapsed_ms": 23,
   "dead_code": 3,
   "unreachable": 1,
-  "infinite_loop": 1,
+  "infinite_loop": 3,
   "taint_sinks": 7,
   "range_vars": 13,
   "level": 3,
@@ -21,5 +21,7 @@
   "vcs_failed": 1,
   "vcs_unknown": 3,
   "slices": 1,
-  "findings": 29
+  "findings": 29,
+  "findings_project": 29,
+  "findings_dependency": 0
 }

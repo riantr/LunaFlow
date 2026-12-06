@@ -19,25 +19,25 @@
 | --- | --- |
 | Source files parsed | 220 |
 | Functions extracted | 2531 |
-| Statements understood | 30333 |
-| Statements unsupported | 281 |
-| Frontend coverage | 99.0% |
+| Statements understood | 30160 |
+| Statements unsupported | 205 |
+| Frontend coverage | 99.3% |
 | Parse issues | 0 |
 | CFG functions | 600 of 1411 — the first 600 in file order; 811 functions had no CFG and can carry no CFG finding |
-| Trace events | 507978 |
-| Interpreted steps | 100020 |
-| Observed functions | 274 |
-| Entry selection | every function, PACKAGE BY PACKAGE, each package with its own step budget (100000 steps): 1 of the 1 packages spent their budget, and 274 functions were entered |
+| Trace events | 516391 |
+| Interpreted steps | 101696 |
+| Observed functions | 275 |
+| Entry selection | every function, PACKAGE BY PACKAGE, each package with its own step budget for the whole package (100000 steps): 1 of the 1 packages spent their budget, and 275 functions were entered |
 
 ### 2.1 The packages
 
 The scan ran package by package, and each package was a run of its own with its own step budget. The table says what each one cost.
 
-| Package | Functions entered | Functions skipped | Steps | Trace events | Findings | Its own budget |
+| Package | Functions entered | Functions skipped | Steps | Trace events | Findings | Its own package step budget |
 | --- | --- | --- | --- | --- | --- | --- |
-| `` | 274 | 1137 | 100020 | 507926 | 50233 | spent |
+| `` | 275 | 1136 | 101696 | 516339 | 58004 | spent |
 
-| Wall time (analyzer) | 10842 ms |
+| Wall time (analyzer) | 13251 ms |
 | Selected level | L3 (funnel: L1 → L2 → L3) |
 
 ## 3. Proof-strength levels and funnel
@@ -59,8 +59,8 @@ flowchart LR
   classDef l1 fill:#dcedc8,stroke:#33691e
   classDef l2 fill:#fff9c4,stroke:#f9a825
   classDef l3 fill:#e1bee7,stroke:#6a1b9a
-  L1["L1 concrete: 134 findings"]:::l1
-  L2["L2 abstract: 3429 findings, 3363 new"]:::l2
+  L1["L1 concrete: 137 findings"]:::l1
+  L2["L2 abstract: 3430 findings, 3364 new"]:::l2
   L3["L3 contracts: 0 proved / 0 failed / 0 unknown"]:::l3
   L1 -->|"dedup, escalate"| L2
   L2 -->|"critical functions"| L3
@@ -68,15 +68,15 @@ flowchart LR
 
 | Level | Checks | New vs previous | Functions / VCs | Note |
 | --- | --- | --- | --- | --- |
-| L1 concrete | 134 findings | — | 274 functions | observed facts |
-| L2 abstract | 3429 findings | 3363 | 1411 functions, 273147 steps | exhaustive over the input abstraction |
-| L3 contracts | 0 VCs | 0 failed, 0 unknown | 686 critical functions | specs required |
+| L1 concrete | 137 findings | — | 275 functions | observed facts |
+| L2 abstract | 3430 findings | 3364 | 1411 functions, 273011 steps | exhaustive over the input abstraction |
+| L3 contracts | 0 VCs | 0 failed, 0 unknown | 687 critical functions | specs required |
 
 ### 3.3 Escalation and specification gaps
 
-Escalated functions (have at least one L1/L2 finding or a contract): `cross_fit_apo`, `normalize_ipw`, `slice_matrix_rows`, `DoubleMLAPO::fit_cluster`, `kfold`, `cluster_sandwich_variance`, `draw_bootstrap_weights`, `DoubleMLAPOS::psi_b_row_at`, `DoubleMLAPOS::psi_a_row_at`, `DoubleMLAPOS::sandwich_se_at`, `DoubleMLAPOS::cluster_sandwich_se_at`, `DoubleMLAPOS::bias_corrected_coef_at`, `DoubleMLAPOS::confint`, `DoubleMLAPOS::causal_contrast`, `check_sample_splitting`, `cross_fit_did`, `DoubleMLDID::fit`, `irm_style_sensitivity_cluster_from_elements`, `GBLearner::fit_weighted`, `predict`, `cross_fit_irm`, `DoubleMLIRM::fit_cluster`, `lpq_score`, `lpq_score_ipw`, `irm_style_sensitivity_cluster`, `plr_score_elements`, `DoubleMLPLR::fit_cluster`, `weighted_xtx_transpose`, `rdd_side`, `DoubleMLRDD::hac_se`, `DoubleMLRDD::cluster_hac_se`, `rdd_rb_side`, `cholesky`, `rdd_design`, `bootstrap_indices`, `sort_indices_by_feature`, `aggregate_coef_se`, `DoubleMLAPO::new`, `DoubleMLAPO::coef`, `DoubleMLAPO::se`, `DoubleMLAPO::confint`, `DoubleMLAPO::predictions_g`, `DoubleMLAPO::predictions_m`, `indicator_level`, `DoubleMLAPO::fit`, `DoubleMLAPO::sandwich_se`, `DoubleMLAPO::cluster_sandwich_se`, `DoubleMLAPO::bias_corrected_coef`, `DoubleMLAPO::bootstrap`, `DoubleMLAPO::tune`, `DoubleMLAPOS::tune`, `DoubleMLAPO::sensitivity_nu2_elements`, `DoubleMLAPO::sensitivity_analysis`, `DoubleMLAPO::sensitivity_analysis_cluster`, `DoubleMLAPOS::new`, `DoubleMLAPOS::fit`, `DoubleMLAPOS::coefs`, `DoubleMLAPOS::ses`, `DoubleMLAPOS::m_inv_1x1_at`, `DoubleMLAPOS::bootstrap`, `DoubleMLAPOS::boot_t_stats`, `DoubleMLAPOS::sensitivity_analysis`, `DoubleMLAPOS::sensitivity_analysis_cluster`, `DoubleMLDIDData::new`, `DoubleMLDID::new`, `DoubleMLDID::coef`, `DoubleMLDID::se`, `DoubleMLDID::confint`, `DoubleMLDID::bootstrap`, `DoubleMLDID::sensitivity_nu2_elements`, `DoubleMLDID::sensitivity_analysis`, `DoubleMLDID::sensitivity_analysis_cluster`, `DoubleMLDID::sandwich_se`, `DoubleMLDID::cluster_sandwich_se`, `DoubleMLDID::bias_corrected_coef`, `DoubleMLDID::tune`, `DoubleMLIRM::new`, `DoubleMLIRM::coef`, `DoubleMLIRM::se`, `DoubleMLIRM::confint`, `filter_indices`, `clip_vec`, `DoubleMLIRM::fit`, `DoubleMLIRM::bootstrap`, `DoubleMLIRM::tune`, `DoubleMLIRM::sensitivity_nu2_elements`, `DoubleMLIRM::sensitivity_analysis`, `DoubleMLIRM::sensitivity_analysis_cluster`, `DoubleMLIRM::sandwich_se`, `DoubleMLIRM::cluster_sandwich_se`, `DoubleMLIRM::bias_corrected_coef`, `silverman_bandwidth`, `sample_sd`, `percentile_sorted`, `gaussian_kde`, `gaussian_kde_weighted`, `DoubleMLLPQData::new`, `DoubleMLLPQ::new`, `DoubleMLLPQ::fit`, `DoubleMLLPQ::bootstrap`, `DoubleMLLPQ::sensitivity_analysis`, `DoubleMLLPQ::sensitivity_analysis_cluster`, `DoubleMLLPQ::confint`, `DoubleMLLPQ::coef`, `DoubleMLLPQ::se`, `DoubleMLLPQ::predictions_g0`, `DoubleMLLPQ::predictions_g1`, `DoubleMLLPQ::predictions_m`, `DoubleMLLPQ::m_inv_1x1`, `DoubleMLLPQ::sandwich_se`, `DoubleMLLPQ::cluster_sandwich_se`, `DoubleMLLPQ::bias_corrected_coef`, `DoubleMLPLR::new`, `DoubleMLPLR::coef`, `DoubleMLPLR::se`, `DoubleMLPLR::confint`, `DoubleMLPLR::fit`, `DoubleMLPLR::bootstrap`, `DoubleMLPLR::sensitivity_analysis`, `DoubleMLPLR::sensitivity_analysis_cluster`, `DoubleMLPLR::sandwich_se`, `DoubleMLPLR::cluster_sandwich_se`, `DoubleMLPLR::bias_corrected_coef`, `DoubleMLRDDData::new`, `DoubleMLRDD::new`, `DoubleMLRDD::fit`, `DoubleMLRDD::coef`, `DoubleMLRDD::se`, `DoubleMLRDD::confint`, `DoubleMLRDD::leverage`, `rdd_hac_require_df`, `DoubleMLRDD::sensitivity_analysis`, `DoubleMLRDD::sensitivity_analysis_cluster`, `DoubleMLRDD::bootstrap`, `DoubleMLRDD::tune`, `DoubleMLRDD::bias`, `DoubleMLRDD::tau_bc`, `DoubleMLRDD::tau_bc_collapsed`, `DoubleMLRDD::tau_bc_se`, `DoubleMLRDD::bandwidth_mse`, `DoubleMLRDD::bandwidth_variance_term`, `rdd_pilot_stage`, `rdd_nn_matched_sigma4`, `nn_residual`, `DoubleMLRDD::tau_bc_se_rb`, `cart_fit`, `cart_leaf_value`, `RFLearner::fit_weighted`, `DoubleMLSSMData::new`, `DoubleMLSSM::new`, `DoubleMLSSM::coef`, `DoubleMLSSM::se`, `DoubleMLSSM::confint`, `DoubleMLSSM::bootstrap`, `DoubleMLSSM::tune`, `DoubleMLSSM::psi_a`, `DoubleMLSSM::psi_b`, `DoubleMLSSM::sensitivity_analysis`, `DoubleMLSSM::sensitivity_analysis_cluster`, `augment_one_col`, `filter_two_values`, `cross_fit_ssm`, `DoubleMLSSM::fit`, `DoubleMLSSM::sandwich_se`, `DoubleMLSSM::cluster_sandwich_se`, `DoubleMLSSM::bias_corrected_coef`, `DoubleMLCVAR::new`, `DoubleMLCVAR::coef`, `DoubleMLCVAR::se`, `DoubleMLCVAR::confint`, `DoubleMLCVAR::predictions_g`, `DoubleMLCVAR::predictions_m`, `DoubleMLCVAR::sensitivity_analysis`, `DoubleMLCVAR::sensitivity_analysis_cluster`, `stratified_half_split`, `cvar_ipw_score`, `solve_ipw_root`, `cvar_inner_crossfit`, `DoubleMLCVAR::fit`, `DoubleMLCVAR::tune`, `DoubleMLCVAR::bootstrap`, `DoubleMLCVAR::sandwich_se`, `DoubleMLCVAR::cluster_sandwich_se`, `DoubleMLCVAR::bias_corrected_coef`, `DoubleMLData::new`, `DoubleMLIIVMData::new`, `DoubleMLIIVM::new`, `DoubleMLIIVM::coef`, `DoubleMLIIVM::se`, `DoubleMLIIVM::confint`, `filter_by_value`, `cross_fit_iivm`, `DoubleMLIIVM::fit`, `DoubleMLIIVM::fit_cluster`, `DoubleMLIIVM::bootstrap`, `DoubleMLIIVM::tune`, `DoubleMLIIVM::sensitivity_analysis`, `DoubleMLIIVM::sensitivity_analysis_cluster`, `DoubleMLIIVM::sandwich_se`, `DoubleMLIIVM::cluster_sandwich_se`, `DoubleMLIIVM::bias_corrected_coef`, `DoubleMLBinaryData::new`, `prelim_beta_per_fold`, `lplr_score_at`, `newton_solve_score`, `DoubleMLLPLR::new`, `DoubleMLLPLR::coef`, `DoubleMLLPLR::se`, `DoubleMLLPLR::confint`, `DoubleMLLPLR::predictions_t`, `DoubleMLLPLR::predictions_m`, `DoubleMLLPLR::predictions_a`, `concat_d_x`, `DoubleMLLPLR::fit`, `DoubleMLLPLR::bootstrap`, `DoubleMLLPLR::tune`, `cross_fit_predict_inner`, `DoubleMLLPLR::sensitivity_analysis`, `DoubleMLLPLR::sensitivity_analysis_cluster`, `DoubleMLLPLR::sandwich_se`, `DoubleMLLPLR::cluster_sandwich_se`, `DoubleMLLPLR::bias_corrected_coef`, `DoubleMLPLIVData::new`, `DoubleMLPLIV::new`, `DoubleMLPLIV::coef`, `DoubleMLPLIV::se`, `DoubleMLPLIV::confint`, `DoubleMLPLIV::fit`, `DoubleMLPLIV::fit_cluster`, `DoubleMLPLIV::bootstrap`, `DoubleMLPLIV::tune`, `DoubleMLPLIV::sensitivity_analysis`, `DoubleMLPLIV::sensitivity_analysis_cluster`, `DoubleMLPLIV::sandwich_se`, `DoubleMLPLIV::cluster_sandwich_se`, `DoubleMLPLIV::bias_corrected_coef`, `DoubleMLPanelData::new`, `sort_rows_by_id_time`, `unit_means`, `est_coef_cluster`, `var_est_cluster`, `transform_panel`, `DoubleMLPLPR::new`, `DoubleMLPLPR::coef`, `DoubleMLPLPR::se`, `DoubleMLPLPR::confint`, `DoubleMLPLPR::predictions_l`, `DoubleMLPLPR::predictions_m`, `DoubleMLPLPR::sensitivity_analysis`, `DoubleMLPLPR::fit`, `DoubleMLPLPR::bootstrap`, `DoubleMLPLPR::tune`, `DoubleMLPLPR::sensitivity_analysis_cluster`, `DoubleMLPLPR::sandwich_se`, `DoubleMLPLPR::cluster_sandwich_se`, `DoubleMLPLPR::bias_corrected_coef`, `tune_score_outcome`, `tune_argmin`, `tune_score_grid`, `DoubleMLPLR::tune`, `GBClassifier::fit_weighted`, `kahan_sum`, `Fold::new`, `kfold_stratified`, `slice_vector`, `expand_unit_folds_to_rows`, `build_row_unit_map`, `cluster_causal_param_and_se`, `cross_fit_predict`, `double_cross_fit_predict`, `RFClassifier::fit_weighted`, `DoubleMLDIDCSData::new`, `discover_groups_times`, `DoubleMLDIDCS::new`, `DoubleMLDIDCS::coef_at`, `DoubleMLDIDCS::se_at`, `DoubleMLDIDCS::group_at`, `DoubleMLDIDCS::period_at`, `DoubleMLDIDCS::cell_flat_at`, `DoubleMLDIDCS::cell_psi_a_row_at`, `DoubleMLDIDCS::cell_psi_b_row_at`, `DoubleMLDIDCS::m_inv_1x1_at`, `DoubleMLDIDCS::sandwich_se_at`, `DoubleMLDIDCS::cluster_sandwich_se_at`, `DoubleMLDIDCS::fit`, `DoubleMLDIDCS::bootstrap`, `DoubleMLDIDCS::sensitivity_analysis`, `DoubleMLDIDCS::confint`, `DoubleMLDIDCS::sensitivity_analysis_cluster`, `DoubleMLDIDCS::tune`, `solve_spd`, `add_ridge`, `inv_spd`, `LinearRegression::coefficients`, `LinearRegression::fit`, `LinearRegression::xtwx_inv_diag`, `LinearRegression::covariance_diagonal`, `LinearRegression::fit_weighted`, `LinearRegression::predict`, `LinearRegression::sandwich_se_weighted`, `LinearRegression::sandwich_se`, `Matrix::zeros`, `Matrix::ones`, `Matrix::from_array`, `Matrix::copy`, `Matrix::from_rows`, `matmul`, `matvec`, `matvec_t`, `dot`, `make_irm_data`, `make_ssm_data`, `gather_rows`, `cross_fit_predict_conditional_dispatch`, `var_est`, `var_est_with_jacobian`, `count_eq`, `make_iivm_data`, `make_lplr_LZZ2020`, `make_pliv_CHS2015`, `make_pliv_data`, `make_plpr_CP2025`, `LogisticRegression::coefficients`, `LogisticRegression::fit`, `LogisticRegression::predict`, `LogisticRegression::predict_class`, `argsort_asc`, `romano_wolf_p_adjust`, `holm_bonferroni_p_adjust`, `bonferroni_p_adjust`, `bh_fdr_p_adjust`, `by_fdr_p_adjust`, `bh_step_up_sorted`, `tsbh_p_adjust`, `storey_m0_hat`, `tsby_p_adjust`, `array_min`, `array_max`, `outcome_indicator`, `cross_fit_conditional`, `pq_score_ipw`, `pq_score_orthogonal`, `fit_propensity`, `solve_pq`, `DoubleMLPQ::new`, `DoubleMLPQ::fit`, `DoubleMLPQ::fit_cluster`, `DoubleMLPQ::coef`, `DoubleMLPQ::se`, `DoubleMLPQ::confint`, `DoubleMLPQ::bootstrap`, `DoubleMLPQ::sensitivity_analysis`, `DoubleMLPQ::sensitivity_analysis_cluster`, `DoubleMLPQ::m_inv_1x1`, `DoubleMLPQ::sandwich_se`, `DoubleMLPQ::cluster_sandwich_se`, `DoubleMLPQ::bias_corrected_coef`, `DoubleMLPQ::tune`, `DoubleMLQTE::fit`, `DoubleMLQTE::fit_cluster`, `DoubleMLQTE::confint`, `DoubleMLQTE::bootstrap`, `DoubleMLQTE::sensitivity_analysis`, `DoubleMLQTE::sensitivity_analysis_cluster`, `DoubleMLQTE::m_inv_1x1_at`, `DoubleMLQTE::psi_row`, `DoubleMLQTE::sandwich_se_at`, `DoubleMLQTE::cluster_sandwich_se_at`, `DoubleMLQTE::bias_corrected_coef_at`, `DoubleMLQTE::joint_covariance`, `DoubleMLQTE::cluster_joint_covariance`, `DoubleMLQTE::tune`, `psi_at`, `sandwich_variance_hc0`, `sandwich_variance_hc1`, `sandwich_variance_hc2`, `sandwich_variance_hc3`, `bias_corrected_theta`, `did_bootstrap_t_stat`, `DoubleMLDIDMulti::new`, `expand_gt_keyword`, `DoubleMLDIDMulti::coef_at_idx`, `DoubleMLDIDMulti::se_at_idx`, `did_multi_inner_cell_at_idx`, `DoubleMLDIDMulti::sandwich_se_at_idx`, `DoubleMLDIDMulti::cluster_sandwich_se_at_idx`, `DoubleMLDIDMulti::bias_corrected_coef_at_idx`, `DoubleMLDIDMulti::tune`, `DoubleMLDIDMulti::bootstrap`, `DoubleMLDIDMulti::t_stats`, `DoubleMLDIDMulti::p_values`, `DoubleMLDIDMulti::p_adjust`, `DoubleMLDIDMulti::confint`, `DoubleMLDIDMulti::aggregate_group`, `DoubleMLDIDMulti::aggregate_time`, `DoubleMLDIDMulti::aggregate_event`, `DoubleMLDIDMulti::sensitivity_analysis`, `DoubleMLDIDMulti::sensitivity_analysis_cluster`, `build_lzz2020_dgp`, `build_panel_dgp`, `DoubleMLBLP::new`, `DoubleMLBLP::fit`, `DoubleMLBLP::coef`, `DoubleMLBLP::se`, `DoubleMLBLP::n_obs`, `DoubleMLBLP::bootstrap`, `DoubleMLBLP::rss`, `DoubleMLBLP::sensitivity_analysis`, `DoubleMLBLP::sensitivity_analysis_cluster`, `DoubleMLBLP::var_y`, `DoubleMLBLP::orth_signal`, `DoubleMLBLP::basis`, `DoubleMLBLP::predictions`, `DoubleMLBLP::confint_joint`, `DoubleMLBLP::blp_hat_diagonal`, `DoubleMLBLP::leverage`, `blp_hac_require_df`, `DoubleMLBLP::hac_se`, `DoubleMLBLP::cluster_hac_se`, `policy_tree_build`, `DoubleMLPolicyTree::new`, `policy_tree_ints_to_doubles`, `policy_tree_ints_from_doubles`, `policy_tree_cache_decode`, `policy_tree_honest_leaf_se`, `DoubleMLPolicyTree::fit`, `DoubleMLPolicyTree::set_min_leaf_n`, `DoubleMLPolicyTree::predict`, `DoubleMLPolicyTree::split_feature`, `DoubleMLPolicyTree::split_value`, `DoubleMLPolicyTree::leaf_se`, `DoubleMLPolicyTree::leaf_se_reliable`, `DoubleMLPolicyTree::unreliable_leaves`, `DoubleMLPolicyTree::smallest_leaf_count`, `DoubleMLPolicyTree::policy_value`, `DoubleMLPolicyTree::policy_value_se`, `DoubleMLPolicyTree::leaf_influence`, `DoubleMLPolicyTree::leaf_psi_a`, `DoubleMLPolicyTree::sensitivity_analysis`, `DoubleMLDIDBinaryData::new`, `preprocess_did_binary`, `DoubleMLDIDBinary::new`, `DoubleMLDIDBinary::coef`, `DoubleMLDIDBinary::se`, `DoubleMLDIDBinary::confint`, `DoubleMLDIDBinary::predictions_m`, `DoubleMLDIDBinary::predictions_g0`, `DoubleMLDIDBinary::predictions_g1`, `DoubleMLDIDBinary::sandwich_se`, `DoubleMLDIDBinary::cluster_sandwich_se`, `DoubleMLDIDBinary::bias_corrected_coef`, `DoubleMLDIDBinary::psi_a_long`, `DoubleMLDIDBinary::psi_b_long`, `DoubleMLDIDBinary::inner_psi_a`, `DoubleMLDIDBinary::inner_psi_b`, `DoubleMLDIDBinary::fit`, `DoubleMLDIDBinary::bootstrap`, `DoubleMLDIDBinary::sensitivity_analysis`, `DoubleMLDIDBinary::sensitivity_analysis_cluster`, `DoubleMLDIDBinary::tune`, `stratified_kfold`, `repeated_kfold`, `matrix_predict`, `vector_subtract`, `vector_add`, `vector_scale`, `vector_multiply`, `vector_divide`, `reg_fit_means`, `reg_mean_one_weights`, `enet_coordinate_descent`, `Ridge::coefficients`, `Ridge::intercept`, `Ridge::fit_weighted`, `Ridge::predict`, `Lasso::coefficients`, `Lasso::intercept`, `Lasso::fit_weighted`, `Lasso::predict`, `ElasticNet::coefficients`, `ElasticNet::intercept`, `ElasticNet::fit_weighted`, `ElasticNet::predict`, `enet_objective`, `irm_style_sensitivity`, `irm_style_sensitivity_from_elements`, `sensitivity_from_variance_baselines`, `empirical_quantile`, `irm_style_sensitivity_cluster_multi`, `single_psi_sensitivity`, `compute_sensitivity_bias`, `gain_statistics`, `GainStatsSource::new`, `GainStatsSource::from_blp`, `GainStatsSource::from_blp_cv`, `GainStatsSource::from_blp_cv_repeated`, `GainStatsSource::from_blp_hc0`, `median_sorted`, `joint_sensitivity`, `make_apo_data`, `build_irm_tune_data`, `build_dgp_data`, `PSProcessorConfig::new`, `PSProcessor::adjust_ps`, `folds_to_cv_partition`, `pava`, `pool_tied_x`, `fit_isotonic`, `predict_isotonic`, `isotonic_calibrate_cv`, `cs_bin_panel_subset`, `cs_bin_crossfit_nuisance`, `fit_cs_bin_g`, `cs_bin_score_obs`, `DoubleMLDIDCSBinary::new`, `DoubleMLDIDCSBinary::coef`, `DoubleMLDIDCSBinary::se`, `DoubleMLDIDCSBinary::confint`, `DoubleMLDIDCSBinary::predictions_g_d0_t0`, `DoubleMLDIDCSBinary::predictions_g_d0_t1`, `DoubleMLDIDCSBinary::predictions_g_d1_t0`, `DoubleMLDIDCSBinary::predictions_g_d1_t1`, `DoubleMLDIDCSBinary::predictions_m`, `DoubleMLDIDCSBinary::psi_a`, `DoubleMLDIDCSBinary::psi_b`, `DoubleMLDIDCSBinary::bootstrap`, `DoubleMLDIDCSBinary::cs_bin_sensitivity_nu2_elements`, `DoubleMLDIDCSBinary::cs_bin_sensitivity_residuals`, `DoubleMLDIDCSBinary::sensitivity_analysis_cluster`, `DoubleMLDIDCSBinary::sandwich_se`, `DoubleMLDIDCSBinary::cluster_sandwich_se`, `DoubleMLDIDCSBinary::bias_corrected_coef`, `DoubleMLDIDCSBinary::tune`, `mean_at`, `permute`, `make_did_CS2021`, `make_did_SZ2020`, `make_simple_rdd_dgp`, `make_plr_CCDDHNR2018`, `make_plr_turrell2018`, `aggregate_group`, `aggregate_time`, `aggregate_event`, `generic_bootstrap_t_stat`, `generic_bootstrap_single_psi`, `generic_bootstrap_ols_per_coef`, `make_irm_discrete_treatments`, `make_pliv_multiway_cluster`, `v085_int_array_eq`, `v085_dbl_array_close`, `expand_v086_psi`, `expand_v086_ref_hc0`, `expand_v087_psi`, `expand_v087_ref_hc0`, `expand_v087_ref_leverage`, `expand_v087_ssm_data`, `expand_v087_cs_binary_data`, `expand_v088_input_a`, `expand_v089_psi`, `expand_v089_ref_hc0`, `expand_v089_ref_leverage`, `expand_v089_ref_cluster`, `expand_v089_did_binary_data`, `expand_v089_apo_data`, `expand_v090_data`, `expand_v091_data`, `expand_v091_iivm_data`, `expand_v091_cluster_ids`, `expand_v091_old_accumulator`, `expand_v092_lplr_data`, `expand_v092_cluster_ids`, `expand_v093_lpq_data`, `expand_v093_cluster_ids`, `expand_v093_lpq_data_scaled`, `expand_v094_pq_data_scaled`, `expand_v094_cluster_ids`, `expand_v095_qte_data`, `expand_v095_row`, `expand_v095_cluster_ids`, `expand_v095_qte_data_wide`, `v096_dgp`, `v096_dgp_lopsided`, `v096_side_wls`, `v096_meat`, `v096_meat_leverage`, `v097_dgp`, `v097_dgp_constant_leverage`, `v097_reference`, `v097_xa`, `v097_hc_se`, `v098_dbl_array_eq_nan_aware`, `v098_dgp`, `v098_int_array_eq`, `v098_leaf_means_match_raw`, `v099_dgp`, `v099_identical`, `expand_v101_qte_data`, `expand_v101_cluster_ids`, `expand_v101_row`, `v106_build_panel`, `v106_singletons`, `v107_ssm_dgp`, `v108_dgp`, `v109_plr_data`, `v110_rdd_data`, `v115_rdd_data`, `v115_exact_quadratic`, `v116_assert_exact`, `v117_threshold_data`, `v117_xor_data`, `v117_prob_dev`, `v118_data`, `v118_weights`, `v118_mean`, `v118_clf_data`, `v120_max_abs_diff`, `v120_means`, `v120_expect`, `v120_kfold_folds`, `v120_check_ridge`, `v120_check_enet`, `v121_max_abs_diff`, `v121_expect`, `v122_expect_bool`, `v127_panel`, `v127_raw`, `v128_cs_data`, `v128_xs_data`, `v130_cs_data`, `zz_gate_y_variant`, `v1316_did_data`, `v1317_data`, `v1320_dgp`, `v1330_data`, `v1340_data`, `v1350_data`, `v1380_data`, `v1390_data`, `v1440_plr_fixture`, `v1480_corr`, `v1480_cell_fit`, `v1510_dot`, `v1510_center`, `v1510_resid_after`, `v1510_corr`, `v1550_score_gate_dgp`, `v1590_data`, `build_clustered_dgp`, `build_row_dgp`, `rng_double2`, `make_did_cs_CS2021`, `DoubleMLDIDCrossSectionData::new`, `DoubleMLDIDCrossSection::new`, `DoubleMLDIDCrossSection::psi_a`, `DoubleMLDIDCrossSection::psi_b`, `DoubleMLDIDCrossSection::predictions_g_d0_t0`, `DoubleMLDIDCrossSection::predictions_g_d0_t1`, `DoubleMLDIDCrossSection::predictions_g_d1_t0`, `DoubleMLDIDCrossSection::predictions_g_d1_t1`, `DoubleMLDIDCrossSection::predictions_m`, `DoubleMLDIDCrossSection::coef`, `DoubleMLDIDCrossSection::se`, `DoubleMLDIDCrossSection::confint`, `crossfit_nuisance`, `fit_g_subset_predict`, `norm_ppf`, `compute_score`, `DoubleMLDIDCrossSection::tune`, `DoubleMLDIDCrossSection::bootstrap`, `DoubleMLDIDCrossSection::sensitivity_analysis`, `DoubleMLDIDCrossSection::sensitivity_analysis_cluster`, `DoubleMLDIDCrossSection::sandwich_se`, `DoubleMLDIDCrossSection::cluster_sandwich_se`, `DoubleMLDIDCrossSection::bias_corrected_coef`, `build_iv_clustered_dgp`, `make_irm_confounded_data`, `make_confounded_plr_data`, `plr_iv_test_dgp`, `make_simple_plr_data`, `assert_bootstrap_t_stat_basic`, `make_irm_heterogeneous_data`, `expand_v100_psi_b_row`, `expand_v100_cluster_ids`, `expand_v100_square`, `expand_v100_didcs_cluster_ids`, `expand_v100_didmulti_cluster_ids`
+Escalated functions (have at least one L1/L2 finding or a contract): `cross_fit_apo`, `normalize_ipw`, `slice_matrix_rows`, `DoubleMLAPO::fit_cluster`, `kfold`, `cluster_sandwich_variance`, `draw_bootstrap_weights`, `DoubleMLAPOS::psi_b_row_at`, `DoubleMLAPOS::psi_a_row_at`, `DoubleMLAPOS::sandwich_se_at`, `DoubleMLAPOS::cluster_sandwich_se_at`, `DoubleMLAPOS::bias_corrected_coef_at`, `DoubleMLAPOS::confint`, `DoubleMLAPOS::causal_contrast`, `check_sample_splitting`, `cross_fit_did`, `DoubleMLDID::fit`, `irm_style_sensitivity_cluster_from_elements`, `GBLearner::fit_weighted`, `predict`, `cross_fit_irm`, `DoubleMLIRM::fit_cluster`, `lpq_score`, `lpq_score_ipw`, `irm_style_sensitivity_cluster`, `plr_score_elements`, `DoubleMLPLR::fit_cluster`, `weighted_xtx_transpose`, `rdd_side`, `DoubleMLRDD::hac_se`, `DoubleMLRDD::cluster_hac_se`, `rdd_rb_side`, `cholesky`, `rdd_design`, `bootstrap_indices`, `sort_indices_by_feature`, `augment_one_col`, `aggregate_coef_se`, `DoubleMLAPO::new`, `DoubleMLAPO::coef`, `DoubleMLAPO::se`, `DoubleMLAPO::confint`, `DoubleMLAPO::predictions_g`, `DoubleMLAPO::predictions_m`, `indicator_level`, `DoubleMLAPO::fit`, `DoubleMLAPO::sandwich_se`, `DoubleMLAPO::cluster_sandwich_se`, `DoubleMLAPO::bias_corrected_coef`, `DoubleMLAPO::bootstrap`, `DoubleMLAPO::tune`, `DoubleMLAPOS::tune`, `DoubleMLAPO::sensitivity_nu2_elements`, `DoubleMLAPO::sensitivity_analysis`, `DoubleMLAPO::sensitivity_analysis_cluster`, `DoubleMLAPOS::new`, `DoubleMLAPOS::fit`, `DoubleMLAPOS::coefs`, `DoubleMLAPOS::ses`, `DoubleMLAPOS::m_inv_1x1_at`, `DoubleMLAPOS::bootstrap`, `DoubleMLAPOS::boot_t_stats`, `DoubleMLAPOS::sensitivity_analysis`, `DoubleMLAPOS::sensitivity_analysis_cluster`, `DoubleMLDIDData::new`, `DoubleMLDID::new`, `DoubleMLDID::coef`, `DoubleMLDID::se`, `DoubleMLDID::confint`, `DoubleMLDID::bootstrap`, `DoubleMLDID::sensitivity_nu2_elements`, `DoubleMLDID::sensitivity_analysis`, `DoubleMLDID::sensitivity_analysis_cluster`, `DoubleMLDID::sandwich_se`, `DoubleMLDID::cluster_sandwich_se`, `DoubleMLDID::bias_corrected_coef`, `DoubleMLDID::tune`, `DoubleMLIRM::new`, `DoubleMLIRM::coef`, `DoubleMLIRM::se`, `DoubleMLIRM::confint`, `filter_indices`, `clip_vec`, `DoubleMLIRM::fit`, `DoubleMLIRM::bootstrap`, `DoubleMLIRM::tune`, `DoubleMLIRM::sensitivity_nu2_elements`, `DoubleMLIRM::sensitivity_analysis`, `DoubleMLIRM::sensitivity_analysis_cluster`, `DoubleMLIRM::sandwich_se`, `DoubleMLIRM::cluster_sandwich_se`, `DoubleMLIRM::bias_corrected_coef`, `silverman_bandwidth`, `sample_sd`, `percentile_sorted`, `gaussian_kde`, `gaussian_kde_weighted`, `DoubleMLLPQData::new`, `DoubleMLLPQ::new`, `DoubleMLLPQ::fit`, `DoubleMLLPQ::bootstrap`, `DoubleMLLPQ::sensitivity_analysis`, `DoubleMLLPQ::sensitivity_analysis_cluster`, `DoubleMLLPQ::confint`, `DoubleMLLPQ::coef`, `DoubleMLLPQ::se`, `DoubleMLLPQ::predictions_g0`, `DoubleMLLPQ::predictions_g1`, `DoubleMLLPQ::predictions_m`, `DoubleMLLPQ::m_inv_1x1`, `DoubleMLLPQ::sandwich_se`, `DoubleMLLPQ::cluster_sandwich_se`, `DoubleMLLPQ::bias_corrected_coef`, `DoubleMLPLR::new`, `DoubleMLPLR::coef`, `DoubleMLPLR::se`, `DoubleMLPLR::confint`, `DoubleMLPLR::fit`, `DoubleMLPLR::bootstrap`, `DoubleMLPLR::sensitivity_analysis`, `DoubleMLPLR::sensitivity_analysis_cluster`, `DoubleMLPLR::sandwich_se`, `DoubleMLPLR::cluster_sandwich_se`, `DoubleMLPLR::bias_corrected_coef`, `DoubleMLRDDData::new`, `DoubleMLRDD::new`, `DoubleMLRDD::fit`, `DoubleMLRDD::coef`, `DoubleMLRDD::se`, `DoubleMLRDD::confint`, `DoubleMLRDD::leverage`, `rdd_hac_require_df`, `DoubleMLRDD::sensitivity_analysis`, `DoubleMLRDD::sensitivity_analysis_cluster`, `DoubleMLRDD::bootstrap`, `DoubleMLRDD::tune`, `DoubleMLRDD::bias`, `DoubleMLRDD::tau_bc`, `DoubleMLRDD::tau_bc_collapsed`, `DoubleMLRDD::tau_bc_se`, `DoubleMLRDD::bandwidth_mse`, `DoubleMLRDD::bandwidth_variance_term`, `rdd_pilot_stage`, `rdd_nn_matched_sigma4`, `nn_residual`, `DoubleMLRDD::tau_bc_se_rb`, `cart_fit`, `cart_leaf_value`, `RFLearner::fit_weighted`, `DoubleMLSSMData::new`, `DoubleMLSSM::new`, `DoubleMLSSM::coef`, `DoubleMLSSM::se`, `DoubleMLSSM::confint`, `DoubleMLSSM::bootstrap`, `DoubleMLSSM::tune`, `DoubleMLSSM::psi_a`, `DoubleMLSSM::psi_b`, `DoubleMLSSM::sensitivity_analysis`, `DoubleMLSSM::sensitivity_analysis_cluster`, `filter_two_values`, `cross_fit_ssm`, `DoubleMLSSM::fit`, `DoubleMLSSM::sandwich_se`, `DoubleMLSSM::cluster_sandwich_se`, `DoubleMLSSM::bias_corrected_coef`, `DoubleMLCVAR::new`, `DoubleMLCVAR::coef`, `DoubleMLCVAR::se`, `DoubleMLCVAR::confint`, `DoubleMLCVAR::predictions_g`, `DoubleMLCVAR::predictions_m`, `DoubleMLCVAR::sensitivity_analysis`, `DoubleMLCVAR::sensitivity_analysis_cluster`, `stratified_half_split`, `cvar_ipw_score`, `solve_ipw_root`, `cvar_inner_crossfit`, `DoubleMLCVAR::fit`, `DoubleMLCVAR::tune`, `DoubleMLCVAR::bootstrap`, `DoubleMLCVAR::sandwich_se`, `DoubleMLCVAR::cluster_sandwich_se`, `DoubleMLCVAR::bias_corrected_coef`, `DoubleMLData::new`, `DoubleMLIIVMData::new`, `DoubleMLIIVM::new`, `DoubleMLIIVM::coef`, `DoubleMLIIVM::se`, `DoubleMLIIVM::confint`, `filter_by_value`, `cross_fit_iivm`, `DoubleMLIIVM::fit`, `DoubleMLIIVM::fit_cluster`, `DoubleMLIIVM::bootstrap`, `DoubleMLIIVM::tune`, `DoubleMLIIVM::sensitivity_analysis`, `DoubleMLIIVM::sensitivity_analysis_cluster`, `DoubleMLIIVM::sandwich_se`, `DoubleMLIIVM::cluster_sandwich_se`, `DoubleMLIIVM::bias_corrected_coef`, `DoubleMLBinaryData::new`, `prelim_beta_per_fold`, `lplr_score_at`, `newton_solve_score`, `DoubleMLLPLR::new`, `DoubleMLLPLR::coef`, `DoubleMLLPLR::se`, `DoubleMLLPLR::confint`, `DoubleMLLPLR::predictions_t`, `DoubleMLLPLR::predictions_m`, `DoubleMLLPLR::predictions_a`, `concat_d_x`, `DoubleMLLPLR::fit`, `DoubleMLLPLR::bootstrap`, `DoubleMLLPLR::tune`, `cross_fit_predict_inner`, `DoubleMLLPLR::sensitivity_analysis`, `DoubleMLLPLR::sensitivity_analysis_cluster`, `DoubleMLLPLR::sandwich_se`, `DoubleMLLPLR::cluster_sandwich_se`, `DoubleMLLPLR::bias_corrected_coef`, `DoubleMLPLIVData::new`, `DoubleMLPLIV::new`, `DoubleMLPLIV::coef`, `DoubleMLPLIV::se`, `DoubleMLPLIV::confint`, `DoubleMLPLIV::fit`, `DoubleMLPLIV::fit_cluster`, `DoubleMLPLIV::bootstrap`, `DoubleMLPLIV::tune`, `DoubleMLPLIV::sensitivity_analysis`, `DoubleMLPLIV::sensitivity_analysis_cluster`, `DoubleMLPLIV::sandwich_se`, `DoubleMLPLIV::cluster_sandwich_se`, `DoubleMLPLIV::bias_corrected_coef`, `DoubleMLPanelData::new`, `sort_rows_by_id_time`, `unit_means`, `est_coef_cluster`, `var_est_cluster`, `transform_panel`, `DoubleMLPLPR::new`, `DoubleMLPLPR::coef`, `DoubleMLPLPR::se`, `DoubleMLPLPR::confint`, `DoubleMLPLPR::predictions_l`, `DoubleMLPLPR::predictions_m`, `DoubleMLPLPR::sensitivity_analysis`, `DoubleMLPLPR::fit`, `DoubleMLPLPR::bootstrap`, `DoubleMLPLPR::tune`, `DoubleMLPLPR::sensitivity_analysis_cluster`, `DoubleMLPLPR::sandwich_se`, `DoubleMLPLPR::cluster_sandwich_se`, `DoubleMLPLPR::bias_corrected_coef`, `tune_score_outcome`, `tune_argmin`, `tune_score_grid`, `DoubleMLPLR::tune`, `GBClassifier::fit_weighted`, `kahan_sum`, `Fold::new`, `kfold_stratified`, `slice_vector`, `expand_unit_folds_to_rows`, `build_row_unit_map`, `cluster_causal_param_and_se`, `cross_fit_predict`, `double_cross_fit_predict`, `RFClassifier::fit_weighted`, `DoubleMLDIDCSData::new`, `discover_groups_times`, `DoubleMLDIDCS::new`, `DoubleMLDIDCS::coef_at`, `DoubleMLDIDCS::se_at`, `DoubleMLDIDCS::group_at`, `DoubleMLDIDCS::period_at`, `DoubleMLDIDCS::cell_flat_at`, `DoubleMLDIDCS::cell_psi_a_row_at`, `DoubleMLDIDCS::cell_psi_b_row_at`, `DoubleMLDIDCS::m_inv_1x1_at`, `DoubleMLDIDCS::sandwich_se_at`, `DoubleMLDIDCS::cluster_sandwich_se_at`, `DoubleMLDIDCS::fit`, `DoubleMLDIDCS::bootstrap`, `DoubleMLDIDCS::sensitivity_analysis`, `DoubleMLDIDCS::confint`, `DoubleMLDIDCS::sensitivity_analysis_cluster`, `DoubleMLDIDCS::tune`, `solve_spd`, `add_ridge`, `inv_spd`, `LinearRegression::coefficients`, `LinearRegression::fit`, `LinearRegression::xtwx_inv_diag`, `LinearRegression::covariance_diagonal`, `LinearRegression::fit_weighted`, `LinearRegression::predict`, `LinearRegression::sandwich_se_weighted`, `LinearRegression::sandwich_se`, `Matrix::zeros`, `Matrix::ones`, `Matrix::from_array`, `Matrix::copy`, `Matrix::from_rows`, `matmul`, `matvec`, `matvec_t`, `dot`, `make_irm_data`, `make_ssm_data`, `gather_rows`, `cross_fit_predict_conditional_dispatch`, `var_est`, `var_est_with_jacobian`, `count_eq`, `make_iivm_data`, `make_lplr_LZZ2020`, `make_pliv_CHS2015`, `make_pliv_data`, `make_plpr_CP2025`, `LogisticRegression::coefficients`, `LogisticRegression::fit`, `LogisticRegression::predict`, `LogisticRegression::predict_class`, `argsort_asc`, `romano_wolf_p_adjust`, `holm_bonferroni_p_adjust`, `bonferroni_p_adjust`, `bh_fdr_p_adjust`, `by_fdr_p_adjust`, `bh_step_up_sorted`, `tsbh_p_adjust`, `storey_m0_hat`, `tsby_p_adjust`, `array_min`, `array_max`, `outcome_indicator`, `cross_fit_conditional`, `pq_score_ipw`, `pq_score_orthogonal`, `fit_propensity`, `solve_pq`, `DoubleMLPQ::new`, `DoubleMLPQ::fit`, `DoubleMLPQ::fit_cluster`, `DoubleMLPQ::coef`, `DoubleMLPQ::se`, `DoubleMLPQ::confint`, `DoubleMLPQ::bootstrap`, `DoubleMLPQ::sensitivity_analysis`, `DoubleMLPQ::sensitivity_analysis_cluster`, `DoubleMLPQ::m_inv_1x1`, `DoubleMLPQ::sandwich_se`, `DoubleMLPQ::cluster_sandwich_se`, `DoubleMLPQ::bias_corrected_coef`, `DoubleMLPQ::tune`, `DoubleMLQTE::fit`, `DoubleMLQTE::fit_cluster`, `DoubleMLQTE::confint`, `DoubleMLQTE::bootstrap`, `DoubleMLQTE::sensitivity_analysis`, `DoubleMLQTE::sensitivity_analysis_cluster`, `DoubleMLQTE::m_inv_1x1_at`, `DoubleMLQTE::psi_row`, `DoubleMLQTE::sandwich_se_at`, `DoubleMLQTE::cluster_sandwich_se_at`, `DoubleMLQTE::bias_corrected_coef_at`, `DoubleMLQTE::joint_covariance`, `DoubleMLQTE::cluster_joint_covariance`, `DoubleMLQTE::tune`, `psi_at`, `sandwich_variance_hc0`, `sandwich_variance_hc1`, `sandwich_variance_hc2`, `sandwich_variance_hc3`, `bias_corrected_theta`, `did_bootstrap_t_stat`, `DoubleMLDIDMulti::new`, `expand_gt_keyword`, `DoubleMLDIDMulti::coef_at_idx`, `DoubleMLDIDMulti::se_at_idx`, `did_multi_inner_cell_at_idx`, `DoubleMLDIDMulti::sandwich_se_at_idx`, `DoubleMLDIDMulti::cluster_sandwich_se_at_idx`, `DoubleMLDIDMulti::bias_corrected_coef_at_idx`, `DoubleMLDIDMulti::tune`, `DoubleMLDIDMulti::bootstrap`, `DoubleMLDIDMulti::t_stats`, `DoubleMLDIDMulti::p_values`, `DoubleMLDIDMulti::p_adjust`, `DoubleMLDIDMulti::confint`, `DoubleMLDIDMulti::aggregate_group`, `DoubleMLDIDMulti::aggregate_time`, `DoubleMLDIDMulti::aggregate_event`, `DoubleMLDIDMulti::sensitivity_analysis`, `DoubleMLDIDMulti::sensitivity_analysis_cluster`, `build_lzz2020_dgp`, `build_panel_dgp`, `DoubleMLBLP::new`, `DoubleMLBLP::fit`, `DoubleMLBLP::coef`, `DoubleMLBLP::se`, `DoubleMLBLP::n_obs`, `DoubleMLBLP::bootstrap`, `DoubleMLBLP::rss`, `DoubleMLBLP::sensitivity_analysis`, `DoubleMLBLP::sensitivity_analysis_cluster`, `DoubleMLBLP::var_y`, `DoubleMLBLP::orth_signal`, `DoubleMLBLP::basis`, `DoubleMLBLP::predictions`, `DoubleMLBLP::confint_joint`, `DoubleMLBLP::blp_hat_diagonal`, `DoubleMLBLP::leverage`, `blp_hac_require_df`, `DoubleMLBLP::hac_se`, `DoubleMLBLP::cluster_hac_se`, `policy_tree_build`, `DoubleMLPolicyTree::new`, `policy_tree_ints_to_doubles`, `policy_tree_ints_from_doubles`, `policy_tree_cache_decode`, `policy_tree_honest_leaf_se`, `DoubleMLPolicyTree::fit`, `DoubleMLPolicyTree::set_min_leaf_n`, `DoubleMLPolicyTree::predict`, `DoubleMLPolicyTree::split_feature`, `DoubleMLPolicyTree::split_value`, `DoubleMLPolicyTree::leaf_se`, `DoubleMLPolicyTree::leaf_se_reliable`, `DoubleMLPolicyTree::unreliable_leaves`, `DoubleMLPolicyTree::smallest_leaf_count`, `DoubleMLPolicyTree::policy_value`, `DoubleMLPolicyTree::policy_value_se`, `DoubleMLPolicyTree::leaf_influence`, `DoubleMLPolicyTree::leaf_psi_a`, `DoubleMLPolicyTree::sensitivity_analysis`, `DoubleMLDIDBinaryData::new`, `preprocess_did_binary`, `DoubleMLDIDBinary::new`, `DoubleMLDIDBinary::coef`, `DoubleMLDIDBinary::se`, `DoubleMLDIDBinary::confint`, `DoubleMLDIDBinary::predictions_m`, `DoubleMLDIDBinary::predictions_g0`, `DoubleMLDIDBinary::predictions_g1`, `DoubleMLDIDBinary::sandwich_se`, `DoubleMLDIDBinary::cluster_sandwich_se`, `DoubleMLDIDBinary::bias_corrected_coef`, `DoubleMLDIDBinary::psi_a_long`, `DoubleMLDIDBinary::psi_b_long`, `DoubleMLDIDBinary::inner_psi_a`, `DoubleMLDIDBinary::inner_psi_b`, `DoubleMLDIDBinary::fit`, `DoubleMLDIDBinary::bootstrap`, `DoubleMLDIDBinary::sensitivity_analysis`, `DoubleMLDIDBinary::sensitivity_analysis_cluster`, `DoubleMLDIDBinary::tune`, `stratified_kfold`, `repeated_kfold`, `matrix_predict`, `vector_subtract`, `vector_add`, `vector_scale`, `vector_multiply`, `vector_divide`, `reg_fit_means`, `reg_mean_one_weights`, `enet_coordinate_descent`, `Ridge::coefficients`, `Ridge::intercept`, `Ridge::fit_weighted`, `Ridge::predict`, `Lasso::coefficients`, `Lasso::intercept`, `Lasso::fit_weighted`, `Lasso::predict`, `ElasticNet::coefficients`, `ElasticNet::intercept`, `ElasticNet::fit_weighted`, `ElasticNet::predict`, `enet_objective`, `irm_style_sensitivity`, `irm_style_sensitivity_from_elements`, `sensitivity_from_variance_baselines`, `empirical_quantile`, `irm_style_sensitivity_cluster_multi`, `single_psi_sensitivity`, `compute_sensitivity_bias`, `gain_statistics`, `GainStatsSource::new`, `GainStatsSource::from_blp`, `GainStatsSource::from_blp_cv`, `GainStatsSource::from_blp_cv_repeated`, `GainStatsSource::from_blp_hc0`, `median_sorted`, `joint_sensitivity`, `make_apo_data`, `build_irm_tune_data`, `build_dgp_data`, `PSProcessorConfig::new`, `PSProcessor::adjust_ps`, `folds_to_cv_partition`, `pava`, `pool_tied_x`, `fit_isotonic`, `predict_isotonic`, `isotonic_calibrate_cv`, `cs_bin_panel_subset`, `cs_bin_crossfit_nuisance`, `fit_cs_bin_g`, `cs_bin_score_obs`, `DoubleMLDIDCSBinary::new`, `DoubleMLDIDCSBinary::coef`, `DoubleMLDIDCSBinary::se`, `DoubleMLDIDCSBinary::confint`, `DoubleMLDIDCSBinary::predictions_g_d0_t0`, `DoubleMLDIDCSBinary::predictions_g_d0_t1`, `DoubleMLDIDCSBinary::predictions_g_d1_t0`, `DoubleMLDIDCSBinary::predictions_g_d1_t1`, `DoubleMLDIDCSBinary::predictions_m`, `DoubleMLDIDCSBinary::psi_a`, `DoubleMLDIDCSBinary::psi_b`, `DoubleMLDIDCSBinary::bootstrap`, `DoubleMLDIDCSBinary::cs_bin_sensitivity_nu2_elements`, `DoubleMLDIDCSBinary::cs_bin_sensitivity_residuals`, `DoubleMLDIDCSBinary::sensitivity_analysis_cluster`, `DoubleMLDIDCSBinary::sandwich_se`, `DoubleMLDIDCSBinary::cluster_sandwich_se`, `DoubleMLDIDCSBinary::bias_corrected_coef`, `DoubleMLDIDCSBinary::tune`, `mean_at`, `permute`, `make_did_CS2021`, `make_did_SZ2020`, `make_simple_rdd_dgp`, `make_plr_CCDDHNR2018`, `make_plr_turrell2018`, `aggregate_group`, `aggregate_time`, `aggregate_event`, `generic_bootstrap_t_stat`, `generic_bootstrap_single_psi`, `generic_bootstrap_ols_per_coef`, `make_irm_discrete_treatments`, `make_pliv_multiway_cluster`, `v085_int_array_eq`, `v085_dbl_array_close`, `expand_v086_psi`, `expand_v086_ref_hc0`, `expand_v087_psi`, `expand_v087_ref_hc0`, `expand_v087_ref_leverage`, `expand_v087_ssm_data`, `expand_v087_cs_binary_data`, `expand_v088_input_a`, `expand_v089_psi`, `expand_v089_ref_hc0`, `expand_v089_ref_leverage`, `expand_v089_ref_cluster`, `expand_v089_did_binary_data`, `expand_v089_apo_data`, `expand_v090_data`, `expand_v091_data`, `expand_v091_iivm_data`, `expand_v091_cluster_ids`, `expand_v091_old_accumulator`, `expand_v092_lplr_data`, `expand_v092_cluster_ids`, `expand_v093_lpq_data`, `expand_v093_cluster_ids`, `expand_v093_lpq_data_scaled`, `expand_v094_pq_data_scaled`, `expand_v094_cluster_ids`, `expand_v095_qte_data`, `expand_v095_row`, `expand_v095_cluster_ids`, `expand_v095_qte_data_wide`, `v096_dgp`, `v096_dgp_lopsided`, `v096_side_wls`, `v096_meat`, `v096_meat_leverage`, `v097_dgp`, `v097_dgp_constant_leverage`, `v097_reference`, `v097_xa`, `v097_hc_se`, `v098_dbl_array_eq_nan_aware`, `v098_dgp`, `v098_int_array_eq`, `v098_leaf_means_match_raw`, `v099_dgp`, `v099_identical`, `expand_v101_qte_data`, `expand_v101_cluster_ids`, `expand_v101_row`, `v106_build_panel`, `v106_singletons`, `v107_ssm_dgp`, `v108_dgp`, `v109_plr_data`, `v110_rdd_data`, `v115_rdd_data`, `v115_exact_quadratic`, `v116_lcg`, `v116_assert_exact`, `v117_threshold_data`, `v117_xor_data`, `v117_prob_dev`, `v118_data`, `v118_weights`, `v118_mean`, `v118_clf_data`, `v120_max_abs_diff`, `v120_means`, `v120_expect`, `v120_kfold_folds`, `v120_check_ridge`, `v120_check_enet`, `v121_max_abs_diff`, `v121_expect`, `v122_expect_bool`, `v127_panel`, `v127_raw`, `v128_cs_data`, `v128_xs_data`, `v130_cs_data`, `zz_gate_y_variant`, `v1316_did_data`, `v1317_data`, `v1320_dgp`, `v1330_data`, `v1340_data`, `v1350_data`, `v1380_data`, `v1390_data`, `v1440_plr_fixture`, `v1480_corr`, `v1480_cell_fit`, `v1510_dot`, `v1510_center`, `v1510_resid_after`, `v1510_corr`, `v1550_score_gate_dgp`, `v1590_data`, `build_clustered_dgp`, `build_row_dgp`, `rng_double2`, `make_did_cs_CS2021`, `DoubleMLDIDCrossSectionData::new`, `DoubleMLDIDCrossSection::new`, `DoubleMLDIDCrossSection::psi_a`, `DoubleMLDIDCrossSection::psi_b`, `DoubleMLDIDCrossSection::predictions_g_d0_t0`, `DoubleMLDIDCrossSection::predictions_g_d0_t1`, `DoubleMLDIDCrossSection::predictions_g_d1_t0`, `DoubleMLDIDCrossSection::predictions_g_d1_t1`, `DoubleMLDIDCrossSection::predictions_m`, `DoubleMLDIDCrossSection::coef`, `DoubleMLDIDCrossSection::se`, `DoubleMLDIDCrossSection::confint`, `crossfit_nuisance`, `fit_g_subset_predict`, `norm_ppf`, `compute_score`, `DoubleMLDIDCrossSection::tune`, `DoubleMLDIDCrossSection::bootstrap`, `DoubleMLDIDCrossSection::sensitivity_analysis`, `DoubleMLDIDCrossSection::sensitivity_analysis_cluster`, `DoubleMLDIDCrossSection::sandwich_se`, `DoubleMLDIDCrossSection::cluster_sandwich_se`, `DoubleMLDIDCrossSection::bias_corrected_coef`, `build_iv_clustered_dgp`, `make_irm_confounded_data`, `make_confounded_plr_data`, `plr_iv_test_dgp`, `make_simple_plr_data`, `assert_bootstrap_t_stat_basic`, `make_irm_heterogeneous_data`, `expand_v100_psi_b_row`, `expand_v100_cluster_ids`, `expand_v100_square`, `expand_v100_didcs_cluster_ids`, `expand_v100_didmulti_cluster_ids`
 
-Functions escalated without any contract (spec gap at L3): `DoubleMLAPO::new (apo.mbt:101)`, `DoubleMLAPO::coef (apo.mbt:196)`, `DoubleMLAPO::se (apo.mbt:207)`, `DoubleMLAPO::confint (apo.mbt:218)`, `DoubleMLAPO::predictions_g (apo.mbt:229)`, `DoubleMLAPO::predictions_m (apo.mbt:240)`, `indicator_level (apo.mbt:251)`, `cross_fit_apo (apo.mbt:275)`, `DoubleMLAPO::fit (apo.mbt:337)`, `DoubleMLAPO::fit_cluster (apo.mbt:549)`, `DoubleMLAPO::sandwich_se (apo.mbt:766)`, `DoubleMLAPO::cluster_sandwich_se (apo.mbt:799)`, `DoubleMLAPO::bias_corrected_coef (apo.mbt:858)`, `DoubleMLAPO::bootstrap (apo.mbt:895)`, `DoubleMLAPO::tune (apo.mbt:968)`, `DoubleMLAPOS::tune (apo.mbt:1024)`, `DoubleMLAPO::sensitivity_nu2_elements (apo.mbt:1094)`, `DoubleMLAPO::sensitivity_analysis (apo.mbt:1127)`, `DoubleMLAPO::sensitivity_analysis_cluster (apo.mbt:1157)`, `DoubleMLAPOS::new (apo.mbt:1282)`, `DoubleMLAPOS::fit (apo.mbt:1379)`, `DoubleMLAPOS::coefs (apo.mbt:1693)`, `DoubleMLAPOS::ses (apo.mbt:1704)`, `DoubleMLAPOS::psi_b_row_at (apo.mbt:1808)`, `DoubleMLAPOS::psi_a_row_at (apo.mbt:1838)`, `DoubleMLAPOS::m_inv_1x1_at (apo.mbt:1868)`, `DoubleMLAPOS::sandwich_se_at (apo.mbt:1919)`, `DoubleMLAPOS::cluster_sandwich_se_at (apo.mbt:1965)`, `DoubleMLAPOS::bias_corrected_coef_at (apo.mbt:2019)`, `DoubleMLAPOS::bootstrap (apo.mbt:2045)`, `DoubleMLAPOS::confint (apo.mbt:2094)`, `DoubleMLAPOS::boot_t_stats (apo.mbt:2148)`, `DoubleMLAPOS::causal_contrast (apo.mbt:2200)`, `DoubleMLAPOS::sensitivity_analysis (apo.mbt:2266)`, `DoubleMLAPOS::sensitivity_analysis_cluster (apo.mbt:2314)`, `DoubleMLDIDData::new (did.mbt:31)`, `DoubleMLDID::new (did.mbt:252)`, `DoubleMLDID::coef (did.mbt:345)`, `DoubleMLDID::se (did.mbt:356)`, `DoubleMLDID::confint (did.mbt:369)`, `cross_fit_did (did.mbt:433)`, `DoubleMLDID::fit (did.mbt:483)`, `DoubleMLDID::bootstrap (did.mbt:793)`, `DoubleMLDID::sensitivity_nu2_elements (did.mbt:873)`, `DoubleMLDID::sensitivity_analysis (did.mbt:940)`, `DoubleMLDID::sensitivity_analysis_cluster (did.mbt:975)`, `DoubleMLDID::sandwich_se (did.mbt:1027)`, `DoubleMLDID::cluster_sandwich_se (did.mbt:1057)`, `DoubleMLDID::bias_corrected_coef (did.mbt:1114)`, `DoubleMLDID::tune (did.mbt:1196)`, `GBLearner::fit_weighted (gbl.mbt:125)`, `predict (gbl.mbt:249)`, `DoubleMLIRM::new (irm.mbt:109)`, `DoubleMLIRM::coef (irm.mbt:184)`, `DoubleMLIRM::se (irm.mbt:195)`, `DoubleMLIRM::confint (irm.mbt:209)`, `filter_indices (irm.mbt:314)`, `clip_vec (irm.mbt:327)`, `cross_fit_irm (irm.mbt:352)`, `DoubleMLIRM::fit (irm.mbt:462)`, `DoubleMLIRM::fit_cluster (irm.mbt:730)`, `DoubleMLIRM::bootstrap (irm.mbt:935)`, `DoubleMLIRM::tune (irm.mbt:1014)`, `DoubleMLIRM::sensitivity_nu2_elements (irm.mbt:1089)`, `DoubleMLIRM::sensitivity_analysis (irm.mbt:1116)`, `DoubleMLIRM::sensitivity_analysis_cluster (irm.mbt:1154)`, `DoubleMLIRM::sandwich_se (irm.mbt:1197)`, `DoubleMLIRM::cluster_sandwich_se (irm.mbt:1238)`, `DoubleMLIRM::bias_corrected_coef (irm.mbt:1296)`, `silverman_bandwidth (kde.mbt:14)`, `sample_sd (kde.mbt:32)`, `percentile_sorted (kde.mbt:65)`, `gaussian_kde (kde.mbt:88)`, `gaussian_kde_weighted (kde.mbt:125)`, `DoubleMLLPQData::new (lpq.mbt:14)`, `lpq_score (lpq.mbt:37)`, `lpq_score_ipw (lpq.mbt:68)`, `DoubleMLLPQ::new (lpq.mbt:178)`, `DoubleMLLPQ::fit (lpq.mbt:236)`, `DoubleMLLPQ::bootstrap (lpq.mbt:536)`, `DoubleMLLPQ::sensitivity_analysis (lpq.mbt:580)`, `DoubleMLLPQ::sensitivity_analysis_cluster (lpq.mbt:608)`, `DoubleMLLPQ::confint (lpq.mbt:655)`, `DoubleMLLPQ::coef (lpq.mbt:677)`, `DoubleMLLPQ::se (lpq.mbt:688)`, `DoubleMLLPQ::predictions_g0 (lpq.mbt:701)`, `DoubleMLLPQ::predictions_g1 (lpq.mbt:714)`, `DoubleMLLPQ::predictions_m (lpq.mbt:727)`, `DoubleMLLPQ::m_inv_1x1 (lpq.mbt:838)`, `DoubleMLLPQ::sandwich_se (lpq.mbt:872)`, `DoubleMLLPQ::cluster_sandwich_se (lpq.mbt:911)`, `DoubleMLLPQ::bias_corrected_coef (lpq.mbt:956)`, `DoubleMLPLR::new (plr.mbt:98)`, `DoubleMLPLR::coef (plr.mbt:158)`, `DoubleMLPLR::se (plr.mbt:171)`, `DoubleMLPLR::confint (plr.mbt:187)`, `plr_score_elements (plr.mbt:348)`, `DoubleMLPLR::fit (plr.mbt:414)`, `DoubleMLPLR::fit_cluster (plr.mbt:673)`, `DoubleMLPLR::bootstrap (plr.mbt:976)`, `DoubleMLPLR::sensitivity_analysis (plr.mbt:1086)`, `DoubleMLPLR::sensitivity_analysis_cluster (plr.mbt:1129)`, `DoubleMLPLR::sandwich_se (plr.mbt:1180)`, `DoubleMLPLR::cluster_sandwich_se (plr.mbt:1215)`, `DoubleMLPLR::bias_corrected_coef (plr.mbt:1272)`, `DoubleMLRDDData::new (rdd.mbt:15)`, `DoubleMLRDD::new (rdd.mbt:160)`, `rdd_design (rdd.mbt:354)`, `weighted_xtx_transpose (rdd.mbt:405)`, `rdd_side (rdd.mbt:460)`, `DoubleMLRDD::fit (rdd.mbt:663)`, `DoubleMLRDD::coef (rdd.mbt:1001)`, `DoubleMLRDD::se (rdd.mbt:1012)`, `DoubleMLRDD::confint (rdd.mbt:1023)`, `DoubleMLRDD::leverage (rdd.mbt:1194)`, `rdd_hac_require_df (rdd.mbt:1261)`, `DoubleMLRDD::hac_se (rdd.mbt:1321)`, `DoubleMLRDD::cluster_hac_se (rdd.mbt:1462)`, `DoubleMLRDD::sensitivity_analysis (rdd.mbt:1556)`, `DoubleMLRDD::sensitivity_analysis_cluster (rdd.mbt:1593)`, `DoubleMLRDD::bootstrap (rdd.mbt:1720)`, `DoubleMLRDD::tune (rdd.mbt:1831)`, `DoubleMLRDD::bias (rdd.mbt:2089)`, `DoubleMLRDD::tau_bc (rdd.mbt:2228)`, `DoubleMLRDD::tau_bc_collapsed (rdd.mbt:2290)`, `DoubleMLRDD::tau_bc_se (rdd.mbt:2343)`, `DoubleMLRDD::bandwidth_mse (rdd.mbt:2414)`, `DoubleMLRDD::bandwidth_variance_term (rdd.mbt:2487)`, `rdd_pilot_stage (rdd.mbt:2580)`, `rdd_nn_matched_sigma4 (rdd.mbt:2658)`, `nn_residual (rdd.mbt:2806)`, `rdd_rb_side (rdd.mbt:2982)`, `DoubleMLRDD::tau_bc_se_rb (rdd.mbt:3199)`, `bootstrap_indices (rfl.mbt:150)`, `cart_fit (rfl.mbt:202)`, `cart_leaf_value (rfl.mbt:495)`, `sort_indices_by_feature (rfl.mbt:555)`, `RFLearner::fit_weighted (rfl.mbt:610)`, `predict (rfl.mbt:677)`, `DoubleMLSSMData::new (ssm.mbt:18)`, `DoubleMLSSM::new (ssm.mbt:152)`, `DoubleMLSSM::coef (ssm.mbt:286)`, `DoubleMLSSM::se (ssm.mbt:297)`, `DoubleMLSSM::confint (ssm.mbt:308)`, `DoubleMLSSM::bootstrap (ssm.mbt:356)`, `DoubleMLSSM::tune (ssm.mbt:438)`, `DoubleMLSSM::psi_a (ssm.mbt:469)`, `DoubleMLSSM::psi_b (ssm.mbt:480)`, `DoubleMLSSM::sensitivity_analysis (ssm.mbt:498)`, `DoubleMLSSM::sensitivity_analysis_cluster (ssm.mbt:526)`, `augment_one_col (ssm.mbt:553)`, `filter_two_values (ssm.mbt:570)`, `cross_fit_ssm (ssm.mbt:600)`, `DoubleMLSSM::fit (ssm.mbt:692)`, `DoubleMLSSM::sandwich_se (ssm.mbt:957)`, `DoubleMLSSM::cluster_sandwich_se (ssm.mbt:988)`, `DoubleMLSSM::bias_corrected_coef (ssm.mbt:1047)`, `DoubleMLCVAR::new (cvar.mbt:128)`, `DoubleMLCVAR::coef (cvar.mbt:280)`, `DoubleMLCVAR::se (cvar.mbt:292)`, `DoubleMLCVAR::confint (cvar.mbt:304)`, `DoubleMLCVAR::predictions_g (cvar.mbt:317)`, `DoubleMLCVAR::predictions_m (cvar.mbt:333)`, `DoubleMLCVAR::sensitivity_analysis (cvar.mbt:376)`, `DoubleMLCVAR::sensitivity_analysis_cluster (cvar.mbt:431)`, `stratified_half_split (cvar.mbt:465)`, `cvar_ipw_score (cvar.mbt:535)`, `solve_ipw_root (cvar.mbt:573)`, `cvar_inner_crossfit (cvar.mbt:668)`, `DoubleMLCVAR::fit (cvar.mbt:841)`, `DoubleMLCVAR::tune (cvar.mbt:1213)`, `DoubleMLCVAR::bootstrap (cvar.mbt:1265)`, `DoubleMLCVAR::sandwich_se (cvar.mbt:1328)`, `DoubleMLCVAR::cluster_sandwich_se (cvar.mbt:1356)`, `DoubleMLCVAR::bias_corrected_coef (cvar.mbt:1414)`, `DoubleMLData::new (data.mbt:42)`, `DoubleMLIIVMData::new (iivm.mbt:18)`, `DoubleMLIIVM::new (iivm.mbt:178)`, `DoubleMLIIVM::coef (iivm.mbt:292)`, `DoubleMLIIVM::se (iivm.mbt:303)`, `DoubleMLIIVM::confint (iivm.mbt:316)`, `filter_by_value (iivm.mbt:400)`, `cross_fit_iivm (iivm.mbt:434)`, `DoubleMLIIVM::fit (iivm.mbt:550)`, `DoubleMLIIVM::fit_cluster (iivm.mbt:817)`, `DoubleMLIIVM::bootstrap (iivm.mbt:1035)`, `DoubleMLIIVM::tune (iivm.mbt:1111)`, `DoubleMLIIVM::sensitivity_analysis (iivm.mbt:1156)`, `DoubleMLIIVM::sensitivity_analysis_cluster (iivm.mbt:1181)`, `DoubleMLIIVM::sandwich_se (iivm.mbt:1230)`, `DoubleMLIIVM::cluster_sandwich_se (iivm.mbt:1258)`, `DoubleMLIIVM::bias_corrected_coef (iivm.mbt:1315)`, `DoubleMLBinaryData::new (lplr.mbt:46)`, `prelim_beta_per_fold (lplr.mbt:76)`, `lplr_score_at (lplr.mbt:184)`, `newton_solve_score (lplr.mbt:236)`, `DoubleMLLPLR::new (lplr.mbt:354)`, `DoubleMLLPLR::coef (lplr.mbt:530)`, `DoubleMLLPLR::se (lplr.mbt:541)`, `DoubleMLLPLR::confint (lplr.mbt:552)`, `DoubleMLLPLR::predictions_t (lplr.mbt:565)`, `DoubleMLLPLR::predictions_m (lplr.mbt:578)`, `DoubleMLLPLR::predictions_a (lplr.mbt:593)`, `concat_d_x (lplr.mbt:608)`, `DoubleMLLPLR::fit (lplr.mbt:661)`, `DoubleMLLPLR::bootstrap (lplr.mbt:1452)`, `DoubleMLLPLR::tune (lplr.mbt:1535)`, `cross_fit_predict_inner (lplr.mbt:1618)`, `predict (lplr.mbt:1687)`, `DoubleMLLPLR::sensitivity_analysis (lplr.mbt:1750)`, `DoubleMLLPLR::sensitivity_analysis_cluster (lplr.mbt:1782)`, `DoubleMLLPLR::sandwich_se (lplr.mbt:1886)`, `DoubleMLLPLR::cluster_sandwich_se (lplr.mbt:1922)`, `DoubleMLLPLR::bias_corrected_coef (lplr.mbt:1968)`, `DoubleMLPLIVData::new (pliv.mbt:23)`, `DoubleMLPLIV::new (pliv.mbt:155)`, `DoubleMLPLIV::coef (pliv.mbt:206)`, `DoubleMLPLIV::se (pliv.mbt:217)`, `DoubleMLPLIV::confint (pliv.mbt:230)`, `DoubleMLPLIV::fit (pliv.mbt:310)`, `DoubleMLPLIV::fit_cluster (pliv.mbt:539)`, `DoubleMLPLIV::bootstrap (pliv.mbt:733)`, `DoubleMLPLIV::tune (pliv.mbt:811)`, `DoubleMLPLIV::sensitivity_analysis (pliv.mbt:875)`, `DoubleMLPLIV::sensitivity_analysis_cluster (pliv.mbt:897)`, `DoubleMLPLIV::sandwich_se (pliv.mbt:943)`, `DoubleMLPLIV::cluster_sandwich_se (pliv.mbt:971)`, `DoubleMLPLIV::bias_corrected_coef (pliv.mbt:1028)`, `DoubleMLPanelData::new (plpr.mbt:51)`, `sort_rows_by_id_time (plpr.mbt:95)`, `unit_means (plpr.mbt:116)`, `est_coef_cluster (plpr.mbt:198)`, `var_est_cluster (plpr.mbt:252)`, `transform_panel (plpr.mbt:319)`, `DoubleMLPLPR::new (plpr.mbt:554)`, `DoubleMLPLPR::coef (plpr.mbt:655)`, `DoubleMLPLPR::se (plpr.mbt:666)`, `DoubleMLPLPR::confint (plpr.mbt:677)`, `DoubleMLPLPR::predictions_l (plpr.mbt:690)`, `DoubleMLPLPR::predictions_m (plpr.mbt:703)`, `DoubleMLPLPR::sensitivity_analysis (plpr.mbt:763)`, `DoubleMLPLPR::fit (plpr.mbt:801)`, `DoubleMLPLPR::bootstrap (plpr.mbt:1181)`, `DoubleMLPLPR::tune (plpr.mbt:1277)`, `DoubleMLPLPR::sensitivity_analysis_cluster (plpr.mbt:1330)`, `DoubleMLPLPR::sandwich_se (plpr.mbt:1401)`, `DoubleMLPLPR::cluster_sandwich_se (plpr.mbt:1437)`, `DoubleMLPLPR::bias_corrected_coef (plpr.mbt:1495)`, `tune_score_outcome (tune.mbt:175)`, `tune_argmin (tune.mbt:215)`, `tune_score_grid (tune.mbt:278)`, `DoubleMLPLR::tune (tune.mbt:352)`, `GBClassifier::fit_weighted (gbclf.mbt:163)`, `predict (gbclf.mbt:302)`, `kahan_sum (kahan.mbt:58)`, `Fold::new (kfold.mbt:225)`, `check_sample_splitting (kfold.mbt:288)`, `kfold_stratified (kfold.mbt:346)`, `kfold (kfold.mbt:439)`, `slice_matrix_rows (kfold.mbt:487)`, `slice_vector (kfold.mbt:501)`, `expand_unit_folds_to_rows (kfold.mbt:536)`, `build_row_unit_map (kfold.mbt:584)`, `cluster_causal_param_and_se (kfold.mbt:640)`, `cross_fit_predict (kfold.mbt:675)`, `double_cross_fit_predict (kfold.mbt:731)`, `RFClassifier::fit_weighted (rfclf.mbt:148)`, `predict (rfclf.mbt:212)`, `DoubleMLDIDCSData::new (did_cs.mbt:37)`, `discover_groups_times (did_cs.mbt:85)`, `DoubleMLDIDCS::new (did_cs.mbt:322)`, `DoubleMLDIDCS::coef_at (did_cs.mbt:446)`, `DoubleMLDIDCS::se_at (did_cs.mbt:491)`, `DoubleMLDIDCS::group_at (did_cs.mbt:774)`, `DoubleMLDIDCS::period_at (did_cs.mbt:789)`, `DoubleMLDIDCS::cell_flat_at (did_cs.mbt:941)`, `DoubleMLDIDCS::cell_psi_a_row_at (did_cs.mbt:969)`, `DoubleMLDIDCS::cell_psi_b_row_at (did_cs.mbt:995)`, `DoubleMLDIDCS::m_inv_1x1_at (did_cs.mbt:1030)`, `DoubleMLDIDCS::sandwich_se_at (did_cs.mbt:1092)`, `DoubleMLDIDCS::cluster_sandwich_se_at (did_cs.mbt:1161)`, `DoubleMLDIDCS::fit (did_cs.mbt:1244)`, `DoubleMLDIDCS::bootstrap (did_cs.mbt:1871)`, `DoubleMLDIDCS::sensitivity_analysis (did_cs.mbt:1953)`, `DoubleMLDIDCS::confint (did_cs.mbt:1999)`, `DoubleMLDIDCS::sensitivity_analysis_cluster (did_cs.mbt:2071)`, `DoubleMLDIDCS::tune (did_cs.mbt:2201)`, `cholesky (linalg.mbt:12)`, `solve_spd (linalg.mbt:74)`, `add_ridge (linalg.mbt:120)`, `inv_spd (linalg.mbt:141)`, `LinearRegression::coefficients (linear.mbt:46)`, `LinearRegression::fit (linear.mbt:96)`, `LinearRegression::xtwx_inv_diag (linear.mbt:134)`, `LinearRegression::covariance_diagonal (linear.mbt:163)`, `LinearRegression::fit_weighted (linear.mbt:197)`, `LinearRegression::predict (linear.mbt:257)`, `LinearRegression::sandwich_se_weighted (linear.mbt:287)`, `LinearRegression::sandwich_se (linear.mbt:350)`, `predict (linear.mbt:438)`, `Matrix::zeros (matrix.mbt:27)`, `Matrix::ones (matrix.mbt:43)`, `Matrix::from_array (matrix.mbt:61)`, `Matrix::copy (matrix.mbt:112)`, `Matrix::from_rows (matrix.mbt:136)`, `matmul (matrix.mbt:162)`, `matvec (matrix.mbt:194)`, `matvec_t (matrix.mbt:219)`, `dot (matrix.mbt:247)`, `make_irm_data (dgp_irm.mbt:45)`, `make_ssm_data (dgp_ssm.mbt:42)`, `predict (learner.mbt:83)`, `predict (learner.mbt:132)`, `gather_rows (learner.mbt:350)`, `cross_fit_predict_conditional_dispatch (learner.mbt:383)`, `var_est (var_est.mbt:24)`, `var_est_with_jacobian (var_est.mbt:76)`, `count_eq (apo_test.mbt:22)`, `make_iivm_data (dgp_iivm.mbt:44)`, `make_lplr_LZZ2020 (dgp_lplr.mbt:41)`, `make_pliv_CHS2015 (dgp_pliv.mbt:32)`, `make_pliv_data (dgp_pliv.mbt:146)`, `make_plpr_CP2025 (dgp_plpr.mbt:46)`, `LogisticRegression::coefficients (logistic.mbt:31)`, `LogisticRegression::fit (logistic.mbt:105)`, `LogisticRegression::predict (logistic.mbt:218)`, `LogisticRegression::predict_class (logistic.mbt:251)`, `argsort_asc (p_adjust.mbt:91)`, `romano_wolf_p_adjust (p_adjust.mbt:128)`, `holm_bonferroni_p_adjust (p_adjust.mbt:231)`, `bonferroni_p_adjust (p_adjust.mbt:270)`, `bh_fdr_p_adjust (p_adjust.mbt:303)`, `by_fdr_p_adjust (p_adjust.mbt:347)`, `bh_step_up_sorted (p_adjust.mbt:404)`, `tsbh_p_adjust (p_adjust.mbt:500)`, `storey_m0_hat (p_adjust.mbt:559)`, `tsby_p_adjust (p_adjust.mbt:625)`, `array_min (quantile.mbt:7)`, `array_max (quantile.mbt:26)`, `outcome_indicator (quantile.mbt:40)`, `cross_fit_conditional (quantile.mbt:77)`, `pq_score_ipw (quantile.mbt:116)`, `pq_score_orthogonal (quantile.mbt:156)`, `fit_propensity (quantile.mbt:191)`, `solve_pq (quantile.mbt:236)`, `DoubleMLPQ::new (quantile.mbt:479)`, `DoubleMLPQ::fit (quantile.mbt:536)`, `DoubleMLPQ::fit_cluster (quantile.mbt:759)`, `DoubleMLPQ::coef (quantile.mbt:913)`, `DoubleMLPQ::se (quantile.mbt:924)`, `DoubleMLPQ::confint (quantile.mbt:976)`, `DoubleMLPQ::bootstrap (quantile.mbt:1006)`, `DoubleMLPQ::sensitivity_analysis (quantile.mbt:1050)`, `DoubleMLPQ::sensitivity_analysis_cluster (quantile.mbt:1072)`, `DoubleMLPQ::m_inv_1x1 (quantile.mbt:1176)`, `DoubleMLPQ::sandwich_se (quantile.mbt:1217)`, `DoubleMLPQ::cluster_sandwich_se (quantile.mbt:1258)`, `DoubleMLPQ::bias_corrected_coef (quantile.mbt:1303)`, `DoubleMLPQ::tune (quantile.mbt:1342)`, `DoubleMLQTE::fit (quantile.mbt:1575)`, `DoubleMLQTE::fit_cluster (quantile.mbt:1848)`, `DoubleMLQTE::confint (quantile.mbt:2075)`, `DoubleMLQTE::bootstrap (quantile.mbt:2137)`, `DoubleMLQTE::sensitivity_analysis (quantile.mbt:2215)`, `DoubleMLQTE::sensitivity_analysis_cluster (quantile.mbt:2271)`, `DoubleMLQTE::m_inv_1x1_at (quantile.mbt:2442)`, `DoubleMLQTE::psi_row (quantile.mbt:2470)`, `DoubleMLQTE::sandwich_se_at (quantile.mbt:2536)`, `DoubleMLQTE::cluster_sandwich_se_at (quantile.mbt:2574)`, `DoubleMLQTE::bias_corrected_coef_at (quantile.mbt:2628)`, `DoubleMLQTE::joint_covariance (quantile.mbt:2740)`, `DoubleMLQTE::cluster_joint_covariance (quantile.mbt:2814)`, `DoubleMLQTE::tune (quantile.mbt:2901)`, `psi_at (sandwich.mbt:215)`, `sandwich_variance_hc0 (sandwich.mbt:273)`, `sandwich_variance_hc1 (sandwich.mbt:317)`, `sandwich_variance_hc2 (sandwich.mbt:366)`, `sandwich_variance_hc3 (sandwich.mbt:416)`, `cluster_sandwich_variance (sandwich.mbt:534)`, `bias_corrected_theta (sandwich.mbt:646)`, `did_bootstrap_t_stat (bootstrap.mbt:70)`, `DoubleMLDIDMulti::new (did_multi.mbt:83)`, `expand_gt_keyword (did_multi.mbt:211)`, `DoubleMLDIDMulti::coef_at_idx (did_multi.mbt:305)`, `DoubleMLDIDMulti::se_at_idx (did_multi.mbt:337)`, `did_multi_inner_cell_at_idx (did_multi.mbt:381)`, `DoubleMLDIDMulti::sandwich_se_at_idx (did_multi.mbt:459)`, `DoubleMLDIDMulti::cluster_sandwich_se_at_idx (did_multi.mbt:515)`, `DoubleMLDIDMulti::bias_corrected_coef_at_idx (did_multi.mbt:560)`, `DoubleMLDIDMulti::tune (did_multi.mbt:682)`, `DoubleMLDIDMulti::bootstrap (did_multi.mbt:732)`, `DoubleMLDIDMulti::t_stats (did_multi.mbt:826)`, `DoubleMLDIDMulti::p_values (did_multi.mbt:856)`, `DoubleMLDIDMulti::p_adjust (did_multi.mbt:942)`, `DoubleMLDIDMulti::confint (did_multi.mbt:1029)`, `draw_bootstrap_weights (did_multi.mbt:1126)`, `DoubleMLDIDMulti::aggregate_group (did_multi.mbt:1175)`, `DoubleMLDIDMulti::aggregate_time (did_multi.mbt:1196)`, `DoubleMLDIDMulti::aggregate_event (did_multi.mbt:1217)`, `DoubleMLDIDMulti::sensitivity_analysis (did_multi.mbt:1263)`, `DoubleMLDIDMulti::sensitivity_analysis_cluster (did_multi.mbt:1333)`, `build_lzz2020_dgp (lplr_test.mbt:21)`, `build_panel_dgp (plpr_test.mbt:12)`, `aggregate_coef_se (aggregator.mbt:33)`, `DoubleMLBLP::new (blp_policy.mbt:68)`, `DoubleMLBLP::fit (blp_policy.mbt:106)`, `DoubleMLBLP::coef (blp_policy.mbt:356)`, `DoubleMLBLP::se (blp_policy.mbt:367)`, `DoubleMLBLP::n_obs (blp_policy.mbt:379)`, `DoubleMLBLP::bootstrap (blp_policy.mbt:409)`, `DoubleMLBLP::rss (blp_policy.mbt:462)`, `DoubleMLBLP::sensitivity_analysis (blp_policy.mbt:498)`, `DoubleMLBLP::sensitivity_analysis_cluster (blp_policy.mbt:564)`, `DoubleMLBLP::var_y (blp_policy.mbt:620)`, `DoubleMLBLP::orth_signal (blp_policy.mbt:635)`, `DoubleMLBLP::basis (blp_policy.mbt:650)`, `DoubleMLBLP::predictions (blp_policy.mbt:670)`, `DoubleMLBLP::confint_joint (blp_policy.mbt:721)`, `DoubleMLBLP::blp_hat_diagonal (blp_policy.mbt:922)`, `DoubleMLBLP::leverage (blp_policy.mbt:958)`, `blp_hac_require_df (blp_policy.mbt:986)`, `DoubleMLBLP::hac_se (blp_policy.mbt:1032)`, `DoubleMLBLP::cluster_hac_se (blp_policy.mbt:1175)`, `policy_tree_build (blp_policy.mbt:1276)`, `DoubleMLPolicyTree::new (blp_policy.mbt:1585)`, `policy_tree_ints_to_doubles (blp_policy.mbt:1707)`, `policy_tree_ints_from_doubles (blp_policy.mbt:1721)`, `policy_tree_cache_decode (blp_policy.mbt:1782)`, `policy_tree_honest_leaf_se (blp_policy.mbt:1840)`, `DoubleMLPolicyTree::fit (blp_policy.mbt:1870)`, `DoubleMLPolicyTree::set_min_leaf_n (blp_policy.mbt:2227)`, `DoubleMLPolicyTree::predict (blp_policy.mbt:2289)`, `DoubleMLPolicyTree::split_feature (blp_policy.mbt:2307)`, `DoubleMLPolicyTree::split_value (blp_policy.mbt:2318)`, `DoubleMLPolicyTree::leaf_se (blp_policy.mbt:2408)`, `DoubleMLPolicyTree::leaf_se_reliable (blp_policy.mbt:2438)`, `DoubleMLPolicyTree::unreliable_leaves (blp_policy.mbt:2459)`, `DoubleMLPolicyTree::smallest_leaf_count (blp_policy.mbt:2483)`, `DoubleMLPolicyTree::policy_value (blp_policy.mbt:2537)`, `DoubleMLPolicyTree::policy_value_se (blp_policy.mbt:2605)`, `DoubleMLPolicyTree::leaf_influence (blp_policy.mbt:2668)`, `DoubleMLPolicyTree::leaf_psi_a (blp_policy.mbt:2709)`, `DoubleMLPolicyTree::sensitivity_analysis (blp_policy.mbt:2785)`, `DoubleMLDIDBinaryData::new (did_binary.mbt:30)`, `preprocess_did_binary (did_binary.mbt:111)`, `DoubleMLDIDBinary::new (did_binary.mbt:355)`, `DoubleMLDIDBinary::coef (did_binary.mbt:515)`, `DoubleMLDIDBinary::se (did_binary.mbt:527)`, `DoubleMLDIDBinary::confint (did_binary.mbt:541)`, `DoubleMLDIDBinary::predictions_m (did_binary.mbt:558)`, `DoubleMLDIDBinary::predictions_g0 (did_binary.mbt:572)`, `DoubleMLDIDBinary::predictions_g1 (did_binary.mbt:586)`, `DoubleMLDIDBinary::sandwich_se (did_binary.mbt:655)`, `DoubleMLDIDBinary::cluster_sandwich_se (did_binary.mbt:681)`, `DoubleMLDIDBinary::bias_corrected_coef (did_binary.mbt:703)`, `DoubleMLDIDBinary::psi_a_long (did_binary.mbt:724)`, `DoubleMLDIDBinary::psi_b_long (did_binary.mbt:744)`, `DoubleMLDIDBinary::inner_psi_a (did_binary.mbt:767)`, `DoubleMLDIDBinary::inner_psi_b (did_binary.mbt:782)`, `DoubleMLDIDBinary::fit (did_binary.mbt:806)`, `DoubleMLDIDBinary::bootstrap (did_binary.mbt:951)`, `DoubleMLDIDBinary::sensitivity_analysis (did_binary.mbt:980)`, `DoubleMLDIDBinary::sensitivity_analysis_cluster (did_binary.mbt:1000)`, `DoubleMLDIDBinary::tune (did_binary.mbt:1080)`, `stratified_kfold (resampling.mbt:19)`, `repeated_kfold (resampling.mbt:130)`, `matrix_predict (vectorized.mbt:50)`, `vector_subtract (vectorized.mbt:77)`, `vector_add (vectorized.mbt:96)`, `vector_scale (vectorized.mbt:115)`, `vector_multiply (vectorized.mbt:135)`, `vector_divide (vectorized.mbt:165)`, `reg_fit_means (regularized.mbt:119)`, `reg_mean_one_weights (regularized.mbt:152)`, `enet_coordinate_descent (regularized.mbt:200)`, `Ridge::coefficients (regularized.mbt:381)`, `Ridge::intercept (regularized.mbt:393)`, `Ridge::fit_weighted (regularized.mbt:421)`, `Ridge::predict (regularized.mbt:479)`, `predict (regularized.mbt:508)`, `Lasso::coefficients (regularized.mbt:576)`, `Lasso::intercept (regularized.mbt:588)`, `Lasso::fit_weighted (regularized.mbt:612)`, `Lasso::predict (regularized.mbt:650)`, `predict (regularized.mbt:677)`, `ElasticNet::coefficients (regularized.mbt:749)`, `ElasticNet::intercept (regularized.mbt:761)`, `ElasticNet::fit_weighted (regularized.mbt:784)`, `ElasticNet::predict (regularized.mbt:828)`, `predict (regularized.mbt:855)`, `enet_objective (regularized.mbt:879)`, `irm_style_sensitivity (sensitivity.mbt:31)`, `irm_style_sensitivity_from_elements (sensitivity.mbt:78)`, `sensitivity_from_variance_baselines (sensitivity.mbt:149)`, `irm_style_sensitivity_cluster_from_elements (sensitivity.mbt:233)`, `irm_style_sensitivity_cluster (sensitivity.mbt:319)`, `empirical_quantile (sensitivity.mbt:405)`, `irm_style_sensitivity_cluster_multi (sensitivity.mbt:451)`, `single_psi_sensitivity (sensitivity.mbt:492)`, `compute_sensitivity_bias (sensitivity.mbt:569)`, `gain_statistics (sensitivity.mbt:692)`, `GainStatsSource::new (sensitivity.mbt:862)`, `GainStatsSource::from_blp (sensitivity.mbt:908)`, `GainStatsSource::from_blp_cv (sensitivity.mbt:977)`, `GainStatsSource::from_blp_cv_repeated (sensitivity.mbt:1097)`, `GainStatsSource::from_blp_hc0 (sensitivity.mbt:1223)`, `median_sorted (sensitivity.mbt:1345)`, `joint_sensitivity (sensitivity.mbt:1519)`, `make_apo_data (v063_wbtest.mbt:16)`, `build_irm_tune_data (v065_wbtest.mbt:67)`, `build_dgp_data (v066_wbtest.mbt:21)`, `PSProcessorConfig::new (ps_processor.mbt:38)`, `PSProcessor::adjust_ps (ps_processor.mbt:248)`, `folds_to_cv_partition (ps_processor.mbt:331)`, `pava (ps_processor.mbt:440)`, `pool_tied_x (ps_processor.mbt:541)`, `fit_isotonic (ps_processor.mbt:581)`, `predict_isotonic (ps_processor.mbt:654)`, `isotonic_calibrate_cv (ps_processor.mbt:748)`, `normalize_ipw (ps_processor.mbt:910)`, `cs_bin_panel_subset (did_cs_binary.mbt:97)`, `cs_bin_crossfit_nuisance (did_cs_binary.mbt:219)`, `fit_cs_bin_g (did_cs_binary.mbt:391)`, `cs_bin_score_obs (did_cs_binary.mbt:441)`, `DoubleMLDIDCSBinary::new (did_cs_binary.mbt:718)`, `DoubleMLDIDCSBinary::coef (did_cs_binary.mbt:807)`, `DoubleMLDIDCSBinary::se (did_cs_binary.mbt:819)`, `DoubleMLDIDCSBinary::confint (did_cs_binary.mbt:832)`, `DoubleMLDIDCSBinary::predictions_g_d0_t0 (did_cs_binary.mbt:939)`, `DoubleMLDIDCSBinary::predictions_g_d0_t1 (did_cs_binary.mbt:954)`, `DoubleMLDIDCSBinary::predictions_g_d1_t0 (did_cs_binary.mbt:969)`, `DoubleMLDIDCSBinary::predictions_g_d1_t1 (did_cs_binary.mbt:984)`, `DoubleMLDIDCSBinary::predictions_m (did_cs_binary.mbt:1000)`, `DoubleMLDIDCSBinary::psi_a (did_cs_binary.mbt:1015)`, `DoubleMLDIDCSBinary::psi_b (did_cs_binary.mbt:1028)`, `DoubleMLDIDCSBinary::bootstrap (did_cs_binary.mbt:1193)`, `DoubleMLDIDCSBinary::cs_bin_sensitivity_nu2_elements (did_cs_binary.mbt:1263)`, `DoubleMLDIDCSBinary::cs_bin_sensitivity_residuals (did_cs_binary.mbt:1382)`, `DoubleMLDIDCSBinary::sensitivity_analysis_cluster (did_cs_binary.mbt:1465)`, `DoubleMLDIDCSBinary::sandwich_se (did_cs_binary.mbt:1521)`, `DoubleMLDIDCSBinary::cluster_sandwich_se (did_cs_binary.mbt:1554)`, `DoubleMLDIDCSBinary::bias_corrected_coef (did_cs_binary.mbt:1612)`, `DoubleMLDIDCSBinary::tune (did_cs_binary.mbt:1704)`, `mean_at (logistic_test.mbt:23)`, `permute (logistic_test.mbt:39)`, `make_did_CS2021 (dgp_did_CS2021.mbt:47)`, `make_did_SZ2020 (dgp_did_SZ2020.mbt:23)`, `make_simple_rdd_dgp (dgp_simple_rdd.mbt:46)`, `make_plr_CCDDHNR2018 (dgp_plr_CCDDHNR.mbt:49)`, `make_plr_turrell2018 (dgp_plr_turrell.mbt:24)`, `aggregate_group (did_aggregation.mbt:41)`, `aggregate_time (did_aggregation.mbt:107)`, `aggregate_event (did_aggregation.mbt:168)`, `generic_bootstrap_t_stat (bootstrap_helper.mbt:47)`, `generic_bootstrap_single_psi (bootstrap_helper.mbt:104)`, `generic_bootstrap_ols_per_coef (bootstrap_helper.mbt:165)`, `make_irm_discrete_treatments (dgp_irm_discrete.mbt:28)`, `make_pliv_multiway_cluster (dgp_pliv_cluster.mbt:39)`, `v085_int_array_eq (expand_v085_test.mbt:77)`, `v085_dbl_array_close (expand_v085_test.mbt:94)`, `expand_v086_psi (expand_v086_test.mbt:72)`, `expand_v086_ref_hc0 (expand_v086_test.mbt:96)`, `expand_v087_psi (expand_v087_test.mbt:99)`, `expand_v087_ref_hc0 (expand_v087_test.mbt:133)`, `expand_v087_ref_leverage (expand_v087_test.mbt:166)`, `expand_v087_ssm_data (expand_v087_test.mbt:207)`, `expand_v087_cs_binary_data (expand_v087_test.mbt:260)`, `expand_v088_input_a (expand_v088_test.mbt:74)`, `expand_v089_psi (expand_v089_test.mbt:86)`, `expand_v089_ref_hc0 (expand_v089_test.mbt:111)`, `expand_v089_ref_leverage (expand_v089_test.mbt:137)`, `expand_v089_ref_cluster (expand_v089_test.mbt:171)`, `expand_v089_did_binary_data (expand_v089_test.mbt:222)`, `expand_v089_apo_data (expand_v089_test.mbt:273)`, `expand_v090_data (expand_v090_test.mbt:85)`, `expand_v091_data (expand_v091_test.mbt:92)`, `expand_v091_iivm_data (expand_v091_test.mbt:119)`, `expand_v091_cluster_ids (expand_v091_test.mbt:166)`, `expand_v091_old_accumulator (expand_v091_test.mbt:183)`, `expand_v092_lplr_data (expand_v092_test.mbt:74)`, `expand_v092_cluster_ids (expand_v092_test.mbt:135)`, `expand_v093_lpq_data (expand_v093_test.mbt:83)`, `expand_v093_cluster_ids (expand_v093_test.mbt:132)`, `expand_v093_lpq_data_scaled (expand_v093_test.mbt:381)`, `expand_v094_pq_data_scaled (expand_v094_test.mbt:82)`, `expand_v094_cluster_ids (expand_v094_test.mbt:126)`, `expand_v095_qte_data (expand_v095_test.mbt:105)`, `expand_v095_row (expand_v095_test.mbt:159)`, `expand_v095_cluster_ids (expand_v095_test.mbt:170)`, `expand_v095_qte_data_wide (expand_v095_test.mbt:928)`, `v096_dgp (expand_v096_test.mbt:85)`, `v096_dgp_lopsided (expand_v096_test.mbt:124)`, `v096_side_wls (expand_v096_test.mbt:166)`, `v096_meat (expand_v096_test.mbt:246)`, `v096_meat_leverage (expand_v096_test.mbt:262)`, `v097_dgp (expand_v097_test.mbt:28)`, `v097_dgp_constant_leverage (expand_v097_test.mbt:50)`, `v097_reference (expand_v097_test.mbt:79)`, `v097_xa (expand_v097_test.mbt:147)`, `v097_hc_se (expand_v097_test.mbt:160)`, `v098_dbl_array_eq_nan_aware (expand_v098_test.mbt:121)`, `v098_dgp (expand_v098_test.mbt:172)`, `v098_int_array_eq (expand_v098_test.mbt:457)`, `v098_leaf_means_match_raw (expand_v098_test.mbt:474)`, `v099_dgp (expand_v099_test.mbt:61)`, `v099_identical (expand_v099_test.mbt:84)`, `expand_v101_qte_data (expand_v101_test.mbt:53)`, `expand_v101_cluster_ids (expand_v101_test.mbt:86)`, `expand_v101_row (expand_v101_test.mbt:99)`, `v106_build_panel (expand_v106_test.mbt:52)`, `v106_singletons (expand_v106_test.mbt:92)`, `v107_ssm_dgp (expand_v107_test.mbt:26)`, `v108_dgp (expand_v108_test.mbt:51)`, `v109_plr_data (expand_v109_test.mbt:44)`, `v110_rdd_data (expand_v110_test.mbt:45)`, `v115_rdd_data (expand_v115_test.mbt:76)`, `v115_exact_quadratic (expand_v115_test.mbt:335)`, `v116_assert_exact (expand_v116_test.mbt:134)`, `v117_threshold_data (expand_v117_test.mbt:39)`, `v117_xor_data (expand_v117_test.mbt:54)`, `v117_prob_dev (expand_v117_test.mbt:82)`, `v118_data (expand_v118_test.mbt:70)`, `v118_weights (expand_v118_test.mbt:84)`, `v118_mean (expand_v118_test.mbt:94)`, `v118_clf_data (expand_v118_test.mbt:114)`, `v120_max_abs_diff (expand_v120_test.mbt:54)`, `v120_means (expand_v120_test.mbt:87)`, `v120_expect (expand_v120_test.mbt:160)`, `v120_kfold_folds (expand_v120_test.mbt:6692)`, `v120_check_ridge (expand_v120_test.mbt:6717)`, `v120_check_enet (expand_v120_test.mbt:6749)`, `v121_max_abs_diff (expand_v121_test.mbt:50)`, `v121_expect (expand_v121_test.mbt:72)`, `v122_expect_bool (expand_v122_test.mbt:257)`, `v127_panel (expand_v127_test.mbt:40)`, `v127_raw (expand_v127_test.mbt:85)`, `v128_cs_data (expand_v128_test.mbt:31)`, `v128_xs_data (expand_v128_test.mbt:404)`, `v130_cs_data (expand_v130_test.mbt:36)`, `zz_gate_y_variant (expand_v130_test.mbt:485)`, `v1316_did_data (expand_v131_test.mbt:18)`, `v1317_data (expand_v131_test.mbt:177)`, `v1320_dgp (expand_v132_test.mbt:43)`, `v1330_data (expand_v133_test.mbt:37)`, `v1340_data (expand_v134_test.mbt:49)`, `v1350_data (expand_v135_test.mbt:42)`, `v1380_data (expand_v138_test.mbt:99)`, `v1390_data (expand_v139_test.mbt:78)`, `v1440_plr_fixture (expand_v144_test.mbt:22)`, `v1480_corr (expand_v148_test.mbt:57)`, `v1480_cell_fit (expand_v148_test.mbt:87)`, `v1510_dot (expand_v151_test.mbt:41)`, `v1510_center (expand_v151_test.mbt:50)`, `v1510_resid_after (expand_v151_test.mbt:79)`, `v1510_corr (expand_v151_test.mbt:250)`, `v1550_score_gate_dgp (expand_v155_test.mbt:36)`, `v1590_data (expand_v159_test.mbt:131)`, `build_clustered_dgp (plr_cluster_test.mbt:10)`, `build_row_dgp (plr_cluster_test.mbt:57)`, `rng_double2 (sensitivity_test.mbt:876)`, `make_did_cs_CS2021 (dgp_did_cs_CS2021.mbt:60)`, `DoubleMLDIDCrossSectionData::new (did_cross_section.mbt:35)`, `DoubleMLDIDCrossSection::new (did_cross_section.mbt:188)`, `DoubleMLDIDCrossSection::psi_a (did_cross_section.mbt:252)`, `DoubleMLDIDCrossSection::psi_b (did_cross_section.mbt:286)`, `DoubleMLDIDCrossSection::predictions_g_d0_t0 (did_cross_section.mbt:301)`, `DoubleMLDIDCrossSection::predictions_g_d0_t1 (did_cross_section.mbt:316)`, `DoubleMLDIDCrossSection::predictions_g_d1_t0 (did_cross_section.mbt:331)`, `DoubleMLDIDCrossSection::predictions_g_d1_t1 (did_cross_section.mbt:346)`, `DoubleMLDIDCrossSection::predictions_m (did_cross_section.mbt:363)`, `DoubleMLDIDCrossSection::coef (did_cross_section.mbt:377)`, `DoubleMLDIDCrossSection::se (did_cross_section.mbt:389)`, `DoubleMLDIDCrossSection::confint (did_cross_section.mbt:451)`, `crossfit_nuisance (did_cross_section.mbt:519)`, `fit_g_subset_predict (did_cross_section.mbt:630)`, `norm_ppf (did_cross_section.mbt:711)`, `compute_score (did_cross_section.mbt:738)`, `DoubleMLDIDCrossSection::tune (did_cross_section.mbt:1143)`, `DoubleMLDIDCrossSection::bootstrap (did_cross_section.mbt:1191)`, `DoubleMLDIDCrossSection::sensitivity_analysis (did_cross_section.mbt:1291)`, `DoubleMLDIDCrossSection::sensitivity_analysis_cluster (did_cross_section.mbt:1323)`, `DoubleMLDIDCrossSection::sandwich_se (did_cross_section.mbt:1400)`, `DoubleMLDIDCrossSection::cluster_sandwich_se (did_cross_section.mbt:1436)`, `DoubleMLDIDCrossSection::bias_corrected_coef (did_cross_section.mbt:1510)`, `build_iv_clustered_dgp (pliv_cluster_test.mbt:10)`, `make_irm_confounded_data (dgp_irm_confounded.mbt:34)`, `make_confounded_plr_data (dgp_plr_confounded.mbt:29)`, `plr_iv_test_dgp (plr_iv_type_wbtest.mbt:41)`, `make_simple_plr_data (bootstrap_v061_wbtest.mbt:19)`, `assert_bootstrap_t_stat_basic (bootstrap_v061_wbtest.mbt:42)`, `make_irm_heterogeneous_data (dgp_irm_heterogeneous.mbt:35)`, `expand_v100_psi_b_row (expand_v100_apos_test.mbt:124)`, `expand_v100_cluster_ids (expand_v100_apos_test.mbt:139)`, `expand_v100_square (expand_v100_apos_test.mbt:697)`, `expand_v100_didcs_cluster_ids (expand_v100_didcs_test.mbt:247)`, `expand_v100_didmulti_cluster_ids (expand_v100_didmulti_test.mbt:239)`
+Functions escalated without any contract (spec gap at L3): `DoubleMLAPO::new (apo.mbt:101)`, `DoubleMLAPO::coef (apo.mbt:196)`, `DoubleMLAPO::se (apo.mbt:207)`, `DoubleMLAPO::confint (apo.mbt:218)`, `DoubleMLAPO::predictions_g (apo.mbt:229)`, `DoubleMLAPO::predictions_m (apo.mbt:240)`, `indicator_level (apo.mbt:251)`, `cross_fit_apo (apo.mbt:275)`, `DoubleMLAPO::fit (apo.mbt:337)`, `DoubleMLAPO::fit_cluster (apo.mbt:549)`, `DoubleMLAPO::sandwich_se (apo.mbt:766)`, `DoubleMLAPO::cluster_sandwich_se (apo.mbt:799)`, `DoubleMLAPO::bias_corrected_coef (apo.mbt:858)`, `DoubleMLAPO::bootstrap (apo.mbt:895)`, `DoubleMLAPO::tune (apo.mbt:968)`, `DoubleMLAPOS::tune (apo.mbt:1024)`, `DoubleMLAPO::sensitivity_nu2_elements (apo.mbt:1094)`, `DoubleMLAPO::sensitivity_analysis (apo.mbt:1127)`, `DoubleMLAPO::sensitivity_analysis_cluster (apo.mbt:1157)`, `DoubleMLAPOS::new (apo.mbt:1282)`, `DoubleMLAPOS::fit (apo.mbt:1379)`, `DoubleMLAPOS::coefs (apo.mbt:1693)`, `DoubleMLAPOS::ses (apo.mbt:1704)`, `DoubleMLAPOS::psi_b_row_at (apo.mbt:1808)`, `DoubleMLAPOS::psi_a_row_at (apo.mbt:1838)`, `DoubleMLAPOS::m_inv_1x1_at (apo.mbt:1868)`, `DoubleMLAPOS::sandwich_se_at (apo.mbt:1919)`, `DoubleMLAPOS::cluster_sandwich_se_at (apo.mbt:1965)`, `DoubleMLAPOS::bias_corrected_coef_at (apo.mbt:2019)`, `DoubleMLAPOS::bootstrap (apo.mbt:2045)`, `DoubleMLAPOS::confint (apo.mbt:2094)`, `DoubleMLAPOS::boot_t_stats (apo.mbt:2148)`, `DoubleMLAPOS::causal_contrast (apo.mbt:2200)`, `DoubleMLAPOS::sensitivity_analysis (apo.mbt:2266)`, `DoubleMLAPOS::sensitivity_analysis_cluster (apo.mbt:2314)`, `DoubleMLDIDData::new (did.mbt:31)`, `DoubleMLDID::new (did.mbt:252)`, `DoubleMLDID::coef (did.mbt:345)`, `DoubleMLDID::se (did.mbt:356)`, `DoubleMLDID::confint (did.mbt:369)`, `cross_fit_did (did.mbt:433)`, `DoubleMLDID::fit (did.mbt:483)`, `DoubleMLDID::bootstrap (did.mbt:793)`, `DoubleMLDID::sensitivity_nu2_elements (did.mbt:873)`, `DoubleMLDID::sensitivity_analysis (did.mbt:940)`, `DoubleMLDID::sensitivity_analysis_cluster (did.mbt:975)`, `DoubleMLDID::sandwich_se (did.mbt:1027)`, `DoubleMLDID::cluster_sandwich_se (did.mbt:1057)`, `DoubleMLDID::bias_corrected_coef (did.mbt:1114)`, `DoubleMLDID::tune (did.mbt:1196)`, `GBLearner::fit_weighted (gbl.mbt:125)`, `predict (gbl.mbt:249)`, `DoubleMLIRM::new (irm.mbt:109)`, `DoubleMLIRM::coef (irm.mbt:184)`, `DoubleMLIRM::se (irm.mbt:195)`, `DoubleMLIRM::confint (irm.mbt:209)`, `filter_indices (irm.mbt:314)`, `clip_vec (irm.mbt:327)`, `cross_fit_irm (irm.mbt:352)`, `DoubleMLIRM::fit (irm.mbt:462)`, `DoubleMLIRM::fit_cluster (irm.mbt:730)`, `DoubleMLIRM::bootstrap (irm.mbt:935)`, `DoubleMLIRM::tune (irm.mbt:1014)`, `DoubleMLIRM::sensitivity_nu2_elements (irm.mbt:1089)`, `DoubleMLIRM::sensitivity_analysis (irm.mbt:1116)`, `DoubleMLIRM::sensitivity_analysis_cluster (irm.mbt:1154)`, `DoubleMLIRM::sandwich_se (irm.mbt:1197)`, `DoubleMLIRM::cluster_sandwich_se (irm.mbt:1238)`, `DoubleMLIRM::bias_corrected_coef (irm.mbt:1296)`, `silverman_bandwidth (kde.mbt:14)`, `sample_sd (kde.mbt:32)`, `percentile_sorted (kde.mbt:65)`, `gaussian_kde (kde.mbt:88)`, `gaussian_kde_weighted (kde.mbt:125)`, `DoubleMLLPQData::new (lpq.mbt:14)`, `lpq_score (lpq.mbt:37)`, `lpq_score_ipw (lpq.mbt:68)`, `DoubleMLLPQ::new (lpq.mbt:178)`, `DoubleMLLPQ::fit (lpq.mbt:236)`, `DoubleMLLPQ::bootstrap (lpq.mbt:536)`, `DoubleMLLPQ::sensitivity_analysis (lpq.mbt:580)`, `DoubleMLLPQ::sensitivity_analysis_cluster (lpq.mbt:608)`, `DoubleMLLPQ::confint (lpq.mbt:655)`, `DoubleMLLPQ::coef (lpq.mbt:677)`, `DoubleMLLPQ::se (lpq.mbt:688)`, `DoubleMLLPQ::predictions_g0 (lpq.mbt:701)`, `DoubleMLLPQ::predictions_g1 (lpq.mbt:714)`, `DoubleMLLPQ::predictions_m (lpq.mbt:727)`, `DoubleMLLPQ::m_inv_1x1 (lpq.mbt:838)`, `DoubleMLLPQ::sandwich_se (lpq.mbt:872)`, `DoubleMLLPQ::cluster_sandwich_se (lpq.mbt:911)`, `DoubleMLLPQ::bias_corrected_coef (lpq.mbt:956)`, `DoubleMLPLR::new (plr.mbt:98)`, `DoubleMLPLR::coef (plr.mbt:158)`, `DoubleMLPLR::se (plr.mbt:171)`, `DoubleMLPLR::confint (plr.mbt:187)`, `plr_score_elements (plr.mbt:348)`, `DoubleMLPLR::fit (plr.mbt:414)`, `DoubleMLPLR::fit_cluster (plr.mbt:673)`, `DoubleMLPLR::bootstrap (plr.mbt:976)`, `DoubleMLPLR::sensitivity_analysis (plr.mbt:1086)`, `DoubleMLPLR::sensitivity_analysis_cluster (plr.mbt:1129)`, `DoubleMLPLR::sandwich_se (plr.mbt:1180)`, `DoubleMLPLR::cluster_sandwich_se (plr.mbt:1215)`, `DoubleMLPLR::bias_corrected_coef (plr.mbt:1272)`, `DoubleMLRDDData::new (rdd.mbt:15)`, `DoubleMLRDD::new (rdd.mbt:160)`, `rdd_design (rdd.mbt:354)`, `weighted_xtx_transpose (rdd.mbt:405)`, `rdd_side (rdd.mbt:460)`, `DoubleMLRDD::fit (rdd.mbt:663)`, `DoubleMLRDD::coef (rdd.mbt:1001)`, `DoubleMLRDD::se (rdd.mbt:1012)`, `DoubleMLRDD::confint (rdd.mbt:1023)`, `DoubleMLRDD::leverage (rdd.mbt:1194)`, `rdd_hac_require_df (rdd.mbt:1261)`, `DoubleMLRDD::hac_se (rdd.mbt:1321)`, `DoubleMLRDD::cluster_hac_se (rdd.mbt:1462)`, `DoubleMLRDD::sensitivity_analysis (rdd.mbt:1556)`, `DoubleMLRDD::sensitivity_analysis_cluster (rdd.mbt:1593)`, `DoubleMLRDD::bootstrap (rdd.mbt:1720)`, `DoubleMLRDD::tune (rdd.mbt:1831)`, `DoubleMLRDD::bias (rdd.mbt:2089)`, `DoubleMLRDD::tau_bc (rdd.mbt:2228)`, `DoubleMLRDD::tau_bc_collapsed (rdd.mbt:2290)`, `DoubleMLRDD::tau_bc_se (rdd.mbt:2343)`, `DoubleMLRDD::bandwidth_mse (rdd.mbt:2414)`, `DoubleMLRDD::bandwidth_variance_term (rdd.mbt:2487)`, `rdd_pilot_stage (rdd.mbt:2580)`, `rdd_nn_matched_sigma4 (rdd.mbt:2658)`, `nn_residual (rdd.mbt:2806)`, `rdd_rb_side (rdd.mbt:2982)`, `DoubleMLRDD::tau_bc_se_rb (rdd.mbt:3199)`, `bootstrap_indices (rfl.mbt:150)`, `cart_fit (rfl.mbt:202)`, `cart_leaf_value (rfl.mbt:495)`, `sort_indices_by_feature (rfl.mbt:555)`, `RFLearner::fit_weighted (rfl.mbt:610)`, `predict (rfl.mbt:677)`, `DoubleMLSSMData::new (ssm.mbt:18)`, `DoubleMLSSM::new (ssm.mbt:152)`, `DoubleMLSSM::coef (ssm.mbt:286)`, `DoubleMLSSM::se (ssm.mbt:297)`, `DoubleMLSSM::confint (ssm.mbt:308)`, `DoubleMLSSM::bootstrap (ssm.mbt:356)`, `DoubleMLSSM::tune (ssm.mbt:438)`, `DoubleMLSSM::psi_a (ssm.mbt:469)`, `DoubleMLSSM::psi_b (ssm.mbt:480)`, `DoubleMLSSM::sensitivity_analysis (ssm.mbt:498)`, `DoubleMLSSM::sensitivity_analysis_cluster (ssm.mbt:526)`, `augment_one_col (ssm.mbt:553)`, `filter_two_values (ssm.mbt:570)`, `cross_fit_ssm (ssm.mbt:600)`, `DoubleMLSSM::fit (ssm.mbt:692)`, `DoubleMLSSM::sandwich_se (ssm.mbt:957)`, `DoubleMLSSM::cluster_sandwich_se (ssm.mbt:988)`, `DoubleMLSSM::bias_corrected_coef (ssm.mbt:1047)`, `DoubleMLCVAR::new (cvar.mbt:128)`, `DoubleMLCVAR::coef (cvar.mbt:280)`, `DoubleMLCVAR::se (cvar.mbt:292)`, `DoubleMLCVAR::confint (cvar.mbt:304)`, `DoubleMLCVAR::predictions_g (cvar.mbt:317)`, `DoubleMLCVAR::predictions_m (cvar.mbt:333)`, `DoubleMLCVAR::sensitivity_analysis (cvar.mbt:376)`, `DoubleMLCVAR::sensitivity_analysis_cluster (cvar.mbt:431)`, `stratified_half_split (cvar.mbt:465)`, `cvar_ipw_score (cvar.mbt:535)`, `solve_ipw_root (cvar.mbt:573)`, `cvar_inner_crossfit (cvar.mbt:668)`, `DoubleMLCVAR::fit (cvar.mbt:841)`, `DoubleMLCVAR::tune (cvar.mbt:1213)`, `DoubleMLCVAR::bootstrap (cvar.mbt:1265)`, `DoubleMLCVAR::sandwich_se (cvar.mbt:1328)`, `DoubleMLCVAR::cluster_sandwich_se (cvar.mbt:1356)`, `DoubleMLCVAR::bias_corrected_coef (cvar.mbt:1414)`, `DoubleMLData::new (data.mbt:42)`, `DoubleMLIIVMData::new (iivm.mbt:18)`, `DoubleMLIIVM::new (iivm.mbt:178)`, `DoubleMLIIVM::coef (iivm.mbt:292)`, `DoubleMLIIVM::se (iivm.mbt:303)`, `DoubleMLIIVM::confint (iivm.mbt:316)`, `filter_by_value (iivm.mbt:400)`, `cross_fit_iivm (iivm.mbt:434)`, `DoubleMLIIVM::fit (iivm.mbt:550)`, `DoubleMLIIVM::fit_cluster (iivm.mbt:817)`, `DoubleMLIIVM::bootstrap (iivm.mbt:1035)`, `DoubleMLIIVM::tune (iivm.mbt:1111)`, `DoubleMLIIVM::sensitivity_analysis (iivm.mbt:1156)`, `DoubleMLIIVM::sensitivity_analysis_cluster (iivm.mbt:1181)`, `DoubleMLIIVM::sandwich_se (iivm.mbt:1230)`, `DoubleMLIIVM::cluster_sandwich_se (iivm.mbt:1258)`, `DoubleMLIIVM::bias_corrected_coef (iivm.mbt:1315)`, `DoubleMLBinaryData::new (lplr.mbt:46)`, `prelim_beta_per_fold (lplr.mbt:76)`, `lplr_score_at (lplr.mbt:184)`, `newton_solve_score (lplr.mbt:236)`, `DoubleMLLPLR::new (lplr.mbt:354)`, `DoubleMLLPLR::coef (lplr.mbt:530)`, `DoubleMLLPLR::se (lplr.mbt:541)`, `DoubleMLLPLR::confint (lplr.mbt:552)`, `DoubleMLLPLR::predictions_t (lplr.mbt:565)`, `DoubleMLLPLR::predictions_m (lplr.mbt:578)`, `DoubleMLLPLR::predictions_a (lplr.mbt:593)`, `concat_d_x (lplr.mbt:608)`, `DoubleMLLPLR::fit (lplr.mbt:661)`, `DoubleMLLPLR::bootstrap (lplr.mbt:1452)`, `DoubleMLLPLR::tune (lplr.mbt:1535)`, `cross_fit_predict_inner (lplr.mbt:1618)`, `predict (lplr.mbt:1687)`, `DoubleMLLPLR::sensitivity_analysis (lplr.mbt:1750)`, `DoubleMLLPLR::sensitivity_analysis_cluster (lplr.mbt:1782)`, `DoubleMLLPLR::sandwich_se (lplr.mbt:1886)`, `DoubleMLLPLR::cluster_sandwich_se (lplr.mbt:1922)`, `DoubleMLLPLR::bias_corrected_coef (lplr.mbt:1968)`, `DoubleMLPLIVData::new (pliv.mbt:23)`, `DoubleMLPLIV::new (pliv.mbt:155)`, `DoubleMLPLIV::coef (pliv.mbt:206)`, `DoubleMLPLIV::se (pliv.mbt:217)`, `DoubleMLPLIV::confint (pliv.mbt:230)`, `DoubleMLPLIV::fit (pliv.mbt:310)`, `DoubleMLPLIV::fit_cluster (pliv.mbt:539)`, `DoubleMLPLIV::bootstrap (pliv.mbt:733)`, `DoubleMLPLIV::tune (pliv.mbt:811)`, `DoubleMLPLIV::sensitivity_analysis (pliv.mbt:875)`, `DoubleMLPLIV::sensitivity_analysis_cluster (pliv.mbt:897)`, `DoubleMLPLIV::sandwich_se (pliv.mbt:943)`, `DoubleMLPLIV::cluster_sandwich_se (pliv.mbt:971)`, `DoubleMLPLIV::bias_corrected_coef (pliv.mbt:1028)`, `DoubleMLPanelData::new (plpr.mbt:51)`, `sort_rows_by_id_time (plpr.mbt:95)`, `unit_means (plpr.mbt:116)`, `est_coef_cluster (plpr.mbt:198)`, `var_est_cluster (plpr.mbt:252)`, `transform_panel (plpr.mbt:319)`, `DoubleMLPLPR::new (plpr.mbt:554)`, `DoubleMLPLPR::coef (plpr.mbt:655)`, `DoubleMLPLPR::se (plpr.mbt:666)`, `DoubleMLPLPR::confint (plpr.mbt:677)`, `DoubleMLPLPR::predictions_l (plpr.mbt:690)`, `DoubleMLPLPR::predictions_m (plpr.mbt:703)`, `DoubleMLPLPR::sensitivity_analysis (plpr.mbt:763)`, `DoubleMLPLPR::fit (plpr.mbt:801)`, `DoubleMLPLPR::bootstrap (plpr.mbt:1181)`, `DoubleMLPLPR::tune (plpr.mbt:1277)`, `DoubleMLPLPR::sensitivity_analysis_cluster (plpr.mbt:1330)`, `DoubleMLPLPR::sandwich_se (plpr.mbt:1401)`, `DoubleMLPLPR::cluster_sandwich_se (plpr.mbt:1437)`, `DoubleMLPLPR::bias_corrected_coef (plpr.mbt:1495)`, `tune_score_outcome (tune.mbt:175)`, `tune_argmin (tune.mbt:215)`, `tune_score_grid (tune.mbt:278)`, `DoubleMLPLR::tune (tune.mbt:352)`, `GBClassifier::fit_weighted (gbclf.mbt:163)`, `predict (gbclf.mbt:302)`, `kahan_sum (kahan.mbt:58)`, `Fold::new (kfold.mbt:225)`, `check_sample_splitting (kfold.mbt:288)`, `kfold_stratified (kfold.mbt:346)`, `kfold (kfold.mbt:439)`, `slice_matrix_rows (kfold.mbt:487)`, `slice_vector (kfold.mbt:501)`, `expand_unit_folds_to_rows (kfold.mbt:536)`, `build_row_unit_map (kfold.mbt:584)`, `cluster_causal_param_and_se (kfold.mbt:640)`, `cross_fit_predict (kfold.mbt:675)`, `double_cross_fit_predict (kfold.mbt:731)`, `RFClassifier::fit_weighted (rfclf.mbt:148)`, `predict (rfclf.mbt:212)`, `DoubleMLDIDCSData::new (did_cs.mbt:37)`, `discover_groups_times (did_cs.mbt:85)`, `DoubleMLDIDCS::new (did_cs.mbt:322)`, `DoubleMLDIDCS::coef_at (did_cs.mbt:446)`, `DoubleMLDIDCS::se_at (did_cs.mbt:491)`, `DoubleMLDIDCS::group_at (did_cs.mbt:774)`, `DoubleMLDIDCS::period_at (did_cs.mbt:789)`, `DoubleMLDIDCS::cell_flat_at (did_cs.mbt:941)`, `DoubleMLDIDCS::cell_psi_a_row_at (did_cs.mbt:969)`, `DoubleMLDIDCS::cell_psi_b_row_at (did_cs.mbt:995)`, `DoubleMLDIDCS::m_inv_1x1_at (did_cs.mbt:1030)`, `DoubleMLDIDCS::sandwich_se_at (did_cs.mbt:1092)`, `DoubleMLDIDCS::cluster_sandwich_se_at (did_cs.mbt:1161)`, `DoubleMLDIDCS::fit (did_cs.mbt:1244)`, `DoubleMLDIDCS::bootstrap (did_cs.mbt:1871)`, `DoubleMLDIDCS::sensitivity_analysis (did_cs.mbt:1953)`, `DoubleMLDIDCS::confint (did_cs.mbt:1999)`, `DoubleMLDIDCS::sensitivity_analysis_cluster (did_cs.mbt:2071)`, `DoubleMLDIDCS::tune (did_cs.mbt:2201)`, `cholesky (linalg.mbt:12)`, `solve_spd (linalg.mbt:74)`, `add_ridge (linalg.mbt:120)`, `inv_spd (linalg.mbt:141)`, `LinearRegression::coefficients (linear.mbt:46)`, `LinearRegression::fit (linear.mbt:96)`, `LinearRegression::xtwx_inv_diag (linear.mbt:134)`, `LinearRegression::covariance_diagonal (linear.mbt:163)`, `LinearRegression::fit_weighted (linear.mbt:197)`, `LinearRegression::predict (linear.mbt:257)`, `LinearRegression::sandwich_se_weighted (linear.mbt:287)`, `LinearRegression::sandwich_se (linear.mbt:350)`, `predict (linear.mbt:438)`, `Matrix::zeros (matrix.mbt:27)`, `Matrix::ones (matrix.mbt:43)`, `Matrix::from_array (matrix.mbt:61)`, `Matrix::copy (matrix.mbt:112)`, `Matrix::from_rows (matrix.mbt:136)`, `matmul (matrix.mbt:162)`, `matvec (matrix.mbt:194)`, `matvec_t (matrix.mbt:219)`, `dot (matrix.mbt:247)`, `make_irm_data (dgp_irm.mbt:45)`, `make_ssm_data (dgp_ssm.mbt:42)`, `predict (learner.mbt:83)`, `predict (learner.mbt:132)`, `gather_rows (learner.mbt:350)`, `cross_fit_predict_conditional_dispatch (learner.mbt:383)`, `var_est (var_est.mbt:24)`, `var_est_with_jacobian (var_est.mbt:76)`, `count_eq (apo_test.mbt:22)`, `make_iivm_data (dgp_iivm.mbt:44)`, `make_lplr_LZZ2020 (dgp_lplr.mbt:41)`, `make_pliv_CHS2015 (dgp_pliv.mbt:32)`, `make_pliv_data (dgp_pliv.mbt:146)`, `make_plpr_CP2025 (dgp_plpr.mbt:46)`, `LogisticRegression::coefficients (logistic.mbt:31)`, `LogisticRegression::fit (logistic.mbt:105)`, `LogisticRegression::predict (logistic.mbt:218)`, `LogisticRegression::predict_class (logistic.mbt:251)`, `argsort_asc (p_adjust.mbt:91)`, `romano_wolf_p_adjust (p_adjust.mbt:128)`, `holm_bonferroni_p_adjust (p_adjust.mbt:231)`, `bonferroni_p_adjust (p_adjust.mbt:270)`, `bh_fdr_p_adjust (p_adjust.mbt:303)`, `by_fdr_p_adjust (p_adjust.mbt:347)`, `bh_step_up_sorted (p_adjust.mbt:404)`, `tsbh_p_adjust (p_adjust.mbt:500)`, `storey_m0_hat (p_adjust.mbt:559)`, `tsby_p_adjust (p_adjust.mbt:625)`, `array_min (quantile.mbt:7)`, `array_max (quantile.mbt:26)`, `outcome_indicator (quantile.mbt:40)`, `cross_fit_conditional (quantile.mbt:77)`, `pq_score_ipw (quantile.mbt:116)`, `pq_score_orthogonal (quantile.mbt:156)`, `fit_propensity (quantile.mbt:191)`, `solve_pq (quantile.mbt:236)`, `DoubleMLPQ::new (quantile.mbt:479)`, `DoubleMLPQ::fit (quantile.mbt:536)`, `DoubleMLPQ::fit_cluster (quantile.mbt:759)`, `DoubleMLPQ::coef (quantile.mbt:913)`, `DoubleMLPQ::se (quantile.mbt:924)`, `DoubleMLPQ::confint (quantile.mbt:976)`, `DoubleMLPQ::bootstrap (quantile.mbt:1006)`, `DoubleMLPQ::sensitivity_analysis (quantile.mbt:1050)`, `DoubleMLPQ::sensitivity_analysis_cluster (quantile.mbt:1072)`, `DoubleMLPQ::m_inv_1x1 (quantile.mbt:1176)`, `DoubleMLPQ::sandwich_se (quantile.mbt:1217)`, `DoubleMLPQ::cluster_sandwich_se (quantile.mbt:1258)`, `DoubleMLPQ::bias_corrected_coef (quantile.mbt:1303)`, `DoubleMLPQ::tune (quantile.mbt:1342)`, `DoubleMLQTE::fit (quantile.mbt:1575)`, `DoubleMLQTE::fit_cluster (quantile.mbt:1848)`, `DoubleMLQTE::confint (quantile.mbt:2075)`, `DoubleMLQTE::bootstrap (quantile.mbt:2137)`, `DoubleMLQTE::sensitivity_analysis (quantile.mbt:2215)`, `DoubleMLQTE::sensitivity_analysis_cluster (quantile.mbt:2271)`, `DoubleMLQTE::m_inv_1x1_at (quantile.mbt:2442)`, `DoubleMLQTE::psi_row (quantile.mbt:2470)`, `DoubleMLQTE::sandwich_se_at (quantile.mbt:2536)`, `DoubleMLQTE::cluster_sandwich_se_at (quantile.mbt:2574)`, `DoubleMLQTE::bias_corrected_coef_at (quantile.mbt:2628)`, `DoubleMLQTE::joint_covariance (quantile.mbt:2740)`, `DoubleMLQTE::cluster_joint_covariance (quantile.mbt:2814)`, `DoubleMLQTE::tune (quantile.mbt:2901)`, `psi_at (sandwich.mbt:215)`, `sandwich_variance_hc0 (sandwich.mbt:273)`, `sandwich_variance_hc1 (sandwich.mbt:317)`, `sandwich_variance_hc2 (sandwich.mbt:366)`, `sandwich_variance_hc3 (sandwich.mbt:416)`, `cluster_sandwich_variance (sandwich.mbt:534)`, `bias_corrected_theta (sandwich.mbt:646)`, `did_bootstrap_t_stat (bootstrap.mbt:70)`, `DoubleMLDIDMulti::new (did_multi.mbt:83)`, `expand_gt_keyword (did_multi.mbt:211)`, `DoubleMLDIDMulti::coef_at_idx (did_multi.mbt:305)`, `DoubleMLDIDMulti::se_at_idx (did_multi.mbt:337)`, `did_multi_inner_cell_at_idx (did_multi.mbt:381)`, `DoubleMLDIDMulti::sandwich_se_at_idx (did_multi.mbt:459)`, `DoubleMLDIDMulti::cluster_sandwich_se_at_idx (did_multi.mbt:515)`, `DoubleMLDIDMulti::bias_corrected_coef_at_idx (did_multi.mbt:560)`, `DoubleMLDIDMulti::tune (did_multi.mbt:682)`, `DoubleMLDIDMulti::bootstrap (did_multi.mbt:732)`, `DoubleMLDIDMulti::t_stats (did_multi.mbt:826)`, `DoubleMLDIDMulti::p_values (did_multi.mbt:856)`, `DoubleMLDIDMulti::p_adjust (did_multi.mbt:942)`, `DoubleMLDIDMulti::confint (did_multi.mbt:1029)`, `draw_bootstrap_weights (did_multi.mbt:1126)`, `DoubleMLDIDMulti::aggregate_group (did_multi.mbt:1175)`, `DoubleMLDIDMulti::aggregate_time (did_multi.mbt:1196)`, `DoubleMLDIDMulti::aggregate_event (did_multi.mbt:1217)`, `DoubleMLDIDMulti::sensitivity_analysis (did_multi.mbt:1263)`, `DoubleMLDIDMulti::sensitivity_analysis_cluster (did_multi.mbt:1333)`, `build_lzz2020_dgp (lplr_test.mbt:21)`, `build_panel_dgp (plpr_test.mbt:12)`, `aggregate_coef_se (aggregator.mbt:33)`, `DoubleMLBLP::new (blp_policy.mbt:68)`, `DoubleMLBLP::fit (blp_policy.mbt:106)`, `DoubleMLBLP::coef (blp_policy.mbt:356)`, `DoubleMLBLP::se (blp_policy.mbt:367)`, `DoubleMLBLP::n_obs (blp_policy.mbt:379)`, `DoubleMLBLP::bootstrap (blp_policy.mbt:409)`, `DoubleMLBLP::rss (blp_policy.mbt:462)`, `DoubleMLBLP::sensitivity_analysis (blp_policy.mbt:498)`, `DoubleMLBLP::sensitivity_analysis_cluster (blp_policy.mbt:564)`, `DoubleMLBLP::var_y (blp_policy.mbt:620)`, `DoubleMLBLP::orth_signal (blp_policy.mbt:635)`, `DoubleMLBLP::basis (blp_policy.mbt:650)`, `DoubleMLBLP::predictions (blp_policy.mbt:670)`, `DoubleMLBLP::confint_joint (blp_policy.mbt:721)`, `DoubleMLBLP::blp_hat_diagonal (blp_policy.mbt:922)`, `DoubleMLBLP::leverage (blp_policy.mbt:958)`, `blp_hac_require_df (blp_policy.mbt:986)`, `DoubleMLBLP::hac_se (blp_policy.mbt:1032)`, `DoubleMLBLP::cluster_hac_se (blp_policy.mbt:1175)`, `policy_tree_build (blp_policy.mbt:1276)`, `DoubleMLPolicyTree::new (blp_policy.mbt:1585)`, `policy_tree_ints_to_doubles (blp_policy.mbt:1707)`, `policy_tree_ints_from_doubles (blp_policy.mbt:1721)`, `policy_tree_cache_decode (blp_policy.mbt:1782)`, `policy_tree_honest_leaf_se (blp_policy.mbt:1840)`, `DoubleMLPolicyTree::fit (blp_policy.mbt:1870)`, `DoubleMLPolicyTree::set_min_leaf_n (blp_policy.mbt:2227)`, `DoubleMLPolicyTree::predict (blp_policy.mbt:2289)`, `DoubleMLPolicyTree::split_feature (blp_policy.mbt:2307)`, `DoubleMLPolicyTree::split_value (blp_policy.mbt:2318)`, `DoubleMLPolicyTree::leaf_se (blp_policy.mbt:2408)`, `DoubleMLPolicyTree::leaf_se_reliable (blp_policy.mbt:2438)`, `DoubleMLPolicyTree::unreliable_leaves (blp_policy.mbt:2459)`, `DoubleMLPolicyTree::smallest_leaf_count (blp_policy.mbt:2483)`, `DoubleMLPolicyTree::policy_value (blp_policy.mbt:2537)`, `DoubleMLPolicyTree::policy_value_se (blp_policy.mbt:2605)`, `DoubleMLPolicyTree::leaf_influence (blp_policy.mbt:2668)`, `DoubleMLPolicyTree::leaf_psi_a (blp_policy.mbt:2709)`, `DoubleMLPolicyTree::sensitivity_analysis (blp_policy.mbt:2785)`, `DoubleMLDIDBinaryData::new (did_binary.mbt:30)`, `preprocess_did_binary (did_binary.mbt:111)`, `DoubleMLDIDBinary::new (did_binary.mbt:355)`, `DoubleMLDIDBinary::coef (did_binary.mbt:515)`, `DoubleMLDIDBinary::se (did_binary.mbt:527)`, `DoubleMLDIDBinary::confint (did_binary.mbt:541)`, `DoubleMLDIDBinary::predictions_m (did_binary.mbt:558)`, `DoubleMLDIDBinary::predictions_g0 (did_binary.mbt:572)`, `DoubleMLDIDBinary::predictions_g1 (did_binary.mbt:586)`, `DoubleMLDIDBinary::sandwich_se (did_binary.mbt:655)`, `DoubleMLDIDBinary::cluster_sandwich_se (did_binary.mbt:681)`, `DoubleMLDIDBinary::bias_corrected_coef (did_binary.mbt:703)`, `DoubleMLDIDBinary::psi_a_long (did_binary.mbt:724)`, `DoubleMLDIDBinary::psi_b_long (did_binary.mbt:744)`, `DoubleMLDIDBinary::inner_psi_a (did_binary.mbt:767)`, `DoubleMLDIDBinary::inner_psi_b (did_binary.mbt:782)`, `DoubleMLDIDBinary::fit (did_binary.mbt:806)`, `DoubleMLDIDBinary::bootstrap (did_binary.mbt:951)`, `DoubleMLDIDBinary::sensitivity_analysis (did_binary.mbt:980)`, `DoubleMLDIDBinary::sensitivity_analysis_cluster (did_binary.mbt:1000)`, `DoubleMLDIDBinary::tune (did_binary.mbt:1080)`, `stratified_kfold (resampling.mbt:19)`, `repeated_kfold (resampling.mbt:130)`, `matrix_predict (vectorized.mbt:50)`, `vector_subtract (vectorized.mbt:77)`, `vector_add (vectorized.mbt:96)`, `vector_scale (vectorized.mbt:115)`, `vector_multiply (vectorized.mbt:135)`, `vector_divide (vectorized.mbt:165)`, `reg_fit_means (regularized.mbt:119)`, `reg_mean_one_weights (regularized.mbt:152)`, `enet_coordinate_descent (regularized.mbt:200)`, `Ridge::coefficients (regularized.mbt:381)`, `Ridge::intercept (regularized.mbt:393)`, `Ridge::fit_weighted (regularized.mbt:421)`, `Ridge::predict (regularized.mbt:479)`, `predict (regularized.mbt:508)`, `Lasso::coefficients (regularized.mbt:576)`, `Lasso::intercept (regularized.mbt:588)`, `Lasso::fit_weighted (regularized.mbt:612)`, `Lasso::predict (regularized.mbt:650)`, `predict (regularized.mbt:677)`, `ElasticNet::coefficients (regularized.mbt:749)`, `ElasticNet::intercept (regularized.mbt:761)`, `ElasticNet::fit_weighted (regularized.mbt:784)`, `ElasticNet::predict (regularized.mbt:828)`, `predict (regularized.mbt:855)`, `enet_objective (regularized.mbt:879)`, `irm_style_sensitivity (sensitivity.mbt:31)`, `irm_style_sensitivity_from_elements (sensitivity.mbt:78)`, `sensitivity_from_variance_baselines (sensitivity.mbt:149)`, `irm_style_sensitivity_cluster_from_elements (sensitivity.mbt:233)`, `irm_style_sensitivity_cluster (sensitivity.mbt:319)`, `empirical_quantile (sensitivity.mbt:405)`, `irm_style_sensitivity_cluster_multi (sensitivity.mbt:451)`, `single_psi_sensitivity (sensitivity.mbt:492)`, `compute_sensitivity_bias (sensitivity.mbt:569)`, `gain_statistics (sensitivity.mbt:692)`, `GainStatsSource::new (sensitivity.mbt:862)`, `GainStatsSource::from_blp (sensitivity.mbt:908)`, `GainStatsSource::from_blp_cv (sensitivity.mbt:977)`, `GainStatsSource::from_blp_cv_repeated (sensitivity.mbt:1097)`, `GainStatsSource::from_blp_hc0 (sensitivity.mbt:1223)`, `median_sorted (sensitivity.mbt:1345)`, `joint_sensitivity (sensitivity.mbt:1519)`, `make_apo_data (v063_wbtest.mbt:16)`, `build_irm_tune_data (v065_wbtest.mbt:67)`, `build_dgp_data (v066_wbtest.mbt:21)`, `PSProcessorConfig::new (ps_processor.mbt:38)`, `PSProcessor::adjust_ps (ps_processor.mbt:248)`, `folds_to_cv_partition (ps_processor.mbt:331)`, `pava (ps_processor.mbt:440)`, `pool_tied_x (ps_processor.mbt:541)`, `fit_isotonic (ps_processor.mbt:581)`, `predict_isotonic (ps_processor.mbt:654)`, `isotonic_calibrate_cv (ps_processor.mbt:748)`, `normalize_ipw (ps_processor.mbt:910)`, `cs_bin_panel_subset (did_cs_binary.mbt:97)`, `cs_bin_crossfit_nuisance (did_cs_binary.mbt:219)`, `fit_cs_bin_g (did_cs_binary.mbt:391)`, `cs_bin_score_obs (did_cs_binary.mbt:441)`, `DoubleMLDIDCSBinary::new (did_cs_binary.mbt:718)`, `DoubleMLDIDCSBinary::coef (did_cs_binary.mbt:807)`, `DoubleMLDIDCSBinary::se (did_cs_binary.mbt:819)`, `DoubleMLDIDCSBinary::confint (did_cs_binary.mbt:832)`, `DoubleMLDIDCSBinary::predictions_g_d0_t0 (did_cs_binary.mbt:939)`, `DoubleMLDIDCSBinary::predictions_g_d0_t1 (did_cs_binary.mbt:954)`, `DoubleMLDIDCSBinary::predictions_g_d1_t0 (did_cs_binary.mbt:969)`, `DoubleMLDIDCSBinary::predictions_g_d1_t1 (did_cs_binary.mbt:984)`, `DoubleMLDIDCSBinary::predictions_m (did_cs_binary.mbt:1000)`, `DoubleMLDIDCSBinary::psi_a (did_cs_binary.mbt:1015)`, `DoubleMLDIDCSBinary::psi_b (did_cs_binary.mbt:1028)`, `DoubleMLDIDCSBinary::bootstrap (did_cs_binary.mbt:1193)`, `DoubleMLDIDCSBinary::cs_bin_sensitivity_nu2_elements (did_cs_binary.mbt:1263)`, `DoubleMLDIDCSBinary::cs_bin_sensitivity_residuals (did_cs_binary.mbt:1382)`, `DoubleMLDIDCSBinary::sensitivity_analysis_cluster (did_cs_binary.mbt:1465)`, `DoubleMLDIDCSBinary::sandwich_se (did_cs_binary.mbt:1521)`, `DoubleMLDIDCSBinary::cluster_sandwich_se (did_cs_binary.mbt:1554)`, `DoubleMLDIDCSBinary::bias_corrected_coef (did_cs_binary.mbt:1612)`, `DoubleMLDIDCSBinary::tune (did_cs_binary.mbt:1704)`, `mean_at (logistic_test.mbt:23)`, `permute (logistic_test.mbt:39)`, `make_did_CS2021 (dgp_did_CS2021.mbt:47)`, `make_did_SZ2020 (dgp_did_SZ2020.mbt:23)`, `make_simple_rdd_dgp (dgp_simple_rdd.mbt:46)`, `make_plr_CCDDHNR2018 (dgp_plr_CCDDHNR.mbt:49)`, `make_plr_turrell2018 (dgp_plr_turrell.mbt:24)`, `aggregate_group (did_aggregation.mbt:41)`, `aggregate_time (did_aggregation.mbt:107)`, `aggregate_event (did_aggregation.mbt:168)`, `generic_bootstrap_t_stat (bootstrap_helper.mbt:47)`, `generic_bootstrap_single_psi (bootstrap_helper.mbt:104)`, `generic_bootstrap_ols_per_coef (bootstrap_helper.mbt:165)`, `make_irm_discrete_treatments (dgp_irm_discrete.mbt:28)`, `make_pliv_multiway_cluster (dgp_pliv_cluster.mbt:39)`, `v085_int_array_eq (expand_v085_test.mbt:77)`, `v085_dbl_array_close (expand_v085_test.mbt:94)`, `expand_v086_psi (expand_v086_test.mbt:72)`, `expand_v086_ref_hc0 (expand_v086_test.mbt:96)`, `expand_v087_psi (expand_v087_test.mbt:99)`, `expand_v087_ref_hc0 (expand_v087_test.mbt:133)`, `expand_v087_ref_leverage (expand_v087_test.mbt:166)`, `expand_v087_ssm_data (expand_v087_test.mbt:207)`, `expand_v087_cs_binary_data (expand_v087_test.mbt:260)`, `expand_v088_input_a (expand_v088_test.mbt:74)`, `expand_v089_psi (expand_v089_test.mbt:86)`, `expand_v089_ref_hc0 (expand_v089_test.mbt:111)`, `expand_v089_ref_leverage (expand_v089_test.mbt:137)`, `expand_v089_ref_cluster (expand_v089_test.mbt:171)`, `expand_v089_did_binary_data (expand_v089_test.mbt:222)`, `expand_v089_apo_data (expand_v089_test.mbt:273)`, `expand_v090_data (expand_v090_test.mbt:85)`, `expand_v091_data (expand_v091_test.mbt:92)`, `expand_v091_iivm_data (expand_v091_test.mbt:119)`, `expand_v091_cluster_ids (expand_v091_test.mbt:166)`, `expand_v091_old_accumulator (expand_v091_test.mbt:183)`, `expand_v092_lplr_data (expand_v092_test.mbt:74)`, `expand_v092_cluster_ids (expand_v092_test.mbt:135)`, `expand_v093_lpq_data (expand_v093_test.mbt:83)`, `expand_v093_cluster_ids (expand_v093_test.mbt:132)`, `expand_v093_lpq_data_scaled (expand_v093_test.mbt:381)`, `expand_v094_pq_data_scaled (expand_v094_test.mbt:82)`, `expand_v094_cluster_ids (expand_v094_test.mbt:126)`, `expand_v095_qte_data (expand_v095_test.mbt:105)`, `expand_v095_row (expand_v095_test.mbt:159)`, `expand_v095_cluster_ids (expand_v095_test.mbt:170)`, `expand_v095_qte_data_wide (expand_v095_test.mbt:928)`, `v096_dgp (expand_v096_test.mbt:85)`, `v096_dgp_lopsided (expand_v096_test.mbt:124)`, `v096_side_wls (expand_v096_test.mbt:166)`, `v096_meat (expand_v096_test.mbt:246)`, `v096_meat_leverage (expand_v096_test.mbt:262)`, `v097_dgp (expand_v097_test.mbt:28)`, `v097_dgp_constant_leverage (expand_v097_test.mbt:50)`, `v097_reference (expand_v097_test.mbt:79)`, `v097_xa (expand_v097_test.mbt:147)`, `v097_hc_se (expand_v097_test.mbt:160)`, `v098_dbl_array_eq_nan_aware (expand_v098_test.mbt:121)`, `v098_dgp (expand_v098_test.mbt:172)`, `v098_int_array_eq (expand_v098_test.mbt:457)`, `v098_leaf_means_match_raw (expand_v098_test.mbt:474)`, `v099_dgp (expand_v099_test.mbt:61)`, `v099_identical (expand_v099_test.mbt:84)`, `expand_v101_qte_data (expand_v101_test.mbt:53)`, `expand_v101_cluster_ids (expand_v101_test.mbt:86)`, `expand_v101_row (expand_v101_test.mbt:99)`, `v106_build_panel (expand_v106_test.mbt:52)`, `v106_singletons (expand_v106_test.mbt:92)`, `v107_ssm_dgp (expand_v107_test.mbt:26)`, `v108_dgp (expand_v108_test.mbt:51)`, `v109_plr_data (expand_v109_test.mbt:44)`, `v110_rdd_data (expand_v110_test.mbt:45)`, `v115_rdd_data (expand_v115_test.mbt:76)`, `v115_exact_quadratic (expand_v115_test.mbt:335)`, `v116_lcg (expand_v116_test.mbt:57)`, `v116_assert_exact (expand_v116_test.mbt:134)`, `v117_threshold_data (expand_v117_test.mbt:39)`, `v117_xor_data (expand_v117_test.mbt:54)`, `v117_prob_dev (expand_v117_test.mbt:82)`, `v118_data (expand_v118_test.mbt:70)`, `v118_weights (expand_v118_test.mbt:84)`, `v118_mean (expand_v118_test.mbt:94)`, `v118_clf_data (expand_v118_test.mbt:114)`, `v120_max_abs_diff (expand_v120_test.mbt:54)`, `v120_means (expand_v120_test.mbt:87)`, `v120_expect (expand_v120_test.mbt:160)`, `v120_kfold_folds (expand_v120_test.mbt:6692)`, `v120_check_ridge (expand_v120_test.mbt:6717)`, `v120_check_enet (expand_v120_test.mbt:6749)`, `v121_max_abs_diff (expand_v121_test.mbt:50)`, `v121_expect (expand_v121_test.mbt:72)`, `v122_expect_bool (expand_v122_test.mbt:257)`, `v127_panel (expand_v127_test.mbt:40)`, `v127_raw (expand_v127_test.mbt:85)`, `v128_cs_data (expand_v128_test.mbt:31)`, `v128_xs_data (expand_v128_test.mbt:404)`, `v130_cs_data (expand_v130_test.mbt:36)`, `zz_gate_y_variant (expand_v130_test.mbt:485)`, `v1316_did_data (expand_v131_test.mbt:18)`, `v1317_data (expand_v131_test.mbt:177)`, `v1320_dgp (expand_v132_test.mbt:43)`, `v1330_data (expand_v133_test.mbt:37)`, `v1340_data (expand_v134_test.mbt:49)`, `v1350_data (expand_v135_test.mbt:42)`, `v1380_data (expand_v138_test.mbt:99)`, `v1390_data (expand_v139_test.mbt:78)`, `v1440_plr_fixture (expand_v144_test.mbt:22)`, `v1480_corr (expand_v148_test.mbt:57)`, `v1480_cell_fit (expand_v148_test.mbt:87)`, `v1510_dot (expand_v151_test.mbt:41)`, `v1510_center (expand_v151_test.mbt:50)`, `v1510_resid_after (expand_v151_test.mbt:79)`, `v1510_corr (expand_v151_test.mbt:250)`, `v1550_score_gate_dgp (expand_v155_test.mbt:36)`, `v1590_data (expand_v159_test.mbt:131)`, `build_clustered_dgp (plr_cluster_test.mbt:10)`, `build_row_dgp (plr_cluster_test.mbt:57)`, `rng_double2 (sensitivity_test.mbt:876)`, `make_did_cs_CS2021 (dgp_did_cs_CS2021.mbt:60)`, `DoubleMLDIDCrossSectionData::new (did_cross_section.mbt:35)`, `DoubleMLDIDCrossSection::new (did_cross_section.mbt:188)`, `DoubleMLDIDCrossSection::psi_a (did_cross_section.mbt:252)`, `DoubleMLDIDCrossSection::psi_b (did_cross_section.mbt:286)`, `DoubleMLDIDCrossSection::predictions_g_d0_t0 (did_cross_section.mbt:301)`, `DoubleMLDIDCrossSection::predictions_g_d0_t1 (did_cross_section.mbt:316)`, `DoubleMLDIDCrossSection::predictions_g_d1_t0 (did_cross_section.mbt:331)`, `DoubleMLDIDCrossSection::predictions_g_d1_t1 (did_cross_section.mbt:346)`, `DoubleMLDIDCrossSection::predictions_m (did_cross_section.mbt:363)`, `DoubleMLDIDCrossSection::coef (did_cross_section.mbt:377)`, `DoubleMLDIDCrossSection::se (did_cross_section.mbt:389)`, `DoubleMLDIDCrossSection::confint (did_cross_section.mbt:451)`, `crossfit_nuisance (did_cross_section.mbt:519)`, `fit_g_subset_predict (did_cross_section.mbt:630)`, `norm_ppf (did_cross_section.mbt:711)`, `compute_score (did_cross_section.mbt:738)`, `DoubleMLDIDCrossSection::tune (did_cross_section.mbt:1143)`, `DoubleMLDIDCrossSection::bootstrap (did_cross_section.mbt:1191)`, `DoubleMLDIDCrossSection::sensitivity_analysis (did_cross_section.mbt:1291)`, `DoubleMLDIDCrossSection::sensitivity_analysis_cluster (did_cross_section.mbt:1323)`, `DoubleMLDIDCrossSection::sandwich_se (did_cross_section.mbt:1400)`, `DoubleMLDIDCrossSection::cluster_sandwich_se (did_cross_section.mbt:1436)`, `DoubleMLDIDCrossSection::bias_corrected_coef (did_cross_section.mbt:1510)`, `build_iv_clustered_dgp (pliv_cluster_test.mbt:10)`, `make_irm_confounded_data (dgp_irm_confounded.mbt:34)`, `make_confounded_plr_data (dgp_plr_confounded.mbt:29)`, `plr_iv_test_dgp (plr_iv_type_wbtest.mbt:41)`, `make_simple_plr_data (bootstrap_v061_wbtest.mbt:19)`, `assert_bootstrap_t_stat_basic (bootstrap_v061_wbtest.mbt:42)`, `make_irm_heterogeneous_data (dgp_irm_heterogeneous.mbt:35)`, `expand_v100_psi_b_row (expand_v100_apos_test.mbt:124)`, `expand_v100_cluster_ids (expand_v100_apos_test.mbt:139)`, `expand_v100_square (expand_v100_apos_test.mbt:697)`, `expand_v100_didcs_cluster_ids (expand_v100_didcs_test.mbt:247)`, `expand_v100_didmulti_cluster_ids (expand_v100_didmulti_test.mbt:239)`
 
 ## 4. Control-flow analysis
 
@@ -125,75 +125,74 @@ flowchart TD
   n11["for-init 0"]:::stmtNode
   n12{{"for (j #lt; by_stratum.length())"}}:::loopNode
   n13{"if (by_stratum[j].0 == key)"}:::branchNode
-  n14["by_stratum[j].1. push(i"]:::stmtNode
-  n15[""]:::stmtNode
-  n16["found = true"]:::stmtNode
-  n17["break"]:::stmtNode
-  n18("merge"):::mergeNode
-  n19("after-loop"):::mergeNode
-  n20{"if !found"}:::branchNode
-  n21["by_stratum.push((key,[i]))"]:::stmtNode
-  n22("merge"):::mergeNode
-  n23("after-loop"):::mergeNode
-  n24["let stratum_perm : Array[(String, Array[Int32])] =[]"]:::stmtNode
-  n25["for-init 0"]:::stmtNode
-  n26{{"for (k_idx #lt; by_stratum.length())"}}:::loopNode
-  n27["let key = by_stratum[k_idx].0"]:::stmtNode
-  n28["let arr = by_stratum[k_idx].1"]:::stmtNode
-  n29["let sub_seed = seed + k_idx * 31337"]:::stmtNode
-  n30["let bytes = seed_to_bytes(sub_seed)"]:::stmtNode
-  n31["let rng = @random.Rand::chacha8(seed = Bytes::from_array(bytes))"]:::stmtNode
-  n32["let perm : Array[Int32] = Array::makei(arr.length(), fn(i) { i})"]:::stmtNode
-  n33["for-init (perm.length() - 1)"]:::stmtNode
-  n34{{"for (i #gt; 0)"}}:::loopNode
-  n35["let j = rng.int(limit = i + 1)"]:::stmtNode
-  n36["perm.swap(i, j)"]:::stmtNode
-  n37("after-loop"):::mergeNode
-  n38["let shuffled : Array[Int32] = Array::make(arr.length(), 0)"]:::stmtNode
-  n39["for-init 0"]:::stmtNode
-  n40{{"for (i #lt; perm.length())"}}:::loopNode
-  n41["shuffled[i] = arr[perm[i]]"]:::stmtNode
-  n42("after-loop"):::mergeNode
-  n43["stratum_perm.push((key, shuffled))"]:::stmtNode
-  n44("after-loop"):::mergeNode
-  n45["let folds : Array[Fold] =[]"]:::stmtNode
-  n46["for-init 0"]:::stmtNode
-  n47{{"for (f #lt; n_folds)"}}:::loopNode
-  n48["let test_idx : Array[Int32] =[]"]:::stmtNode
-  n49["let train_idx : Array[Int32] =[]"]:::stmtNode
-  n50["for-init 0"]:::stmtNode
-  n51{{"for (k_idx #lt; stratum_perm.length())"}}:::loopNode
-  n52["let arr = stratum_perm[k_idx].1"]:::stmtNode
-  n53{"if (arr.length() #gt;= n_folds)"}:::branchNode
-  n54["let base = arr.length() / n_folds"]:::stmtNode
-  n55["let rem = arr.length() - base * n_folds"]:::stmtNode
-  n56["let test_size = if f #lt; rem { base + 1} else { base}"]:::stmtNode
-  n57["let offset = f * base +(if f #lt; rem { f} else { rem})"]:::stmtNode
-  n58["for-init 0"]:::stmtNode
-  n59{{"for (k #lt; test_size)"}}:::loopNode
-  n60["test_idx.push(arr[offset + k])"]:::stmtNode
-  n61("after-loop"):::mergeNode
-  n62["for-init 0"]:::stmtNode
-  n63{{"for (k #lt; arr.length())"}}:::loopNode
-  n64{"if ((k #lt; offset) &#124;&#124; (k #gt;= (offset + test_size)))"}:::branchNode
-  n65["train_idx.push(arr[k])"]:::stmtNode
-  n66("merge"):::mergeNode
-  n67("after-loop"):::mergeNode
-  n68{"if (f == 0)"}:::branchNode
-  n69["for-init 0"]:::stmtNode
-  n70{{"for (k #lt; arr.length())"}}:::loopNode
-  n71["test_idx.push(arr[k])"]:::stmtNode
-  n72("after-loop"):::mergeNode
-  n73["for-init 0"]:::stmtNode
-  n74{{"for (k #lt; arr.length())"}}:::loopNode
-  n75["train_idx.push(arr[k])"]:::stmtNode
-  n76("after-loop"):::mergeNode
+  n14["by_stratum[j].1. push(i)"]:::stmtNode
+  n15["found = true"]:::stmtNode
+  n16["break"]:::stmtNode
+  n17("merge"):::mergeNode
+  n18("after-loop"):::mergeNode
+  n19{"if !found"}:::branchNode
+  n20["by_stratum.push((key,[i]))"]:::stmtNode
+  n21("merge"):::mergeNode
+  n22("after-loop"):::mergeNode
+  n23["let stratum_perm : Array[(String, Array[Int32])] =[]"]:::stmtNode
+  n24["for-init 0"]:::stmtNode
+  n25{{"for (k_idx #lt; by_stratum.length())"}}:::loopNode
+  n26["let key = by_stratum[k_idx].0"]:::stmtNode
+  n27["let arr = by_stratum[k_idx].1"]:::stmtNode
+  n28["let sub_seed = seed + k_idx * 31337"]:::stmtNode
+  n29["let bytes = seed_to_bytes(sub_seed)"]:::stmtNode
+  n30["let rng = @random.Rand::chacha8(seed = Bytes::from_array(bytes))"]:::stmtNode
+  n31["let perm : Array[Int32] = Array::makei(arr.length(), fn(i) { i})"]:::stmtNode
+  n32["for-init (perm.length() - 1)"]:::stmtNode
+  n33{{"for (i #gt; 0)"}}:::loopNode
+  n34["let j = rng.int(limit = i + 1)"]:::stmtNode
+  n35["perm.swap(i, j)"]:::stmtNode
+  n36("after-loop"):::mergeNode
+  n37["let shuffled : Array[Int32] = Array::make(arr.length(), 0)"]:::stmtNode
+  n38["for-init 0"]:::stmtNode
+  n39{{"for (i #lt; perm.length())"}}:::loopNode
+  n40["shuffled[i] = arr[perm[i]]"]:::stmtNode
+  n41("after-loop"):::mergeNode
+  n42["stratum_perm.push((key, shuffled))"]:::stmtNode
+  n43("after-loop"):::mergeNode
+  n44["let folds : Array[Fold] =[]"]:::stmtNode
+  n45["for-init 0"]:::stmtNode
+  n46{{"for (f #lt; n_folds)"}}:::loopNode
+  n47["let test_idx : Array[Int32] =[]"]:::stmtNode
+  n48["let train_idx : Array[Int32] =[]"]:::stmtNode
+  n49["for-init 0"]:::stmtNode
+  n50{{"for (k_idx #lt; stratum_perm.length())"}}:::loopNode
+  n51["let arr = stratum_perm[k_idx].1"]:::stmtNode
+  n52{"if (arr.length() #gt;= n_folds)"}:::branchNode
+  n53["let base = arr.length() / n_folds"]:::stmtNode
+  n54["let rem = arr.length() - base * n_folds"]:::stmtNode
+  n55["let test_size = if f #lt; rem { base + 1} else { base}"]:::stmtNode
+  n56["let offset = f * base +(if f #lt; rem { f} else { rem})"]:::stmtNode
+  n57["for-init 0"]:::stmtNode
+  n58{{"for (k #lt; test_size)"}}:::loopNode
+  n59["test_idx.push(arr[offset + k])"]:::stmtNode
+  n60("after-loop"):::mergeNode
+  n61["for-init 0"]:::stmtNode
+  n62{{"for (k #lt; arr.length())"}}:::loopNode
+  n63{"if ((k #lt; offset) &#124;&#124; (k #gt;= (offset + test_size)))"}:::branchNode
+  n64["train_idx.push(arr[k])"]:::stmtNode
+  n65("merge"):::mergeNode
+  n66("after-loop"):::mergeNode
+  n67{"if (f == 0)"}:::branchNode
+  n68["for-init 0"]:::stmtNode
+  n69{{"for (k #lt; arr.length())"}}:::loopNode
+  n70["test_idx.push(arr[k])"]:::stmtNode
+  n71("after-loop"):::mergeNode
+  n72["for-init 0"]:::stmtNode
+  n73{{"for (k #lt; arr.length())"}}:::loopNode
+  n74["train_idx.push(arr[k])"]:::stmtNode
+  n75("after-loop"):::mergeNode
+  n76("merge"):::mergeNode
   n77("merge"):::mergeNode
-  n78("merge"):::mergeNode
-  n79("after-loop"):::mergeNode
-  n80["folds.push(Fold::new(train_idx, test_idx))"]:::stmtNode
-  n81("after-loop"):::mergeNode
-  n82["folds"]:::stmtNode
+  n78("after-loop"):::mergeNode
+  n79["folds.push(Fold::new(train_idx, test_idx))"]:::stmtNode
+  n80("after-loop"):::mergeNode
+  n81["folds"]:::stmtNode
   n0 --> n2
   n2 --> n3
   n3 --> n4
@@ -206,91 +205,90 @@ flowchart TD
   n11 --> n12
   n14 --> n15
   n15 --> n16
-  n16 --> n17
   n13 -->|true| n14
-  n13 -->|false| n18
+  n13 -->|false| n17
   n12 -->|true| n13
-  n18 -.->|back| n12
-  n12 -->|false| n19
-  n19 --> n20
-  n20 -->|true| n21
-  n21 --> n22
-  n20 -->|false| n22
+  n17 -.->|back| n12
+  n12 -->|false| n18
+  n18 --> n19
+  n19 -->|true| n20
+  n20 --> n21
+  n19 -->|false| n21
   n8 -->|true| n9
-  n22 -.->|back| n8
-  n8 -->|false| n23
+  n21 -.->|back| n8
+  n8 -->|false| n22
+  n22 --> n23
   n23 --> n24
   n24 --> n25
-  n25 --> n26
+  n26 --> n27
   n27 --> n28
   n28 --> n29
   n29 --> n30
   n30 --> n31
   n31 --> n32
   n32 --> n33
-  n33 --> n34
-  n35 --> n36
-  n34 -->|true| n35
-  n36 -.->|back| n34
-  n34 -->|false| n37
+  n34 --> n35
+  n33 -->|true| n34
+  n35 -.->|back| n33
+  n33 -->|false| n36
+  n36 --> n37
   n37 --> n38
   n38 --> n39
-  n39 --> n40
-  n40 -->|true| n41
-  n41 -.->|back| n40
-  n40 -->|false| n42
-  n42 --> n43
-  n26 -->|true| n27
-  n43 -.->|back| n26
-  n26 -->|false| n44
+  n39 -->|true| n40
+  n40 -.->|back| n39
+  n39 -->|false| n41
+  n41 --> n42
+  n25 -->|true| n26
+  n42 -.->|back| n25
+  n25 -->|false| n43
+  n43 --> n44
   n44 --> n45
   n45 --> n46
-  n46 --> n47
+  n47 --> n48
   n48 --> n49
   n49 --> n50
-  n50 --> n51
-  n52 --> n53
+  n51 --> n52
+  n53 --> n54
   n54 --> n55
   n55 --> n56
   n56 --> n57
   n57 --> n58
-  n58 --> n59
-  n59 -->|true| n60
-  n60 -.->|back| n59
-  n59 -->|false| n61
+  n58 -->|true| n59
+  n59 -.->|back| n58
+  n58 -->|false| n60
+  n60 --> n61
   n61 --> n62
-  n62 --> n63
-  n64 -->|true| n65
-  n65 --> n66
-  n64 -->|false| n66
   n63 -->|true| n64
-  n66 -.->|back| n63
-  n63 -->|false| n67
-  n69 --> n70
-  n70 -->|true| n71
-  n71 -.->|back| n70
-  n70 -->|false| n72
-  n73 --> n74
-  n74 -->|true| n75
-  n75 -.->|back| n74
-  n74 -->|false| n76
-  n68 -->|true| n69
-  n68 -->|false| n73
-  n72 --> n77
+  n64 --> n65
+  n63 -->|false| n65
+  n62 -->|true| n63
+  n65 -.->|back| n62
+  n62 -->|false| n66
+  n68 --> n69
+  n69 -->|true| n70
+  n70 -.->|back| n69
+  n69 -->|false| n71
+  n72 --> n73
+  n73 -->|true| n74
+  n74 -.->|back| n73
+  n73 -->|false| n75
+  n67 -->|true| n68
+  n67 -->|false| n72
+  n71 --> n76
+  n75 --> n76
+  n52 -->|true| n53
+  n52 -->|false| n67
+  n66 --> n77
   n76 --> n77
-  n53 -->|true| n54
-  n53 -->|false| n68
-  n67 --> n78
-  n77 --> n78
-  n51 -->|true| n52
-  n78 -.->|back| n51
-  n51 -->|false| n79
-  n79 --> n80
-  n47 -->|true| n48
-  n80 -.->|back| n47
-  n47 -->|false| n81
-  n81 --> n82
-  n82 --> n1
+  n50 -->|true| n51
+  n77 -.->|back| n50
+  n50 -->|false| n78
+  n78 --> n79
+  n46 -->|true| n47
+  n79 -.->|back| n46
+  n46 -->|false| n80
+  n80 --> n81
+  n81 --> n1
 ```
 
 #### `DoubleMLDID::fit` (did.mbt)
@@ -591,50 +589,38 @@ flowchart TD
 
 ### 4.2 CFG findings
 
-| Rule | Severity | Verdict | Function | Location | Message | Method | Confidence |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| BUDGET-EXCEEDED | warning | unknown | slice_matrix_rows | kfold.mbt:496 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | kfold | kfold.mbt:468 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | draw_bootstrap_weights | did_multi.mbt:1154 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | kfold | kfold.mbt:474 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | kfold | kfold.mbt:474 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | DoubleMLAPOS::confint | apo.mbt:2127 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | DoubleMLAPOS::causal_contrast | apo.mbt:2250 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | DoubleMLDID::fit | did.mbt:611 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | kfold | kfold.mbt:474 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | GBLearner::fit_weighted | gbl.mbt:188 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | kfold | kfold.mbt:474 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | draw_bootstrap_weights | did_multi.mbt:1154 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | kfold | kfold.mbt:474 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | kfold | kfold.mbt:468 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | kfold | kfold.mbt:474 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | draw_bootstrap_weights | did_multi.mbt:1154 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | weighted_xtx_transpose | rdd.mbt:415 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | rdd_side | rdd.mbt:553 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | draw_bootstrap_weights | did_multi.mbt:1154 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | kfold | kfold.mbt:474 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | rdd_side | rdd.mbt:555 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | rdd_rb_side | rdd.mbt:3054 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | cholesky | linalg.mbt:52 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | rdd_rb_side | rdd.mbt:3051 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | rdd_design | rdd.mbt:390 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | rdd_design | rdd.mbt:390 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | rdd_design | rdd.mbt:385 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | rdd_design | rdd.mbt:387 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | rdd_design | rdd.mbt:387 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | rdd_design | rdd.mbt:385 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | cholesky | linalg.mbt:40 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | rdd_rb_side | rdd.mbt:3054 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | sort_indices_by_feature | rfl.mbt:568 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | kfold | kfold.mbt:474 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| Rule | Severity | Verdict | Function | Location | Scope | Message | Method | Confidence |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| BUDGET-EXCEEDED | warning | unknown | slice_matrix_rows | kfold.mbt:496 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | kfold | kfold.mbt:468 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | draw_bootstrap_weights | did_multi.mbt:1154 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | kfold | kfold.mbt:474 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | DoubleMLAPOS::confint | apo.mbt:2127 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | DoubleMLAPOS::causal_contrast | apo.mbt:2250 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | DoubleMLDID::fit | did.mbt:611 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | GBLearner::fit_weighted | gbl.mbt:188 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | weighted_xtx_transpose | rdd.mbt:415 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | rdd_side | rdd.mbt:553 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | rdd_side | rdd.mbt:555 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | rdd_rb_side | rdd.mbt:3054 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | cholesky | linalg.mbt:52 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | rdd_rb_side | rdd.mbt:3051 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | rdd_design | rdd.mbt:390 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | rdd_design | rdd.mbt:385 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | rdd_design | rdd.mbt:387 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | cholesky | linalg.mbt:40 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | sort_indices_by_feature | rfl.mbt:568 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | augment_one_col | ssm.mbt:561 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
 
 ### 4.3 Static vs dynamic attribution
 
 | Signal | Method | What a hit means | Known limitation |
 | --- | --- | --- | --- |
 | Unreachable statement | static | no CFG predecessor; often after `return`/`break` | parser gaps can hide real predecessors |
-| Infinite loop | static + dynamic | constant-true condition without break, or iteration cap reached | loops whose exit depends on unmodelled calls are reported as *budget*, not proven infinite |
+| Infinite loop | static (CFG), L2 abstract, dynamic | constant-true condition without break, or iteration cap reached | a loop whose body holds a construct the parser does not model is NOT claimed: all three producers refuse it, because the `break` may be inside the unmodelled part |
 | Uncovered code | dynamic (coverage import) | zero hits in the observed test suite | absence of execution is not proof of dead code |
+
+The infinite-loop rule is produced by three layers, and each of them files its claims in its own section: the CFG's and the interpreter's are in section 4.2 above, and the abstract layer's are in section 5.2. The family table in section 10.1 counts the rule over the whole deduplicated finding set, which is the same set the summary carries.
 
 ## 5. Data flow, taint and the memory layout
 
@@ -689,402 +675,403 @@ flowchart LR
 
 ### 5.1 Taint sinks
 
-| Rule | Severity | Verdict | Function | Location | Message | Method | Confidence |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| TAINT-ALLOC | error | certain | cross_fit_apo | apo.mbt:286 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | cross_fit_apo | apo.mbt:287 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | slice_matrix_rows | kfold.mbt:493 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | DoubleMLAPO::fit_cluster | apo.mbt:579 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | DoubleMLAPO::fit_cluster | apo.mbt:580 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | DoubleMLAPO::fit_cluster | apo.mbt:581 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | DoubleMLAPO::fit_cluster | apo.mbt:582 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | cluster_sandwich_variance | sandwich.mbt:559 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | cluster_sandwich_variance | sandwich.mbt:560 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | cluster_sandwich_variance | sandwich.mbt:563 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | cluster_sandwich_variance | sandwich.mbt:564 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | draw_bootstrap_weights | did_multi.mbt:1132 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | DoubleMLAPOS::psi_b_row_at | apo.mbt:1822 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | DoubleMLAPOS::psi_b_row_at | apo.mbt:1825 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | DoubleMLAPOS::psi_a_row_at | apo.mbt:1850 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | DoubleMLAPOS::sandwich_se_at | apo.mbt:1930 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | DoubleMLAPOS::cluster_sandwich_se_at | apo.mbt:1977 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | DoubleMLAPOS::bias_corrected_coef_at | apo.mbt:2028 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | DoubleMLAPOS::confint | apo.mbt:2116 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | check_sample_splitting | kfold.mbt:300 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | cross_fit_did | did.mbt:443 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | cross_fit_did | did.mbt:444 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | cross_fit_did | did.mbt:445 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | DoubleMLDID::fit | did.mbt:553 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | DoubleMLDID::fit | did.mbt:554 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | DoubleMLDID::fit | did.mbt:555 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | irm_style_sensitivity_cluster_from_elements | sensitivity.mbt:262 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | irm_style_sensitivity_cluster_from_elements | sensitivity.mbt:263 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | irm_style_sensitivity_cluster_from_elements | sensitivity.mbt:264 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | irm_style_sensitivity_cluster_from_elements | sensitivity.mbt:269 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | irm_style_sensitivity_cluster_from_elements | sensitivity.mbt:270 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | irm_style_sensitivity_cluster_from_elements | sensitivity.mbt:271 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | irm_style_sensitivity_cluster_from_elements | sensitivity.mbt:276 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | irm_style_sensitivity_cluster_from_elements | sensitivity.mbt:277 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | irm_style_sensitivity_cluster_from_elements | sensitivity.mbt:278 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | GBLearner::fit_weighted | gbl.mbt:150 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | GBLearner::fit_weighted | gbl.mbt:154 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | GBLearner::fit_weighted | gbl.mbt:185 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | predict | gbl.mbt:251 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | cross_fit_irm | irm.mbt:363 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | cross_fit_irm | irm.mbt:364 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | cross_fit_irm | irm.mbt:365 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | cross_fit_irm | irm.mbt:385 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | cross_fit_irm | irm.mbt:400 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | cross_fit_irm | irm.mbt:409 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | DoubleMLIRM::fit_cluster | irm.mbt:762 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | DoubleMLIRM::fit_cluster | irm.mbt:763 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | DoubleMLIRM::fit_cluster | irm.mbt:764 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | DoubleMLIRM::fit_cluster | irm.mbt:765 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | DoubleMLIRM::fit_cluster | irm.mbt:766 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | DoubleMLIRM::fit_cluster | irm.mbt:767 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | irm_style_sensitivity_cluster | sensitivity.mbt:349 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | irm_style_sensitivity_cluster | sensitivity.mbt:350 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | irm_style_sensitivity_cluster | sensitivity.mbt:355 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | irm_style_sensitivity_cluster | sensitivity.mbt:356 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | irm_style_sensitivity_cluster | sensitivity.mbt:361 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | irm_style_sensitivity_cluster | sensitivity.mbt:362 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | plr_score_elements | plr.mbt:355 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | plr_score_elements | plr.mbt:356 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | DoubleMLPLR::fit_cluster | plr.mbt:716 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | DoubleMLPLR::fit_cluster | plr.mbt:717 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | DoubleMLPLR::fit_cluster | plr.mbt:718 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | DoubleMLPLR::fit_cluster | plr.mbt:719 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | weighted_xtx_transpose | rdd.mbt:413 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | DoubleMLRDD::hac_se | rdd.mbt:1360 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | DoubleMLRDD::cluster_hac_se | rdd.mbt:1489 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | DoubleMLRDD::cluster_hac_se | rdd.mbt:1490 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | DoubleMLRDD::cluster_hac_se | rdd.mbt:1494 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | DoubleMLRDD::cluster_hac_se | rdd.mbt:1495 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | rdd_rb_side | rdd.mbt:3037 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | rdd_rb_side | rdd.mbt:3069 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | cholesky | linalg.mbt:30 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | cholesky | linalg.mbt:48 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX-RANGE | warning | certain | rdd_rb_side | rdd.mbt:3058 | untrusted input determines an array index; the observed index was inside the array, so no out-of-bounds access was witnessed | dynamic+symbolic | 0.5 |
-| TAINT-INDEX-RANGE | warning | certain | rdd_rb_side | rdd.mbt:3060 | untrusted input determines an array index; the observed index was inside the array, so no out-of-bounds access was witnessed | dynamic+symbolic | 0.5 |
-| TAINT-ALLOC | error | certain | bootstrap_indices | rfl.mbt:152 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | predict | rfl.mbt:679 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| Rule | Severity | Verdict | Function | Location | Scope | Message | Method | Confidence |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TAINT-ALLOC | error | certain | cross_fit_apo | apo.mbt:286 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | cross_fit_apo | apo.mbt:287 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | slice_matrix_rows | kfold.mbt:493 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | DoubleMLAPO::fit_cluster | apo.mbt:579 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | DoubleMLAPO::fit_cluster | apo.mbt:580 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | DoubleMLAPO::fit_cluster | apo.mbt:581 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | DoubleMLAPO::fit_cluster | apo.mbt:582 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | cluster_sandwich_variance | sandwich.mbt:559 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | cluster_sandwich_variance | sandwich.mbt:560 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | cluster_sandwich_variance | sandwich.mbt:563 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | cluster_sandwich_variance | sandwich.mbt:564 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | draw_bootstrap_weights | did_multi.mbt:1132 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | DoubleMLAPOS::psi_b_row_at | apo.mbt:1822 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | DoubleMLAPOS::psi_b_row_at | apo.mbt:1825 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | DoubleMLAPOS::psi_a_row_at | apo.mbt:1850 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | DoubleMLAPOS::sandwich_se_at | apo.mbt:1930 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | DoubleMLAPOS::cluster_sandwich_se_at | apo.mbt:1977 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | DoubleMLAPOS::bias_corrected_coef_at | apo.mbt:2028 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | DoubleMLAPOS::confint | apo.mbt:2116 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | check_sample_splitting | kfold.mbt:300 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | cross_fit_did | did.mbt:443 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | cross_fit_did | did.mbt:444 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | cross_fit_did | did.mbt:445 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | DoubleMLDID::fit | did.mbt:553 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | DoubleMLDID::fit | did.mbt:554 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | DoubleMLDID::fit | did.mbt:555 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | irm_style_sensitivity_cluster_from_elements | sensitivity.mbt:262 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | irm_style_sensitivity_cluster_from_elements | sensitivity.mbt:263 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | irm_style_sensitivity_cluster_from_elements | sensitivity.mbt:264 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | irm_style_sensitivity_cluster_from_elements | sensitivity.mbt:269 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | irm_style_sensitivity_cluster_from_elements | sensitivity.mbt:270 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | irm_style_sensitivity_cluster_from_elements | sensitivity.mbt:271 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | irm_style_sensitivity_cluster_from_elements | sensitivity.mbt:276 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | irm_style_sensitivity_cluster_from_elements | sensitivity.mbt:277 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | irm_style_sensitivity_cluster_from_elements | sensitivity.mbt:278 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | GBLearner::fit_weighted | gbl.mbt:150 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | GBLearner::fit_weighted | gbl.mbt:154 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | GBLearner::fit_weighted | gbl.mbt:185 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | predict | gbl.mbt:251 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | cross_fit_irm | irm.mbt:363 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | cross_fit_irm | irm.mbt:364 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | cross_fit_irm | irm.mbt:365 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | cross_fit_irm | irm.mbt:385 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | cross_fit_irm | irm.mbt:400 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | cross_fit_irm | irm.mbt:409 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | DoubleMLIRM::fit_cluster | irm.mbt:762 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | DoubleMLIRM::fit_cluster | irm.mbt:763 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | DoubleMLIRM::fit_cluster | irm.mbt:764 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | DoubleMLIRM::fit_cluster | irm.mbt:765 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | DoubleMLIRM::fit_cluster | irm.mbt:766 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | DoubleMLIRM::fit_cluster | irm.mbt:767 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | irm_style_sensitivity_cluster | sensitivity.mbt:349 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | irm_style_sensitivity_cluster | sensitivity.mbt:350 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | irm_style_sensitivity_cluster | sensitivity.mbt:355 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | irm_style_sensitivity_cluster | sensitivity.mbt:356 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | irm_style_sensitivity_cluster | sensitivity.mbt:361 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | irm_style_sensitivity_cluster | sensitivity.mbt:362 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | plr_score_elements | plr.mbt:355 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | plr_score_elements | plr.mbt:356 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | DoubleMLPLR::fit_cluster | plr.mbt:716 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | DoubleMLPLR::fit_cluster | plr.mbt:717 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | DoubleMLPLR::fit_cluster | plr.mbt:718 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | DoubleMLPLR::fit_cluster | plr.mbt:719 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | weighted_xtx_transpose | rdd.mbt:413 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | DoubleMLRDD::hac_se | rdd.mbt:1360 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | DoubleMLRDD::cluster_hac_se | rdd.mbt:1489 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | DoubleMLRDD::cluster_hac_se | rdd.mbt:1490 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | DoubleMLRDD::cluster_hac_se | rdd.mbt:1494 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | DoubleMLRDD::cluster_hac_se | rdd.mbt:1495 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | rdd_rb_side | rdd.mbt:3037 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | rdd_rb_side | rdd.mbt:3069 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | cholesky | linalg.mbt:30 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | cholesky | linalg.mbt:48 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX-RANGE | warning | certain | rdd_rb_side | rdd.mbt:3058 | project | untrusted input determines an array index; the observed index was inside the array, so no out-of-bounds access was witnessed | dynamic+symbolic | 0.5 |
+| TAINT-INDEX-RANGE | warning | certain | rdd_rb_side | rdd.mbt:3060 | project | untrusted input determines an array index; the observed index was inside the array, so no out-of-bounds access was witnessed | dynamic+symbolic | 0.5 |
+| TAINT-ALLOC | error | certain | bootstrap_indices | rfl.mbt:152 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | predict | rfl.mbt:679 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | augment_one_col | ssm.mbt:559 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
 
 ### 5.2 L2 abstract findings (may-analysis)
 
 Abstract interpretation joins all paths and widens loops, so these alarms are *may* properties: a hit means the abstract state cannot exclude the defect, not that a concrete input was observed. Three rules keep the may-analysis from crying wolf. A branch that is unreachable in ONE iteration of a loop is not reported, because the loop's state changes between the iterations. A tainted index is only claimed when the container is known to be an array: the analyzer cannot see the type of a struct's field, and a Map's key is not an offset that untrusted input chose. And an allocation size that is PROVABLY CONSTANT is not claimed as one that untrusted input chose: no tainted value controls a size that is the same on every input.
 
-**Scope.** The abstract layer analysed 1411 of 1411 — every function the abstract layer can analyse, in 273147 steps.
+**Scope.** The abstract layer analysed 1411 of 1411 — every function the abstract layer can analyse, in 273011 steps.
 
-| Family | Findings |
-| --- | ---: |
-| RANGE-VIOLATION | 1442 |
-| TAINT-ALLOC | 869 |
-| TAINT-INDEX | 209 |
-| UNSUPPORTED | 21 |
+| Family | Project | Dependency | Total |
+| --- | ---: | ---: | ---: |
+| RANGE-VIOLATION | 1442 | 0 | 1442 |
+| TAINT-ALLOC | 869 | 0 | 869 |
+| TAINT-INDEX | 209 | 0 | 209 |
+| UNSUPPORTED | 21 | 0 | 21 |
 
-| Rule | Severity | Verdict | Function | Location | Message | Method | Confidence |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPO::new | apo.mbt:116 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPO::new | apo.mbt:117 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPO::new | apo.mbt:118 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPO::new | apo.mbt:119 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPO::new | apo.mbt:120 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPO::coef | apo.mbt:198 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPO::se | apo.mbt:209 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPO::confint | apo.mbt:220 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPO::predictions_g | apo.mbt:231 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPO::predictions_m | apo.mbt:242 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | indicator_level | apo.mbt:252 | tainted value from parameter `d` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | cross_fit_apo | apo.mbt:286 | tainted value from parameter `x` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | cross_fit_apo | apo.mbt:287 | tainted value from parameter `x` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLAPO::fit | apo.mbt:409 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLAPO::fit | apo.mbt:410 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLAPO::fit | apo.mbt:413 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLAPO::fit | apo.mbt:475 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPO::fit_cluster | apo.mbt:556 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPO::fit_cluster | apo.mbt:562 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLAPO::fit_cluster | apo.mbt:579 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLAPO::fit_cluster | apo.mbt:580 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLAPO::fit_cluster | apo.mbt:581 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLAPO::fit_cluster | apo.mbt:582 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLAPO::fit_cluster | apo.mbt:606 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLAPO::fit_cluster | apo.mbt:607 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLAPO::fit_cluster | apo.mbt:648 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLAPO::fit_cluster | apo.mbt:649 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPO::sandwich_se | apo.mbt:771 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPO::sandwich_se | apo.mbt:773 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPO::sandwich_se | apo.mbt:776 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPO::sandwich_se | apo.mbt:779 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPO::cluster_sandwich_se | apo.mbt:804 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPO::cluster_sandwich_se | apo.mbt:806 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPO::cluster_sandwich_se | apo.mbt:807 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPO::cluster_sandwich_se | apo.mbt:810 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPO::cluster_sandwich_se | apo.mbt:819 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPO::bias_corrected_coef | apo.mbt:860 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPO::bootstrap | apo.mbt:902 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPO::bootstrap | apo.mbt:903 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPO::bootstrap | apo.mbt:906 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPO::tune | apo.mbt:976 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPO::tune | apo.mbt:977 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPO::tune | apo.mbt:986 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::tune | apo.mbt:1032 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::tune | apo.mbt:1033 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::tune | apo.mbt:1034 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPO::sensitivity_nu2_elements | apo.mbt:1097 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLAPO::sensitivity_nu2_elements | apo.mbt:1100 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLAPO::sensitivity_nu2_elements | apo.mbt:1111 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLAPO::sensitivity_nu2_elements | apo.mbt:1112 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLAPO::sensitivity_nu2_elements | apo.mbt:1119 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPO::sensitivity_analysis | apo.mbt:1132 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLAPO::sensitivity_analysis | apo.mbt:1135 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPO::sensitivity_analysis_cluster | apo.mbt:1163 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPO::sensitivity_analysis_cluster | apo.mbt:1166 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLAPO::sensitivity_analysis_cluster | apo.mbt:1167 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::new | apo.mbt:1304 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::new | apo.mbt:1305 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::new | apo.mbt:1306 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::new | apo.mbt:1307 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::new | apo.mbt:1308 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::new | apo.mbt:1309 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| UNSUPPORTED | info | certain | DoubleMLAPOS::new | apo.mbt:1340 | tainted value from parameter `treatment_levels` may reach abort/panic | L2-abstract | 0.5 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::fit | apo.mbt:1391 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::coefs | apo.mbt:1695 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::ses | apo.mbt:1706 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::psi_b_row_at | apo.mbt:1814 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::psi_b_row_at | apo.mbt:1815 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::psi_b_row_at | apo.mbt:1816 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::psi_b_row_at | apo.mbt:1817 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::psi_b_row_at | apo.mbt:1818 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::psi_b_row_at | apo.mbt:1820 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::psi_b_row_at | apo.mbt:1821 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLAPOS::psi_b_row_at | apo.mbt:1822 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::psi_a_row_at | apo.mbt:1844 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::psi_a_row_at | apo.mbt:1845 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::psi_a_row_at | apo.mbt:1846 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::psi_a_row_at | apo.mbt:1848 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::psi_a_row_at | apo.mbt:1849 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLAPOS::psi_a_row_at | apo.mbt:1850 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::m_inv_1x1_at | apo.mbt:1875 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::sandwich_se_at | apo.mbt:1925 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::sandwich_se_at | apo.mbt:1932 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::cluster_sandwich_se_at | apo.mbt:1971 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::cluster_sandwich_se_at | apo.mbt:1974 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::cluster_sandwich_se_at | apo.mbt:1981 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::bias_corrected_coef_at | apo.mbt:2024 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::bias_corrected_coef_at | apo.mbt:2025 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::bias_corrected_coef_at | apo.mbt:2026 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::bias_corrected_coef_at | apo.mbt:2027 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::bootstrap | apo.mbt:2052 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::bootstrap | apo.mbt:2053 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::bootstrap | apo.mbt:2056 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLAPOS::bootstrap | apo.mbt:2058 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::confint | apo.mbt:2100 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::confint | apo.mbt:2101 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::confint | apo.mbt:2103 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLAPOS::confint | apo.mbt:2108 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLAPOS::confint | apo.mbt:2116 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | DoubleMLAPOS::confint | apo.mbt:2132 | tainted value from parameter `self` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::boot_t_stats | apo.mbt:2150 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| UNSUPPORTED | info | certain | DoubleMLAPOS::causal_contrast | apo.mbt:2227 | tainted value from parameter `reference_levels` may reach abort/panic | L2-abstract | 0.5 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::sensitivity_analysis | apo.mbt:2271 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLAPOS::sensitivity_analysis | apo.mbt:2273 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::sensitivity_analysis_cluster | apo.mbt:2320 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLAPOS::sensitivity_analysis_cluster | apo.mbt:2322 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLDIDData::new | did.mbt:40 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLDIDData::new | did.mbt:46 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLDID::new | did.mbt:277 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLDID::new | did.mbt:278 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLDID::new | did.mbt:279 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLDID::new | did.mbt:280 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLDID::new | did.mbt:281 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLDID::new | did.mbt:282 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLDID::new | did.mbt:284 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLDID::coef | did.mbt:347 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLDID::se | did.mbt:358 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLDID::confint | did.mbt:375 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLDID::confint | did.mbt:376 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | cross_fit_did | did.mbt:443 | tainted value from parameter `x` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | cross_fit_did | did.mbt:444 | tainted value from parameter `x` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | cross_fit_did | did.mbt:445 | tainted value from parameter `x` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLDID::fit | did.mbt:553 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLDID::fit | did.mbt:554 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLDID::fit | did.mbt:555 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLDID::fit | did.mbt:612 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLDID::fit | did.mbt:613 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLDID::fit | did.mbt:614 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLDID::fit | did.mbt:649 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLDID::fit | did.mbt:650 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLDID::fit | did.mbt:651 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLDID::fit | did.mbt:656 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLDID::bootstrap | did.mbt:800 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLDID::bootstrap | did.mbt:801 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLDID::bootstrap | did.mbt:804 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLDID::sensitivity_nu2_elements | did.mbt:876 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLDID::sensitivity_nu2_elements | did.mbt:880 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLDID::sensitivity_nu2_elements | did.mbt:893 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLDID::sensitivity_nu2_elements | did.mbt:894 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLDID::sensitivity_nu2_elements | did.mbt:924 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLDID::sensitivity_analysis | did.mbt:945 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLDID::sensitivity_analysis | did.mbt:950 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLDID::sensitivity_analysis_cluster | did.mbt:981 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLDID::sensitivity_analysis_cluster | did.mbt:986 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLDID::sensitivity_analysis_cluster | did.mbt:987 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLDID::sandwich_se | did.mbt:1032 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLDID::sandwich_se | did.mbt:1036 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLDID::sandwich_se | did.mbt:1039 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLDID::cluster_sandwich_se | did.mbt:1062 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLDID::cluster_sandwich_se | did.mbt:1064 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLDID::cluster_sandwich_se | did.mbt:1067 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLDID::cluster_sandwich_se | did.mbt:1076 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLDID::bias_corrected_coef | did.mbt:1116 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLDID::tune | did.mbt:1204 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLDID::tune | did.mbt:1205 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | GBLearner::fit_weighted | gbl.mbt:132 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | GBLearner::fit_weighted | gbl.mbt:133 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | GBLearner::fit_weighted | gbl.mbt:134 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | GBLearner::fit_weighted | gbl.mbt:135 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | GBLearner::fit_weighted | gbl.mbt:136 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | GBLearner::fit_weighted | gbl.mbt:137 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | GBLearner::fit_weighted | gbl.mbt:138 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | GBLearner::fit_weighted | gbl.mbt:140 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | GBLearner::fit_weighted | gbl.mbt:150 | tainted value from parameter `x` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | GBLearner::fit_weighted | gbl.mbt:154 | tainted value from parameter `x` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | predict | gbl.mbt:251 | tainted value from parameter `x` may control an allocation size | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLIRM::new | irm.mbt:122 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLIRM::new | irm.mbt:123 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLIRM::new | irm.mbt:124 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLIRM::new | irm.mbt:125 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLIRM::new | irm.mbt:126 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLIRM::coef | irm.mbt:186 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLIRM::se | irm.mbt:197 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLIRM::confint | irm.mbt:215 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLIRM::confint | irm.mbt:216 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | filter_indices | irm.mbt:317 | tainted value from parameter `idx` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | clip_vec | irm.mbt:329 | tainted value from parameter `v` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | cross_fit_irm | irm.mbt:363 | tainted value from parameter `x` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | cross_fit_irm | irm.mbt:364 | tainted value from parameter `x` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | cross_fit_irm | irm.mbt:365 | tainted value from parameter `x` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | cross_fit_irm | irm.mbt:375 | tainted value from parameter `folds` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | cross_fit_irm | irm.mbt:379 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | cross_fit_irm | irm.mbt:390 | tainted value from parameter `folds` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | cross_fit_irm | irm.mbt:394 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLIRM::fit | irm.mbt:469 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLIRM::fit | irm.mbt:551 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLIRM::fit | irm.mbt:552 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLIRM::fit | irm.mbt:554 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLIRM::fit | irm.mbt:555 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLIRM::fit | irm.mbt:556 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLIRM::fit | irm.mbt:557 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLIRM::fit | irm.mbt:616 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLIRM::fit | irm.mbt:617 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLIRM::fit | irm.mbt:639 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLIRM::fit | irm.mbt:640 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLIRM::fit_cluster | irm.mbt:737 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLIRM::fit_cluster | irm.mbt:743 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLIRM::fit_cluster | irm.mbt:762 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLIRM::fit_cluster | irm.mbt:763 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLIRM::fit_cluster | irm.mbt:764 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLIRM::fit_cluster | irm.mbt:765 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLIRM::fit_cluster | irm.mbt:766 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLIRM::fit_cluster | irm.mbt:767 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLIRM::fit_cluster | irm.mbt:801 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLIRM::fit_cluster | irm.mbt:802 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLIRM::fit_cluster | irm.mbt:850 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLIRM::fit_cluster | irm.mbt:851 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLIRM::bootstrap | irm.mbt:942 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLIRM::bootstrap | irm.mbt:943 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLIRM::bootstrap | irm.mbt:946 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLIRM::tune | irm.mbt:1022 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLIRM::tune | irm.mbt:1023 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLIRM::tune | irm.mbt:1024 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLIRM::sensitivity_nu2_elements | irm.mbt:1092 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLIRM::sensitivity_nu2_elements | irm.mbt:1096 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLIRM::sensitivity_nu2_elements | irm.mbt:1097 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLIRM::sensitivity_nu2_elements | irm.mbt:1098 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLIRM::sensitivity_nu2_elements | irm.mbt:1108 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLIRM::sensitivity_analysis | irm.mbt:1121 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLIRM::sensitivity_analysis | irm.mbt:1132 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLIRM::sensitivity_analysis_cluster | irm.mbt:1160 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLIRM::sensitivity_analysis_cluster | irm.mbt:1165 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLIRM::sensitivity_analysis_cluster | irm.mbt:1170 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLIRM::sandwich_se | irm.mbt:1202 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLIRM::sandwich_se | irm.mbt:1213 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLIRM::sandwich_se | irm.mbt:1221 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLIRM::cluster_sandwich_se | irm.mbt:1243 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLIRM::cluster_sandwich_se | irm.mbt:1245 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLIRM::cluster_sandwich_se | irm.mbt:1248 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLIRM::cluster_sandwich_se | irm.mbt:1257 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLIRM::bias_corrected_coef | irm.mbt:1298 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | silverman_bandwidth | kde.mbt:17 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | percentile_sorted | kde.mbt:77 | tainted value from parameters `p` and `sorted` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | gaussian_kde | kde.mbt:91 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | gaussian_kde | kde.mbt:92 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | gaussian_kde_weighted | kde.mbt:133 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | gaussian_kde_weighted | kde.mbt:134 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | gaussian_kde_weighted | kde.mbt:135 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLLPQData::new | lpq.mbt:21 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLLPQData::new | lpq.mbt:22 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLLPQData::new | lpq.mbt:23 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | lpq_score | lpq.mbt:48 | tainted value from parameter `data` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | lpq_score_ipw | lpq.mbt:77 | tainted value from parameter `data` may control an allocation size | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::new | lpq.mbt:188 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::new | lpq.mbt:189 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::new | lpq.mbt:190 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::new | lpq.mbt:191 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::fit | lpq.mbt:239 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLLPQ::fit | lpq.mbt:284 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLLPQ::fit | lpq.mbt:304 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLLPQ::fit | lpq.mbt:305 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLLPQ::fit | lpq.mbt:418 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLLPQ::fit | lpq.mbt:465 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::bootstrap | lpq.mbt:543 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::bootstrap | lpq.mbt:544 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::bootstrap | lpq.mbt:547 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::sensitivity_analysis | lpq.mbt:585 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::sensitivity_analysis_cluster | lpq.mbt:614 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::sensitivity_analysis_cluster | lpq.mbt:616 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLLPQ::sensitivity_analysis_cluster | lpq.mbt:625 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::confint | lpq.mbt:661 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::confint | lpq.mbt:662 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::coef | lpq.mbt:679 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::se | lpq.mbt:690 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::predictions_g0 | lpq.mbt:703 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::predictions_g1 | lpq.mbt:716 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::predictions_m | lpq.mbt:729 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::m_inv_1x1 | lpq.mbt:840 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::m_inv_1x1 | lpq.mbt:841 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::m_inv_1x1 | lpq.mbt:842 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::m_inv_1x1 | lpq.mbt:844 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::sandwich_se | lpq.mbt:887 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::cluster_sandwich_se | lpq.mbt:918 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::cluster_sandwich_se | lpq.mbt:926 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::bias_corrected_coef | lpq.mbt:958 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLPLR::new | plr.mbt:107 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLPLR::new | plr.mbt:108 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLPLR::new | plr.mbt:109 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLPLR::coef | plr.mbt:160 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLPLR::se | plr.mbt:173 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLPLR::confint | plr.mbt:193 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLPLR::confint | plr.mbt:194 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | plr_score_elements | plr.mbt:355 | tainted value from parameter `n` may control an allocation size | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | plr_score_elements | plr.mbt:355 | allocation size may be negative | L2-abstract | 0.9 |
-| TAINT-ALLOC | error | certain | plr_score_elements | plr.mbt:356 | tainted value from parameter `n` may control an allocation size | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | plr_score_elements | plr.mbt:356 | allocation size may be negative | L2-abstract | 0.9 |
-| RANGE-VIOLATION | warning | certain | DoubleMLPLR::fit | plr.mbt:423 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLPLR::fit | plr.mbt:424 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLPLR::fit | plr.mbt:431 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLPLR::fit | plr.mbt:517 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLPLR::fit | plr.mbt:518 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLPLR::fit | plr.mbt:520 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLPLR::fit | plr.mbt:521 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLPLR::fit_cluster | plr.mbt:682 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLPLR::fit_cluster | plr.mbt:688 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | DoubleMLPLR::fit_cluster | plr.mbt:695 | assertion may fail on some inputs | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLPLR::fit_cluster | plr.mbt:716 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLPLR::fit_cluster | plr.mbt:717 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLPLR::fit_cluster | plr.mbt:718 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | DoubleMLPLR::fit_cluster | plr.mbt:719 | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
-| ... | ... | ... | ... | ... | (truncated at 300 of 2541 rows) | ... | ... |
+| Rule | Severity | Verdict | Function | Location | Scope | Message | Method | Confidence |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPO::new | apo.mbt:116 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPO::new | apo.mbt:117 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPO::new | apo.mbt:118 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPO::new | apo.mbt:119 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPO::new | apo.mbt:120 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPO::coef | apo.mbt:198 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPO::se | apo.mbt:209 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPO::confint | apo.mbt:220 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPO::predictions_g | apo.mbt:231 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPO::predictions_m | apo.mbt:242 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | indicator_level | apo.mbt:252 | project | tainted value from parameter `d` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | cross_fit_apo | apo.mbt:286 | project | tainted value from parameter `x` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | cross_fit_apo | apo.mbt:287 | project | tainted value from parameter `x` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLAPO::fit | apo.mbt:409 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLAPO::fit | apo.mbt:410 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLAPO::fit | apo.mbt:413 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLAPO::fit | apo.mbt:475 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPO::fit_cluster | apo.mbt:556 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPO::fit_cluster | apo.mbt:562 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLAPO::fit_cluster | apo.mbt:579 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLAPO::fit_cluster | apo.mbt:580 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLAPO::fit_cluster | apo.mbt:581 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLAPO::fit_cluster | apo.mbt:582 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLAPO::fit_cluster | apo.mbt:606 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLAPO::fit_cluster | apo.mbt:607 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLAPO::fit_cluster | apo.mbt:648 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLAPO::fit_cluster | apo.mbt:649 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPO::sandwich_se | apo.mbt:771 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPO::sandwich_se | apo.mbt:773 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPO::sandwich_se | apo.mbt:776 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPO::sandwich_se | apo.mbt:779 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPO::cluster_sandwich_se | apo.mbt:804 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPO::cluster_sandwich_se | apo.mbt:806 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPO::cluster_sandwich_se | apo.mbt:807 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPO::cluster_sandwich_se | apo.mbt:810 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPO::cluster_sandwich_se | apo.mbt:819 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPO::bias_corrected_coef | apo.mbt:860 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPO::bootstrap | apo.mbt:902 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPO::bootstrap | apo.mbt:903 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPO::bootstrap | apo.mbt:906 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPO::tune | apo.mbt:976 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPO::tune | apo.mbt:977 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPO::tune | apo.mbt:986 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::tune | apo.mbt:1032 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::tune | apo.mbt:1033 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::tune | apo.mbt:1034 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPO::sensitivity_nu2_elements | apo.mbt:1097 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLAPO::sensitivity_nu2_elements | apo.mbt:1100 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLAPO::sensitivity_nu2_elements | apo.mbt:1111 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLAPO::sensitivity_nu2_elements | apo.mbt:1112 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLAPO::sensitivity_nu2_elements | apo.mbt:1119 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPO::sensitivity_analysis | apo.mbt:1132 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLAPO::sensitivity_analysis | apo.mbt:1135 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPO::sensitivity_analysis_cluster | apo.mbt:1163 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPO::sensitivity_analysis_cluster | apo.mbt:1166 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLAPO::sensitivity_analysis_cluster | apo.mbt:1167 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::new | apo.mbt:1304 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::new | apo.mbt:1305 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::new | apo.mbt:1306 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::new | apo.mbt:1307 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::new | apo.mbt:1308 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::new | apo.mbt:1309 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| UNSUPPORTED | info | certain | DoubleMLAPOS::new | apo.mbt:1340 | project | tainted value from parameter `treatment_levels` may reach abort/panic | L2-abstract | 0.5 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::fit | apo.mbt:1391 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::coefs | apo.mbt:1695 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::ses | apo.mbt:1706 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::psi_b_row_at | apo.mbt:1814 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::psi_b_row_at | apo.mbt:1815 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::psi_b_row_at | apo.mbt:1816 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::psi_b_row_at | apo.mbt:1817 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::psi_b_row_at | apo.mbt:1818 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::psi_b_row_at | apo.mbt:1820 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::psi_b_row_at | apo.mbt:1821 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLAPOS::psi_b_row_at | apo.mbt:1822 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::psi_a_row_at | apo.mbt:1844 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::psi_a_row_at | apo.mbt:1845 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::psi_a_row_at | apo.mbt:1846 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::psi_a_row_at | apo.mbt:1848 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::psi_a_row_at | apo.mbt:1849 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLAPOS::psi_a_row_at | apo.mbt:1850 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::m_inv_1x1_at | apo.mbt:1875 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::sandwich_se_at | apo.mbt:1925 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::sandwich_se_at | apo.mbt:1932 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::cluster_sandwich_se_at | apo.mbt:1971 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::cluster_sandwich_se_at | apo.mbt:1974 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::cluster_sandwich_se_at | apo.mbt:1981 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::bias_corrected_coef_at | apo.mbt:2024 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::bias_corrected_coef_at | apo.mbt:2025 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::bias_corrected_coef_at | apo.mbt:2026 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::bias_corrected_coef_at | apo.mbt:2027 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::bootstrap | apo.mbt:2052 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::bootstrap | apo.mbt:2053 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::bootstrap | apo.mbt:2056 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLAPOS::bootstrap | apo.mbt:2058 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::confint | apo.mbt:2100 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::confint | apo.mbt:2101 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::confint | apo.mbt:2103 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLAPOS::confint | apo.mbt:2108 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLAPOS::confint | apo.mbt:2116 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | DoubleMLAPOS::confint | apo.mbt:2132 | project | tainted value from parameter `self` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::boot_t_stats | apo.mbt:2150 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| UNSUPPORTED | info | certain | DoubleMLAPOS::causal_contrast | apo.mbt:2227 | project | tainted value from parameter `reference_levels` may reach abort/panic | L2-abstract | 0.5 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::sensitivity_analysis | apo.mbt:2271 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLAPOS::sensitivity_analysis | apo.mbt:2273 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLAPOS::sensitivity_analysis_cluster | apo.mbt:2320 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLAPOS::sensitivity_analysis_cluster | apo.mbt:2322 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLDIDData::new | did.mbt:40 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLDIDData::new | did.mbt:46 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLDID::new | did.mbt:277 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLDID::new | did.mbt:278 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLDID::new | did.mbt:279 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLDID::new | did.mbt:280 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLDID::new | did.mbt:281 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLDID::new | did.mbt:282 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLDID::new | did.mbt:284 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLDID::coef | did.mbt:347 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLDID::se | did.mbt:358 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLDID::confint | did.mbt:375 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLDID::confint | did.mbt:376 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | cross_fit_did | did.mbt:443 | project | tainted value from parameter `x` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | cross_fit_did | did.mbt:444 | project | tainted value from parameter `x` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | cross_fit_did | did.mbt:445 | project | tainted value from parameter `x` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLDID::fit | did.mbt:553 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLDID::fit | did.mbt:554 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLDID::fit | did.mbt:555 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLDID::fit | did.mbt:612 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLDID::fit | did.mbt:613 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLDID::fit | did.mbt:614 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLDID::fit | did.mbt:649 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLDID::fit | did.mbt:650 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLDID::fit | did.mbt:651 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLDID::fit | did.mbt:656 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLDID::bootstrap | did.mbt:800 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLDID::bootstrap | did.mbt:801 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLDID::bootstrap | did.mbt:804 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLDID::sensitivity_nu2_elements | did.mbt:876 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLDID::sensitivity_nu2_elements | did.mbt:880 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLDID::sensitivity_nu2_elements | did.mbt:893 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLDID::sensitivity_nu2_elements | did.mbt:894 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLDID::sensitivity_nu2_elements | did.mbt:924 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLDID::sensitivity_analysis | did.mbt:945 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLDID::sensitivity_analysis | did.mbt:950 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLDID::sensitivity_analysis_cluster | did.mbt:981 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLDID::sensitivity_analysis_cluster | did.mbt:986 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLDID::sensitivity_analysis_cluster | did.mbt:987 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLDID::sandwich_se | did.mbt:1032 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLDID::sandwich_se | did.mbt:1036 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLDID::sandwich_se | did.mbt:1039 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLDID::cluster_sandwich_se | did.mbt:1062 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLDID::cluster_sandwich_se | did.mbt:1064 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLDID::cluster_sandwich_se | did.mbt:1067 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLDID::cluster_sandwich_se | did.mbt:1076 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLDID::bias_corrected_coef | did.mbt:1116 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLDID::tune | did.mbt:1204 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLDID::tune | did.mbt:1205 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | GBLearner::fit_weighted | gbl.mbt:132 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | GBLearner::fit_weighted | gbl.mbt:133 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | GBLearner::fit_weighted | gbl.mbt:134 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | GBLearner::fit_weighted | gbl.mbt:135 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | GBLearner::fit_weighted | gbl.mbt:136 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | GBLearner::fit_weighted | gbl.mbt:137 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | GBLearner::fit_weighted | gbl.mbt:138 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | GBLearner::fit_weighted | gbl.mbt:140 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | GBLearner::fit_weighted | gbl.mbt:150 | project | tainted value from parameter `x` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | GBLearner::fit_weighted | gbl.mbt:154 | project | tainted value from parameter `x` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | predict | gbl.mbt:251 | project | tainted value from parameter `x` may control an allocation size | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLIRM::new | irm.mbt:122 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLIRM::new | irm.mbt:123 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLIRM::new | irm.mbt:124 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLIRM::new | irm.mbt:125 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLIRM::new | irm.mbt:126 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLIRM::coef | irm.mbt:186 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLIRM::se | irm.mbt:197 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLIRM::confint | irm.mbt:215 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLIRM::confint | irm.mbt:216 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | filter_indices | irm.mbt:317 | project | tainted value from parameter `idx` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | clip_vec | irm.mbt:329 | project | tainted value from parameter `v` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | cross_fit_irm | irm.mbt:363 | project | tainted value from parameter `x` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | cross_fit_irm | irm.mbt:364 | project | tainted value from parameter `x` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | cross_fit_irm | irm.mbt:365 | project | tainted value from parameter `x` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | cross_fit_irm | irm.mbt:375 | project | tainted value from parameter `folds` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | cross_fit_irm | irm.mbt:379 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | cross_fit_irm | irm.mbt:390 | project | tainted value from parameter `folds` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | cross_fit_irm | irm.mbt:394 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLIRM::fit | irm.mbt:469 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLIRM::fit | irm.mbt:551 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLIRM::fit | irm.mbt:552 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLIRM::fit | irm.mbt:554 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLIRM::fit | irm.mbt:555 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLIRM::fit | irm.mbt:556 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLIRM::fit | irm.mbt:557 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLIRM::fit | irm.mbt:616 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLIRM::fit | irm.mbt:617 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLIRM::fit | irm.mbt:639 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLIRM::fit | irm.mbt:640 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLIRM::fit_cluster | irm.mbt:737 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLIRM::fit_cluster | irm.mbt:743 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLIRM::fit_cluster | irm.mbt:762 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLIRM::fit_cluster | irm.mbt:763 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLIRM::fit_cluster | irm.mbt:764 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLIRM::fit_cluster | irm.mbt:765 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLIRM::fit_cluster | irm.mbt:766 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLIRM::fit_cluster | irm.mbt:767 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLIRM::fit_cluster | irm.mbt:801 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLIRM::fit_cluster | irm.mbt:802 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLIRM::fit_cluster | irm.mbt:850 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLIRM::fit_cluster | irm.mbt:851 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLIRM::bootstrap | irm.mbt:942 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLIRM::bootstrap | irm.mbt:943 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLIRM::bootstrap | irm.mbt:946 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLIRM::tune | irm.mbt:1022 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLIRM::tune | irm.mbt:1023 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLIRM::tune | irm.mbt:1024 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLIRM::sensitivity_nu2_elements | irm.mbt:1092 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLIRM::sensitivity_nu2_elements | irm.mbt:1096 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLIRM::sensitivity_nu2_elements | irm.mbt:1097 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLIRM::sensitivity_nu2_elements | irm.mbt:1098 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLIRM::sensitivity_nu2_elements | irm.mbt:1108 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLIRM::sensitivity_analysis | irm.mbt:1121 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLIRM::sensitivity_analysis | irm.mbt:1132 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLIRM::sensitivity_analysis_cluster | irm.mbt:1160 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLIRM::sensitivity_analysis_cluster | irm.mbt:1165 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLIRM::sensitivity_analysis_cluster | irm.mbt:1170 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLIRM::sandwich_se | irm.mbt:1202 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLIRM::sandwich_se | irm.mbt:1213 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLIRM::sandwich_se | irm.mbt:1221 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLIRM::cluster_sandwich_se | irm.mbt:1243 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLIRM::cluster_sandwich_se | irm.mbt:1245 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLIRM::cluster_sandwich_se | irm.mbt:1248 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLIRM::cluster_sandwich_se | irm.mbt:1257 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLIRM::bias_corrected_coef | irm.mbt:1298 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | silverman_bandwidth | kde.mbt:17 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | percentile_sorted | kde.mbt:77 | project | tainted value from parameters `p` and `sorted` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | gaussian_kde | kde.mbt:91 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | gaussian_kde | kde.mbt:92 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | gaussian_kde_weighted | kde.mbt:133 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | gaussian_kde_weighted | kde.mbt:134 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | gaussian_kde_weighted | kde.mbt:135 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLLPQData::new | lpq.mbt:21 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLLPQData::new | lpq.mbt:22 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLLPQData::new | lpq.mbt:23 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | lpq_score | lpq.mbt:48 | project | tainted value from parameter `data` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | lpq_score_ipw | lpq.mbt:77 | project | tainted value from parameter `data` may control an allocation size | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::new | lpq.mbt:188 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::new | lpq.mbt:189 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::new | lpq.mbt:190 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::new | lpq.mbt:191 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::fit | lpq.mbt:239 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLLPQ::fit | lpq.mbt:284 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLLPQ::fit | lpq.mbt:304 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLLPQ::fit | lpq.mbt:305 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLLPQ::fit | lpq.mbt:418 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLLPQ::fit | lpq.mbt:465 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::bootstrap | lpq.mbt:543 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::bootstrap | lpq.mbt:544 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::bootstrap | lpq.mbt:547 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::sensitivity_analysis | lpq.mbt:585 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::sensitivity_analysis_cluster | lpq.mbt:614 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::sensitivity_analysis_cluster | lpq.mbt:616 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLLPQ::sensitivity_analysis_cluster | lpq.mbt:625 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::confint | lpq.mbt:661 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::confint | lpq.mbt:662 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::coef | lpq.mbt:679 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::se | lpq.mbt:690 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::predictions_g0 | lpq.mbt:703 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::predictions_g1 | lpq.mbt:716 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::predictions_m | lpq.mbt:729 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::m_inv_1x1 | lpq.mbt:840 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::m_inv_1x1 | lpq.mbt:841 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::m_inv_1x1 | lpq.mbt:842 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::m_inv_1x1 | lpq.mbt:844 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::sandwich_se | lpq.mbt:887 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::cluster_sandwich_se | lpq.mbt:918 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::cluster_sandwich_se | lpq.mbt:926 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLLPQ::bias_corrected_coef | lpq.mbt:958 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLPLR::new | plr.mbt:107 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLPLR::new | plr.mbt:108 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLPLR::new | plr.mbt:109 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLPLR::coef | plr.mbt:160 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLPLR::se | plr.mbt:173 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLPLR::confint | plr.mbt:193 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLPLR::confint | plr.mbt:194 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | plr_score_elements | plr.mbt:355 | project | tainted value from parameter `n` may control an allocation size | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | plr_score_elements | plr.mbt:355 | project | allocation size may be negative | L2-abstract | 0.9 |
+| TAINT-ALLOC | error | certain | plr_score_elements | plr.mbt:356 | project | tainted value from parameter `n` may control an allocation size | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | plr_score_elements | plr.mbt:356 | project | allocation size may be negative | L2-abstract | 0.9 |
+| RANGE-VIOLATION | warning | certain | DoubleMLPLR::fit | plr.mbt:423 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLPLR::fit | plr.mbt:424 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLPLR::fit | plr.mbt:431 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLPLR::fit | plr.mbt:517 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLPLR::fit | plr.mbt:518 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLPLR::fit | plr.mbt:520 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLPLR::fit | plr.mbt:521 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLPLR::fit_cluster | plr.mbt:682 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLPLR::fit_cluster | plr.mbt:688 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | DoubleMLPLR::fit_cluster | plr.mbt:695 | project | assertion may fail on some inputs | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLPLR::fit_cluster | plr.mbt:716 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLPLR::fit_cluster | plr.mbt:717 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLPLR::fit_cluster | plr.mbt:718 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | DoubleMLPLR::fit_cluster | plr.mbt:719 | project | tainted value from parameter `self` may control an allocation size | L2-abstract | 0.6 |
+| ... | ... | ... | ... | ... | ... | (truncated at 300 of 2541 rows) | ... | ... |
 
 _This table shows the first 300 of 2541 findings, in the order the analysis produced them. The count table above is the whole set, family by family, and every finding -- the 2241 not shown here among them -- is in the report's `_findings.jsonl` sidecar._
 
@@ -1095,317 +1082,317 @@ The evolved value analysis rides on the same fixpoint and asks the second questi
 
 The index class is proved by the interval the abstract domain already computes — the array's length and the index's range are both known, so the comparison covers the whole input abstraction — and it is filed here because an index is a value USED to address storage.
 
-| Family | Findings |
-| --- | ---: |
-| INDEX-OOB | 711 |
-| INTEGER-OVERFLOW | 163 |
-| DIVISION-BY-ZERO | 14 |
+| Family | Project | Dependency | Total |
+| --- | ---: | ---: | ---: |
+| INDEX-OOB | 711 | 0 | 711 |
+| INTEGER-OVERFLOW | 164 | 0 | 164 |
+| DIVISION-BY-ZERO | 14 | 0 | 14 |
 
-| Rule | Severity | Verdict | Function | Location | Message | Method | Confidence |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| INDEX-OOB | error | certain | DoubleMLAPO::fit | apo.mbt:456 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLAPO::fit | apo.mbt:457 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLAPO::sensitivity_nu2_elements | apo.mbt:1117 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLAPO::sensitivity_nu2_elements | apo.mbt:1121 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLDID::fit | did.mbt:606 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLDID::fit | did.mbt:607 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLDID::fit | did.mbt:608 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLDID::fit | did.mbt:616 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLDID::fit | did.mbt:617 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLDID::fit | did.mbt:618 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLDID::fit | did.mbt:669 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLDID::fit | did.mbt:675 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLDID::fit | did.mbt:702 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLDID::fit | did.mbt:703 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLDID::fit | did.mbt:712 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLDID::fit | did.mbt:713 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLDID::sensitivity_nu2_elements | did.mbt:926 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | GBLearner::fit_weighted | gbl.mbt:146 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | GBLearner::fit_weighted | gbl.mbt:156 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | GBLearner::fit_weighted | gbl.mbt:216 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | predict | gbl.mbt:258 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | clip_vec | irm.mbt:331 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLIRM::sensitivity_nu2_elements | irm.mbt:1110 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | sample_sd | kde.mbt:40 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | percentile_sorted | kde.mbt:71 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | gaussian_kde | kde.mbt:97 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | gaussian_kde_weighted | kde.mbt:140 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | gaussian_kde_weighted | kde.mbt:141 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | lpq_score | lpq.mbt:51 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | lpq_score | lpq.mbt:52 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | lpq_score | lpq.mbt:53 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | lpq_score | lpq.mbt:54 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | lpq_score_ipw | lpq.mbt:81 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | lpq_score_ipw | lpq.mbt:82 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | plr_score_elements | plr.mbt:364 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | plr_score_elements | plr.mbt:365 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | plr_score_elements | plr.mbt:370 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | plr_score_elements | plr.mbt:371 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLPLR::sensitivity_analysis_cluster | plr.mbt:1162 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLPLR::sensitivity_analysis_cluster | plr.mbt:1163 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | weighted_xtx_transpose | rdd.mbt:413 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLRDD::cluster_hac_se | rdd.mbt:1482 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLRDD::cluster_hac_se | rdd.mbt:1483 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLRDD::cluster_hac_se | rdd.mbt:1484 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLRDD::cluster_hac_se | rdd.mbt:1492 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLRDD::cluster_hac_se | rdd.mbt:1501 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLRDD::cluster_hac_se | rdd.mbt:1510 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | rdd_nn_matched_sigma4 | rdd.mbt:2692 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | rdd_nn_matched_sigma4 | rdd.mbt:2697 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | rdd_nn_matched_sigma4 | rdd.mbt:2703 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | rdd_nn_matched_sigma4 | rdd.mbt:2702 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | rdd_nn_matched_sigma4 | rdd.mbt:2724 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | rdd_nn_matched_sigma4 | rdd.mbt:2725 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | rdd_nn_matched_sigma4 | rdd.mbt:2729 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | rdd_nn_matched_sigma4 | rdd.mbt:2730 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | nn_residual | rdd.mbt:2826 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | nn_residual | rdd.mbt:2841 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | nn_residual | rdd.mbt:2842 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | nn_residual | rdd.mbt:2849 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | nn_residual | rdd.mbt:2850 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | nn_residual | rdd.mbt:2871 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | nn_residual | rdd.mbt:2872 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | rdd_rb_side | rdd.mbt:2995 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INTEGER-OVERFLOW | error | certain | rdd_rb_side | rdd.mbt:3015 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INTEGER-OVERFLOW | error | certain | rdd_rb_side | rdd.mbt:3031 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INTEGER-OVERFLOW | error | certain | rdd_rb_side | rdd.mbt:3032 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INTEGER-OVERFLOW | error | certain | rdd_rb_side | rdd.mbt:3037 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3039 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3041 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3050 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3056 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3058 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3060 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3076 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3078 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3082 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3084 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3086 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | rdd_rb_side | rdd.mbt:3101 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3101 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3102 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3109 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3141 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3143 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3147 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | cart_fit | rfl.mbt:222 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | cart_fit | rfl.mbt:232 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | cart_fit | rfl.mbt:237 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | cart_fit | rfl.mbt:240 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | cart_leaf_value | rfl.mbt:510 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | cart_leaf_value | rfl.mbt:520 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | cart_leaf_value | rfl.mbt:533 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | cart_leaf_value | rfl.mbt:542 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | augment_one_col | ssm.mbt:561 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLSSM::fit | ssm.mbt:811 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLSSM::fit | ssm.mbt:812 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLSSM::fit | ssm.mbt:813 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLSSM::fit | ssm.mbt:814 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLSSM::fit | ssm.mbt:831 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLSSM::fit | ssm.mbt:832 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLSSM::fit | ssm.mbt:833 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLSSM::fit | ssm.mbt:834 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLSSM::fit | ssm.mbt:856 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLCVAR::sensitivity_analysis | cvar.mbt:415 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | cvar_ipw_score | cvar.mbt:548 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | cvar_ipw_score | cvar.mbt:551 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | solve_ipw_root | cvar.mbt:580 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | solve_ipw_root | cvar.mbt:581 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | cvar_inner_crossfit | cvar.mbt:693 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | prelim_beta_per_fold | lplr.mbt:95 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | lplr_score_at | lplr.mbt:199 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | lplr_score_at | lplr.mbt:200 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | newton_solve_score | lplr.mbt:252 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | newton_solve_score | lplr.mbt:253 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | concat_d_x | lplr.mbt:613 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | cross_fit_predict_inner | lplr.mbt:1629 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | unit_means | plpr.mbt:123 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | unit_means | plpr.mbt:138 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | unit_means | plpr.mbt:141 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | unit_means | plpr.mbt:142 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | unit_means | plpr.mbt:149 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | unit_means | plpr.mbt:152 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | est_coef_cluster | plpr.mbt:209 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | var_est_cluster | plpr.mbt:269 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | var_est_cluster | plpr.mbt:281 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | var_est_cluster | plpr.mbt:282 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | transform_panel | plpr.mbt:336 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | transform_panel | plpr.mbt:339 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | transform_panel | plpr.mbt:348 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | transform_panel | plpr.mbt:360 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | transform_panel | plpr.mbt:369 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | transform_panel | plpr.mbt:373 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | transform_panel | plpr.mbt:405 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | transform_panel | plpr.mbt:409 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | transform_panel | plpr.mbt:414 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | transform_panel | plpr.mbt:415 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | transform_panel | plpr.mbt:443 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | transform_panel | plpr.mbt:454 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | transform_panel | plpr.mbt:455 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | transform_panel | plpr.mbt:459 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | transform_panel | plpr.mbt:463 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | tune_score_outcome | tune.mbt:191 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | tune_argmin | tune.mbt:217 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | GBClassifier::fit_weighted | gbclf.mbt:189 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | GBClassifier::fit_weighted | gbclf.mbt:208 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | GBClassifier::fit_weighted | gbclf.mbt:209 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | GBClassifier::fit_weighted | gbclf.mbt:273 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | Fold::new | kfold.mbt:228 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | check_sample_splitting | kfold.mbt:294 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | check_sample_splitting | kfold.mbt:312 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | kfold_stratified | kfold.mbt:368 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | kfold | kfold.mbt:454 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| DIVISION-BY-ZERO | error | certain | kfold | kfold.mbt:458 | the divisor may be zero, and the runtime turns that into a panic | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | slice_matrix_rows | kfold.mbt:491 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | expand_unit_folds_to_rows | kfold.mbt:557 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | build_row_unit_map | kfold.mbt:592 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | build_row_unit_map | kfold.mbt:595 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | cluster_causal_param_and_se | kfold.mbt:654 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | double_cross_fit_predict | kfold.mbt:757 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | discover_groups_times | did_cs.mbt:91 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | discover_groups_times | did_cs.mbt:93 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | discover_groups_times | did_cs.mbt:94 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | discover_groups_times | did_cs.mbt:116 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | discover_groups_times | did_cs.mbt:123 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLDIDCS::fit | did_cs.mbt:1487 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLDIDCS::fit | did_cs.mbt:1509 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLDIDCS::fit | did_cs.mbt:1692 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLDIDCS::fit | did_cs.mbt:1694 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLDIDCS::fit | did_cs.mbt:1787 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLDIDCS::fit | did_cs.mbt:1788 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLDIDCS::fit | did_cs.mbt:1792 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLDIDCS::fit | did_cs.mbt:1799 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLDIDCS::fit | did_cs.mbt:1800 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLDIDCS::fit | did_cs.mbt:1809 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLDIDCS::fit | did_cs.mbt:1810 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | solve_spd | linalg.mbt:83 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | LinearRegression::fit_weighted | linear.mbt:220 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | LinearRegression::fit_weighted | linear.mbt:222 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | LinearRegression::sandwich_se_weighted | linear.mbt:318 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | LinearRegression::sandwich_se_weighted | linear.mbt:319 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | LinearRegression::sandwich_se | linear.mbt:379 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | Matrix::zeros | matrix.mbt:30 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INTEGER-OVERFLOW | error | certain | Matrix::ones | matrix.mbt:46 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INTEGER-OVERFLOW | error | certain | Matrix::from_array | matrix.mbt:68 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | Matrix::from_rows | matrix.mbt:140 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | Matrix::from_rows | matrix.mbt:143 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | matvec | matrix.mbt:202 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | matvec_t | matrix.mbt:227 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | dot | matrix.mbt:253 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | make_irm_data | dgp_irm.mbt:56 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INTEGER-OVERFLOW | error | certain | make_irm_data | dgp_irm.mbt:58 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | make_irm_data | dgp_irm.mbt:78 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | make_irm_data | dgp_irm.mbt:90 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | make_irm_data | dgp_irm.mbt:106 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | make_irm_data | dgp_irm.mbt:107 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | make_irm_data | dgp_irm.mbt:113 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | make_ssm_data | dgp_ssm.mbt:53 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INTEGER-OVERFLOW | error | certain | make_ssm_data | dgp_ssm.mbt:55 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | make_ssm_data | dgp_ssm.mbt:75 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | make_ssm_data | dgp_ssm.mbt:87 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | make_ssm_data | dgp_ssm.mbt:104 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | make_ssm_data | dgp_ssm.mbt:105 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | make_ssm_data | dgp_ssm.mbt:112 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | gather_rows | learner.mbt:351 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | var_est | var_est.mbt:43 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | var_est_with_jacobian | var_est.mbt:84 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | make_iivm_data | dgp_iivm.mbt:56 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INTEGER-OVERFLOW | error | certain | make_iivm_data | dgp_iivm.mbt:58 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | make_iivm_data | dgp_iivm.mbt:78 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | make_iivm_data | dgp_iivm.mbt:90 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | make_iivm_data | dgp_iivm.mbt:112 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | make_iivm_data | dgp_iivm.mbt:114 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | make_iivm_data | dgp_iivm.mbt:118 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | make_lplr_LZZ2020 | dgp_lplr.mbt:45 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INTEGER-OVERFLOW | error | certain | make_lplr_LZZ2020 | dgp_lplr.mbt:50 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INTEGER-OVERFLOW | error | certain | make_lplr_LZZ2020 | dgp_lplr.mbt:52 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INTEGER-OVERFLOW | error | certain | make_lplr_LZZ2020 | dgp_lplr.mbt:64 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | make_lplr_LZZ2020 | dgp_lplr.mbt:65 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | make_lplr_LZZ2020 | dgp_lplr.mbt:69 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | make_lplr_LZZ2020 | dgp_lplr.mbt:70 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | make_lplr_LZZ2020 | dgp_lplr.mbt:71 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | make_lplr_LZZ2020 | dgp_lplr.mbt:71 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | make_lplr_LZZ2020 | dgp_lplr.mbt:78 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | make_lplr_LZZ2020 | dgp_lplr.mbt:79 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | make_lplr_LZZ2020 | dgp_lplr.mbt:80 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | make_lplr_LZZ2020 | dgp_lplr.mbt:81 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | make_lplr_LZZ2020 | dgp_lplr.mbt:82 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | make_lplr_LZZ2020 | dgp_lplr.mbt:83 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | make_lplr_LZZ2020 | dgp_lplr.mbt:90 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | make_pliv_CHS2015 | dgp_pliv.mbt:43 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INTEGER-OVERFLOW | error | certain | make_pliv_CHS2015 | dgp_pliv.mbt:45 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | make_pliv_CHS2015 | dgp_pliv.mbt:65 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | make_pliv_CHS2015 | dgp_pliv.mbt:77 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | make_pliv_CHS2015 | dgp_pliv.mbt:95 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | make_pliv_CHS2015 | dgp_pliv.mbt:96 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | make_pliv_CHS2015 | dgp_pliv.mbt:97 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | make_pliv_CHS2015 | dgp_pliv.mbt:100 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | make_plpr_CP2025 | dgp_plpr.mbt:60 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INTEGER-OVERFLOW | error | certain | make_plpr_CP2025 | dgp_plpr.mbt:62 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | make_plpr_CP2025 | dgp_plpr.mbt:81 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | make_plpr_CP2025 | dgp_plpr.mbt:127 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | make_plpr_CP2025 | dgp_plpr.mbt:128 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | make_plpr_CP2025 | dgp_plpr.mbt:131 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | make_plpr_CP2025 | dgp_plpr.mbt:135 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | make_plpr_CP2025 | dgp_plpr.mbt:138 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | make_plpr_CP2025 | dgp_plpr.mbt:139 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | make_plpr_CP2025 | dgp_plpr.mbt:143 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | LogisticRegression::fit | logistic.mbt:168 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | LogisticRegression::fit | logistic.mbt:174 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | LogisticRegression::fit | logistic.mbt:185 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | LogisticRegression::fit | logistic.mbt:194 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | argsort_asc | p_adjust.mbt:99 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | argsort_asc | p_adjust.mbt:100 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | argsort_asc | p_adjust.mbt:101 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| DIVISION-BY-ZERO | error | certain | romano_wolf_p_adjust | p_adjust.mbt:143 | the divisor may be zero, and the runtime turns that into a panic | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | romano_wolf_p_adjust | p_adjust.mbt:153 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | romano_wolf_p_adjust | p_adjust.mbt:160 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | romano_wolf_p_adjust | p_adjust.mbt:161 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | romano_wolf_p_adjust | p_adjust.mbt:162 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | romano_wolf_p_adjust | p_adjust.mbt:184 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | romano_wolf_p_adjust | p_adjust.mbt:191 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | romano_wolf_p_adjust | p_adjust.mbt:205 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | romano_wolf_p_adjust | p_adjust.mbt:206 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | romano_wolf_p_adjust | p_adjust.mbt:212 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | holm_bonferroni_p_adjust | p_adjust.mbt:255 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | holm_bonferroni_p_adjust | p_adjust.mbt:256 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | holm_bonferroni_p_adjust | p_adjust.mbt:262 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | bonferroni_p_adjust | p_adjust.mbt:274 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | bh_fdr_p_adjust | p_adjust.mbt:319 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | bh_fdr_p_adjust | p_adjust.mbt:320 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | bh_fdr_p_adjust | p_adjust.mbt:326 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | by_fdr_p_adjust | p_adjust.mbt:367 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | by_fdr_p_adjust | p_adjust.mbt:368 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | by_fdr_p_adjust | p_adjust.mbt:374 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | bh_step_up_sorted | p_adjust.mbt:415 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | bh_step_up_sorted | p_adjust.mbt:418 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | bh_step_up_sorted | p_adjust.mbt:427 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | bh_step_up_sorted | p_adjust.mbt:428 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | tsbh_p_adjust | p_adjust.mbt:535 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | storey_m0_hat | p_adjust.mbt:564 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | tsby_p_adjust | p_adjust.mbt:649 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | tsby_p_adjust | p_adjust.mbt:655 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | tsby_p_adjust | p_adjust.mbt:656 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | tsby_p_adjust | p_adjust.mbt:662 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | array_min | quantile.mbt:11 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | array_max | quantile.mbt:30 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | pq_score_ipw | quantile.mbt:127 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | pq_score_orthogonal | quantile.mbt:167 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLQTE::fit_cluster | quantile.mbt:1934 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLQTE::cluster_joint_covariance | quantile.mbt:2827 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLQTE::cluster_joint_covariance | quantile.mbt:2828 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLQTE::cluster_joint_covariance | quantile.mbt:2829 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLQTE::cluster_joint_covariance | quantile.mbt:2838 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | DoubleMLQTE::cluster_joint_covariance | quantile.mbt:2853 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | psi_at | sandwich.mbt:226 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | sandwich_variance_hc0 | sandwich.mbt:291 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | sandwich_variance_hc2 | sandwich.mbt:390 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | sandwich_variance_hc3 | sandwich.mbt:438 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | cluster_sandwich_variance | sandwich.mbt:550 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | cluster_sandwich_variance | sandwich.mbt:562 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| ... | ... | ... | ... | ... | (truncated at 300 of 888 rows) | ... | ... |
+| Rule | Severity | Verdict | Function | Location | Scope | Message | Method | Confidence |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| INDEX-OOB | error | certain | DoubleMLAPO::fit | apo.mbt:456 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLAPO::fit | apo.mbt:457 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLAPO::sensitivity_nu2_elements | apo.mbt:1117 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLAPO::sensitivity_nu2_elements | apo.mbt:1121 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLDID::fit | did.mbt:606 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLDID::fit | did.mbt:607 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLDID::fit | did.mbt:608 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLDID::fit | did.mbt:616 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLDID::fit | did.mbt:617 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLDID::fit | did.mbt:618 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLDID::fit | did.mbt:669 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLDID::fit | did.mbt:675 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLDID::fit | did.mbt:702 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLDID::fit | did.mbt:703 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLDID::fit | did.mbt:712 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLDID::fit | did.mbt:713 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLDID::sensitivity_nu2_elements | did.mbt:926 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | GBLearner::fit_weighted | gbl.mbt:146 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | GBLearner::fit_weighted | gbl.mbt:156 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | GBLearner::fit_weighted | gbl.mbt:216 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | predict | gbl.mbt:258 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | clip_vec | irm.mbt:331 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLIRM::sensitivity_nu2_elements | irm.mbt:1110 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | sample_sd | kde.mbt:40 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | percentile_sorted | kde.mbt:71 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | gaussian_kde | kde.mbt:97 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | gaussian_kde_weighted | kde.mbt:140 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | gaussian_kde_weighted | kde.mbt:141 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | lpq_score | lpq.mbt:51 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | lpq_score | lpq.mbt:52 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | lpq_score | lpq.mbt:53 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | lpq_score | lpq.mbt:54 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | lpq_score_ipw | lpq.mbt:81 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | lpq_score_ipw | lpq.mbt:82 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | plr_score_elements | plr.mbt:364 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | plr_score_elements | plr.mbt:365 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | plr_score_elements | plr.mbt:370 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | plr_score_elements | plr.mbt:371 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLPLR::sensitivity_analysis_cluster | plr.mbt:1162 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLPLR::sensitivity_analysis_cluster | plr.mbt:1163 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | weighted_xtx_transpose | rdd.mbt:413 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLRDD::cluster_hac_se | rdd.mbt:1482 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLRDD::cluster_hac_se | rdd.mbt:1483 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLRDD::cluster_hac_se | rdd.mbt:1484 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLRDD::cluster_hac_se | rdd.mbt:1492 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLRDD::cluster_hac_se | rdd.mbt:1501 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLRDD::cluster_hac_se | rdd.mbt:1510 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | rdd_nn_matched_sigma4 | rdd.mbt:2692 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | rdd_nn_matched_sigma4 | rdd.mbt:2697 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | rdd_nn_matched_sigma4 | rdd.mbt:2703 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | rdd_nn_matched_sigma4 | rdd.mbt:2702 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | rdd_nn_matched_sigma4 | rdd.mbt:2724 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | rdd_nn_matched_sigma4 | rdd.mbt:2725 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | rdd_nn_matched_sigma4 | rdd.mbt:2729 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | rdd_nn_matched_sigma4 | rdd.mbt:2730 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | nn_residual | rdd.mbt:2826 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | nn_residual | rdd.mbt:2841 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | nn_residual | rdd.mbt:2842 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | nn_residual | rdd.mbt:2849 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | nn_residual | rdd.mbt:2850 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | nn_residual | rdd.mbt:2871 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | nn_residual | rdd.mbt:2872 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | rdd_rb_side | rdd.mbt:2995 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | rdd_rb_side | rdd.mbt:3015 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | rdd_rb_side | rdd.mbt:3031 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | rdd_rb_side | rdd.mbt:3032 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | rdd_rb_side | rdd.mbt:3037 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3039 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3041 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3050 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3056 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3058 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3060 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3076 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3078 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3082 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3084 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3086 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | rdd_rb_side | rdd.mbt:3101 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3101 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3102 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3109 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3141 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3143 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | rdd_rb_side | rdd.mbt:3147 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | cart_fit | rfl.mbt:222 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | cart_fit | rfl.mbt:232 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | cart_fit | rfl.mbt:237 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | cart_fit | rfl.mbt:240 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | cart_leaf_value | rfl.mbt:510 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | cart_leaf_value | rfl.mbt:520 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | cart_leaf_value | rfl.mbt:533 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | cart_leaf_value | rfl.mbt:542 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | augment_one_col | ssm.mbt:561 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLSSM::fit | ssm.mbt:811 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLSSM::fit | ssm.mbt:812 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLSSM::fit | ssm.mbt:813 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLSSM::fit | ssm.mbt:814 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLSSM::fit | ssm.mbt:831 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLSSM::fit | ssm.mbt:832 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLSSM::fit | ssm.mbt:833 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLSSM::fit | ssm.mbt:834 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLSSM::fit | ssm.mbt:856 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLCVAR::sensitivity_analysis | cvar.mbt:415 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | cvar_ipw_score | cvar.mbt:548 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | cvar_ipw_score | cvar.mbt:551 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | solve_ipw_root | cvar.mbt:580 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | solve_ipw_root | cvar.mbt:581 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | cvar_inner_crossfit | cvar.mbt:693 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | prelim_beta_per_fold | lplr.mbt:95 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | lplr_score_at | lplr.mbt:199 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | lplr_score_at | lplr.mbt:200 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | newton_solve_score | lplr.mbt:252 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | newton_solve_score | lplr.mbt:253 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | concat_d_x | lplr.mbt:613 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | cross_fit_predict_inner | lplr.mbt:1629 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | unit_means | plpr.mbt:123 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | unit_means | plpr.mbt:138 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | unit_means | plpr.mbt:141 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | unit_means | plpr.mbt:142 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | unit_means | plpr.mbt:149 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | unit_means | plpr.mbt:152 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | est_coef_cluster | plpr.mbt:209 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | var_est_cluster | plpr.mbt:269 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | var_est_cluster | plpr.mbt:281 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | var_est_cluster | plpr.mbt:282 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | transform_panel | plpr.mbt:336 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | transform_panel | plpr.mbt:339 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | transform_panel | plpr.mbt:348 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | transform_panel | plpr.mbt:360 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | transform_panel | plpr.mbt:369 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | transform_panel | plpr.mbt:373 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | transform_panel | plpr.mbt:405 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | transform_panel | plpr.mbt:409 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | transform_panel | plpr.mbt:414 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | transform_panel | plpr.mbt:415 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | transform_panel | plpr.mbt:443 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | transform_panel | plpr.mbt:454 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | transform_panel | plpr.mbt:455 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | transform_panel | plpr.mbt:459 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | transform_panel | plpr.mbt:463 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | tune_score_outcome | tune.mbt:191 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | tune_argmin | tune.mbt:217 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | GBClassifier::fit_weighted | gbclf.mbt:189 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | GBClassifier::fit_weighted | gbclf.mbt:208 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | GBClassifier::fit_weighted | gbclf.mbt:209 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | GBClassifier::fit_weighted | gbclf.mbt:273 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | Fold::new | kfold.mbt:228 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | check_sample_splitting | kfold.mbt:294 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | check_sample_splitting | kfold.mbt:312 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | kfold_stratified | kfold.mbt:368 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | kfold | kfold.mbt:454 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| DIVISION-BY-ZERO | error | certain | kfold | kfold.mbt:458 | project | the divisor may be zero, and the runtime turns that into a panic | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | slice_matrix_rows | kfold.mbt:491 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | expand_unit_folds_to_rows | kfold.mbt:557 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | build_row_unit_map | kfold.mbt:592 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | build_row_unit_map | kfold.mbt:595 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | cluster_causal_param_and_se | kfold.mbt:654 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | double_cross_fit_predict | kfold.mbt:757 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | discover_groups_times | did_cs.mbt:91 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | discover_groups_times | did_cs.mbt:93 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | discover_groups_times | did_cs.mbt:94 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | discover_groups_times | did_cs.mbt:116 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | discover_groups_times | did_cs.mbt:123 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLDIDCS::fit | did_cs.mbt:1487 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLDIDCS::fit | did_cs.mbt:1509 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLDIDCS::fit | did_cs.mbt:1692 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLDIDCS::fit | did_cs.mbt:1694 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLDIDCS::fit | did_cs.mbt:1787 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLDIDCS::fit | did_cs.mbt:1788 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLDIDCS::fit | did_cs.mbt:1792 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLDIDCS::fit | did_cs.mbt:1799 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLDIDCS::fit | did_cs.mbt:1800 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLDIDCS::fit | did_cs.mbt:1809 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLDIDCS::fit | did_cs.mbt:1810 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | solve_spd | linalg.mbt:83 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | LinearRegression::fit_weighted | linear.mbt:220 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | LinearRegression::fit_weighted | linear.mbt:222 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | LinearRegression::sandwich_se_weighted | linear.mbt:318 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | LinearRegression::sandwich_se_weighted | linear.mbt:319 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | LinearRegression::sandwich_se | linear.mbt:379 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | Matrix::zeros | matrix.mbt:30 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | Matrix::ones | matrix.mbt:46 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | Matrix::from_array | matrix.mbt:68 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | Matrix::from_rows | matrix.mbt:140 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | Matrix::from_rows | matrix.mbt:143 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | matvec | matrix.mbt:202 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | matvec_t | matrix.mbt:227 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | dot | matrix.mbt:253 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | make_irm_data | dgp_irm.mbt:56 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | make_irm_data | dgp_irm.mbt:58 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | make_irm_data | dgp_irm.mbt:78 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | make_irm_data | dgp_irm.mbt:90 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | make_irm_data | dgp_irm.mbt:106 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | make_irm_data | dgp_irm.mbt:107 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | make_irm_data | dgp_irm.mbt:113 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | make_ssm_data | dgp_ssm.mbt:53 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | make_ssm_data | dgp_ssm.mbt:55 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | make_ssm_data | dgp_ssm.mbt:75 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | make_ssm_data | dgp_ssm.mbt:87 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | make_ssm_data | dgp_ssm.mbt:104 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | make_ssm_data | dgp_ssm.mbt:105 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | make_ssm_data | dgp_ssm.mbt:112 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | gather_rows | learner.mbt:351 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | var_est | var_est.mbt:43 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | var_est_with_jacobian | var_est.mbt:84 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | make_iivm_data | dgp_iivm.mbt:56 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | make_iivm_data | dgp_iivm.mbt:58 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | make_iivm_data | dgp_iivm.mbt:78 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | make_iivm_data | dgp_iivm.mbt:90 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | make_iivm_data | dgp_iivm.mbt:112 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | make_iivm_data | dgp_iivm.mbt:114 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | make_iivm_data | dgp_iivm.mbt:118 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | make_lplr_LZZ2020 | dgp_lplr.mbt:45 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | make_lplr_LZZ2020 | dgp_lplr.mbt:50 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | make_lplr_LZZ2020 | dgp_lplr.mbt:52 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | make_lplr_LZZ2020 | dgp_lplr.mbt:64 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | make_lplr_LZZ2020 | dgp_lplr.mbt:65 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | make_lplr_LZZ2020 | dgp_lplr.mbt:69 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | make_lplr_LZZ2020 | dgp_lplr.mbt:70 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | make_lplr_LZZ2020 | dgp_lplr.mbt:71 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | make_lplr_LZZ2020 | dgp_lplr.mbt:71 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | make_lplr_LZZ2020 | dgp_lplr.mbt:78 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | make_lplr_LZZ2020 | dgp_lplr.mbt:79 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | make_lplr_LZZ2020 | dgp_lplr.mbt:80 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | make_lplr_LZZ2020 | dgp_lplr.mbt:81 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | make_lplr_LZZ2020 | dgp_lplr.mbt:82 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | make_lplr_LZZ2020 | dgp_lplr.mbt:83 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | make_lplr_LZZ2020 | dgp_lplr.mbt:90 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | make_pliv_CHS2015 | dgp_pliv.mbt:43 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | make_pliv_CHS2015 | dgp_pliv.mbt:45 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | make_pliv_CHS2015 | dgp_pliv.mbt:65 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | make_pliv_CHS2015 | dgp_pliv.mbt:77 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | make_pliv_CHS2015 | dgp_pliv.mbt:95 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | make_pliv_CHS2015 | dgp_pliv.mbt:96 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | make_pliv_CHS2015 | dgp_pliv.mbt:97 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | make_pliv_CHS2015 | dgp_pliv.mbt:100 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | make_plpr_CP2025 | dgp_plpr.mbt:60 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | make_plpr_CP2025 | dgp_plpr.mbt:62 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | make_plpr_CP2025 | dgp_plpr.mbt:81 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | make_plpr_CP2025 | dgp_plpr.mbt:127 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | make_plpr_CP2025 | dgp_plpr.mbt:128 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | make_plpr_CP2025 | dgp_plpr.mbt:131 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | make_plpr_CP2025 | dgp_plpr.mbt:135 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | make_plpr_CP2025 | dgp_plpr.mbt:138 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | make_plpr_CP2025 | dgp_plpr.mbt:139 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | make_plpr_CP2025 | dgp_plpr.mbt:143 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | LogisticRegression::fit | logistic.mbt:168 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | LogisticRegression::fit | logistic.mbt:174 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | LogisticRegression::fit | logistic.mbt:185 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | LogisticRegression::fit | logistic.mbt:194 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | argsort_asc | p_adjust.mbt:99 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | argsort_asc | p_adjust.mbt:100 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | argsort_asc | p_adjust.mbt:101 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| DIVISION-BY-ZERO | error | certain | romano_wolf_p_adjust | p_adjust.mbt:143 | project | the divisor may be zero, and the runtime turns that into a panic | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | romano_wolf_p_adjust | p_adjust.mbt:153 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | romano_wolf_p_adjust | p_adjust.mbt:160 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | romano_wolf_p_adjust | p_adjust.mbt:161 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | romano_wolf_p_adjust | p_adjust.mbt:162 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | romano_wolf_p_adjust | p_adjust.mbt:184 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | romano_wolf_p_adjust | p_adjust.mbt:191 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | romano_wolf_p_adjust | p_adjust.mbt:205 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | romano_wolf_p_adjust | p_adjust.mbt:206 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | romano_wolf_p_adjust | p_adjust.mbt:212 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | holm_bonferroni_p_adjust | p_adjust.mbt:255 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | holm_bonferroni_p_adjust | p_adjust.mbt:256 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | holm_bonferroni_p_adjust | p_adjust.mbt:262 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | bonferroni_p_adjust | p_adjust.mbt:274 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | bh_fdr_p_adjust | p_adjust.mbt:319 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | bh_fdr_p_adjust | p_adjust.mbt:320 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | bh_fdr_p_adjust | p_adjust.mbt:326 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | by_fdr_p_adjust | p_adjust.mbt:367 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | by_fdr_p_adjust | p_adjust.mbt:368 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | by_fdr_p_adjust | p_adjust.mbt:374 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | bh_step_up_sorted | p_adjust.mbt:415 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | bh_step_up_sorted | p_adjust.mbt:418 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | bh_step_up_sorted | p_adjust.mbt:427 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | bh_step_up_sorted | p_adjust.mbt:428 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | tsbh_p_adjust | p_adjust.mbt:535 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | storey_m0_hat | p_adjust.mbt:564 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | tsby_p_adjust | p_adjust.mbt:649 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | tsby_p_adjust | p_adjust.mbt:655 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | tsby_p_adjust | p_adjust.mbt:656 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | tsby_p_adjust | p_adjust.mbt:662 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | array_min | quantile.mbt:11 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | array_max | quantile.mbt:30 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | pq_score_ipw | quantile.mbt:127 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | pq_score_orthogonal | quantile.mbt:167 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLQTE::fit_cluster | quantile.mbt:1934 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLQTE::cluster_joint_covariance | quantile.mbt:2827 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLQTE::cluster_joint_covariance | quantile.mbt:2828 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLQTE::cluster_joint_covariance | quantile.mbt:2829 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLQTE::cluster_joint_covariance | quantile.mbt:2838 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | DoubleMLQTE::cluster_joint_covariance | quantile.mbt:2853 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | psi_at | sandwich.mbt:226 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | sandwich_variance_hc0 | sandwich.mbt:291 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | sandwich_variance_hc2 | sandwich.mbt:390 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | sandwich_variance_hc3 | sandwich.mbt:438 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | cluster_sandwich_variance | sandwich.mbt:550 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | cluster_sandwich_variance | sandwich.mbt:562 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| ... | ... | ... | ... | ... | ... | (truncated at 300 of 889 rows) | ... | ... |
 
-_This table shows the first 300 of 888 findings, in the order the analysis produced them. The count table above is the whole set, family by family, and every finding -- the 588 not shown here among them -- is in the report's `_findings.jsonl` sidecar._
+_This table shows the first 300 of 889 findings, in the order the analysis produced them. The count table above is the whole set, family by family, and every finding -- the 589 not shown here among them -- is in the report's `_findings.jsonl` sidecar._
 
 
 ### 5.4 The global region
@@ -1551,29 +1538,30 @@ _No findings._
 
 ### 5.10 Claims that could not be decided
 
-19 claim(s) could not be decided. They are listed here rather than being absent: an absent claim and a claim that was decided and found clean are NOT the same thing, and only the second is good news.
+20 claim(s) could not be decided. They are listed here rather than being absent: an absent claim and a claim that was decided and found clean are NOT the same thing, and only the second is good news.
 
 | Family | Severity | Function | Location | What could not be decided |
 | --- | --- | --- | --- | --- |
-| BUDGET-EXCEEDED | warning | slice_matrix_rows | kfold.mbt:496 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | kfold | kfold.mbt:468 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | draw_bootstrap_weights | did_multi.mbt:1154 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | kfold | kfold.mbt:474 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | DoubleMLAPOS::confint | apo.mbt:2127 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | DoubleMLAPOS::causal_contrast | apo.mbt:2250 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | DoubleMLDID::fit | did.mbt:611 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | GBLearner::fit_weighted | gbl.mbt:188 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | weighted_xtx_transpose | rdd.mbt:415 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | rdd_side | rdd.mbt:553 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | rdd_side | rdd.mbt:555 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | rdd_rb_side | rdd.mbt:3054 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | cholesky | linalg.mbt:52 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | rdd_rb_side | rdd.mbt:3051 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | rdd_design | rdd.mbt:390 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | rdd_design | rdd.mbt:385 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | rdd_design | rdd.mbt:387 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | cholesky | linalg.mbt:40 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | sort_indices_by_feature | rfl.mbt:568 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | slice_matrix_rows | kfold.mbt:496 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | kfold | kfold.mbt:468 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | draw_bootstrap_weights | did_multi.mbt:1154 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | kfold | kfold.mbt:474 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | DoubleMLAPOS::confint | apo.mbt:2127 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | DoubleMLAPOS::causal_contrast | apo.mbt:2250 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | DoubleMLDID::fit | did.mbt:611 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | GBLearner::fit_weighted | gbl.mbt:188 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | weighted_xtx_transpose | rdd.mbt:415 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | rdd_side | rdd.mbt:553 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | rdd_side | rdd.mbt:555 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | rdd_rb_side | rdd.mbt:3054 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | cholesky | linalg.mbt:52 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | rdd_rb_side | rdd.mbt:3051 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | rdd_design | rdd.mbt:390 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | rdd_design | rdd.mbt:385 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | rdd_design | rdd.mbt:387 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | cholesky | linalg.mbt:40 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | sort_indices_by_feature | rfl.mbt:568 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | augment_one_col | ssm.mbt:561 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
 
 
 ### 5.11 Which dimension found which rule
@@ -1583,13 +1571,13 @@ _No findings._
 | RANGE-VIOLATION | 1442 | · | · | · | 1442 |
 | TAINT-ALLOC | 869 | · | 49 | · | 918 |
 | INDEX-OOB | · | 711 | · | · | 711 |
-| TAINT-INDEX | 209 | · | 26 | · | 235 |
-| INTEGER-OVERFLOW | · | 163 | · | · | 163 |
-| BUDGET-EXCEEDED | · | · | · | 34 | 34 |
+| TAINT-INDEX | 209 | · | 27 | · | 236 |
+| INTEGER-OVERFLOW | · | 164 | · | · | 164 |
 | UNSUPPORTED | 21 | · | · | · | 21 |
+| BUDGET-EXCEEDED | · | · | · | 20 | 20 |
 | DIVISION-BY-ZERO | · | 14 | · | · | 14 |
 | TAINT-INDEX-RANGE | · | · | 2 | · | 2 |
-| **Total** | **2541** | **888** | **77** | **34** | **3540** |
+| **Total** | **2541** | **889** | **78** | **20** | **3528** |
 
 9 families over 4 method(s); 2 of them were found by MORE THAN ONE method and so rest on more than one kind of evidence: TAINT-ALLOC, TAINT-INDEX.
 
@@ -1767,6 +1755,8 @@ Every definition event is keyed by function, source line and variable, so a valu
 | rdd_rb_side | 3003 | ids | [] |
 | rdd_rb_side | 3060 | val | ? |
 | vector_subtract | 79 | n | ? |
+| augment_one_col | 554 | n | ? |
+| augment_one_col | 555 | p | ? |
 | cart_fit | 220 | weighted | false, true |
 | cart_fit | 250 | mtry_eff | ? |
 | cart_fit | 287 | last_val | ? |
@@ -1803,6 +1793,7 @@ Every definition event is keyed by function, source line and variable, so a valu
 | DoubleMLLPQ::fit | 275 | tr | () |
 | RDDKernel::weight | 313 | t | ? |
 | aggregate_coef_se | 55 | ub | [] |
+| augment_one_col | 556 | out | ? |
 | cart_fit | 249 | n_features | ? |
 | cart_fit | 272 | best_score | 1.0000000000000002e+300 |
 | cart_fit | 276 | best_right | [] |
@@ -1906,9 +1897,6 @@ Every definition event is keyed by function, source line and variable, so a valu
 | rdd_pilot_stage | 2588 | h_pilot | () |
 | single_psi_sensitivity | 499 | n | ? |
 | weighted_xtx_transpose | 407 | p | ? |
-| weighted_xtx_transpose | 411 | s | 0 |
-| weighted_xtx_transpose | 413 | s | ? |
-| <global> | 61 | g_cross_fit_count | ? |
 | ... | ... | ... | (truncated at 300 rows) |
 
 ### 6.2 Function-level range union (L1)
@@ -1976,11 +1964,11 @@ Every definition event is keyed by function, source line and variable, so a valu
 | cart_fit | best_threshold | 0 | 0 | 4 | 0 | rfl.mbt:274:3 |
 | gaussian_kde_weighted | n | 0 | 0 | 4 | 0 | kde.mbt:132:5 |
 | percentile_sorted | <ret> | 0 | 0 | 4 | 0 | kde.mbt:65:1-78:2 |
-| DoubleMLAPOS | confint | 0 | 0 | 12 | 0 |  |
-| DoubleMLDID | fit | 1 | 1 | 4 | true |  |
+| DoubleMLAPOS::confint | mx | 0 | 0 | 12 | 0 | apo.mbt:2118:9 |
+| DoubleMLDID::fit | memoize | 1 | 1 | 4 | true | did.mbt:515:3 |
 | build_row_unit_map | found | 0 | 1 | 1536 | false, true | kfold.mbt:593:5 |
 | weighted_xtx_transpose | s | 0 | 0 | 120 | 0 | rdd.mbt:411:7 |
-| DoubleMLAPOS | fit | 1 | 1 | 4 | true |  |
+| DoubleMLAPOS::fit | memoize | 1 | 1 | 4 | true | apo.mbt:1420:5-1422:31 |
 | gaussian_kde_weighted | acc | 0 | 0 | 4 | 0 | kde.mbt:138:5 |
 | rdd_nn_matched_sigma4 | acc | 0 | 0 | 4 | 0 | rdd.mbt:2695:3 |
 | rdd_nn_matched_sigma4 | n_l | 0 | 0 | 4 | 0 | rdd.mbt:2665:3 |
@@ -1988,91 +1976,91 @@ Every definition event is keyed by function, source line and variable, so a valu
 | single_psi_sensitivity | rv | 1.0000000000000002e+300 | 1.0000000000000002e+300 | 4 | 1.0000000000000002e+300 | sensitivity.mbt:531:3 |
 | sort_indices_by_feature | j | -1 | 0 | 1211 | 0, -1 | rfl.mbt:567:5 |
 | sort_indices_by_feature | n | 0 | 0 | 4 | 0 | rfl.mbt:561:3 |
-| DoubleMLDID | fit | 1 | 1 | 4 | true |  |
-| DoubleMLLPQ | fit | 1 | 1 | 4 | true |  |
-| DoubleMLRDD | fit | 1 | 1 | 4 | true |  |
+| DoubleMLDID::fit | cache_hit | 1 | 1 | 4 | true | did.mbt:542:3-552:6 |
+| DoubleMLLPQ::fit | cache_hit | 1 | 1 | 4 | true | lpq.mbt:264:5-274:8 |
+| DoubleMLRDD::fit | cache_hit | 1 | 1 | 4 | true | rdd.mbt:722:5-725:8 |
 | check_sample_splitting | rep | -1 | 1 | 30 | 0, 1, -1 | kfold.mbt:296:3-314:4 |
 | rdd_local_side_count | <ret> | 0 | 64 | 4 | 0, 64 | rdd.mbt:1681:1-1697:2 |
 | rdd_local_side_count | count | 0 | 64 | 456 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | rdd.mbt:1687:3 |
-| DoubleMLAPOS | fit | 1 | 1 | 4 | true |  |
+| DoubleMLAPOS::fit | cache_hit | 1 | 1 | 4 | true | apo.mbt:1459:5-1469:8 |
 | cluster_sandwich_variance | c | 0 | 1 | 2304 | 0, 1 | sandwich.mbt:550:7 |
 | gaussian_kde_weighted | inv_h | -0.6666666666666666 | 1 | 3 | 1, -0.6666666666666666, 0.0009765625 | kde.mbt:136:5 |
-| DoubleMLRDD | hac_se | 0 | 0 | 4 | 0 |  |
+| DoubleMLRDD::hac_se | acc_left | 0 | 0 | 4 | 0 | rdd.mbt:1390:5 |
 | cluster_sandwich_variance | nc | 0 | 64 | 1152 | 64, 0 | sandwich.mbt:569:7 |
 | single_psi_sensitivity | y_sum | 0 | 0 | 4 | 0 | sensitivity.mbt:504:3 |
-| DoubleMLAPO | fit_cluster | 0 | 0 | 4 | 0 |  |
-| DoubleMLIRM | fit_cluster | 0 | 0 | 4 | 0 |  |
-| DoubleMLPLR | fit_cluster | 0 | 0 | 4 | 0 |  |
-| DoubleMLRDD | cluster_hac_se | 0 | 1 | 192 | 0, 1 |  |
-| DoubleMLRDD | hac_se | 0 | 0 | 4 | 0 |  |
-| GBLearner | fit_weighted | 0 | 0 | 4 | 0 |  |
+| DoubleMLAPO::fit_cluster | se_r | 0 | 0 | 4 | 0 | apo.mbt:585:7 |
+| DoubleMLIRM::fit_cluster | se_r | 0 | 0 | 4 | 0 | irm.mbt:773:7 |
+| DoubleMLPLR::fit_cluster | se_r | 0 | 0 | 4 | 0 | plr.mbt:728:7 |
+| DoubleMLRDD::cluster_hac_se | c | 0 | 1 | 192 | 0, 1 | rdd.mbt:1492:7 |
+| DoubleMLRDD::hac_se | acc_right | 0 | 0 | 4 | 0 | rdd.mbt:1391:5 |
+| GBLearner::fit_weighted | sum_y | 0 | 0 | 4 | 0 | gbl.mbt:144:5 |
 | cluster_sandwich_variance | acc | 0 | 0 | 24 | 0 | sandwich.mbt:566:5 |
 | single_psi_sensitivity | mb_sum | 0 | 0 | 4 | 0 | sensitivity.mbt:526:3 |
-| DoubleMLRDD | cluster_hac_se | 0 | 64 | 192 | 64, 0 |  |
+| DoubleMLRDD::cluster_hac_se | nc | 0 | 64 | 192 | 64, 0 | rdd.mbt:1501:7 |
 | gaussian_kde_weighted | inv_norm | -0.2659615202676218 | 0.3989422804014327 | 3 | 0.3989422804014327, -0.2659615202676218, 0.00... | kde.mbt:137:5 |
 | single_psi_sensitivity | nu2_sum | 0 | 0 | 4 | 0 | sensitivity.mbt:503:3 |
-| DoubleMLAPO | sandwich_se | 0 | 0 | 4 | 0 |  |
-| DoubleMLDID | sandwich_se | 0 | 0 | 4 | 0 |  |
-| DoubleMLIRM | sandwich_se | 0 | 0 | 4 | 0 |  |
-| DoubleMLPLR | sandwich_se | 0 | 0 | 4 | 0 |  |
-| DoubleMLRDD | cluster_hac_se | 0 | 0 | 4 | 0 |  |
+| DoubleMLAPO::sandwich_se | mean_a | 0 | 0 | 4 | 0 | apo.mbt:775:5 |
+| DoubleMLDID::sandwich_se | mean_a | 0 | 0 | 4 | 0 | did.mbt:1035:5 |
+| DoubleMLIRM::sandwich_se | mean_a | 0 | 0 | 4 | 0 | irm.mbt:1212:5 |
+| DoubleMLPLR::sandwich_se | mean_a | 0 | 0 | 4 | 0 | plr.mbt:1188:5 |
+| DoubleMLRDD::cluster_hac_se | acc | 0 | 0 | 4 | 0 | rdd.mbt:1498:5 |
 | cluster_sandwich_variance | acc_c | 0 | 0 | 24 | 0 | sandwich.mbt:567:5 |
 | generic_bootstrap_t_stat | ss_psi | 0 | 0 | 8 | 0 | bootstrap_helper.mbt:72:3 |
-| DoubleMLAPO | fit_cluster | 0 | 0 | 4 | 0 |  |
-| DoubleMLAPO | fit_cluster | 0 | 0 | 4 | 0 |  |
-| DoubleMLIRM | fit_cluster | 0 | 0 | 4 | 0 |  |
-| DoubleMLIRM | fit_cluster | 0 | 0 | 4 | 0 |  |
-| DoubleMLPLR | fit_cluster | 0 | 0 | 4 | 0 |  |
-| DoubleMLPLR | fit_cluster | 0 | 0 | 4 | 0 |  |
+| DoubleMLAPO::fit_cluster | attempt | 0 | 0 | 4 | 0 | apo.mbt:586:7 |
+| DoubleMLAPO::fit_cluster | theta_r | 0 | 0 | 4 | 0 | apo.mbt:584:7 |
+| DoubleMLIRM::fit_cluster | attempt | 0 | 0 | 4 | 0 | irm.mbt:774:7 |
+| DoubleMLIRM::fit_cluster | theta_r | 0 | 0 | 4 | 0 | irm.mbt:772:7 |
+| DoubleMLPLR::fit_cluster | attempt | 0 | 0 | 4 | 0 | plr.mbt:729:7 |
+| DoubleMLPLR::fit_cluster | theta_r | 0 | 0 | 4 | 0 | plr.mbt:727:7 |
 | irm_style_sensitivity_cluster | rv | 1.0000000000000002e+300 | 1.0000000000000002e+300 | 12 | 1.0000000000000002e+300 | sensitivity.mbt:392:3 |
 | silverman_bandwidth | iqr_over_134 | 0 | 0 | 41 | 0 | kde.mbt:19:5 |
-| DoubleMLAPOS | m_inv_1x1_at | 0 | 0 | 4 | 0 |  |
-| DoubleMLRDD | cluster_hac_se | 0 | 0 | 4 | 0 |  |
+| DoubleMLAPOS::m_inv_1x1_at | mean_a | 0 | 0 | 4 | 0 | apo.mbt:1874:5 |
+| DoubleMLRDD::cluster_hac_se | acc_c | 0 | 0 | 4 | 0 | rdd.mbt:1499:5 |
 | cluster_sandwich_variance | max_cid | -1 | 1 | 42 | -1, 0, 1 | sandwich.mbt:548:5 |
 | single_psi_sensitivity | sigma2_sum | 0 | 0 | 4 | 0 | sensitivity.mbt:511:3 |
-| DoubleMLAPO | fit_cluster | 0 | 0 | 4 | false |  |
-| DoubleMLIRM | fit_cluster | 0 | 0 | 4 | false |  |
-| DoubleMLPLR | fit_cluster | 0 | 0 | 4 | false |  |
-| DoubleMLAPOS | causal_contrast | 0 | 1 | 384 | false, true |  |
-| DoubleMLRDD | cluster_hac_se | -1 | 1 | 7 | -1, 0, 1 |  |
+| DoubleMLAPO::fit_cluster | succeeded | 0 | 0 | 4 | false | apo.mbt:587:7 |
+| DoubleMLIRM::fit_cluster | succeeded | 0 | 0 | 4 | false | irm.mbt:775:7 |
+| DoubleMLPLR::fit_cluster | succeeded | 0 | 0 | 4 | false | plr.mbt:730:7 |
+| DoubleMLAPOS::causal_contrast | found | 0 | 1 | 384 | false, true | apo.mbt:2218:5 |
+| DoubleMLRDD::cluster_hac_se | max_cid | -1 | 1 | 7 | -1, 0, 1 | rdd.mbt:1480:5 |
 | generic_bootstrap_single_psi | ss_psi | 0 | 0 | 4 | 0 | bootstrap_helper.mbt:111:3 |
-| DoubleMLRDD | optimal_bandwidth | 2 | 2 | 4 | 2 |  |
-| DoubleMLRDD | optimal_bandwidth | 0.5 | 0.5 | 4 | 0.5 |  |
+| DoubleMLRDD::optimal_bandwidth | l_max | 2 | 2 | 4 | 2 | rdd.mbt:1946:3 |
+| DoubleMLRDD::optimal_bandwidth | l_min | 0.5 | 0.5 | 4 | 0.5 | rdd.mbt:1945:3 |
 | cluster_sandwich_variance | n_clusters | 1 | 2 | 18 | 1, 2 | sandwich.mbt:557:5 |
 | irm_style_sensitivity_cluster | mb_sum | 0 | 0 | 12 | 0 | sensitivity.mbt:387:3 |
-| DoubleMLAPOS | causal_contrast | 0 | 0 | 36 | 0 |  |
-| DoubleMLAPOS | causal_contrast | 0 | 1.5 | 192 | 0, 1.5 |  |
-| DoubleMLRDD | optimal_bandwidth | 50 | 50 | 4 | 50 |  |
+| DoubleMLAPOS::causal_contrast | ref_idx | 0 | 0 | 36 | 0 | apo.mbt:2236:5 |
+| DoubleMLAPOS::causal_contrast | ref_lvl | 0 | 1.5 | 192 | 0, 1.5 | apo.mbt:2217:5 |
+| DoubleMLRDD::optimal_bandwidth | n_grid | 50 | 50 | 4 | 50 | rdd.mbt:1947:3 |
 | irm_style_sensitivity_cluster | max_cid | -1 | -1 | 12 | -1 | sensitivity.mbt:339:3 |
-| DoubleMLRDD | cluster_hac_se | 1 | 2 | 3 | 1, 2 |  |
+| DoubleMLRDD::cluster_hac_se | n_clusters | 1 | 2 | 3 | 1, 2 | rdd.mbt:1488:5 |
 | irm_style_sensitivity_cluster | ss_psi_a | 0 | 0 | 12 | 0 | sensitivity.mbt:367:3 |
 | irm_style_sensitivity_cluster | ss_resid | 0 | 0 | 12 | 0 | sensitivity.mbt:366:3 |
 | irm_style_sensitivity_from_elements | rv | 1.0000000000000002e+300 | 1.0000000000000002e+300 | 20 | 1.0000000000000002e+300 | sensitivity.mbt:125:3 |
 | sensitivity_from_variance_baselines | rv | 1.0000000000000002e+300 | 1.0000000000000002e+300 | 8 | 1.0000000000000002e+300 | sensitivity.mbt:168:3 |
-| DoubleMLAPO | cluster_sandwich_se | 0 | 0 | 4 | 0 |  |
-| DoubleMLDID | cluster_sandwich_se | 0 | 0 | 4 | 0 |  |
-| DoubleMLIRM | cluster_sandwich_se | 0 | 0 | 4 | 0 |  |
-| DoubleMLPLR | cluster_sandwich_se | 0 | 0 | 4 | 0 |  |
-| DoubleMLPLR | sensitivity_analysis | 0 | 0 | 4 | 0 |  |
-| DoubleMLRDD | optimal_bandwidth | 1.0000000000000002e+300 | 1.0000000000000002e+300 | 4 | 1.0000000000000002e+300 |  |
+| DoubleMLAPO::cluster_sandwich_se | mean_a | 0 | 0 | 4 | 0 | apo.mbt:809:5 |
+| DoubleMLDID::cluster_sandwich_se | mean_a | 0 | 0 | 4 | 0 | did.mbt:1066:5 |
+| DoubleMLIRM::cluster_sandwich_se | mean_a | 0 | 0 | 4 | 0 | irm.mbt:1247:5 |
+| DoubleMLPLR::cluster_sandwich_se | mean_a | 0 | 0 | 4 | 0 | plr.mbt:1224:5 |
+| DoubleMLPLR::sensitivity_analysis | ss_v2 | 0 | 0 | 4 | 0 | plr.mbt:1098:3 |
+| DoubleMLRDD::optimal_bandwidth | best_mse | 1.0000000000000002e+300 | 1.0000000000000002e+300 | 4 | 1.0000000000000002e+300 | rdd.mbt:1952:3 |
 | irm_style_sensitivity_from_elements | nu2 | 0 | 0 | 20 | 0 | sensitivity.mbt:115:5 |
-| DoubleMLRDD | optimal_bias_bandwidth | 2 | 2 | 4 | 2 |  |
-| DoubleMLRDD | optimal_bias_bandwidth | 0.5 | 0.5 | 4 | 0.5 |  |
-| DoubleMLPLR | sensitivity_analysis | 0 | 0 | 4 | 0 |  |
-| DoubleMLRDD | optimal_bias_bandwidth | 50 | 50 | 4 | 50 |  |
+| DoubleMLRDD::optimal_bias_bandwidth | l_max | 2 | 2 | 4 | 2 | rdd.mbt:1995:3 |
+| DoubleMLRDD::optimal_bias_bandwidth | l_min | 0.5 | 0.5 | 4 | 0.5 | rdd.mbt:1994:3 |
+| DoubleMLPLR::sensitivity_analysis | ss_resid | 0 | 0 | 4 | 0 | plr.mbt:1099:3 |
+| DoubleMLRDD::optimal_bias_bandwidth | n_grid | 50 | 50 | 4 | 50 | rdd.mbt:1996:3 |
 | irm_style_sensitivity_from_elements | mb_sum | 0 | 0 | 20 | 0 | sensitivity.mbt:120:3 |
 | irm_style_sensitivity_from_elements | ss_nu2 | 0 | 0 | 20 | 0 | sensitivity.mbt:92:3 |
 | sensitivity_from_variance_baselines | mb_sum | 0 | 0 | 8 | 0 | sensitivity.mbt:163:3 |
-| DoubleMLDID | sensitivity_nu2_elements | 0 | 0 | 4 | 0 |  |
-| DoubleMLRDD | optimal_bias_bandwidth | 1.0000000000000002e+300 | 1.0000000000000002e+300 | 4 | 1.0000000000000002e+300 |  |
+| DoubleMLDID::sensitivity_nu2_elements | sum_d | 0 | 0 | 4 | 0 | did.mbt:882:3 |
+| DoubleMLRDD::optimal_bias_bandwidth | best_mse | 1.0000000000000002e+300 | 1.0000000000000002e+300 | 4 | 1.0000000000000002e+300 | rdd.mbt:1998:3 |
 | irm_style_sensitivity_from_elements | ss_resid | 0 | 0 | 20 | 0 | sensitivity.mbt:91:3 |
-| DoubleMLDID | sensitivity_nu2_elements | 0 | 0 | 4 | 0 |  |
+| DoubleMLDID::sensitivity_nu2_elements | sum_w_d0 | 0 | 0 | 4 | 0 | did.mbt:883:3 |
 | irm_style_sensitivity_cluster_from_elements | rv | 1.0000000000000002e+300 | 1.0000000000000002e+300 | 12 | 1.0000000000000002e+300 | sensitivity.mbt:314:3 |
-| DoubleMLLPQ | sensitivity_analysis_cluster | 0 | 0 | 4 | 0 |  |
-| DoubleMLPLR | sensitivity_analysis_cluster | 0 | 0 | 4 | 0 |  |
-| DoubleMLPLR | sensitivity_analysis_cluster | -1 | -1 | 4 | -1 |  |
+| DoubleMLLPQ::sensitivity_analysis_cluster | y_sum | 0 | 0 | 4 | 0 | lpq.mbt:620:3 |
+| DoubleMLPLR::sensitivity_analysis_cluster | ss_v2 | 0 | 0 | 4 | 0 | plr.mbt:1159:3 |
+| DoubleMLPLR::sensitivity_analysis_cluster | max_cid | -1 | -1 | 4 | -1 | plr.mbt:1141:3 |
 | irm_style_sensitivity_cluster_from_elements | ss_rr | 0 | 0 | 12 | 0 | sensitivity.mbt:283:3 |
-| DoubleMLPLR | sensitivity_analysis_cluster | 0 | 0 | 4 | 0 |  |
+| DoubleMLPLR::sensitivity_analysis_cluster | ss_resid | 0 | 0 | 4 | 0 | plr.mbt:1160:3 |
 | irm_style_sensitivity_cluster_from_elements | mb_sum | 0 | 0 | 12 | 0 | sensitivity.mbt:309:3 |
 | irm_style_sensitivity_cluster_from_elements | ss_nu2 | 0 | 0 | 12 | 0 | sensitivity.mbt:282:3 |
 | irm_style_sensitivity_cluster_from_elements | max_cid | -1 | -1 | 12 | -1 | sensitivity.mbt:252:3 |
@@ -2204,11 +2192,11 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | v1510_var | ss | [0, 0] | 1 |
 | v1590_data | n | [-2147483648, 2147483647] | 1 |
 | vector_add | n | [0, 2147483647] | 1 |
-| Matrix | get | [-2147483648, 2147483647] | 1 |
-| Matrix | get | [-2147483648, 2147483647] | 1 |
-| Matrix | set | [-2147483648, 2147483647] | 1 |
-| Matrix | set | [-2147483648, 2147483647] | 1 |
-| Matrix | set | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| Matrix::get | i | [-2147483648, 2147483647] | 1 |
+| Matrix::get | j | [-2147483648, 2147483647] | 1 |
+| Matrix::set | i | [-2147483648, 2147483647] | 1 |
+| Matrix::set | j | [-2147483648, 2147483647] | 1 |
+| Matrix::set | v | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
 | argsort_asc | j | [0, 1] | 6 |
 | argsort_asc | n | [0, 2147483647] | 1 |
 | cart_fit | mtry | [-2147483648, 2147483647] | 1 |
@@ -2310,7 +2298,7 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | v1520_fit | seed | [-2147483648, 2147483647] | 1 |
 | vector_scale | n | [0, 2147483647] | 1 |
 | vector_scale | s | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| Lasso | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| Lasso::new | tol~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
 | build_row_dgp | n | [-2147483648, 2147483647] | 1 |
 | build_row_dgp | p | [3, 3] | 1 |
 | compute_score | n | [0, 2147483647] | 1 |
@@ -2423,8 +2411,8 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | v1380_data | theta | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
 | v1450_lplr_fit | n | [-2147483648, 2147483647] | 1 |
 | v1470_all | fitted | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| Lasso | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| Ridge | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| Lasso::new | alpha~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| Ridge::new | alpha~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
 | aggregate_group | w | [1, 1] | 10 |
 | bh_fdr_p_adjust | k | [-2, 2147483645] | 2 |
 | bh_fdr_p_adjust | n | [0, 2147483647] | 1 |
@@ -2438,7 +2426,7 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | cart_leaf_value | h | [0, 0] | 2 |
 | cart_leaf_value | n | [0, 2147483647] | 1 |
 | cart_leaf_value | s | [0, 0] | 1 |
-| default_5fold | rem | [0, 2147483646] | 1 |
+| default_5fold | rem | [-4, 4] | 1 |
 | expand_v092_fit | n | [-2147483648, 2147483647] | 1 |
 | expand_v093_fit | n | [-2147483648, 2147483647] | 1 |
 | expand_v094_fit | n | [-2147483648, 2147483647] | 1 |
@@ -2488,9 +2476,9 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | var_est_cluster | s | [0, 0] | 3 |
 | vector_multiply | n | [0, 2147483647] | 1 |
 | vector_subtract | n | [0, 2147483647] | 1 |
-| Matrix | identity | [-2147483648, 2147483647] | 1 |
-| Matrix | ones | [-2147483648, 2147483647] | 1 |
-| Matrix | ones | [-2147483648, 2147483647] | 1 |
+| Matrix::identity | n | [-2147483648, 2147483647] | 1 |
+| Matrix::ones | ncols | [-2147483648, 2147483647] | 1 |
+| Matrix::ones | nrows | [-2147483648, 2147483647] | 1 |
 | cart_fit | max_depth | [-2147483648, 2147483647] | 1 |
 | cart_leaf_value | sw | [0, 0] | 1 |
 | cs_bin_score_obs | n | [0, 2147483647] | 1 |
@@ -2549,12 +2537,12 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | v1480_cell_fit | cnt | [0, 1000001] | 6 |
 | var_est_cluster | sd | [0, 0] | 3 |
 | vector_divide | eps~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPLR | fit | [0, 0] | 12 |
-| DoubleMLPQ | se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| Matrix | zeros | [-2147483648, 2147483647] | 1 |
-| Matrix | zeros | [-2147483648, 2147483647] | 1 |
-| RDDKernel | weight | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| RDDKernel | weight | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPLR::fit | s | [0, 0] | 12 |
+| DoubleMLPQ::se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| Matrix::zeros | ncols | [-2147483648, 2147483647] | 1 |
+| Matrix::zeros | nrows | [-2147483648, 2147483647] | 1 |
+| RDDKernel::weight | h | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| RDDKernel::weight | u | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
 | aggregate_coef_se | n | [0, 2147483647] | 1 |
 | aggregate_event | n_e | [0, 36] | 1 |
 | aggregate_time | flat | [0, 0] | 4 |
@@ -2646,25 +2634,25 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | v1450_lplr_fit | seed | [-2147483648, 2147483647] | 1 |
 | v1510_resid_after | k | [0, 2147483647] | 1 |
 | v1510_resid_after | n | [0, 2147483647] | 1 |
-| DoubleMLAPO | se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLBLP | se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLData | z | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIRM | se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPLR | fit | [0, 0] | 12 |
-| DoubleMLLPQ | se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPQ | fit | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPQ | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | bias | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | bias | [-2147483648, 2147483647] | 1 |
-| DoubleMLRDD | bias | [-2147483648, 2147483647] | 1 |
-| DoubleMLRDD | se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLSSM | se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| ElasticNet | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| GBLearner | new | [-2147483648, 2147483647] | 1 |
-| Lasso | new | [-2147483648, 2147483647] | 1 |
-| RFLearner | new | [-2147483648, 2147483647] | 1 |
+| DoubleMLAPO::se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLBLP::se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLData::z | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIRM::se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPLR::fit | sd | [0, 0] | 12 |
+| DoubleMLLPQ::se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPQ::fit | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPQ::new | data | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::bias | b~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::bias | p~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLRDD::bias | q~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLRDD::se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLSSM::se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| ElasticNet::new | tol~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| GBLearner::new | mtry~ | [-2147483648, 2147483647] | 1 |
+| Lasso::new | max_iter~ | [-2147483648, 2147483647] | 1 |
+| RFLearner::new | mtry~ | [-2147483648, 2147483647] | 1 |
 | aggregate_event | flat | [0, 0] | 6 |
 | aggregate_group | flat | [0, 0] | 10 |
 | aggregate_time | sum_w | [0, 0] | 2 |
@@ -2743,35 +2731,35 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | v1480_cell_fit | d_val | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
 | v1480_cell_fit | t_val | [-2147483648, 2147483647] | 1 |
 | v1510_resid_after | nb | [0, 1000001] | 7 |
-| DoubleMLAPO | fit | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPO | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLBLP | fit | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLBLP | fit | [0, 0] | 1 |
-| DoubleMLBLP | rss | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLCVAR | se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | fit | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVM | se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIRM | fit | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIRM | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPLR | se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPQ | fit | [0, 0] | 1 |
-| DoubleMLLPQ | fit | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPQ | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIV | se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLPR | se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | fit | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPQ | coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPQ | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLPQ | tune | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | fit | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | ses | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | fit | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLSSM | fit | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLSSM | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPO::fit | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPO::new | data | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLBLP::fit | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLBLP::fit | ss_y | [0, 0] | 1 |
+| DoubleMLBLP::rss | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLCVAR::se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::fit | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::new | data | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVM::se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIRM::fit | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIRM::new | data | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPLR::se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPQ::fit | comp | [0, 0] | 1 |
+| DoubleMLLPQ::fit | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPQ::new | data | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIV::se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLPR::se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::fit | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::new | data | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPQ::coef | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPQ::new | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPQ::tune | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::fit | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::new | data | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::ses | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::fit | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::new | data | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLSSM::fit | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLSSM::new | data | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
 | aggregate_event | sum_w | [0, 0] | 2 |
 | aggregate_group | sum_w | [-999999, 1000001] | 12 |
 | aggregate_group | total | [0, 0] | 1 |
@@ -2838,53 +2826,53 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | v1480_cell_fit | fitted | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
 | var_est_cluster | gamma | [0, 0] | 1 |
 | var_est_cluster | j_hat | [0, 0] | 1 |
-| DoubleMLAPO | coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPO | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLAPO | tune | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | fit | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | ses | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLBLP | coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLCVAR | fit | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLCVAR | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLDID | tune | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | fit | [0, 0] | 1 |
-| DoubleMLDIDCS | fit | [0, 0] | 1 |
-| DoubleMLDIDCS | fit | [0, 0] | 1 |
-| DoubleMLIIVM | fit | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVM | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIRM | coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIRM | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLIRM | tune | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPLR | fit | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPLR | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPQ | coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPQ | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLPLIV | fit | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIV | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLPR | fit | [0, 0] | 2 |
-| DoubleMLPLPR | fit | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLPLR | tune | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPQ | n_obs | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPQ | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLQTE | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLQTE | tune | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | bias | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | bias | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | tau_bc | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | tau_bc | [-2147483648, 2147483647] | 1 |
-| DoubleMLRDD | tau_bc | [-2147483648, 2147483647] | 1 |
-| DoubleMLRDD | tune | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLSSM | coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLSSM | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLSSM | tune | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| ElasticNet | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| GainStatsSource | new | [0, 2147483647] | 1 |
+| DoubleMLAPO::coef | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPO::new | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLAPO::tune | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::fit | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::new | data | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::ses | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLBLP::coef | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLCVAR::fit | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLCVAR::new | data | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::coef | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::new | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDID::tune | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::fit | _nu | [0, 0] | 1 |
+| DoubleMLDIDCS::fit | _sd | [0, 0] | 1 |
+| DoubleMLDIDCS::fit | _st | [0, 0] | 1 |
+| DoubleMLIIVM::fit | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVM::new | data | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIRM::coef | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIRM::new | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLIRM::tune | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPLR::fit | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPLR::new | data | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPQ::coef | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPQ::new | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPLIV::fit | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIV::new | data | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLPR::fit | se_r | [0, 0] | 2 |
+| DoubleMLPLPR::fit | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::coef | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::new | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPLR::tune | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPQ::n_obs | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPQ::tune | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLQTE::new | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLQTE::tune | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::bias | rho~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::bias | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::coef | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::tau_bc | b~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::tau_bc | p~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLRDD::tau_bc | q~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLRDD::tune | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLSSM::coef | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLSSM::new | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLSSM::tune | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| ElasticNet::new | alpha~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| GainStatsSource::new | n | [0, 2147483647] | 1 |
 | bootstrap_indices | seed | [-2147483648, 2147483647] | 1 |
 | build_lzz2020_dgp | need | [-2147483648, 2147483647] | 1 |
 | build_lzz2020_dgp | seed | [-2147483648, 2147483647] | 1 |
@@ -2961,70 +2949,70 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | v1500_no_base_period | p | [2, 2] | 1 |
 | v1550_score_gate_dgp | n | [-2147483648, 2147483647] | 1 |
 | zz_gate_y_variant | data | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPO | n_obs | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPO | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLAPO | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLAPOS | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLAPOS | tune | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLBLP | basis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLBLP | fit | [0, 0] | 1 |
-| DoubleMLBLP | hac_se | [0, 0] | 2 |
-| DoubleMLBLP | hac_se | [0, 0] | 4 |
-| DoubleMLBLP | n_obs | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLBLP | var_y | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLCVAR | coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLCVAR | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLCVAR | tune | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | n_obs | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLDID | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCS | fit | [0, 0] | 1 |
-| DoubleMLDIDCS | fit | [0, 0] | 1 |
-| DoubleMLDIDCS | fit | [0, 0] | 1 |
-| DoubleMLDIDCS | fit | [0, 0] | 1 |
-| DoubleMLDIDCS | fit | [0, 0] | 1 |
-| DoubleMLDIDCS | fit | [0, 0] | 1 |
-| DoubleMLDIDCS | fit | [0, 0] | 1 |
-| DoubleMLDIDCS | fit | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVM | coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVM | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLIIVM | tune | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIRM | n_obs | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIRM | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLIRM | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLLPLR | coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPLR | confint | [1.959963984540054, 1.959963984540054] | 1 |
-| DoubleMLLPLR | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLLPLR | tune | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPQ | n_obs | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIV | coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIV | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLPLIV | tune | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLPR | coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLPR | confint | [1.959963984540054, 1.959963984540054] | 1 |
-| DoubleMLPLPR | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLPR | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLPLPR | tune | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | n_obs | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLPLR | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLQTE | coefs | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | confint | [0, 0] | 2 |
-| DoubleMLQTE | n_obs | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLRDD | n_obs | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLSSM | n_obs | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLSSM | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLSSM | psi_a | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLSSM | psi_b | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLSSM | tune | [-2147483648, 2147483647] | 1 |
-| GBClassifier | new | [-2147483648, 2147483647] | 1 |
-| GBLearner | new | [-2147483648, 2147483647] | 1 |
-| Matrix | from_rows | [0, 2147483647] | 1 |
-| RFClassifier | new | [-2147483648, 2147483647] | 1 |
-| RFLearner | new | [-2147483648, 2147483647] | 1 |
+| DoubleMLAPO::n_obs | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPO::new | n_rep~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLAPO::tune | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLAPOS::new | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLAPOS::tune | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLBLP::basis | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLBLP::fit | mean_y | [0, 0] | 1 |
+| DoubleMLBLP::hac_se | acc | [0, 0] | 2 |
+| DoubleMLBLP::hac_se | mjx | [0, 0] | 4 |
+| DoubleMLBLP::n_obs | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLBLP::var_y | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLCVAR::coef | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLCVAR::new | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLCVAR::tune | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::n_obs | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::new | n_rep~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDID::tune | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCS::fit | _s00 | [0, 0] | 1 |
+| DoubleMLDIDCS::fit | _s01 | [0, 0] | 1 |
+| DoubleMLDIDCS::fit | _s10 | [0, 0] | 1 |
+| DoubleMLDIDCS::fit | _s11 | [0, 0] | 1 |
+| DoubleMLDIDCS::fit | _sig | [0, 0] | 1 |
+| DoubleMLDIDCS::fit | _w00 | [0, 0] | 1 |
+| DoubleMLDIDCS::fit | _w01 | [0, 0] | 1 |
+| DoubleMLDIDCS::fit | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::new | data | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVM::coef | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVM::new | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLIIVM::tune | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIRM::n_obs | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIRM::new | n_rep~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLIRM::tune | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLLPLR::coef | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPLR::confint | z | [1.959963984540054, 1.959963984540054] | 1 |
+| DoubleMLLPLR::new | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLLPLR::tune | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPQ::n_obs | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIV::coef | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIV::new | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPLIV::tune | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLPR::coef | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLPR::confint | z | [1.959963984540054, 1.959963984540054] | 1 |
+| DoubleMLPLPR::new | panel | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLPR::new | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPLPR::tune | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::n_obs | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::new | n_rep~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPLR::tune | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLQTE::coefs | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::confint | mx | [0, 0] | 2 |
+| DoubleMLQTE::n_obs | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::tune | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLRDD::n_obs | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::tune | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLSSM::n_obs | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLSSM::new | n_rep~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLSSM::psi_a | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLSSM::psi_b | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLSSM::tune | seed~ | [-2147483648, 2147483647] | 1 |
+| GBClassifier::new | mtry~ | [-2147483648, 2147483647] | 1 |
+| GBLearner::new | n_trees~ | [-2147483648, 2147483647] | 1 |
+| Matrix::from_rows | nrows | [0, 2147483647] | 1 |
+| RFClassifier::new | mtry~ | [-2147483648, 2147483647] | 1 |
+| RFLearner::new | n_trees~ | [-2147483648, 2147483647] | 1 |
 | aggregate_time | n_groups | [0, 2147483647] | 1 |
 | bh_step_up_sorted | alpha | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
 | bootstrap_indices | n_obs | [-2147483648, 2147483647] | 1 |
@@ -3103,43 +3091,43 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | var_est_cluster | n_units | [0, 2147483647] | 1 |
 | var_est_with_jacobian | n | [0, 2147483647] | 1 |
 | zz_gate_y_variant | scale | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | coefs | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | confint | [0, 0] | 2 |
-| DoubleMLAPOS | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLAPOS | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLBLP | hac_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLCVAR | n_obs | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLCVAR | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLCVAR | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCS | fit | [0, 1000001] | 252 |
-| DoubleMLDIDCS | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCS | tune | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSData | new | [0, 2147483647] | 1 |
-| DoubleMLData | n_obs | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVM | n_obs | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVM | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLIIVM | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLLPLR | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLLPLR | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLPLIV | n_obs | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIV | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLPLIV | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLPLPR | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLPLPR | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLPQ | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPQ | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLRDD | hac_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | kernel | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | tau_bc | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | tau_bc | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| FitCache | from_fit | [-2147483648, 2147483647] | 1 |
-| FitCache | from_fit | [-2147483648, 2147483647] | 1 |
-| FitCache | is_valid | [-2147483648, 2147483647] | 1 |
-| FitCache | is_valid | [-2147483648, 2147483647] | 1 |
-| Matrix | from_array | [-2147483648, 2147483647] | 1 |
-| Matrix | from_array | [-2147483648, 2147483647] | 1 |
-| PSProcessor | adjust_ps | [0, 2147483647] | 1 |
+| DoubleMLAPOS::coefs | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::confint | mx | [0, 0] | 2 |
+| DoubleMLAPOS::new | n_rep~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLAPOS::tune | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLBLP::hac_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLCVAR::n_obs | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLCVAR::new | n_rep~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLCVAR::tune | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCS::fit | sub_n | [0, 1000001] | 252 |
+| DoubleMLDIDCS::new | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCS::tune | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSData::new | n | [0, 2147483647] | 1 |
+| DoubleMLData::n_obs | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVM::n_obs | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVM::new | n_rep~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLIIVM::tune | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLLPLR::new | n_rep~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLLPLR::tune | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPLIV::n_obs | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIV::new | n_rep~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPLIV::tune | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPLPR::new | n_rep~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPLPR::tune | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPQ::confint | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPQ::new | n_folds~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLRDD::hac_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::kernel | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::new | cutoff~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::tau_bc | rho~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::tau_bc | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| FitCache::from_fit | n_obs | [-2147483648, 2147483647] | 1 |
+| FitCache::from_fit | n_rep | [-2147483648, 2147483647] | 1 |
+| FitCache::is_valid | n_obs | [-2147483648, 2147483647] | 1 |
+| FitCache::is_valid | n_rep | [-2147483648, 2147483647] | 1 |
+| Matrix::from_array | ncols | [-2147483648, 2147483647] | 1 |
+| Matrix::from_array | nrows | [-2147483648, 2147483647] | 1 |
+| PSProcessor::adjust_ps | n | [0, 2147483647] | 1 |
 | aggregate_event | n_groups | [0, 2147483647] | 1 |
 | aggregate_group | n_groups | [0, 2147483647] | 1 |
 | aggregate_time | n_periods | [0, 2147483647] | 1 |
@@ -3191,40 +3179,40 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | v107_plpr_data | n_periods | [4, 4] | 1 |
 | v1500_no_base_period | row | [0, 0] | 3 |
 | weighted_xtx_transpose | s | [0, 0] | 3 |
-| DoubleMLAPO | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPO | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLAPOS | fitted | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLCVAR | fitted | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCS | confint | [0, 0] | 2 |
-| DoubleMLDIDCS | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCS | se_at | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLIRM | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIRM | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLLPQ | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPQ | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLPLPR | fit | [0, 0] | 2 |
-| DoubleMLPLPR | fit | [0, 0] | 2 |
-| DoubleMLPLR | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLPQ | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLQTE | psi_row | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | n_local | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | tau_bc_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | tau_bc_se | [-2147483648, 2147483647] | 1 |
-| DoubleMLSSM | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLSSM | new | [-2147483648, 2147483647] | 1 |
-| ElasticNet | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| ElasticNet | new | [-2147483648, 2147483647] | 1 |
-| GBLearner | new | [-2147483648, 2147483647] | 1 |
-| GBLearner | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| LogisticRegression | fit | [0, 0] | 6 |
-| RFLearner | new | [-2147483648, 2147483647] | 1 |
+| DoubleMLAPO::confint | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPO::new | n_folds~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLAPOS::fitted | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLCVAR::fitted | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::confint | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::new | n_folds~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCS::confint | mx | [0, 0] | 2 |
+| DoubleMLDIDCS::new | n_rep~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCS::se_at | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::tune | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLIRM::confint | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIRM::new | n_folds~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLLPQ::confint | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPQ::new | n_folds~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPLPR::fit | attempt | [0, 0] | 2 |
+| DoubleMLPLPR::fit | theta_r | [0, 0] | 2 |
+| DoubleMLPLR::confint | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::new | n_folds~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPQ::new | quantile~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::confint | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::new | n_folds~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLQTE::psi_row | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::confint | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::n_local | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::tau_bc_se | b~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::tau_bc_se | q~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLSSM::confint | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLSSM::new | n_folds~ | [-2147483648, 2147483647] | 1 |
+| ElasticNet::new | l1_ratio~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| ElasticNet::new | max_iter~ | [-2147483648, 2147483647] | 1 |
+| GBLearner::new | max_depth~ | [-2147483648, 2147483647] | 1 |
+| GBLearner::new | subsample~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| LogisticRegression::fit | s | [0, 0] | 6 |
+| RFLearner::new | max_depth~ | [-2147483648, 2147483647] | 1 |
 | aggregate_event | n_periods | [0, 2147483647] | 1 |
 | aggregate_group | n_periods | [0, 2147483647] | 1 |
 | aggregate_time | sum_w2_se2 | [0, 0] | 2 |
@@ -3298,39 +3286,39 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | v130_cs_data | cohort_count | [3, 3] | 1 |
 | v130_cs_data | n_per_cohort | [-2147483648, 2147483647] | 1 |
 | v1500_conforming_data | row | [0, 0] | 3 |
-| ConstantLearner | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLBLP | leverage | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLBLP | n_params | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLCVAR | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLCVAR | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDBinary | se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | fit | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVM | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVM | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLLPLR | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPLR | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLLPQ | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIV | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIV | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLPLPR | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLPR | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLPQ | bootstrap | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPQ | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPQ | has_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPQ | learner_l | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPQ | learner_m | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPQ | m_inv_1x1 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPQ | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | leverage | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| FitCache | from_fit | [-2147483648, 2147483647] | 1 |
-| FitCache | is_valid | [-2147483648, 2147483647] | 1 |
-| GBClassifier | new | [-2147483648, 2147483647] | 1 |
-| GainStatsSource | new | [-2147483648, 2147483647] | 1 |
-| GainStatsSource | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| RFClassifier | new | [-2147483648, 2147483647] | 1 |
+| ConstantLearner::new | value | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::confint | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::new | n_folds~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLBLP::leverage | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLBLP::n_params | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLCVAR::confint | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLCVAR::new | n_folds~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDBinary::se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::fit | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::new | data | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVM::confint | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVM::new | n_folds~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLLPLR::confint | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPLR::new | n_folds~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLLPQ::new | quantile~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIV::confint | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIV::new | n_folds~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPLPR::confint | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLPR::new | n_folds~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPQ::bootstrap | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPQ::confint | level~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPQ::has_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPQ::learner_l | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPQ::learner_m | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPQ::m_inv_1x1 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPQ::new | treatment~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::leverage | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| FitCache::from_fit | n_folds | [-2147483648, 2147483647] | 1 |
+| FitCache::is_valid | n_folds | [-2147483648, 2147483647] | 1 |
+| GBClassifier::new | n_trees~ | [-2147483648, 2147483647] | 1 |
+| GainStatsSource::new | n_rep | [-2147483648, 2147483647] | 1 |
+| GainStatsSource::new | var_y | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| RFClassifier::new | n_trees~ | [-2147483648, 2147483647] | 1 |
 | aggregate_event | sum_w2_se2 | [0, 0] | 2 |
 | aggregate_group | sum_w2_se2 | [0, 0] | 2 |
 | aggregate_time | sum_w_theta | [0, 0] | 2 |
@@ -3394,63 +3382,63 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | stratified_half_split | seed | [-2147483648, 2147483647] | 1 |
 | trim_predictions | threshold | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
 | v106_build_panel | n_periods | [-2147483648, 2147483647] | 1 |
-| DoubleMLAPO | bootstrap | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPO | has_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPO | learner_g | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPO | learner_m | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLBLP | bootstrap | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLBLP | has_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLBLP | learner_g | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLCVAR | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | bootstrap | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | has_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | learner_g | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | learner_m | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinary | fit | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinary | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | coef_at | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | fit | [0, 1000004] | 11 |
-| DoubleMLDIDCS | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDData | n_obs | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | confint | [0, 0] | 2 |
-| DoubleMLDIDMulti | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDMulti | tune | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIRM | bootstrap | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIRM | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIRM | has_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIRM | learner_g | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIRM | learner_m | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPLR | warnings | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPQ | bootstrap | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPQ | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPQ | has_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPQ | m_inv_1x1 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPQ | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | bootstrap | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | has_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPQ | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLPQ | fit_cluster | [0, 0] | 2 |
-| DoubleMLPQ | n_features | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | bootstrap | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | has_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | learner_l | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | learner_m | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | bootstrap | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | has_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | learner_g | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | tau_bc_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | tau_bc_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDDData | n_obs | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLSSM | bootstrap | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLSSM | has_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLSSM | learner_g | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLSSM | learner_m | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLSSMData | n_obs | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPO::bootstrap | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPO::has_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPO::learner_g | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPO::learner_m | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLBLP::bootstrap | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLBLP::has_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLBLP::learner_g | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLCVAR::new | quantile~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::bootstrap | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::confint | level~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::has_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::learner_g | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::learner_m | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinary::fit | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinary::new | data | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::coef_at | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::confint | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::fit | coef_idx | [0, 1000004] | 11 |
+| DoubleMLDIDCS::new | n_folds~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDData::n_obs | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::confint | m | [0, 0] | 2 |
+| DoubleMLDIDMulti::new | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDMulti::tune | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIRM::bootstrap | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIRM::confint | level~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIRM::has_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIRM::learner_g | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIRM::learner_m | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPLR::warnings | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPQ::bootstrap | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPQ::confint | level~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPQ::has_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPQ::m_inv_1x1 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPQ::new | treatment~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::bootstrap | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::confint | level~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::has_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPQ::bootstrap | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPQ::fit_cluster | s_u | [0, 0] | 2 |
+| DoubleMLPQ::n_features | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::bootstrap | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::confint | level~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::has_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::learner_l | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::learner_m | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::bootstrap | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::has_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::learner_g | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::new | bandwidth~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::tau_bc_se | rho~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::tau_bc_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDDData::n_obs | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLSSM::bootstrap | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLSSM::has_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLSSM::learner_g | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLSSM::learner_m | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLSSMData::n_obs | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
 | aggregate_event | sum_w_theta | [0, 0] | 2 |
 | aggregate_group | sum_w_theta | [0, 0] | 2 |
 | bh_step_up_sorted | rejectmax | [-1, 0] | 3 |
@@ -3505,75 +3493,75 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | v1500_conforming_data | y_val | [0, 0] | 3 |
 | v1500_no_base_period | cohort | [0, 0] | 2 |
 | var_est_with_jacobian | gamma | [0, 0] | 1 |
-| DoubleMLAPO | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLAPO | n_features | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | boot_seed | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | bootstrap | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | has_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | learner_g | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | learner_m | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLBLP | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLCVAR | bootstrap | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLCVAR | has_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLCVAR | learner_g | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLCVAR | learner_m | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLCVAR | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDBinary | coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinary | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDBinary | tune | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinaryData | new | [0, 2147483647] | 1 |
-| DoubleMLDIDCS | group_at | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | n_groups | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | new | [-1, -1] | 1 |
-| DoubleMLDIDMulti | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDMulti | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLIIVM | bootstrap | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVM | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVM | has_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVM | learner_g | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVM | learner_m | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVM | learner_r | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVMData | n_obs | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIRM | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLIRM | n_features | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPLR | bootstrap | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPLR | has_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPLR | learner_g | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPLR | learner_m | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPQ | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLLPQ | n_features | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIV | bootstrap | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIV | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIV | has_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIVData | n_obs | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLPR | bootstrap | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLPR | has_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLPLR | n_features | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPQ | clear_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPQ | fit_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPQ | sandwich_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPolicyTree | fit | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLQTE | fit_cluster | [0, 0] | 4 |
-| DoubleMLQTE | n_features | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | bandwidth_mse | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLRDD | hac_se | [0, 0] | 1 |
-| DoubleMLRDD | n_features | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | tau_bc_se_rb | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | tau_bc_se_rb | [-2147483648, 2147483647] | 1 |
-| DoubleMLSSM | bootstrap | [-2147483648, 2147483647] | 1 |
-| GBClassifier | new | [-2147483648, 2147483647] | 1 |
-| GBClassifier | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| LinearRegression | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| LogisticRegression | fit | [0, 0] | 5 |
-| LogisticRegression | fit | [0, 1000001] | 6 |
-| LogisticRegression | fit | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| RFClassifier | new | [-2147483648, 2147483647] | 1 |
+| DoubleMLAPO::bootstrap | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLAPO::n_features | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::boot_seed | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::bootstrap | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::confint | level~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::has_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::learner_g | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::learner_m | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLBLP::bootstrap | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLCVAR::bootstrap | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLCVAR::has_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLCVAR::learner_g | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLCVAR::learner_m | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLCVAR::new | treatment~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::bootstrap | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDBinary::coef | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinary::new | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDBinary::tune | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinaryData::new | n | [0, 2147483647] | 1 |
+| DoubleMLDIDCS::group_at | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::n_groups | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::new | max_id | [-1, -1] | 1 |
+| DoubleMLDIDMulti::new | n_rep~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDMulti::tune | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLIIVM::bootstrap | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVM::confint | level~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVM::has_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVM::learner_g | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVM::learner_m | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVM::learner_r | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVMData::n_obs | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIRM::bootstrap | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLIRM::n_features | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPLR::bootstrap | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPLR::has_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPLR::learner_g | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPLR::learner_m | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPQ::bootstrap | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLLPQ::n_features | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIV::bootstrap | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIV::confint | level~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIV::has_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIVData::n_obs | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLPR::bootstrap | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLPR::has_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::bootstrap | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPLR::n_features | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPQ::clear_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPQ::fit_cluster | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPQ::sandwich_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPolicyTree::fit | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::bootstrap | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLQTE::fit_cluster | s_u | [0, 0] | 4 |
+| DoubleMLQTE::n_features | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::bandwidth_mse | h | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::bootstrap | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLRDD::hac_se | acc_left | [0, 0] | 1 |
+| DoubleMLRDD::n_features | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::tau_bc_se_rb | b~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::tau_bc_se_rb | q~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLSSM::bootstrap | seed~ | [-2147483648, 2147483647] | 1 |
+| GBClassifier::new | max_depth~ | [-2147483648, 2147483647] | 1 |
+| GBClassifier::new | subsample~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| LinearRegression::new | ridge~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| LogisticRegression::fit | diff | [0, 0] | 5 |
+| LogisticRegression::fit | step | [0, 1000001] | 6 |
+| LogisticRegression::fit | tol~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| RFClassifier::new | max_depth~ | [-2147483648, 2147483647] | 1 |
 | build_panel_dgp | alpha_scale~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
 | check_sample_splitting | n_obs | [-2147483648, 2147483647] | 1 |
 | compute_sensitivity_bias | nu2 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
@@ -3611,63 +3599,63 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | v123_ssm_selection_extreme | n | [400, 400] | 1 |
 | v1500_conforming_data | cohort | [0, 0] | 2 |
 | v1500_no_base_period | n_units | [180, 180] | 1 |
-| DoubleMLAPO | bootstrap | [0, 0] | 1 |
-| DoubleMLAPO | clear_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPO | fit_cluster | [0, 0] | 2 |
-| DoubleMLAPO | fit_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPO | sandwich_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLAPOS | n_rep_boot | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLBLP | clear_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLBLP | orth_signal | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLBLP | predictions | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLCVAR | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLCVAR | n_features | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | clear_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | sandwich_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinary | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDBinary | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCS | bootstrap | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | has_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | learner_g | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | learner_m | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | n_periods | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | period_at | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | fit | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | new | [0, 0] | 1 |
-| DoubleMLData | n_features | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVM | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLIRM | bootstrap | [0, 0] | 1 |
-| DoubleMLIRM | clear_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIRM | fit_cluster | [0, 0] | 2 |
-| DoubleMLIRM | fit_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIRM | sandwich_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPLR | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLLPQ | clear_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPQ | sandwich_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIV | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLPLPR | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLPLR | bootstrap | [0, 0] | 1 |
-| DoubleMLPLR | clear_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | fit_cluster | [0, 0] | 2 |
-| DoubleMLPLR | fit_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | sandwich_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | tune_result | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | clear_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | fit_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | bootstrap | [0, 0] | 1 |
-| DoubleMLRDD | clear_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | fit | [0, 0] | 1 |
-| DoubleMLRDD | hac_se | [0, 0] | 1 |
-| DoubleMLRDD | kernel_weights | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLSSM | clear_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLSSM | sandwich_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| GBLearner | fit_weighted | [0, 0] | 1 |
-| GBLearner | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| GainStatsSource | from_blp | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| JointSensitivityInput | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPO::bootstrap | ss_psi | [0, 0] | 1 |
+| DoubleMLAPO::clear_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPO::fit_cluster | se_r | [0, 0] | 2 |
+| DoubleMLAPO::fit_cluster | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPO::sandwich_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::bootstrap | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLAPOS::n_rep_boot | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLBLP::clear_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLBLP::orth_signal | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLBLP::predictions | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLCVAR::bootstrap | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLCVAR::n_features | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::clear_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::sandwich_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinary::new | n_rep~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDBinary::tune | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCS::bootstrap | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::confint | level~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::has_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::learner_g | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::learner_m | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::n_periods | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::period_at | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::fit | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::new | data | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::new | n_units | [0, 0] | 1 |
+| DoubleMLData::n_features | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVM::bootstrap | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLIRM::bootstrap | ss_psi | [0, 0] | 1 |
+| DoubleMLIRM::clear_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIRM::fit_cluster | se_r | [0, 0] | 2 |
+| DoubleMLIRM::fit_cluster | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIRM::sandwich_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPLR::bootstrap | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLLPQ::clear_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPQ::sandwich_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIV::bootstrap | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPLPR::bootstrap | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPLR::bootstrap | ss_psi | [0, 0] | 1 |
+| DoubleMLPLR::clear_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::fit_cluster | se_r | [0, 0] | 2 |
+| DoubleMLPLR::fit_cluster | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::sandwich_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::tune_result | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::clear_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::fit_cluster | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::bootstrap | ss_psi | [0, 0] | 1 |
+| DoubleMLRDD::clear_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::fit | cov_raw_jump | [0, 0] | 1 |
+| DoubleMLRDD::hac_se | acc_right | [0, 0] | 1 |
+| DoubleMLRDD::kernel_weights | h | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLSSM::clear_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLSSM::sandwich_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| GBLearner::fit_weighted | sum_y | [0, 0] | 1 |
+| GBLearner::new | learning_rate~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| GainStatsSource::from_blp | blp | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| JointSensitivityInput::new | se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
 | build_bootstrap_dgp | n_periods | [4, 4] | 1 |
 | build_clustered_dgp | n_periods | [-2147483648, 2147483647] | 1 |
 | build_iv_clustered_dgp | theta0 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
@@ -3709,49 +3697,49 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | solve_ipw_root | widen_attempts | [0, 20] | 6 |
 | v1500_conforming_data | n_units | [200, 200] | 1 |
 | var_est_with_jacobian | gamma_c | [0, 0] | 1 |
-| DoubleMLAPOS | boot_method | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | clear_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLCVAR | clear_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLCVAR | sandwich_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinary | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCS | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCS | se_at | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCSBinary | coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCSBinary | tune | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | bootstrap | [-1, 0] | 6 |
-| DoubleMLDIDMulti | bootstrap | [-1, 0] | 6 |
-| DoubleMLDIDMulti | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDMulti | se_at_idx | [-1, 0] | 3 |
-| DoubleMLDIDMulti | se_at_idx | [-1, 0] | 3 |
-| DoubleMLDIDMulti | t_stats | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVM | bootstrap | [0, 0] | 1 |
-| DoubleMLIIVM | clear_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVM | fit_cluster | [0, 0] | 2 |
-| DoubleMLIIVM | fit_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVM | sandwich_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIRM | fit | [-2147483648, 2147483647] | 1 |
-| DoubleMLLPLR | clear_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPLR | sandwich_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIV | bootstrap | [0, 0] | 1 |
-| DoubleMLPLIV | clear_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIV | fit_cluster | [0, 0] | 2 |
-| DoubleMLPLIV | fit_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIV | sandwich_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLPR | clear_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLPR | sandwich_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | fit | [-2147483648, 2147483647] | 1 |
-| DoubleMLPQ | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLPolicyTree | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLQTE | m_inv_1x1_at | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | tau_bc_se_rb | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | tau_bc_se_rb | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| GBClassifier | fit_weighted | [1, 1] | 1 |
-| GBLearner | new | [-2147483648, 2147483647] | 1 |
-| JointSensitivityInput | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| LogisticRegression | fit | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| RFLearner | new | [-2147483648, 2147483647] | 1 |
+| DoubleMLAPOS::boot_method | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::clear_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLCVAR::clear_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLCVAR::sandwich_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinary::new | g_value | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCS::bootstrap | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCS::se_at | group_idx | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCSBinary::coef | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::new | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCSBinary::tune | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::bootstrap | gi | [-1, 0] | 6 |
+| DoubleMLDIDMulti::bootstrap | pi | [-1, 0] | 6 |
+| DoubleMLDIDMulti::confint | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::new | n_folds~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDMulti::se_at_idx | gi | [-1, 0] | 3 |
+| DoubleMLDIDMulti::se_at_idx | pi | [-1, 0] | 3 |
+| DoubleMLDIDMulti::t_stats | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVM::bootstrap | ss_psi | [0, 0] | 1 |
+| DoubleMLIIVM::clear_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVM::fit_cluster | se_r | [0, 0] | 2 |
+| DoubleMLIIVM::fit_cluster | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVM::sandwich_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIRM::fit | max_attempts~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLLPLR::clear_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPLR::sandwich_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIV::bootstrap | ss_psi | [0, 0] | 1 |
+| DoubleMLPLIV::clear_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIV::fit_cluster | se_r | [0, 0] | 2 |
+| DoubleMLPLIV::fit_cluster | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIV::sandwich_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLPR::clear_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLPR::sandwich_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::fit | max_attempts~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPQ::tune | n_folds_tune~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPolicyTree::new | depth~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLQTE::m_inv_1x1_at | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::tau_bc_se_rb | rho~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::tau_bc_se_rb | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| GBClassifier::fit_weighted | eps | [1, 1] | 1 |
+| GBLearner::new | bootstrap_seed~ | [-2147483648, 2147483647] | 1 |
+| JointSensitivityInput::new | rho | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| LogisticRegression::fit | ridge~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| RFLearner::new | bootstrap_seed~ | [-2147483648, 2147483647] | 1 |
 | bias_corrected_theta | theta_hat | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
 | build_iv_clustered_dgp | n_units | [-2147483648, 2147483647] | 1 |
 | cs_bin_crossfit_nuisance | n_rep | [-2147483648, 2147483647] | 1 |
@@ -3776,8 +3764,8 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | make_confounded_plr_data | idx_b | [1, 1] | 3 |
 | make_confounded_plr_data | n_obs | [-2147483648, 2147483647] | 1 |
 | make_confounded_plr_data | theta | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| make_did_CS2021 | unit_in_cohort | [0, 134217726] | 2 |
-| make_did_SZ2020 | unit_in_cohort | [0, 536870910] | 2 |
+| make_did_CS2021 | unit_in_cohort | [0, 0] | 2 |
+| make_did_SZ2020 | unit_in_cohort | [0, 0] | 2 |
 | make_did_cs_CS2021 | n_normals_x | [-2147483648, 2147483647] | 1 |
 | make_did_cs_CS2021 | x_dot_gamma | [0, 0] | 3 |
 | make_irm_confounded_data | dim_x | [-2147483648, 2147483647] | 1 |
@@ -3799,51 +3787,51 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | v120_check_l1_ratio_zero | worst | [0, 0] | 1 |
 | v1500_no_base_period | n_periods | [3, 3] | 1 |
 | var_est_with_jacobian | jacobian | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPO | predictions_g | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPO | predictions_m | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPO | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLAPOS | boot_t_stats | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | m_inv_1x1_at | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | psi_a_row_at | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | psi_b_row_at | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLBLP | cluster_hac_se | [0, 0] | 2 |
-| DoubleMLBLP | cluster_hac_se | [0, 0] | 3 |
-| DoubleMLBLP | confint_joint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | predictions_m | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDBinary | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinary | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCS | clear_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | se_at | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCSBinary | n_obs | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCSBinary | psi_a | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | psi_b | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDMulti | confint | [1.959963984540054, 1.959963984540054] | 1 |
-| DoubleMLDIDMulti | p_adjust | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | p_values | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | se_at_idx | [-2147483648, 2147483647] | 1 |
-| DoubleMLIIVM | fit | [-2147483648, 2147483647] | 1 |
-| DoubleMLIRM | predictions_m | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIRM | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLLPQ | predictions_m | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIV | fit | [-2147483648, 2147483647] | 1 |
-| DoubleMLPLPR | fit | [-2147483648, 2147483647] | 1 |
-| DoubleMLPLR | predictions_l | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | predictions_m | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLPQ | enable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLRDD | bandwidth_mse | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | cluster_hac_se | [0, 0] | 1 |
-| DoubleMLRDD | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLSSM | predictions_m | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLSSM | tune | [-2147483648, 2147483647] | 1 |
-| JointSensitivityInput | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| JointSensitivityInput | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| JointSensitivityInput | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| LearnerDispatch | constant | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPO::predictions_g | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPO::predictions_m | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPO::tune | n_folds_tune~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLAPOS::boot_t_stats | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::m_inv_1x1_at | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::psi_a_row_at | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::psi_b_row_at | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLBLP::cluster_hac_se | acc | [0, 0] | 2 |
+| DoubleMLBLP::cluster_hac_se | mjx | [0, 0] | 3 |
+| DoubleMLBLP::confint_joint | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::predictions_m | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::tune | n_folds_tune~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDBinary::confint | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinary::new | n_folds~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCS::clear_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::se_at | period_idx | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCSBinary::n_obs | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::new | n_rep~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCSBinary::psi_a | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::psi_b | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::tune | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDMulti::confint | z_975 | [1.959963984540054, 1.959963984540054] | 1 |
+| DoubleMLDIDMulti::p_adjust | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::p_values | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::se_at_idx | idx | [-2147483648, 2147483647] | 1 |
+| DoubleMLIIVM::fit | max_attempts~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLIRM::predictions_m | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIRM::tune | n_folds_tune~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLLPQ::predictions_m | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIV::fit | max_attempts~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPLPR::fit | max_attempts~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPLR::predictions_l | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::predictions_m | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::tune | n_folds_tune~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPQ::enable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::tune | n_folds_tune~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLRDD::bandwidth_mse | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::cluster_hac_se | acc | [0, 0] | 1 |
+| DoubleMLRDD::tune | n_folds_tune~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLSSM::predictions_m | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLSSM::tune | n_folds_tune~ | [-2147483648, 2147483647] | 1 |
+| JointSensitivityInput::new | cf_d | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| JointSensitivityInput::new | cf_y | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| JointSensitivityInput::new | coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| LearnerDispatch::constant | value | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
 | cluster_sandwich_variance | acc_c | [0, 0] | 1 |
 | compute_sensitivity_bias | sigma2 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
 | cs_bin_panel_subset | t_value_pre | [-2147483648, 2147483647] | 1 |
@@ -3869,84 +3857,84 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | policy_tree_ints_from_doubles | n | [0, 2147483647] | 1 |
 | sort_indices_by_feature | feature | [-2147483648, 2147483647] | 1 |
 | v1500_conforming_data | n_periods | [4, 4] | 1 |
-| DoubleMLAPO | enable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPO | fit_cluster | [0, 0] | 2 |
-| DoubleMLAPO | fit_cluster | [0, 0] | 2 |
-| DoubleMLAPOS | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLBLP | cluster_hac_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLBLP | confint_joint | [0, 0] | 6 |
-| DoubleMLBLP | enable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLCVAR | predictions_g | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLCVAR | predictions_m | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLCVAR | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLDID | enable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | predictions_g0 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | predictions_g1 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinary | fit | [0, 0] | 16 |
-| DoubleMLDIDCS | cell_flat_at | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | coef_at | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCS | m_inv_1x1_at | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | fitted | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCrossSection | se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDData | n_features | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | bootstrap | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | coef_at_idx | [-1, 0] | 3 |
-| DoubleMLDIDMulti | coef_at_idx | [-1, 0] | 3 |
-| DoubleMLDIDMulti | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | has_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | learner_g | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | learner_m | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | se_at_idx | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVM | predictions_m | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVM | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLIRM | enable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIRM | fit_cluster | [0, 0] | 2 |
-| DoubleMLIRM | fit_cluster | [0, 0] | 2 |
-| DoubleMLIRM | predictions_g0 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIRM | predictions_g1 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPLR | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLLPLR | predictions_a | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPLR | predictions_m | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPLR | predictions_t | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPLR | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLLPQ | enable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPQ | predictions_g0 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPQ | predictions_g1 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIV | predictions_l | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIV | predictions_m | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIV | predictions_r | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIV | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLPLPR | predictions_l | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLPR | predictions_m | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLPR | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLPLR | enable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | fit_cluster | [0, 0] | 2 |
-| DoubleMLPLR | fit_cluster | [0, 0] | 2 |
-| DoubleMLPQ | disable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPQ | fit_cluster | [0, 0] | 1 |
-| DoubleMLPQ | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPolicyTree | fit | [0, 0] | 1 |
-| DoubleMLPolicyTree | leaf_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPolicyTree | predict | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | enable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | joint_covariance | [1, 1] | 1 |
-| DoubleMLQTE | sandwich_se_at | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | cluster_hac_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | enable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | kernel_weights | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | n_local_params | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | tau_bc_collapsed | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | tau_bc_collapsed | [-2147483648, 2147483647] | 1 |
-| DoubleMLSSM | enable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLSSM | predictions_pi | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLSSMData | n_features | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| GBClassifier | fit_weighted | [0, 0] | 1 |
-| GBClassifier | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| GBLearner | new | [-2147483648, 2147483647] | 1 |
-| GainStatsSource | from_blp | [-2147483648, 2147483647] | 1 |
-| GainStatsSource | from_blp_cv | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| RFLearner | new | [-2147483648, 2147483647] | 1 |
+| DoubleMLAPO::enable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPO::fit_cluster | attempt | [0, 0] | 2 |
+| DoubleMLAPO::fit_cluster | theta_r | [0, 0] | 2 |
+| DoubleMLAPOS::tune | n_folds_tune~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLBLP::cluster_hac_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLBLP::confint_joint | theta | [0, 0] | 6 |
+| DoubleMLBLP::enable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLCVAR::predictions_g | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLCVAR::predictions_m | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLCVAR::tune | n_folds_tune~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDID::enable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::predictions_g0 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::predictions_g1 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinary::fit | found_idx | [0, 0] | 16 |
+| DoubleMLDIDCS::cell_flat_at | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::coef_at | group_idx | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCS::m_inv_1x1_at | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::fitted | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::new | g_value | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCrossSection::se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDData::n_features | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::bootstrap | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::coef_at_idx | gi | [-1, 0] | 3 |
+| DoubleMLDIDMulti::coef_at_idx | pi | [-1, 0] | 3 |
+| DoubleMLDIDMulti::confint | level~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::has_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::learner_g | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::learner_m | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::se_at_idx | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVM::predictions_m | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVM::tune | n_folds_tune~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLIRM::enable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIRM::fit_cluster | attempt | [0, 0] | 2 |
+| DoubleMLIRM::fit_cluster | theta_r | [0, 0] | 2 |
+| DoubleMLIRM::predictions_g0 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIRM::predictions_g1 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPLR::new | n_folds_inner~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLLPLR::predictions_a | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPLR::predictions_m | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPLR::predictions_t | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPLR::tune | n_folds_tune~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLLPQ::enable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPQ::predictions_g0 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPQ::predictions_g1 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIV::predictions_l | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIV::predictions_m | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIV::predictions_r | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIV::tune | n_folds_tune~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPLPR::predictions_l | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLPR::predictions_m | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLPR::tune | n_folds_tune~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPLR::enable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::fit_cluster | attempt | [0, 0] | 2 |
+| DoubleMLPLR::fit_cluster | theta_r | [0, 0] | 2 |
+| DoubleMLPQ::disable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPQ::fit_cluster | ss_units | [0, 0] | 1 |
+| DoubleMLPQ::new | propensity_clip~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPolicyTree::fit | n_leaves | [0, 0] | 1 |
+| DoubleMLPolicyTree::leaf_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPolicyTree::predict | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::enable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::joint_covariance | m2 | [1, 1] | 1 |
+| DoubleMLQTE::sandwich_se_at | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::cluster_hac_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::enable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::kernel_weights | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::n_local_params | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::tau_bc_collapsed | b~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::tau_bc_collapsed | q~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLSSM::enable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLSSM::predictions_pi | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLSSMData::n_features | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| GBClassifier::fit_weighted | sum_y | [0, 0] | 1 |
+| GBClassifier::new | learning_rate~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| GBLearner::new | min_samples_leaf~ | [-2147483648, 2147483647] | 1 |
+| GainStatsSource::from_blp | n_rep~ | [-2147483648, 2147483647] | 1 |
+| GainStatsSource::from_blp_cv | blp | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| RFLearner::new | min_samples_leaf~ | [-2147483648, 2147483647] | 1 |
 | assert_bootstrap_finite | n_finite | [0, 1000001] | 6 |
 | build_bootstrap_dgp | cohort_count | [4, 4] | 1 |
 | build_bootstrap_dgp | n_per_cohort | [60, 60] | 1 |
@@ -3978,77 +3966,77 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | make_plr_CCDDHNR2018 | n_normals_x | [-2147483648, 2147483647] | 1 |
 | make_plr_turrell2018 | n_normals_x | [-2147483648, 2147483647] | 1 |
 | policy_tree_honest_leaf_se | n_est | [0, 2147483647] | 1 |
-| DoubleMLAPO | disable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPO | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPO | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | enable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | sandwich_se_at | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLBLP | blp_hat_diagonal | [0, 0] | 2 |
-| DoubleMLBLP | cluster_hac_se | [0, 0] | 2 |
-| DoubleMLBLP | confint_joint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLBLP | disable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLCVAR | enable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | disable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | fit | [0, 0] | 1 |
-| DoubleMLDID | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinary | bootstrap | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinary | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinary | has_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinary | learner_g | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinary | learner_m | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinaryData | n_obs | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | coef_at | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCS | fit | [-1, 0] | 18 |
-| DoubleMLDIDCS | group_at | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCS | predictions_m | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCSBinary | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | g_value | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCrossSection | fit | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSection | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDMulti | coef_at_idx | [-2147483648, 2147483647] | 1 |
-| DoubleMLData | n_cluster_vars | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVM | enable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVM | fit_cluster | [0, 0] | 2 |
-| DoubleMLIIVM | fit_cluster | [0, 0] | 2 |
-| DoubleMLIIVM | predictions_g0 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVM | predictions_g1 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVM | predictions_r0 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVM | predictions_r1 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVMData | n_features | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIRM | disable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIRM | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPLR | enable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPQ | disable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPQ | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIV | enable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIV | fit_cluster | [0, 0] | 2 |
-| DoubleMLPLIV | fit_cluster | [0, 0] | 2 |
-| DoubleMLPLIVData | n_features | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLPR | enable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | disable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPQ | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLPQ | fit_cluster | [0, 0] | 1 |
-| DoubleMLPQ | sample_splitting | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | disable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | fit_cluster | [0, 0] | 2 |
-| DoubleMLQTE | joint_covariance | [0, 0] | 3 |
-| DoubleMLQTE | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | bandwidth_mse | [-2147483648, 2147483647] | 1 |
-| DoubleMLRDD | cluster_hac_se | [0, 0] | 1 |
-| DoubleMLRDD | disable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | pilot_bandwidth | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLSSM | disable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLSSM | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| GBClassifier | new | [-2147483648, 2147483647] | 1 |
-| GainStatsSource | from_blp_hc0 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| GainStatsSource | from_blp_hc0 | [0, 0] | 4 |
-| LinearRegression | sandwich_se | [0, 0] | 2 |
-| LinearRegression | sandwich_se | [0, 0] | 4 |
-| LogisticRegression | fit | [-2147483648, 2147483647] | 1 |
-| RFClassifier | new | [-2147483648, 2147483647] | 1 |
+| DoubleMLAPO::disable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPO::new | propensity_clip~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPO::new | treatment_level~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::enable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::sandwich_se_at | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLBLP::blp_hat_diagonal | acc | [0, 0] | 2 |
+| DoubleMLBLP::cluster_hac_se | acc_c | [0, 0] | 2 |
+| DoubleMLBLP::confint_joint | level~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLBLP::disable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLCVAR::enable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::disable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::fit | prop_weight_mean | [0, 0] | 1 |
+| DoubleMLDID::new | propensity_clip~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinary::bootstrap | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinary::confint | level~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinary::has_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinary::learner_g | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinary::learner_m | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinaryData::n_obs | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::coef_at | period_idx | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCS::fit | pre_period_idx | [-1, 0] | 18 |
+| DoubleMLDIDCS::group_at | group_idx | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCS::predictions_m | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::tune | n_folds_tune~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCSBinary::confint | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::g_value | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::new | n_folds~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCrossSection::fit | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSection::new | data | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::bootstrap | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDMulti::coef_at_idx | idx | [-2147483648, 2147483647] | 1 |
+| DoubleMLData::n_cluster_vars | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVM::enable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVM::fit_cluster | attempt | [0, 0] | 2 |
+| DoubleMLIIVM::fit_cluster | theta_r | [0, 0] | 2 |
+| DoubleMLIIVM::predictions_g0 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVM::predictions_g1 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVM::predictions_r0 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVM::predictions_r1 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVMData::n_features | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIRM::disable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIRM::new | propensity_clip~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPLR::enable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPQ::disable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPQ::new | propensity_clip~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIV::enable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIV::fit_cluster | attempt | [0, 0] | 2 |
+| DoubleMLPLIV::fit_cluster | theta_r | [0, 0] | 2 |
+| DoubleMLPLIVData::n_features | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLPR::enable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::disable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPQ::bootstrap | n_rep_boot~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPQ::fit_cluster | sum_units | [0, 0] | 1 |
+| DoubleMLPQ::sample_splitting | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::disable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::fit_cluster | ss_units | [0, 0] | 2 |
+| DoubleMLQTE::joint_covariance | acc | [0, 0] | 3 |
+| DoubleMLQTE::new | propensity_clip~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::bandwidth_mse | order~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLRDD::cluster_hac_se | acc_c | [0, 0] | 1 |
+| DoubleMLRDD::disable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::pilot_bandwidth | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLSSM::disable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLSSM::new | propensity_clip~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| GBClassifier::new | bootstrap_seed~ | [-2147483648, 2147483647] | 1 |
+| GainStatsSource::from_blp_hc0 | blp | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| GainStatsSource::from_blp_hc0 | r_i | [0, 0] | 4 |
+| LinearRegression::sandwich_se | acc | [0, 0] | 2 |
+| LinearRegression::sandwich_se | mjx | [0, 0] | 4 |
+| LogisticRegression::fit | max_iter~ | [-2147483648, 2147483647] | 1 |
+| RFClassifier::new | bootstrap_seed~ | [-2147483648, 2147483647] | 1 |
 | assert_bootstrap_t_stat_basic | sum | [0, 0] | 1 |
 | cluster_sandwich_variance | max_cid | [-1, -1] | 1 |
 | crossfit_nuisance | propensity_clip | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
@@ -4060,7 +4048,7 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | expand_v100_didmulti_data | n_units | [200, 200] | 1 |
 | generic_bootstrap_psi_matrix | seed | [-2147483648, 2147483647] | 1 |
 | generic_bootstrap_single_psi | seed | [-2147483648, 2147483647] | 1 |
-| make_did_cs_CS2021 | unit_in_cohort | [0, 536870910] | 2 |
+| make_did_cs_CS2021 | unit_in_cohort | [0, 0] | 2 |
 | make_irm_discrete_treatments | seed | [-2147483648, 2147483647] | 1 |
 | make_irm_heterogeneous_data | dim_x | [-2147483648, 2147483647] | 1 |
 | make_irm_heterogeneous_data | idx_a | [0, 0] | 3 |
@@ -4074,60 +4062,60 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | single_psi_sensitivity | sigma2_sum | [0, 0] | 1 |
 | v1500_no_base_period | cohort_count | [3, 3] | 1 |
 | v1500_no_base_period | n_per_cohort | [60, 60] | 1 |
-| DoubleMLAPO | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLAPO | sample_splitting | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | causal_contrast | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | disable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLBLP | blp_hat_diagonal | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLBLP | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLCVAR | disable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLCVAR | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLDID | sample_splitting | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinary | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDBinary | n_features | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinary | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDBinary | psi_a_long | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinary | psi_b_long | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | enable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | sandwich_se_at | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSection | coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSection | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCrossSection | tune | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSectionData | new | [0, 2147483647] | 1 |
-| DoubleMLDIDMulti | clear_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | coef_at_idx | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLData | is_cluster_data | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVM | disable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVM | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIRM | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLIRM | sample_splitting | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPLR | disable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPQ | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLPLIV | disable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLPR | disable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLPLR | sample_splitting | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPolicyTree | has_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPolicyTree | is_honest | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLQTE | fit_cluster | [0, 0] | 2 |
-| DoubleMLQTE | joint_covariance | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | sample_splitting | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | bandwidth_sigma4 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLRDD | tau_bc_collapsed | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | tau_bc_collapsed | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | tau_bc_se_rb | [-2147483648, 2147483647] | 1 |
-| DoubleMLSSM | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLSSM | predictions_g_d0 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLSSM | predictions_g_d1 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLSSM | sample_splitting | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| FitCache | from_fit | [-2147483648, 2147483647] | 1 |
-| FitCache | is_valid | [-2147483648, 2147483647] | 1 |
-| GainStatsSource | from_blp_cv | [1, 1] | 1 |
-| GainStatsSource | from_blp_cv | [-2147483648, 2147483647] | 1 |
+| DoubleMLAPO::bootstrap | n_rep_boot~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLAPO::sample_splitting | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::causal_contrast | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::disable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::new | propensity_clip~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLBLP::blp_hat_diagonal | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLBLP::bootstrap | n_rep_boot~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLCVAR::disable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLCVAR::new | propensity_clip~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::bootstrap | n_rep_boot~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDID::sample_splitting | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinary::bootstrap | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDBinary::n_features | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinary::new | t_value_pre | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDBinary::psi_a_long | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinary::psi_b_long | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::enable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::sandwich_se_at | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSection::coef | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSection::new | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCrossSection::tune | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSectionData::new | n | [0, 2147483647] | 1 |
+| DoubleMLDIDMulti::clear_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::coef_at_idx | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLData::is_cluster_data | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVM::disable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVM::new | propensity_clip~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIRM::bootstrap | n_rep_boot~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLIRM::sample_splitting | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPLR::disable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPQ::bootstrap | n_rep_boot~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPLIV::disable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLPR::disable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::bootstrap | n_rep_boot~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPLR::sample_splitting | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPolicyTree::has_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPolicyTree::is_honest | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::bootstrap | n_rep_boot~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLQTE::fit_cluster | sum_units | [0, 0] | 2 |
+| DoubleMLQTE::joint_covariance | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::sample_splitting | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::bandwidth_sigma4 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::bootstrap | n_rep_boot~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLRDD::tau_bc_collapsed | rho~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::tau_bc_collapsed | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::tau_bc_se_rb | nnmatch~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLSSM::bootstrap | n_rep_boot~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLSSM::predictions_g_d0 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLSSM::predictions_g_d1 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLSSM::sample_splitting | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| FitCache::from_fit | fold_split_seed | [-2147483648, 2147483647] | 1 |
+| FitCache::is_valid | fold_split_seed | [-2147483648, 2147483647] | 1 |
+| GainStatsSource::from_blp_cv | n_rep | [1, 1] | 1 |
+| GainStatsSource::from_blp_cv | seed~ | [-2147483648, 2147483647] | 1 |
 | build_iv_clustered_dgp | iv_strength | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
 | cluster_sandwich_variance | n_params | [-2147483648, 2147483647] | 1 |
 | double_cross_fit_predict | rng_state | [-2147483648, 2147483647] | 7 |
@@ -4148,56 +4136,56 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | preprocess_did_binary | t_value_eval | [-2147483648, 2147483647] | 1 |
 | v1500_conforming_data | cohort_count | [4, 4] | 1 |
 | v1500_conforming_data | n_per_cohort | [50, 50] | 1 |
-| DoubleMLAPOS | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLAPOS | sample_splitting | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | treatment_levels | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLBLP | cluster_hac_se | [-1, -1] | 1 |
-| DoubleMLBLP | confint_joint | [0, 0] | 6 |
-| DoubleMLCVAR | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLCVAR | sample_splitting | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinary | clear_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinary | inner_psi_a | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinary | inner_psi_b | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinary | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDBinary | sandwich_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | disable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | period_at | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCS | sensitivity_nu2 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | bootstrap | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | has_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | learner_g | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | learner_m | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSection | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCrossSection | psi_a | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSection | psi_b | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSection | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLIIVM | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLIIVM | sample_splitting | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPLR | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLLPLR | sample_splitting | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIV | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLPLIV | sample_splitting | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLPR | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLPolicyTree | leaf_psi_a | [-2147483648, 2147483647] | 1 |
-| DoubleMLPolicyTree | leaf_psi_a | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPolicyTree | min_leaf_n | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPolicyTree | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLPolicyTree | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLQTE | joint_covariance | [0, 0] | 3 |
-| DoubleMLQTE | psi_row | [-2147483648, 2147483647] | 1 |
-| DoubleMLRDD | bandwidth_mse | [-2147483648, 2147483647] | 1 |
-| DoubleMLRDD | cluster_hac_se | [-1, -1] | 1 |
-| DoubleMLRDD | optimal_bandwidth | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| GBClassifier | new | [-2147483648, 2147483647] | 1 |
-| GainStatsSource | from_blp_cv | [0, 0] | 1 |
-| GainStatsSource | from_blp_hc0 | [0, 0] | 2 |
-| GainStatsSource | from_blp_hc0 | [1, 1] | 1 |
-| GainStatsSource | from_blp_hc0 | [1, 1] | 1 |
-| GainStatsSource | from_blp_hc0 | [-2147483648, 2147483647] | 1 |
-| JointSensitivityInput | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| RFClassifier | new | [-2147483648, 2147483647] | 1 |
+| DoubleMLAPOS::bootstrap | n_rep_boot~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLAPOS::sample_splitting | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::treatment_levels | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLBLP::cluster_hac_se | max_cid | [-1, -1] | 1 |
+| DoubleMLBLP::confint_joint | variance | [0, 0] | 6 |
+| DoubleMLCVAR::bootstrap | n_rep_boot~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLCVAR::sample_splitting | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinary::clear_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinary::inner_psi_a | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinary::inner_psi_b | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinary::new | t_value_eval | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDBinary::sandwich_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::disable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::new | propensity_clip~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::period_at | period_idx | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCS::sensitivity_nu2 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::bootstrap | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::confint | level~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::has_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::learner_g | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::learner_m | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSection::new | n_rep~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCrossSection::psi_a | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSection::psi_b | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSection::tune | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLIIVM::bootstrap | n_rep_boot~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLIIVM::sample_splitting | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPLR::bootstrap | n_rep_boot~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLLPLR::sample_splitting | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIV::bootstrap | n_rep_boot~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPLIV::sample_splitting | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLPR::bootstrap | n_rep_boot~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPolicyTree::leaf_psi_a | leaf | [-2147483648, 2147483647] | 1 |
+| DoubleMLPolicyTree::leaf_psi_a | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPolicyTree::min_leaf_n | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPolicyTree::new | min_leaf_n~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPolicyTree::new | split_seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLQTE::joint_covariance | acc_c | [0, 0] | 3 |
+| DoubleMLQTE::psi_row | quantile_index | [-2147483648, 2147483647] | 1 |
+| DoubleMLRDD::bandwidth_mse | nnmatch~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLRDD::cluster_hac_se | max_cid | [-1, -1] | 1 |
+| DoubleMLRDD::optimal_bandwidth | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| GBClassifier::new | min_samples_leaf~ | [-2147483648, 2147483647] | 1 |
+| GainStatsSource::from_blp_cv | n_pred | [0, 0] | 1 |
+| GainStatsSource::from_blp_hc0 | m_row | [0, 0] | 2 |
+| GainStatsSource::from_blp_hc0 | n_rep | [1, 1] | 1 |
+| GainStatsSource::from_blp_hc0 | ridge | [1, 1] | 1 |
+| GainStatsSource::from_blp_hc0 | seed~ | [-2147483648, 2147483647] | 1 |
+| JointSensitivityInput::new | sigma_sq | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| RFClassifier::new | min_samples_leaf~ | [-2147483648, 2147483647] | 1 |
 | expand_v089_did_binary_data | n_units | [-2147483648, 2147483647] | 1 |
 | expand_v090_hc_identities | se_pooled | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
 | expand_v100_didcs_data | cohort_count | [4, 4] | 1 |
@@ -4212,125 +4200,125 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | make_irm_discrete_treatments | half_z | [-1073741823, 1073741823] | 1 |
 | policy_tree_honest_leaf_se | n_leaves | [0, 2147483647] | 1 |
 | var_est_cluster | n_folds_per_cluster | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDBinary | n_obs_subset | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCSBinary | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCSBinary | n_c_subset | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | n_g_subset | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDMulti | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLPQ | bias_corrected_coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPQ | cluster_sandwich_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPolicyTree | clear_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPolicyTree | est_indices | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPolicyTree | policy_value | [0, 0] | 1 |
-| DoubleMLPolicyTree | set_min_leaf_n | [-2147483648, 2147483647] | 1 |
-| DoubleMLPolicyTree | split_value | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | bandwidth_sigma4 | [-2147483648, 2147483647] | 1 |
-| DoubleMLRDD | optimal_bandwidth | [2, 2] | 1 |
-| DoubleMLRDD | optimal_bandwidth | [0.5, 0.5] | 1 |
-| GainStatsSource | from_blp_hc0 | [0, 0] | 2 |
+| DoubleMLDIDBinary::n_obs_subset | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::bootstrap | n_rep_boot~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCSBinary::bootstrap | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCSBinary::n_c_subset | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::n_g_subset | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::new | t_value_pre | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDMulti::tune | n_folds_tune~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPQ::bias_corrected_coef | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPQ::cluster_sandwich_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPolicyTree::clear_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPolicyTree::est_indices | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPolicyTree::policy_value | acc | [0, 0] | 1 |
+| DoubleMLPolicyTree::set_min_leaf_n | n | [-2147483648, 2147483647] | 1 |
+| DoubleMLPolicyTree::split_value | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::bandwidth_sigma4 | order~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLRDD::optimal_bandwidth | l_max | [2, 2] | 1 |
+| DoubleMLRDD::optimal_bandwidth | l_min | [0.5, 0.5] | 1 |
+| GainStatsSource::from_blp_hc0 | sum_sq | [0, 0] | 2 |
 | assert_bootstrap_finite | expected_len | [-2147483648, 2147483647] | 1 |
 | expand_v087_cs_binary_data | n_periods | [3, 3] | 1 |
 | irm_style_sensitivity_cluster | mb_sum | [0, 0] | 1 |
 | make_confounded_plr_data | n_normals_x | [-2147483648, 2147483647] | 1 |
 | make_irm_confounded_data | n_normals_x | [-2147483648, 2147483647] | 1 |
-| DoubleMLAPO | bias_corrected_coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPO | cluster_sandwich_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | n_treatment_levels | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLBLP | sensitivity_analysis | [0, 0] | 3 |
-| DoubleMLDID | bias_corrected_coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | cluster_sandwich_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinary | predictions_m | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinary | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCS | cell_flat_at | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCS | cell_psi_a_row_at | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | cell_psi_b_row_at | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | m_inv_1x1_at | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCS | sensitivity_folds | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | clear_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | n_obs_panel | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCSBinary | sandwich_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | t_value_pre | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSection | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSection | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDMulti | aggregate_time | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | enable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | n_combinations | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLData | is_instrument_data | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVMData | n_cluster_vars | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIRM | bias_corrected_coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIRM | cluster_sandwich_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPQ | bias_corrected_coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPQ | cluster_sandwich_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIVData | n_cluster_vars | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | bias_corrected_coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | cluster_sandwich_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPQ | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPQ | set_sample_splitting | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPolicyTree | policy_value | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | optimal_bandwidth | [50, 50] | 1 |
-| DoubleMLSSM | bias_corrected_coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLSSM | cluster_sandwich_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| GainStatsSource | from_blp_cv | [-2147483648, 2147483647] | 1 |
+| DoubleMLAPO::bias_corrected_coef | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPO::cluster_sandwich_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::n_treatment_levels | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLBLP::sensitivity_analysis | dot | [0, 0] | 3 |
+| DoubleMLDID::bias_corrected_coef | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::cluster_sandwich_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinary::predictions_m | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinary::tune | n_folds_tune~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCS::cell_flat_at | group_idx | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCS::cell_psi_a_row_at | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::cell_psi_b_row_at | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::m_inv_1x1_at | group_idx | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCS::sensitivity_folds | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::clear_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::n_obs_panel | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::new | t_value_eval | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCSBinary::sandwich_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::t_value_pre | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSection::confint | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSection::new | n_folds~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDMulti::aggregate_time | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::enable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::n_combinations | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLData::is_instrument_data | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVMData::n_cluster_vars | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIRM::bias_corrected_coef | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIRM::cluster_sandwich_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPQ::bias_corrected_coef | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPQ::cluster_sandwich_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIVData::n_cluster_vars | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::bias_corrected_coef | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::cluster_sandwich_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPQ::sensitivity_analysis | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPQ::set_sample_splitting | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPolicyTree::policy_value | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::optimal_bandwidth | n_grid | [50, 50] | 1 |
+| DoubleMLSSM::bias_corrected_coef | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLSSM::cluster_sandwich_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| GainStatsSource::from_blp_cv | n_folds~ | [-2147483648, 2147483647] | 1 |
 | cluster_causal_param_and_se | n_folds_u | [-2147483648, 2147483647] | 1 |
 | generic_bootstrap_psi_matrix | n_thetas | [-2147483648, 2147483647] | 1 |
 | irm_style_sensitivity_cluster | max_cid | [-1, -1] | 1 |
 | irm_style_sensitivity_from_elements | n | [0, 2147483647] | 1 |
 | make_irm_heterogeneous_data | theta_sum | [0, 0] | 1 |
 | sensitivity_from_variance_baselines | n | [-2147483648, 2147483647] | 1 |
-| DoubleMLAPO | fit_cluster | [-2147483648, 2147483647] | 1 |
-| DoubleMLAPO | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPO | set_sample_splitting | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLBLP | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLCVAR | bias_corrected_coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLCVAR | cluster_sandwich_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | set_sample_splitting | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinary | enable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinary | predictions_g0 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinary | predictions_g1 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinaryData | n_features | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | cell_flat_at | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCS | m_inv_1x1_at | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCS | sensitivity_sigma2 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | t_value_eval | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | aggregate_event | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | aggregate_group | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | disable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVM | bias_corrected_coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVM | cluster_sandwich_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVMData | is_cluster_data | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIRM | fit_cluster | [-2147483648, 2147483647] | 1 |
-| DoubleMLIRM | propensity_score_raw | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIRM | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIRM | set_sample_splitting | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPLR | bias_corrected_coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPLR | cluster_sandwich_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPQ | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIV | bias_corrected_coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIV | cluster_sandwich_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIVData | is_cluster_data | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLPR | bias_corrected_coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLPR | cluster_sandwich_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | fit_cluster | [-2147483648, 2147483647] | 1 |
-| DoubleMLPLR | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | set_sample_splitting | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPQ | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPQ | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPolicyTree | policy_value_se | [0, 0] | 1 |
-| DoubleMLPolicyTree | split_feature | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPolicyTree | split_indices | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | set_sample_splitting | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | bandwidth_sigma4 | [-2147483648, 2147483647] | 1 |
-| DoubleMLRDD | bandwidth_variance_term | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | optimal_bias_bandwidth | [-2147483648, 2147483647] | 1 |
-| DoubleMLRDD | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLSSM | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLSSM | set_sample_splitting | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| GainStatsSource | from_blp_hc0 | [-2147483648, 2147483647] | 1 |
+| DoubleMLAPO::fit_cluster | max_attempts~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLAPO::sensitivity_analysis | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPO::set_sample_splitting | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLBLP::sensitivity_analysis | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLCVAR::bias_corrected_coef | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLCVAR::cluster_sandwich_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::sensitivity_analysis | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::set_sample_splitting | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinary::enable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinary::predictions_g0 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinary::predictions_g1 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinaryData::n_features | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::cell_flat_at | period_idx | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCS::m_inv_1x1_at | period_idx | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCS::sensitivity_sigma2 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::t_value_eval | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::aggregate_event | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::aggregate_group | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::disable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVM::bias_corrected_coef | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVM::cluster_sandwich_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVMData::is_cluster_data | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIRM::fit_cluster | max_attempts~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLIRM::propensity_score_raw | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIRM::sensitivity_analysis | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIRM::set_sample_splitting | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPLR::bias_corrected_coef | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPLR::cluster_sandwich_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPQ::sensitivity_analysis | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIV::bias_corrected_coef | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIV::cluster_sandwich_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIVData::is_cluster_data | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLPR::bias_corrected_coef | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLPR::cluster_sandwich_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::fit_cluster | max_attempts~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPLR::sensitivity_analysis | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::set_sample_splitting | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPQ::sensitivity_analysis | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPQ::sensitivity_analysis | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPolicyTree::policy_value_se | ss | [0, 0] | 1 |
+| DoubleMLPolicyTree::split_feature | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPolicyTree::split_indices | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::sensitivity_analysis | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::set_sample_splitting | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::bandwidth_sigma4 | nnmatch~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLRDD::bandwidth_variance_term | h | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::optimal_bias_bandwidth | q~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLRDD::sensitivity_analysis | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLSSM::sensitivity_analysis | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLSSM::set_sample_splitting | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| GainStatsSource::from_blp_hc0 | n_folds~ | [-2147483648, 2147483647] | 1 |
 | assert_bootstrap_t_stat_basic | n_finite | [0, 1000001] | 6 |
 | double_cross_fit_predict_dispatch | seed | [-2147483648, 2147483647] | 1 |
 | expand_gt_keyword | anticipation_periods | [-2147483648, 2147483647] | 1 |
@@ -4341,61 +4329,61 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | irm_style_sensitivity_cluster | ss_resid | [0, 0] | 1 |
 | make_pliv_multiway_cluster | n_normals_x | [-2147483648, 2147483647] | 1 |
 | v120_check_unpenalised_intercept | plain | [0, 0] | 1 |
-| DoubleMLAPO | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPO | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | set_sample_splitting | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLBLP | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLBLP | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLCVAR | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLCVAR | set_sample_splitting | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinary | disable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinary | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | predictions_g_d0_t0 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | predictions_g_d0_t1 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | predictions_g_d1_t0 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | predictions_g_d1_t1 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | sandwich_se_at | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCS | sensitivity_psi_nu2 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | predictions_m | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCrossSection | bootstrap | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSection | confint | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSection | has_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSection | learner_g | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSection | learner_m | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSectionData | n_obs | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLIIVM | fit_cluster | [-2147483648, 2147483647] | 1 |
-| DoubleMLIIVM | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVM | set_sample_splitting | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIRM | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIRM | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPLR | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPLR | set_sample_splitting | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPQ | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPQ | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIV | fit_cluster | [-2147483648, 2147483647] | 1 |
-| DoubleMLPLIV | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIV | set_sample_splitting | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLPR | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | sensitivity_analysis | [0, 0] | 1 |
-| DoubleMLPolicyTree | enable_honesty | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPolicyTree | enable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPolicyTree | leaf_influence | [-2147483648, 2147483647] | 1 |
-| DoubleMLPolicyTree | leaf_influence | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPolicyTree | set_min_leaf_n | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | optimal_bandwidth | [1.0000000000000002e+300, 1.0000000000000002e+300] | 1 |
-| DoubleMLRDD | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLSSM | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLSSM | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPO::sensitivity_analysis | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPO::sensitivity_analysis | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::sensitivity_analysis | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::set_sample_splitting | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLBLP::sensitivity_analysis | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLBLP::sensitivity_analysis | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLCVAR::sensitivity_analysis | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLCVAR::set_sample_splitting | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::sensitivity_analysis | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::sensitivity_analysis | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinary::disable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinary::new | propensity_clip~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::predictions_g_d0_t0 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::predictions_g_d0_t1 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::predictions_g_d1_t0 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::predictions_g_d1_t1 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::sandwich_se_at | group_idx | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCS::sensitivity_psi_nu2 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::predictions_m | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::tune | n_folds_tune~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCrossSection::bootstrap | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSection::confint | level~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSection::has_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSection::learner_g | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSection::learner_m | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSectionData::n_obs | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::bootstrap | n_rep_boot~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLIIVM::fit_cluster | max_attempts~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLIIVM::sensitivity_analysis | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVM::set_sample_splitting | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIRM::sensitivity_analysis | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIRM::sensitivity_analysis | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPLR::sensitivity_analysis | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPLR::set_sample_splitting | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPQ::sensitivity_analysis | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPQ::sensitivity_analysis | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIV::fit_cluster | max_attempts~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLPLIV::sensitivity_analysis | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIV::set_sample_splitting | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLPR::sensitivity_analysis | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::sensitivity_analysis | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::sensitivity_analysis | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::sensitivity_analysis | ss_v2 | [0, 0] | 1 |
+| DoubleMLPolicyTree::enable_honesty | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPolicyTree::enable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPolicyTree::leaf_influence | leaf | [-2147483648, 2147483647] | 1 |
+| DoubleMLPolicyTree::leaf_influence | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPolicyTree::set_min_leaf_n | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::sensitivity_analysis | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::sensitivity_analysis | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::optimal_bandwidth | best_mse | [1.0000000000000002e+300, 1.0000000000000002e+300] | 1 |
+| DoubleMLRDD::sensitivity_analysis | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::sensitivity_analysis | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLSSM::sensitivity_analysis | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLSSM::sensitivity_analysis | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
 | expand_v087_cs_binary_data | n_per_cohort | [-2147483648, 2147483647] | 1 |
 | generic_bootstrap_psi_matrix | n_rep_boot | [-2147483648, 2147483647] | 1 |
 | generic_bootstrap_single_psi | n_rep_boot | [-2147483648, 2147483647] | 1 |
@@ -4403,32 +4391,32 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | make_pliv_multiway_cluster | n_clusters_a | [50, 50] | 1 |
 | make_pliv_multiway_cluster | n_clusters_b | [50, 50] | 1 |
 | sensitivity_from_variance_baselines | nu2 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLCVAR | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLCVAR | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinary | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCS | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCS | sandwich_se_at | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCS | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | enable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSection | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDMulti | sandwich_se_at_idx | [-2147483648, 2147483647] | 1 |
-| DoubleMLIIVM | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVM | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPLR | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPLR | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIV | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIV | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLPR | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLPR | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPolicyTree | disable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPolicyTree | policy_value_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | bias_corrected_coef_at | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | cluster_joint_covariance | [1, 1] | 1 |
-| DoubleMLQTE | cluster_sandwich_se_at | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | m_inv_1x1_at | [-2147483648, 2147483647] | 1 |
-| DoubleMLRDD | optimal_bias_bandwidth | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::sensitivity_analysis | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::sensitivity_analysis | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLCVAR::sensitivity_analysis | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLCVAR::sensitivity_analysis | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinary::bootstrap | n_rep_boot~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCS::new | anticipation_periods~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCS::sandwich_se_at | period_idx | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCS::sensitivity_analysis | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::enable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSection::bootstrap | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDMulti::sandwich_se_at_idx | idx | [-2147483648, 2147483647] | 1 |
+| DoubleMLIIVM::sensitivity_analysis | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVM::sensitivity_analysis | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPLR::sensitivity_analysis | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPLR::sensitivity_analysis | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIV::sensitivity_analysis | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIV::sensitivity_analysis | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLPR::sensitivity_analysis | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLPR::sensitivity_analysis | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPolicyTree::disable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPolicyTree::policy_value_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::bias_corrected_coef_at | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::cluster_joint_covariance | m2 | [1, 1] | 1 |
+| DoubleMLQTE::cluster_sandwich_se_at | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::m_inv_1x1_at | quantile_index | [-2147483648, 2147483647] | 1 |
+| DoubleMLRDD::optimal_bias_bandwidth | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
 | assert_bootstrap_t_stat_basic | n_rep_boot | [-2147483648, 2147483647] | 1 |
 | cross_fit_predict_conditional_dispatch | n | [0, 2147483647] | 1 |
 | cs_bin_crossfit_nuisance | propensity_clip | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
@@ -4441,226 +4429,226 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | resolve_ps_processor | trimming_threshold~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
 | sensitivity_from_variance_baselines | cf_d | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
 | sensitivity_from_variance_baselines | cf_y | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | bias_corrected_coef_at | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | cluster_sandwich_se_at | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | sensitivity_riesz_rep | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | disable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSection | bootstrap | [0, 0] | 1 |
-| DoubleMLDIDCrossSection | clear_cache | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSection | sandwich_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | sandwich_se_at_idx | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | sensitivity_analysis | [-1, 0] | 6 |
-| DoubleMLDIDMulti | sensitivity_analysis | [-1, 0] | 6 |
-| DoubleMLPolicyTree | leaf_se_reliable | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | cluster_joint_covariance | [0, 0] | 3 |
-| DoubleMLRDD | bandwidth_variance_term | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | optimal_bias_bandwidth | [2, 2] | 1 |
-| DoubleMLRDD | optimal_bias_bandwidth | [0.5, 0.5] | 1 |
-| GainStatsSource | from_blp_cv | [0, 0] | 1 |
-| GainStatsSource | from_blp_cv_repeated | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| PSProcessorConfig | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::bias_corrected_coef_at | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::cluster_sandwich_se_at | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::sensitivity_analysis | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::sensitivity_analysis | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::sensitivity_riesz_rep | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::disable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::new | propensity_clip~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSection::bootstrap | ss_psi | [0, 0] | 1 |
+| DoubleMLDIDCrossSection::clear_cache | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSection::sandwich_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::sandwich_se_at_idx | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::sensitivity_analysis | gi | [-1, 0] | 6 |
+| DoubleMLDIDMulti::sensitivity_analysis | pi | [-1, 0] | 6 |
+| DoubleMLPolicyTree::leaf_se_reliable | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::cluster_joint_covariance | acc | [0, 0] | 3 |
+| DoubleMLRDD::bandwidth_variance_term | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::optimal_bias_bandwidth | l_max | [2, 2] | 1 |
+| DoubleMLRDD::optimal_bias_bandwidth | l_min | [0.5, 0.5] | 1 |
+| GainStatsSource::from_blp_cv | ss_resid_oof | [0, 0] | 1 |
+| GainStatsSource::from_blp_cv_repeated | blp | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| PSProcessorConfig::new | extreme_threshold~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
 | double_cross_fit_predict_dispatch | n_inner | [-2147483648, 2147483647] | 1 |
 | generic_bootstrap_ols_per_coef | n_rep_boot | [-2147483648, 2147483647] | 1 |
 | irm_style_sensitivity_from_elements | theta | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
 | sensitivity_from_variance_baselines | theta | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPO | sensitivity_nu2_elements | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | m_inv_1x1_at | [-2147483648, 2147483647] | 1 |
-| DoubleMLAPOS | psi_a_row_at | [-2147483648, 2147483647] | 1 |
-| DoubleMLAPOS | psi_b_row_at | [-2147483648, 2147483647] | 1 |
-| DoubleMLDID | sensitivity_nu2_elements | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | bias_corrected_coef_at | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | cell_psi_a_row_at | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCS | cell_psi_b_row_at | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCS | cluster_sandwich_se_at | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | sensitivity_psi_sigma2 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLIRM | sensitivity_nu2_elements | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | sensitivity_analysis | [0, 0] | 1 |
-| DoubleMLPolicyTree | enable_split_seed | [-2147483648, 2147483647] | 1 |
-| DoubleMLPolicyTree | enable_split_seed | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPolicyTree | unreliable_leaves | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | cluster_joint_covariance | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | sandwich_se_at | [-2147483648, 2147483647] | 1 |
-| DoubleMLRDD | optimal_bias_bandwidth | [50, 50] | 1 |
-| GainStatsSource | from_blp_hc0 | [0, 0] | 1 |
-| LinearRegression | sandwich_se_weighted | [0, 0] | 2 |
-| LinearRegression | sandwich_se_weighted | [0, 0] | 4 |
-| PSProcessorConfig | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPO::sensitivity_nu2_elements | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::m_inv_1x1_at | treatment_index | [-2147483648, 2147483647] | 1 |
+| DoubleMLAPOS::psi_a_row_at | treatment_index | [-2147483648, 2147483647] | 1 |
+| DoubleMLAPOS::psi_b_row_at | treatment_index | [-2147483648, 2147483647] | 1 |
+| DoubleMLDID::sensitivity_nu2_elements | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::bias_corrected_coef_at | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::cell_psi_a_row_at | group_idx | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCS::cell_psi_b_row_at | group_idx | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCS::cluster_sandwich_se_at | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::sensitivity_psi_sigma2 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::bootstrap | n_rep_boot~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLIRM::sensitivity_nu2_elements | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::sensitivity_analysis | ss_resid | [0, 0] | 1 |
+| DoubleMLPolicyTree::enable_split_seed | seed | [-2147483648, 2147483647] | 1 |
+| DoubleMLPolicyTree::enable_split_seed | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPolicyTree::unreliable_leaves | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::cluster_joint_covariance | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::sandwich_se_at | quantile_index | [-2147483648, 2147483647] | 1 |
+| DoubleMLRDD::optimal_bias_bandwidth | n_grid | [50, 50] | 1 |
+| GainStatsSource::from_blp_hc0 | ss_resid_oof | [0, 0] | 1 |
+| LinearRegression::sandwich_se_weighted | acc | [0, 0] | 2 |
+| LinearRegression::sandwich_se_weighted | mjx | [0, 0] | 4 |
+| PSProcessorConfig::new | clipping_threshold~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
 | irm_style_sensitivity_from_elements | mb_sum | [0, 0] | 1 |
 | irm_style_sensitivity_from_elements | ss_nu2 | [0, 0] | 1 |
 | preprocess_did_binary | anticipation_periods | [-2147483648, 2147483647] | 1 |
 | sensitivity_from_variance_baselines | mb_sum | [0, 0] | 1 |
 | sensitivity_from_variance_baselines | sigma2 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | sensitivity_nu2_elements | [0, 0] | 1 |
-| DoubleMLDIDBinary | bias_corrected_coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinary | cluster_sandwich_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | cell_psi_a_row_at | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCS | cell_psi_b_row_at | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCrossSection | predictions_m | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSection | tune | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDMulti | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDMulti | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | cluster_joint_covariance | [0, 0] | 3 |
-| DoubleMLRDD | bandwidth_variance_term | [-2147483648, 2147483647] | 1 |
-| DoubleMLRDD | require_hac_preconditions | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| GainStatsSource | from_blp_cv_repeated | [1, 1] | 1 |
-| GainStatsSource | from_blp_cv_repeated | [-2147483648, 2147483647] | 1 |
-| DoubleMLAPOS | sandwich_se_at | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDBinary | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDBinary | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSection | enable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSectionData | n_features | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPolicyTree | smallest_leaf_count | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | optimal_bias_bandwidth | [1.0000000000000002e+300, 1.0000000000000002e+300] | 1 |
-| DoubleMLRDD | optimal_bias_bandwidth | [-2147483648, 2147483647] | 1 |
-| LinearRegression | covariance_diagonal | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| LogisticRegression | predict_class | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::sensitivity_nu2_elements | sum_d | [0, 0] | 1 |
+| DoubleMLDIDBinary::bias_corrected_coef | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinary::cluster_sandwich_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::cell_psi_a_row_at | period_idx | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCS::cell_psi_b_row_at | period_idx | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCrossSection::predictions_m | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSection::tune | n_folds_tune~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDMulti::new | anticipation_periods~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDMulti::sensitivity_analysis | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::cluster_joint_covariance | acc_c | [0, 0] | 3 |
+| DoubleMLRDD::bandwidth_variance_term | order~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLRDD::require_hac_preconditions | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| GainStatsSource::from_blp_cv_repeated | n_rep | [1, 1] | 1 |
+| GainStatsSource::from_blp_cv_repeated | seed~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLAPOS::sandwich_se_at | treatment_index | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDBinary::new | anticipation_periods~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDBinary::sensitivity_analysis | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSection::enable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSectionData::n_features | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::sensitivity_analysis | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::sensitivity_analysis | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPolicyTree::smallest_leaf_count | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::optimal_bias_bandwidth | best_mse | [1.0000000000000002e+300, 1.0000000000000002e+300] | 1 |
+| DoubleMLRDD::optimal_bias_bandwidth | nnmatch~ | [-2147483648, 2147483647] | 1 |
+| LinearRegression::covariance_diagonal | sigma2 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| LogisticRegression::predict_class | threshold~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
 | irm_style_sensitivity_cluster_multi | n_thetas | [0, 2147483647] | 1 |
 | irm_style_sensitivity_from_elements | ss_resid | [0, 0] | 1 |
-| DoubleMLBLP | sensitivity_analysis_cluster | [0, 0] | 3 |
-| DoubleMLDIDBinary | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinary | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | bias_corrected_coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | cluster_sandwich_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | predictions_g_d0_t0 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | predictions_g_d0_t1 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | predictions_g_d1_t0 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | predictions_g_d1_t1 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSection | disable_memoize | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSection | new | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPQ | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPolicyTree | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | cluster_joint_covariance | [-1, -1] | 1 |
-| DoubleMLRDD | bandwidth_variance_term | [-2147483648, 2147483647] | 1 |
+| DoubleMLBLP::sensitivity_analysis_cluster | dot | [0, 0] | 3 |
+| DoubleMLDIDBinary::sensitivity_analysis | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinary::sensitivity_analysis | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::bias_corrected_coef | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::cluster_sandwich_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::predictions_g_d0_t0 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::predictions_g_d0_t1 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::predictions_g_d1_t0 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::predictions_g_d1_t1 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSection::disable_memoize | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSection::new | propensity_clip~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPQ::sensitivity_analysis_cluster | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPolicyTree::sensitivity_analysis | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::cluster_joint_covariance | max_cid | [-1, -1] | 1 |
+| DoubleMLRDD::bandwidth_variance_term | nnmatch~ | [-2147483648, 2147483647] | 1 |
 | irm_style_sensitivity_cluster_from_elements | n | [0, 2147483647] | 1 |
-| DoubleMLAPO | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLBLP | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | sensitivity_nu2_elements | [0, 0] | 1 |
-| DoubleMLDIDCSBinary | new | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCSBinary | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSection | bootstrap | [-2147483648, 2147483647] | 1 |
-| DoubleMLIRM | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPQ | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPQ | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPQ | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPQ | sensitivity_analysis_cluster | [0, 0] | 1 |
-| DoubleMLPolicyTree | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPolicyTree | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLSSM | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| GainStatsSource | from_blp_cv_repeated | [-2147483648, 2147483647] | 1 |
-| DoubleMLAPO | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPO | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLBLP | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLBLP | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLCVAR | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDID | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | bias_corrected_coef_at | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCS | cluster_sandwich_se_at | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCSBinary | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVM | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIRM | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIRM | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPLR | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPQ | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPQ | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPQ | sensitivity_analysis_cluster | [0, 0] | 1 |
-| DoubleMLPLIV | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLPR | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | sensitivity_analysis_cluster | [0, 0] | 1 |
-| DoubleMLQTE | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLQTE | sensitivity_analysis_cluster | [0, 0] | 1 |
-| DoubleMLRDD | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLRDD | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLSSM | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLSSM | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPO::sensitivity_analysis_cluster | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLBLP::sensitivity_analysis_cluster | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::sensitivity_analysis_cluster | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::sensitivity_nu2_elements | sum_w_d0 | [0, 0] | 1 |
+| DoubleMLDIDCSBinary::new | anticipation_periods~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCSBinary::sensitivity_analysis | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSection::bootstrap | n_rep_boot~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLIRM::sensitivity_analysis_cluster | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPQ::sensitivity_analysis_cluster | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::sensitivity_analysis_cluster | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPQ::sensitivity_analysis_cluster | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPQ::sensitivity_analysis_cluster | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPQ::sensitivity_analysis_cluster | y_sum | [0, 0] | 1 |
+| DoubleMLPolicyTree::sensitivity_analysis | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPolicyTree::sensitivity_analysis | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::sensitivity_analysis_cluster | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::sensitivity_analysis_cluster | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLSSM::sensitivity_analysis_cluster | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| GainStatsSource::from_blp_cv_repeated | n_folds~ | [-2147483648, 2147483647] | 1 |
+| DoubleMLAPO::sensitivity_analysis_cluster | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPO::sensitivity_analysis_cluster | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::sensitivity_analysis_cluster | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLBLP::sensitivity_analysis_cluster | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLBLP::sensitivity_analysis_cluster | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLCVAR::sensitivity_analysis_cluster | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::sensitivity_analysis_cluster | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDID::sensitivity_analysis_cluster | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::bias_corrected_coef_at | group_idx | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCS::cluster_sandwich_se_at | group_idx | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCSBinary::sensitivity_analysis | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::sensitivity_analysis | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVM::sensitivity_analysis_cluster | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIRM::sensitivity_analysis_cluster | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIRM::sensitivity_analysis_cluster | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPLR::sensitivity_analysis_cluster | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPQ::sensitivity_analysis_cluster | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPQ::sensitivity_analysis_cluster | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPQ::sensitivity_analysis_cluster | y_sum | [0, 0] | 1 |
+| DoubleMLPLIV::sensitivity_analysis_cluster | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLPR::sensitivity_analysis_cluster | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::sensitivity_analysis_cluster | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::sensitivity_analysis_cluster | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::sensitivity_analysis_cluster | ss_v2 | [0, 0] | 1 |
+| DoubleMLQTE::sensitivity_analysis_cluster | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::sensitivity_analysis_cluster | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLQTE::sensitivity_analysis_cluster | y_sum | [0, 0] | 1 |
+| DoubleMLRDD::sensitivity_analysis_cluster | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLRDD::sensitivity_analysis_cluster | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLSSM::sensitivity_analysis_cluster | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLSSM::sensitivity_analysis_cluster | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
 | cluster_causal_param_and_se | n_folds_per_cluster | [-2147483648, 2147483647] | 1 |
 | resolve_ps_processor_config | trimming_threshold~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLAPOS | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLCVAR | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLCVAR | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | bias_corrected_coef_at | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCS | cluster_sandwich_se_at | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDCS | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | bias_corrected_coef_at_idx | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDMulti | cluster_sandwich_se_at_idx | [-2147483648, 2147483647] | 1 |
-| DoubleMLIIVM | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLIIVM | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPLR | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLLPLR | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIV | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLIV | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLPR | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLPR | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPolicyTree | smallest_leaf_count | [-1, -1] | 1 |
-| GainStatsSource | from_blp_cv_repeated | [0, 0] | 2 |
-| GainStatsSource | from_blp_cv_repeated | [-2147483648, 2147483647] | 1 |
+| DoubleMLAPOS::sensitivity_analysis_cluster | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLAPOS::sensitivity_analysis_cluster | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLCVAR::sensitivity_analysis_cluster | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLCVAR::sensitivity_analysis_cluster | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::bias_corrected_coef_at | period_idx | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCS::cluster_sandwich_se_at | period_idx | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDCS::sensitivity_analysis_cluster | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::bias_corrected_coef_at_idx | idx | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDMulti::cluster_sandwich_se_at_idx | idx | [-2147483648, 2147483647] | 1 |
+| DoubleMLIIVM::sensitivity_analysis_cluster | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLIIVM::sensitivity_analysis_cluster | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPLR::sensitivity_analysis_cluster | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLLPLR::sensitivity_analysis_cluster | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIV::sensitivity_analysis_cluster | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLIV::sensitivity_analysis_cluster | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLPR::sensitivity_analysis_cluster | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLPR::sensitivity_analysis_cluster | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPolicyTree::smallest_leaf_count | smallest | [-1, -1] | 1 |
+| GainStatsSource::from_blp_cv_repeated | n_pred_rep | [0, 0] | 2 |
+| GainStatsSource::from_blp_cv_repeated | n_repeats~ | [-2147483648, 2147483647] | 1 |
 | irm_style_sensitivity_cluster_from_elements | cf_d | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
 | irm_style_sensitivity_cluster_from_elements | cf_y | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCS | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSection | bias_corrected_coef | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSection | cluster_sandwich_se | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSection | predictions_g_d0_t0 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSection | predictions_g_d0_t1 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSection | predictions_g_d1_t0 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSection | predictions_g_d1_t1 | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | bias_corrected_coef_at_idx | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | cluster_sandwich_se_at_idx | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | sensitivity_analysis_cluster | [-1, 0] | 6 |
-| DoubleMLDIDMulti | sensitivity_analysis_cluster | [-1, 0] | 6 |
-| DoubleMLPLR | sensitivity_analysis_cluster | [-1, -1] | 1 |
+| DoubleMLDIDCS::sensitivity_analysis_cluster | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCS::sensitivity_analysis_cluster | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSection::bias_corrected_coef | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSection::cluster_sandwich_se | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSection::predictions_g_d0_t0 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSection::predictions_g_d0_t1 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSection::predictions_g_d1_t0 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSection::predictions_g_d1_t1 | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::bias_corrected_coef_at_idx | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::cluster_sandwich_se_at_idx | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::sensitivity_analysis_cluster | gi | [-1, 0] | 6 |
+| DoubleMLDIDMulti::sensitivity_analysis_cluster | pi | [-1, 0] | 6 |
+| DoubleMLPLR::sensitivity_analysis_cluster | max_cid | [-1, -1] | 1 |
 | irm_style_sensitivity_cluster_from_elements | ss_rr | [0, 0] | 1 |
 | irm_style_sensitivity_cluster_from_elements | theta | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSection | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLPLR | sensitivity_analysis_cluster | [0, 0] | 1 |
-| DoubleMLQTE | bias_corrected_coef_at | [-2147483648, 2147483647] | 1 |
-| DoubleMLQTE | cluster_sandwich_se_at | [-2147483648, 2147483647] | 1 |
-| GainStatsSource | from_blp_cv_repeated | [0, 0] | 2 |
+| DoubleMLDIDCrossSection::sensitivity_analysis | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLPLR::sensitivity_analysis_cluster | ss_resid | [0, 0] | 1 |
+| DoubleMLQTE::bias_corrected_coef_at | quantile_index | [-2147483648, 2147483647] | 1 |
+| DoubleMLQTE::cluster_sandwich_se_at | quantile_index | [-2147483648, 2147483647] | 1 |
+| GainStatsSource::from_blp_cv_repeated | ss_resid_oof | [0, 0] | 2 |
 | irm_style_sensitivity_cluster_from_elements | mb_sum | [0, 0] | 1 |
 | irm_style_sensitivity_cluster_from_elements | ss_nu2 | [0, 0] | 1 |
-| DoubleMLDIDCrossSection | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSection | sensitivity_analysis | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSection::sensitivity_analysis | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSection::sensitivity_analysis | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::sensitivity_analysis_cluster | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
 | irm_style_sensitivity_cluster_from_elements | max_cid | [-1, -1] | 1 |
-| DoubleMLAPOS | bias_corrected_coef_at | [-2147483648, 2147483647] | 1 |
-| DoubleMLAPOS | cluster_sandwich_se_at | [-2147483648, 2147483647] | 1 |
-| DoubleMLDIDBinary | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDMulti | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| GainStatsSource | from_blp_cv_repeated | [0, 0] | 1 |
+| DoubleMLAPOS::bias_corrected_coef_at | treatment_index | [-2147483648, 2147483647] | 1 |
+| DoubleMLAPOS::cluster_sandwich_se_at | treatment_index | [-2147483648, 2147483647] | 1 |
+| DoubleMLDIDBinary::sensitivity_analysis_cluster | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::sensitivity_analysis_cluster | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDMulti::sensitivity_analysis_cluster | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| GainStatsSource::from_blp_cv_repeated | ss_resid_total | [0, 0] | 1 |
 | irm_style_sensitivity_cluster_from_elements | ss_resid | [0, 0] | 1 |
-| DoubleMLDIDBinary | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDBinary | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | cs_bin_sensitivity_residuals | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | cs_bin_sensitivity_nu2_elements | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | cs_bin_sensitivity_nu2_elements | [0, 0] | 1 |
-| DoubleMLDIDCSBinary | cs_bin_sensitivity_nu2_elements | [0, 0] | 1 |
-| DoubleMLDIDCrossSection | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSection | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCrossSection | sensitivity_analysis_cluster | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
-| DoubleMLDIDCSBinary | cs_bin_sensitivity_nu2_elements | [0, 0] | 1 |
-| DoubleMLDIDCSBinary | cs_bin_sensitivity_nu2_elements | [0, 0] | 1 |
-| DoubleMLDIDCSBinary | cs_bin_sensitivity_nu2_elements | [0, 0] | 1 |
-| DoubleMLDIDCSBinary | cs_bin_sensitivity_nu2_elements | [0, 0] | 1 |
+| DoubleMLDIDBinary::sensitivity_analysis_cluster | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDBinary::sensitivity_analysis_cluster | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::cs_bin_sensitivity_residuals | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::sensitivity_analysis_cluster | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::sensitivity_analysis_cluster | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::sensitivity_analysis_cluster | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::cs_bin_sensitivity_nu2_elements | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::cs_bin_sensitivity_nu2_elements | sum_d | [0, 0] | 1 |
+| DoubleMLDIDCSBinary::cs_bin_sensitivity_nu2_elements | sum_t | [0, 0] | 1 |
+| DoubleMLDIDCrossSection::sensitivity_analysis_cluster | self | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSection::sensitivity_analysis_cluster | cf_d~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCrossSection::sensitivity_analysis_cluster | cf_y~ | [-1.7976931348623157e+308, 1.7976931348623157e+308] | 1 |
+| DoubleMLDIDCSBinary::cs_bin_sensitivity_nu2_elements | sum_d1t0 | [0, 0] | 1 |
+| DoubleMLDIDCSBinary::cs_bin_sensitivity_nu2_elements | sum_d1t1 | [0, 0] | 1 |
+| DoubleMLDIDCSBinary::cs_bin_sensitivity_nu2_elements | sum_w_d0t0 | [0, 0] | 1 |
+| DoubleMLDIDCSBinary::cs_bin_sensitivity_nu2_elements | sum_w_d0t1 | [0, 0] | 1 |
 
 ## 7. Program slicing
 
@@ -4700,7 +4688,7 @@ Deductive verification is WP-style: each contract becomes verification condition
 
 _No verification condition generated._
 
-Specification gaps (escalated, no `//@ requires`/`//@ ensures`): `DoubleMLAPO::new (apo.mbt:101)`, `DoubleMLAPO::coef (apo.mbt:196)`, `DoubleMLAPO::se (apo.mbt:207)`, `DoubleMLAPO::confint (apo.mbt:218)`, `DoubleMLAPO::predictions_g (apo.mbt:229)`, `DoubleMLAPO::predictions_m (apo.mbt:240)`, `indicator_level (apo.mbt:251)`, `cross_fit_apo (apo.mbt:275)`, `DoubleMLAPO::fit (apo.mbt:337)`, `DoubleMLAPO::fit_cluster (apo.mbt:549)`, `DoubleMLAPO::sandwich_se (apo.mbt:766)`, `DoubleMLAPO::cluster_sandwich_se (apo.mbt:799)`, `DoubleMLAPO::bias_corrected_coef (apo.mbt:858)`, `DoubleMLAPO::bootstrap (apo.mbt:895)`, `DoubleMLAPO::tune (apo.mbt:968)`, `DoubleMLAPOS::tune (apo.mbt:1024)`, `DoubleMLAPO::sensitivity_nu2_elements (apo.mbt:1094)`, `DoubleMLAPO::sensitivity_analysis (apo.mbt:1127)`, `DoubleMLAPO::sensitivity_analysis_cluster (apo.mbt:1157)`, `DoubleMLAPOS::new (apo.mbt:1282)`, `DoubleMLAPOS::fit (apo.mbt:1379)`, `DoubleMLAPOS::coefs (apo.mbt:1693)`, `DoubleMLAPOS::ses (apo.mbt:1704)`, `DoubleMLAPOS::psi_b_row_at (apo.mbt:1808)`, `DoubleMLAPOS::psi_a_row_at (apo.mbt:1838)`, `DoubleMLAPOS::m_inv_1x1_at (apo.mbt:1868)`, `DoubleMLAPOS::sandwich_se_at (apo.mbt:1919)`, `DoubleMLAPOS::cluster_sandwich_se_at (apo.mbt:1965)`, `DoubleMLAPOS::bias_corrected_coef_at (apo.mbt:2019)`, `DoubleMLAPOS::bootstrap (apo.mbt:2045)`, `DoubleMLAPOS::confint (apo.mbt:2094)`, `DoubleMLAPOS::boot_t_stats (apo.mbt:2148)`, `DoubleMLAPOS::causal_contrast (apo.mbt:2200)`, `DoubleMLAPOS::sensitivity_analysis (apo.mbt:2266)`, `DoubleMLAPOS::sensitivity_analysis_cluster (apo.mbt:2314)`, `DoubleMLDIDData::new (did.mbt:31)`, `DoubleMLDID::new (did.mbt:252)`, `DoubleMLDID::coef (did.mbt:345)`, `DoubleMLDID::se (did.mbt:356)`, `DoubleMLDID::confint (did.mbt:369)`, `cross_fit_did (did.mbt:433)`, `DoubleMLDID::fit (did.mbt:483)`, `DoubleMLDID::bootstrap (did.mbt:793)`, `DoubleMLDID::sensitivity_nu2_elements (did.mbt:873)`, `DoubleMLDID::sensitivity_analysis (did.mbt:940)`, `DoubleMLDID::sensitivity_analysis_cluster (did.mbt:975)`, `DoubleMLDID::sandwich_se (did.mbt:1027)`, `DoubleMLDID::cluster_sandwich_se (did.mbt:1057)`, `DoubleMLDID::bias_corrected_coef (did.mbt:1114)`, `DoubleMLDID::tune (did.mbt:1196)`, `GBLearner::fit_weighted (gbl.mbt:125)`, `predict (gbl.mbt:249)`, `DoubleMLIRM::new (irm.mbt:109)`, `DoubleMLIRM::coef (irm.mbt:184)`, `DoubleMLIRM::se (irm.mbt:195)`, `DoubleMLIRM::confint (irm.mbt:209)`, `filter_indices (irm.mbt:314)`, `clip_vec (irm.mbt:327)`, `cross_fit_irm (irm.mbt:352)`, `DoubleMLIRM::fit (irm.mbt:462)`, `DoubleMLIRM::fit_cluster (irm.mbt:730)`, `DoubleMLIRM::bootstrap (irm.mbt:935)`, `DoubleMLIRM::tune (irm.mbt:1014)`, `DoubleMLIRM::sensitivity_nu2_elements (irm.mbt:1089)`, `DoubleMLIRM::sensitivity_analysis (irm.mbt:1116)`, `DoubleMLIRM::sensitivity_analysis_cluster (irm.mbt:1154)`, `DoubleMLIRM::sandwich_se (irm.mbt:1197)`, `DoubleMLIRM::cluster_sandwich_se (irm.mbt:1238)`, `DoubleMLIRM::bias_corrected_coef (irm.mbt:1296)`, `silverman_bandwidth (kde.mbt:14)`, `sample_sd (kde.mbt:32)`, `percentile_sorted (kde.mbt:65)`, `gaussian_kde (kde.mbt:88)`, `gaussian_kde_weighted (kde.mbt:125)`, `DoubleMLLPQData::new (lpq.mbt:14)`, `lpq_score (lpq.mbt:37)`, `lpq_score_ipw (lpq.mbt:68)`, `DoubleMLLPQ::new (lpq.mbt:178)`, `DoubleMLLPQ::fit (lpq.mbt:236)`, `DoubleMLLPQ::bootstrap (lpq.mbt:536)`, `DoubleMLLPQ::sensitivity_analysis (lpq.mbt:580)`, `DoubleMLLPQ::sensitivity_analysis_cluster (lpq.mbt:608)`, `DoubleMLLPQ::confint (lpq.mbt:655)`, `DoubleMLLPQ::coef (lpq.mbt:677)`, `DoubleMLLPQ::se (lpq.mbt:688)`, `DoubleMLLPQ::predictions_g0 (lpq.mbt:701)`, `DoubleMLLPQ::predictions_g1 (lpq.mbt:714)`, `DoubleMLLPQ::predictions_m (lpq.mbt:727)`, `DoubleMLLPQ::m_inv_1x1 (lpq.mbt:838)`, `DoubleMLLPQ::sandwich_se (lpq.mbt:872)`, `DoubleMLLPQ::cluster_sandwich_se (lpq.mbt:911)`, `DoubleMLLPQ::bias_corrected_coef (lpq.mbt:956)`, `DoubleMLPLR::new (plr.mbt:98)`, `DoubleMLPLR::coef (plr.mbt:158)`, `DoubleMLPLR::se (plr.mbt:171)`, `DoubleMLPLR::confint (plr.mbt:187)`, `plr_score_elements (plr.mbt:348)`, `DoubleMLPLR::fit (plr.mbt:414)`, `DoubleMLPLR::fit_cluster (plr.mbt:673)`, `DoubleMLPLR::bootstrap (plr.mbt:976)`, `DoubleMLPLR::sensitivity_analysis (plr.mbt:1086)`, `DoubleMLPLR::sensitivity_analysis_cluster (plr.mbt:1129)`, `DoubleMLPLR::sandwich_se (plr.mbt:1180)`, `DoubleMLPLR::cluster_sandwich_se (plr.mbt:1215)`, `DoubleMLPLR::bias_corrected_coef (plr.mbt:1272)`, `DoubleMLRDDData::new (rdd.mbt:15)`, `DoubleMLRDD::new (rdd.mbt:160)`, `rdd_design (rdd.mbt:354)`, `weighted_xtx_transpose (rdd.mbt:405)`, `rdd_side (rdd.mbt:460)`, `DoubleMLRDD::fit (rdd.mbt:663)`, `DoubleMLRDD::coef (rdd.mbt:1001)`, `DoubleMLRDD::se (rdd.mbt:1012)`, `DoubleMLRDD::confint (rdd.mbt:1023)`, `DoubleMLRDD::leverage (rdd.mbt:1194)`, `rdd_hac_require_df (rdd.mbt:1261)`, `DoubleMLRDD::hac_se (rdd.mbt:1321)`, `DoubleMLRDD::cluster_hac_se (rdd.mbt:1462)`, `DoubleMLRDD::sensitivity_analysis (rdd.mbt:1556)`, `DoubleMLRDD::sensitivity_analysis_cluster (rdd.mbt:1593)`, `DoubleMLRDD::bootstrap (rdd.mbt:1720)`, `DoubleMLRDD::tune (rdd.mbt:1831)`, `DoubleMLRDD::bias (rdd.mbt:2089)`, `DoubleMLRDD::tau_bc (rdd.mbt:2228)`, `DoubleMLRDD::tau_bc_collapsed (rdd.mbt:2290)`, `DoubleMLRDD::tau_bc_se (rdd.mbt:2343)`, `DoubleMLRDD::bandwidth_mse (rdd.mbt:2414)`, `DoubleMLRDD::bandwidth_variance_term (rdd.mbt:2487)`, `rdd_pilot_stage (rdd.mbt:2580)`, `rdd_nn_matched_sigma4 (rdd.mbt:2658)`, `nn_residual (rdd.mbt:2806)`, `rdd_rb_side (rdd.mbt:2982)`, `DoubleMLRDD::tau_bc_se_rb (rdd.mbt:3199)`, `bootstrap_indices (rfl.mbt:150)`, `cart_fit (rfl.mbt:202)`, `cart_leaf_value (rfl.mbt:495)`, `sort_indices_by_feature (rfl.mbt:555)`, `RFLearner::fit_weighted (rfl.mbt:610)`, `predict (rfl.mbt:677)`, `DoubleMLSSMData::new (ssm.mbt:18)`, `DoubleMLSSM::new (ssm.mbt:152)`, `DoubleMLSSM::coef (ssm.mbt:286)`, `DoubleMLSSM::se (ssm.mbt:297)`, `DoubleMLSSM::confint (ssm.mbt:308)`, `DoubleMLSSM::bootstrap (ssm.mbt:356)`, `DoubleMLSSM::tune (ssm.mbt:438)`, `DoubleMLSSM::psi_a (ssm.mbt:469)`, `DoubleMLSSM::psi_b (ssm.mbt:480)`, `DoubleMLSSM::sensitivity_analysis (ssm.mbt:498)`, `DoubleMLSSM::sensitivity_analysis_cluster (ssm.mbt:526)`, `augment_one_col (ssm.mbt:553)`, `filter_two_values (ssm.mbt:570)`, `cross_fit_ssm (ssm.mbt:600)`, `DoubleMLSSM::fit (ssm.mbt:692)`, `DoubleMLSSM::sandwich_se (ssm.mbt:957)`, `DoubleMLSSM::cluster_sandwich_se (ssm.mbt:988)`, `DoubleMLSSM::bias_corrected_coef (ssm.mbt:1047)`, `DoubleMLCVAR::new (cvar.mbt:128)`, `DoubleMLCVAR::coef (cvar.mbt:280)`, `DoubleMLCVAR::se (cvar.mbt:292)`, `DoubleMLCVAR::confint (cvar.mbt:304)`, `DoubleMLCVAR::predictions_g (cvar.mbt:317)`, `DoubleMLCVAR::predictions_m (cvar.mbt:333)`, `DoubleMLCVAR::sensitivity_analysis (cvar.mbt:376)`, `DoubleMLCVAR::sensitivity_analysis_cluster (cvar.mbt:431)`, `stratified_half_split (cvar.mbt:465)`, `cvar_ipw_score (cvar.mbt:535)`, `solve_ipw_root (cvar.mbt:573)`, `cvar_inner_crossfit (cvar.mbt:668)`, `DoubleMLCVAR::fit (cvar.mbt:841)`, `DoubleMLCVAR::tune (cvar.mbt:1213)`, `DoubleMLCVAR::bootstrap (cvar.mbt:1265)`, `DoubleMLCVAR::sandwich_se (cvar.mbt:1328)`, `DoubleMLCVAR::cluster_sandwich_se (cvar.mbt:1356)`, `DoubleMLCVAR::bias_corrected_coef (cvar.mbt:1414)`, `DoubleMLData::new (data.mbt:42)`, `DoubleMLIIVMData::new (iivm.mbt:18)`, `DoubleMLIIVM::new (iivm.mbt:178)`, `DoubleMLIIVM::coef (iivm.mbt:292)`, `DoubleMLIIVM::se (iivm.mbt:303)`, `DoubleMLIIVM::confint (iivm.mbt:316)`, `filter_by_value (iivm.mbt:400)`, `cross_fit_iivm (iivm.mbt:434)`, `DoubleMLIIVM::fit (iivm.mbt:550)`, `DoubleMLIIVM::fit_cluster (iivm.mbt:817)`, `DoubleMLIIVM::bootstrap (iivm.mbt:1035)`, `DoubleMLIIVM::tune (iivm.mbt:1111)`, `DoubleMLIIVM::sensitivity_analysis (iivm.mbt:1156)`, `DoubleMLIIVM::sensitivity_analysis_cluster (iivm.mbt:1181)`, `DoubleMLIIVM::sandwich_se (iivm.mbt:1230)`, `DoubleMLIIVM::cluster_sandwich_se (iivm.mbt:1258)`, `DoubleMLIIVM::bias_corrected_coef (iivm.mbt:1315)`, `DoubleMLBinaryData::new (lplr.mbt:46)`, `prelim_beta_per_fold (lplr.mbt:76)`, `lplr_score_at (lplr.mbt:184)`, `newton_solve_score (lplr.mbt:236)`, `DoubleMLLPLR::new (lplr.mbt:354)`, `DoubleMLLPLR::coef (lplr.mbt:530)`, `DoubleMLLPLR::se (lplr.mbt:541)`, `DoubleMLLPLR::confint (lplr.mbt:552)`, `DoubleMLLPLR::predictions_t (lplr.mbt:565)`, `DoubleMLLPLR::predictions_m (lplr.mbt:578)`, `DoubleMLLPLR::predictions_a (lplr.mbt:593)`, `concat_d_x (lplr.mbt:608)`, `DoubleMLLPLR::fit (lplr.mbt:661)`, `DoubleMLLPLR::bootstrap (lplr.mbt:1452)`, `DoubleMLLPLR::tune (lplr.mbt:1535)`, `cross_fit_predict_inner (lplr.mbt:1618)`, `predict (lplr.mbt:1687)`, `DoubleMLLPLR::sensitivity_analysis (lplr.mbt:1750)`, `DoubleMLLPLR::sensitivity_analysis_cluster (lplr.mbt:1782)`, `DoubleMLLPLR::sandwich_se (lplr.mbt:1886)`, `DoubleMLLPLR::cluster_sandwich_se (lplr.mbt:1922)`, `DoubleMLLPLR::bias_corrected_coef (lplr.mbt:1968)`, `DoubleMLPLIVData::new (pliv.mbt:23)`, `DoubleMLPLIV::new (pliv.mbt:155)`, `DoubleMLPLIV::coef (pliv.mbt:206)`, `DoubleMLPLIV::se (pliv.mbt:217)`, `DoubleMLPLIV::confint (pliv.mbt:230)`, `DoubleMLPLIV::fit (pliv.mbt:310)`, `DoubleMLPLIV::fit_cluster (pliv.mbt:539)`, `DoubleMLPLIV::bootstrap (pliv.mbt:733)`, `DoubleMLPLIV::tune (pliv.mbt:811)`, `DoubleMLPLIV::sensitivity_analysis (pliv.mbt:875)`, `DoubleMLPLIV::sensitivity_analysis_cluster (pliv.mbt:897)`, `DoubleMLPLIV::sandwich_se (pliv.mbt:943)`, `DoubleMLPLIV::cluster_sandwich_se (pliv.mbt:971)`, `DoubleMLPLIV::bias_corrected_coef (pliv.mbt:1028)`, `DoubleMLPanelData::new (plpr.mbt:51)`, `sort_rows_by_id_time (plpr.mbt:95)`, `unit_means (plpr.mbt:116)`, `est_coef_cluster (plpr.mbt:198)`, `var_est_cluster (plpr.mbt:252)`, `transform_panel (plpr.mbt:319)`, `DoubleMLPLPR::new (plpr.mbt:554)`, `DoubleMLPLPR::coef (plpr.mbt:655)`, `DoubleMLPLPR::se (plpr.mbt:666)`, `DoubleMLPLPR::confint (plpr.mbt:677)`, `DoubleMLPLPR::predictions_l (plpr.mbt:690)`, `DoubleMLPLPR::predictions_m (plpr.mbt:703)`, `DoubleMLPLPR::sensitivity_analysis (plpr.mbt:763)`, `DoubleMLPLPR::fit (plpr.mbt:801)`, `DoubleMLPLPR::bootstrap (plpr.mbt:1181)`, `DoubleMLPLPR::tune (plpr.mbt:1277)`, `DoubleMLPLPR::sensitivity_analysis_cluster (plpr.mbt:1330)`, `DoubleMLPLPR::sandwich_se (plpr.mbt:1401)`, `DoubleMLPLPR::cluster_sandwich_se (plpr.mbt:1437)`, `DoubleMLPLPR::bias_corrected_coef (plpr.mbt:1495)`, `tune_score_outcome (tune.mbt:175)`, `tune_argmin (tune.mbt:215)`, `tune_score_grid (tune.mbt:278)`, `DoubleMLPLR::tune (tune.mbt:352)`, `GBClassifier::fit_weighted (gbclf.mbt:163)`, `predict (gbclf.mbt:302)`, `kahan_sum (kahan.mbt:58)`, `Fold::new (kfold.mbt:225)`, `check_sample_splitting (kfold.mbt:288)`, `kfold_stratified (kfold.mbt:346)`, `kfold (kfold.mbt:439)`, `slice_matrix_rows (kfold.mbt:487)`, `slice_vector (kfold.mbt:501)`, `expand_unit_folds_to_rows (kfold.mbt:536)`, `build_row_unit_map (kfold.mbt:584)`, `cluster_causal_param_and_se (kfold.mbt:640)`, `cross_fit_predict (kfold.mbt:675)`, `double_cross_fit_predict (kfold.mbt:731)`, `RFClassifier::fit_weighted (rfclf.mbt:148)`, `predict (rfclf.mbt:212)`, `DoubleMLDIDCSData::new (did_cs.mbt:37)`, `discover_groups_times (did_cs.mbt:85)`, `DoubleMLDIDCS::new (did_cs.mbt:322)`, `DoubleMLDIDCS::coef_at (did_cs.mbt:446)`, `DoubleMLDIDCS::se_at (did_cs.mbt:491)`, `DoubleMLDIDCS::group_at (did_cs.mbt:774)`, `DoubleMLDIDCS::period_at (did_cs.mbt:789)`, `DoubleMLDIDCS::cell_flat_at (did_cs.mbt:941)`, `DoubleMLDIDCS::cell_psi_a_row_at (did_cs.mbt:969)`, `DoubleMLDIDCS::cell_psi_b_row_at (did_cs.mbt:995)`, `DoubleMLDIDCS::m_inv_1x1_at (did_cs.mbt:1030)`, `DoubleMLDIDCS::sandwich_se_at (did_cs.mbt:1092)`, `DoubleMLDIDCS::cluster_sandwich_se_at (did_cs.mbt:1161)`, `DoubleMLDIDCS::fit (did_cs.mbt:1244)`, `DoubleMLDIDCS::bootstrap (did_cs.mbt:1871)`, `DoubleMLDIDCS::sensitivity_analysis (did_cs.mbt:1953)`, `DoubleMLDIDCS::confint (did_cs.mbt:1999)`, `DoubleMLDIDCS::sensitivity_analysis_cluster (did_cs.mbt:2071)`, `DoubleMLDIDCS::tune (did_cs.mbt:2201)`, `cholesky (linalg.mbt:12)`, `solve_spd (linalg.mbt:74)`, `add_ridge (linalg.mbt:120)`, `inv_spd (linalg.mbt:141)`, `LinearRegression::coefficients (linear.mbt:46)`, `LinearRegression::fit (linear.mbt:96)`, `LinearRegression::xtwx_inv_diag (linear.mbt:134)`, `LinearRegression::covariance_diagonal (linear.mbt:163)`, `LinearRegression::fit_weighted (linear.mbt:197)`, `LinearRegression::predict (linear.mbt:257)`, `LinearRegression::sandwich_se_weighted (linear.mbt:287)`, `LinearRegression::sandwich_se (linear.mbt:350)`, `predict (linear.mbt:438)`, `Matrix::zeros (matrix.mbt:27)`, `Matrix::ones (matrix.mbt:43)`, `Matrix::from_array (matrix.mbt:61)`, `Matrix::copy (matrix.mbt:112)`, `Matrix::from_rows (matrix.mbt:136)`, `matmul (matrix.mbt:162)`, `matvec (matrix.mbt:194)`, `matvec_t (matrix.mbt:219)`, `dot (matrix.mbt:247)`, `make_irm_data (dgp_irm.mbt:45)`, `make_ssm_data (dgp_ssm.mbt:42)`, `predict (learner.mbt:83)`, `predict (learner.mbt:132)`, `gather_rows (learner.mbt:350)`, `cross_fit_predict_conditional_dispatch (learner.mbt:383)`, `var_est (var_est.mbt:24)`, `var_est_with_jacobian (var_est.mbt:76)`, `count_eq (apo_test.mbt:22)`, `make_iivm_data (dgp_iivm.mbt:44)`, `make_lplr_LZZ2020 (dgp_lplr.mbt:41)`, `make_pliv_CHS2015 (dgp_pliv.mbt:32)`, `make_pliv_data (dgp_pliv.mbt:146)`, `make_plpr_CP2025 (dgp_plpr.mbt:46)`, `LogisticRegression::coefficients (logistic.mbt:31)`, `LogisticRegression::fit (logistic.mbt:105)`, `LogisticRegression::predict (logistic.mbt:218)`, `LogisticRegression::predict_class (logistic.mbt:251)`, `argsort_asc (p_adjust.mbt:91)`, `romano_wolf_p_adjust (p_adjust.mbt:128)`, `holm_bonferroni_p_adjust (p_adjust.mbt:231)`, `bonferroni_p_adjust (p_adjust.mbt:270)`, `bh_fdr_p_adjust (p_adjust.mbt:303)`, `by_fdr_p_adjust (p_adjust.mbt:347)`, `bh_step_up_sorted (p_adjust.mbt:404)`, `tsbh_p_adjust (p_adjust.mbt:500)`, `storey_m0_hat (p_adjust.mbt:559)`, `tsby_p_adjust (p_adjust.mbt:625)`, `array_min (quantile.mbt:7)`, `array_max (quantile.mbt:26)`, `outcome_indicator (quantile.mbt:40)`, `cross_fit_conditional (quantile.mbt:77)`, `pq_score_ipw (quantile.mbt:116)`, `pq_score_orthogonal (quantile.mbt:156)`, `fit_propensity (quantile.mbt:191)`, `solve_pq (quantile.mbt:236)`, `DoubleMLPQ::new (quantile.mbt:479)`, `DoubleMLPQ::fit (quantile.mbt:536)`, `DoubleMLPQ::fit_cluster (quantile.mbt:759)`, `DoubleMLPQ::coef (quantile.mbt:913)`, `DoubleMLPQ::se (quantile.mbt:924)`, `DoubleMLPQ::confint (quantile.mbt:976)`, `DoubleMLPQ::bootstrap (quantile.mbt:1006)`, `DoubleMLPQ::sensitivity_analysis (quantile.mbt:1050)`, `DoubleMLPQ::sensitivity_analysis_cluster (quantile.mbt:1072)`, `DoubleMLPQ::m_inv_1x1 (quantile.mbt:1176)`, `DoubleMLPQ::sandwich_se (quantile.mbt:1217)`, `DoubleMLPQ::cluster_sandwich_se (quantile.mbt:1258)`, `DoubleMLPQ::bias_corrected_coef (quantile.mbt:1303)`, `DoubleMLPQ::tune (quantile.mbt:1342)`, `DoubleMLQTE::fit (quantile.mbt:1575)`, `DoubleMLQTE::fit_cluster (quantile.mbt:1848)`, `DoubleMLQTE::confint (quantile.mbt:2075)`, `DoubleMLQTE::bootstrap (quantile.mbt:2137)`, `DoubleMLQTE::sensitivity_analysis (quantile.mbt:2215)`, `DoubleMLQTE::sensitivity_analysis_cluster (quantile.mbt:2271)`, `DoubleMLQTE::m_inv_1x1_at (quantile.mbt:2442)`, `DoubleMLQTE::psi_row (quantile.mbt:2470)`, `DoubleMLQTE::sandwich_se_at (quantile.mbt:2536)`, `DoubleMLQTE::cluster_sandwich_se_at (quantile.mbt:2574)`, `DoubleMLQTE::bias_corrected_coef_at (quantile.mbt:2628)`, `DoubleMLQTE::joint_covariance (quantile.mbt:2740)`, `DoubleMLQTE::cluster_joint_covariance (quantile.mbt:2814)`, `DoubleMLQTE::tune (quantile.mbt:2901)`, `psi_at (sandwich.mbt:215)`, `sandwich_variance_hc0 (sandwich.mbt:273)`, `sandwich_variance_hc1 (sandwich.mbt:317)`, `sandwich_variance_hc2 (sandwich.mbt:366)`, `sandwich_variance_hc3 (sandwich.mbt:416)`, `cluster_sandwich_variance (sandwich.mbt:534)`, `bias_corrected_theta (sandwich.mbt:646)`, `did_bootstrap_t_stat (bootstrap.mbt:70)`, `DoubleMLDIDMulti::new (did_multi.mbt:83)`, `expand_gt_keyword (did_multi.mbt:211)`, `DoubleMLDIDMulti::coef_at_idx (did_multi.mbt:305)`, `DoubleMLDIDMulti::se_at_idx (did_multi.mbt:337)`, `did_multi_inner_cell_at_idx (did_multi.mbt:381)`, `DoubleMLDIDMulti::sandwich_se_at_idx (did_multi.mbt:459)`, `DoubleMLDIDMulti::cluster_sandwich_se_at_idx (did_multi.mbt:515)`, `DoubleMLDIDMulti::bias_corrected_coef_at_idx (did_multi.mbt:560)`, `DoubleMLDIDMulti::tune (did_multi.mbt:682)`, `DoubleMLDIDMulti::bootstrap (did_multi.mbt:732)`, `DoubleMLDIDMulti::t_stats (did_multi.mbt:826)`, `DoubleMLDIDMulti::p_values (did_multi.mbt:856)`, `DoubleMLDIDMulti::p_adjust (did_multi.mbt:942)`, `DoubleMLDIDMulti::confint (did_multi.mbt:1029)`, `draw_bootstrap_weights (did_multi.mbt:1126)`, `DoubleMLDIDMulti::aggregate_group (did_multi.mbt:1175)`, `DoubleMLDIDMulti::aggregate_time (did_multi.mbt:1196)`, `DoubleMLDIDMulti::aggregate_event (did_multi.mbt:1217)`, `DoubleMLDIDMulti::sensitivity_analysis (did_multi.mbt:1263)`, `DoubleMLDIDMulti::sensitivity_analysis_cluster (did_multi.mbt:1333)`, `build_lzz2020_dgp (lplr_test.mbt:21)`, `build_panel_dgp (plpr_test.mbt:12)`, `aggregate_coef_se (aggregator.mbt:33)`, `DoubleMLBLP::new (blp_policy.mbt:68)`, `DoubleMLBLP::fit (blp_policy.mbt:106)`, `DoubleMLBLP::coef (blp_policy.mbt:356)`, `DoubleMLBLP::se (blp_policy.mbt:367)`, `DoubleMLBLP::n_obs (blp_policy.mbt:379)`, `DoubleMLBLP::bootstrap (blp_policy.mbt:409)`, `DoubleMLBLP::rss (blp_policy.mbt:462)`, `DoubleMLBLP::sensitivity_analysis (blp_policy.mbt:498)`, `DoubleMLBLP::sensitivity_analysis_cluster (blp_policy.mbt:564)`, `DoubleMLBLP::var_y (blp_policy.mbt:620)`, `DoubleMLBLP::orth_signal (blp_policy.mbt:635)`, `DoubleMLBLP::basis (blp_policy.mbt:650)`, `DoubleMLBLP::predictions (blp_policy.mbt:670)`, `DoubleMLBLP::confint_joint (blp_policy.mbt:721)`, `DoubleMLBLP::blp_hat_diagonal (blp_policy.mbt:922)`, `DoubleMLBLP::leverage (blp_policy.mbt:958)`, `blp_hac_require_df (blp_policy.mbt:986)`, `DoubleMLBLP::hac_se (blp_policy.mbt:1032)`, `DoubleMLBLP::cluster_hac_se (blp_policy.mbt:1175)`, `policy_tree_build (blp_policy.mbt:1276)`, `DoubleMLPolicyTree::new (blp_policy.mbt:1585)`, `policy_tree_ints_to_doubles (blp_policy.mbt:1707)`, `policy_tree_ints_from_doubles (blp_policy.mbt:1721)`, `policy_tree_cache_decode (blp_policy.mbt:1782)`, `policy_tree_honest_leaf_se (blp_policy.mbt:1840)`, `DoubleMLPolicyTree::fit (blp_policy.mbt:1870)`, `DoubleMLPolicyTree::set_min_leaf_n (blp_policy.mbt:2227)`, `DoubleMLPolicyTree::predict (blp_policy.mbt:2289)`, `DoubleMLPolicyTree::split_feature (blp_policy.mbt:2307)`, `DoubleMLPolicyTree::split_value (blp_policy.mbt:2318)`, `DoubleMLPolicyTree::leaf_se (blp_policy.mbt:2408)`, `DoubleMLPolicyTree::leaf_se_reliable (blp_policy.mbt:2438)`, `DoubleMLPolicyTree::unreliable_leaves (blp_policy.mbt:2459)`, `DoubleMLPolicyTree::smallest_leaf_count (blp_policy.mbt:2483)`, `DoubleMLPolicyTree::policy_value (blp_policy.mbt:2537)`, `DoubleMLPolicyTree::policy_value_se (blp_policy.mbt:2605)`, `DoubleMLPolicyTree::leaf_influence (blp_policy.mbt:2668)`, `DoubleMLPolicyTree::leaf_psi_a (blp_policy.mbt:2709)`, `DoubleMLPolicyTree::sensitivity_analysis (blp_policy.mbt:2785)`, `DoubleMLDIDBinaryData::new (did_binary.mbt:30)`, `preprocess_did_binary (did_binary.mbt:111)`, `DoubleMLDIDBinary::new (did_binary.mbt:355)`, `DoubleMLDIDBinary::coef (did_binary.mbt:515)`, `DoubleMLDIDBinary::se (did_binary.mbt:527)`, `DoubleMLDIDBinary::confint (did_binary.mbt:541)`, `DoubleMLDIDBinary::predictions_m (did_binary.mbt:558)`, `DoubleMLDIDBinary::predictions_g0 (did_binary.mbt:572)`, `DoubleMLDIDBinary::predictions_g1 (did_binary.mbt:586)`, `DoubleMLDIDBinary::sandwich_se (did_binary.mbt:655)`, `DoubleMLDIDBinary::cluster_sandwich_se (did_binary.mbt:681)`, `DoubleMLDIDBinary::bias_corrected_coef (did_binary.mbt:703)`, `DoubleMLDIDBinary::psi_a_long (did_binary.mbt:724)`, `DoubleMLDIDBinary::psi_b_long (did_binary.mbt:744)`, `DoubleMLDIDBinary::inner_psi_a (did_binary.mbt:767)`, `DoubleMLDIDBinary::inner_psi_b (did_binary.mbt:782)`, `DoubleMLDIDBinary::fit (did_binary.mbt:806)`, `DoubleMLDIDBinary::bootstrap (did_binary.mbt:951)`, `DoubleMLDIDBinary::sensitivity_analysis (did_binary.mbt:980)`, `DoubleMLDIDBinary::sensitivity_analysis_cluster (did_binary.mbt:1000)`, `DoubleMLDIDBinary::tune (did_binary.mbt:1080)`, `stratified_kfold (resampling.mbt:19)`, `repeated_kfold (resampling.mbt:130)`, `matrix_predict (vectorized.mbt:50)`, `vector_subtract (vectorized.mbt:77)`, `vector_add (vectorized.mbt:96)`, `vector_scale (vectorized.mbt:115)`, `vector_multiply (vectorized.mbt:135)`, `vector_divide (vectorized.mbt:165)`, `reg_fit_means (regularized.mbt:119)`, `reg_mean_one_weights (regularized.mbt:152)`, `enet_coordinate_descent (regularized.mbt:200)`, `Ridge::coefficients (regularized.mbt:381)`, `Ridge::intercept (regularized.mbt:393)`, `Ridge::fit_weighted (regularized.mbt:421)`, `Ridge::predict (regularized.mbt:479)`, `predict (regularized.mbt:508)`, `Lasso::coefficients (regularized.mbt:576)`, `Lasso::intercept (regularized.mbt:588)`, `Lasso::fit_weighted (regularized.mbt:612)`, `Lasso::predict (regularized.mbt:650)`, `predict (regularized.mbt:677)`, `ElasticNet::coefficients (regularized.mbt:749)`, `ElasticNet::intercept (regularized.mbt:761)`, `ElasticNet::fit_weighted (regularized.mbt:784)`, `ElasticNet::predict (regularized.mbt:828)`, `predict (regularized.mbt:855)`, `enet_objective (regularized.mbt:879)`, `irm_style_sensitivity (sensitivity.mbt:31)`, `irm_style_sensitivity_from_elements (sensitivity.mbt:78)`, `sensitivity_from_variance_baselines (sensitivity.mbt:149)`, `irm_style_sensitivity_cluster_from_elements (sensitivity.mbt:233)`, `irm_style_sensitivity_cluster (sensitivity.mbt:319)`, `empirical_quantile (sensitivity.mbt:405)`, `irm_style_sensitivity_cluster_multi (sensitivity.mbt:451)`, `single_psi_sensitivity (sensitivity.mbt:492)`, `compute_sensitivity_bias (sensitivity.mbt:569)`, `gain_statistics (sensitivity.mbt:692)`, `GainStatsSource::new (sensitivity.mbt:862)`, `GainStatsSource::from_blp (sensitivity.mbt:908)`, `GainStatsSource::from_blp_cv (sensitivity.mbt:977)`, `GainStatsSource::from_blp_cv_repeated (sensitivity.mbt:1097)`, `GainStatsSource::from_blp_hc0 (sensitivity.mbt:1223)`, `median_sorted (sensitivity.mbt:1345)`, `joint_sensitivity (sensitivity.mbt:1519)`, `make_apo_data (v063_wbtest.mbt:16)`, `build_irm_tune_data (v065_wbtest.mbt:67)`, `build_dgp_data (v066_wbtest.mbt:21)`, `PSProcessorConfig::new (ps_processor.mbt:38)`, `PSProcessor::adjust_ps (ps_processor.mbt:248)`, `folds_to_cv_partition (ps_processor.mbt:331)`, `pava (ps_processor.mbt:440)`, `pool_tied_x (ps_processor.mbt:541)`, `fit_isotonic (ps_processor.mbt:581)`, `predict_isotonic (ps_processor.mbt:654)`, `isotonic_calibrate_cv (ps_processor.mbt:748)`, `normalize_ipw (ps_processor.mbt:910)`, `cs_bin_panel_subset (did_cs_binary.mbt:97)`, `cs_bin_crossfit_nuisance (did_cs_binary.mbt:219)`, `fit_cs_bin_g (did_cs_binary.mbt:391)`, `cs_bin_score_obs (did_cs_binary.mbt:441)`, `DoubleMLDIDCSBinary::new (did_cs_binary.mbt:718)`, `DoubleMLDIDCSBinary::coef (did_cs_binary.mbt:807)`, `DoubleMLDIDCSBinary::se (did_cs_binary.mbt:819)`, `DoubleMLDIDCSBinary::confint (did_cs_binary.mbt:832)`, `DoubleMLDIDCSBinary::predictions_g_d0_t0 (did_cs_binary.mbt:939)`, `DoubleMLDIDCSBinary::predictions_g_d0_t1 (did_cs_binary.mbt:954)`, `DoubleMLDIDCSBinary::predictions_g_d1_t0 (did_cs_binary.mbt:969)`, `DoubleMLDIDCSBinary::predictions_g_d1_t1 (did_cs_binary.mbt:984)`, `DoubleMLDIDCSBinary::predictions_m (did_cs_binary.mbt:1000)`, `DoubleMLDIDCSBinary::psi_a (did_cs_binary.mbt:1015)`, `DoubleMLDIDCSBinary::psi_b (did_cs_binary.mbt:1028)`, `DoubleMLDIDCSBinary::bootstrap (did_cs_binary.mbt:1193)`, `DoubleMLDIDCSBinary::cs_bin_sensitivity_nu2_elements (did_cs_binary.mbt:1263)`, `DoubleMLDIDCSBinary::cs_bin_sensitivity_residuals (did_cs_binary.mbt:1382)`, `DoubleMLDIDCSBinary::sensitivity_analysis_cluster (did_cs_binary.mbt:1465)`, `DoubleMLDIDCSBinary::sandwich_se (did_cs_binary.mbt:1521)`, `DoubleMLDIDCSBinary::cluster_sandwich_se (did_cs_binary.mbt:1554)`, `DoubleMLDIDCSBinary::bias_corrected_coef (did_cs_binary.mbt:1612)`, `DoubleMLDIDCSBinary::tune (did_cs_binary.mbt:1704)`, `mean_at (logistic_test.mbt:23)`, `permute (logistic_test.mbt:39)`, `make_did_CS2021 (dgp_did_CS2021.mbt:47)`, `make_did_SZ2020 (dgp_did_SZ2020.mbt:23)`, `make_simple_rdd_dgp (dgp_simple_rdd.mbt:46)`, `make_plr_CCDDHNR2018 (dgp_plr_CCDDHNR.mbt:49)`, `make_plr_turrell2018 (dgp_plr_turrell.mbt:24)`, `aggregate_group (did_aggregation.mbt:41)`, `aggregate_time (did_aggregation.mbt:107)`, `aggregate_event (did_aggregation.mbt:168)`, `generic_bootstrap_t_stat (bootstrap_helper.mbt:47)`, `generic_bootstrap_single_psi (bootstrap_helper.mbt:104)`, `generic_bootstrap_ols_per_coef (bootstrap_helper.mbt:165)`, `make_irm_discrete_treatments (dgp_irm_discrete.mbt:28)`, `make_pliv_multiway_cluster (dgp_pliv_cluster.mbt:39)`, `v085_int_array_eq (expand_v085_test.mbt:77)`, `v085_dbl_array_close (expand_v085_test.mbt:94)`, `expand_v086_psi (expand_v086_test.mbt:72)`, `expand_v086_ref_hc0 (expand_v086_test.mbt:96)`, `expand_v087_psi (expand_v087_test.mbt:99)`, `expand_v087_ref_hc0 (expand_v087_test.mbt:133)`, `expand_v087_ref_leverage (expand_v087_test.mbt:166)`, `expand_v087_ssm_data (expand_v087_test.mbt:207)`, `expand_v087_cs_binary_data (expand_v087_test.mbt:260)`, `expand_v088_input_a (expand_v088_test.mbt:74)`, `expand_v089_psi (expand_v089_test.mbt:86)`, `expand_v089_ref_hc0 (expand_v089_test.mbt:111)`, `expand_v089_ref_leverage (expand_v089_test.mbt:137)`, `expand_v089_ref_cluster (expand_v089_test.mbt:171)`, `expand_v089_did_binary_data (expand_v089_test.mbt:222)`, `expand_v089_apo_data (expand_v089_test.mbt:273)`, `expand_v090_data (expand_v090_test.mbt:85)`, `expand_v091_data (expand_v091_test.mbt:92)`, `expand_v091_iivm_data (expand_v091_test.mbt:119)`, `expand_v091_cluster_ids (expand_v091_test.mbt:166)`, `expand_v091_old_accumulator (expand_v091_test.mbt:183)`, `expand_v092_lplr_data (expand_v092_test.mbt:74)`, `expand_v092_cluster_ids (expand_v092_test.mbt:135)`, `expand_v093_lpq_data (expand_v093_test.mbt:83)`, `expand_v093_cluster_ids (expand_v093_test.mbt:132)`, `expand_v093_lpq_data_scaled (expand_v093_test.mbt:381)`, `expand_v094_pq_data_scaled (expand_v094_test.mbt:82)`, `expand_v094_cluster_ids (expand_v094_test.mbt:126)`, `expand_v095_qte_data (expand_v095_test.mbt:105)`, `expand_v095_row (expand_v095_test.mbt:159)`, `expand_v095_cluster_ids (expand_v095_test.mbt:170)`, `expand_v095_qte_data_wide (expand_v095_test.mbt:928)`, `v096_dgp (expand_v096_test.mbt:85)`, `v096_dgp_lopsided (expand_v096_test.mbt:124)`, `v096_side_wls (expand_v096_test.mbt:166)`, `v096_meat (expand_v096_test.mbt:246)`, `v096_meat_leverage (expand_v096_test.mbt:262)`, `v097_dgp (expand_v097_test.mbt:28)`, `v097_dgp_constant_leverage (expand_v097_test.mbt:50)`, `v097_reference (expand_v097_test.mbt:79)`, `v097_xa (expand_v097_test.mbt:147)`, `v097_hc_se (expand_v097_test.mbt:160)`, `v098_dbl_array_eq_nan_aware (expand_v098_test.mbt:121)`, `v098_dgp (expand_v098_test.mbt:172)`, `v098_int_array_eq (expand_v098_test.mbt:457)`, `v098_leaf_means_match_raw (expand_v098_test.mbt:474)`, `v099_dgp (expand_v099_test.mbt:61)`, `v099_identical (expand_v099_test.mbt:84)`, `expand_v101_qte_data (expand_v101_test.mbt:53)`, `expand_v101_cluster_ids (expand_v101_test.mbt:86)`, `expand_v101_row (expand_v101_test.mbt:99)`, `v106_build_panel (expand_v106_test.mbt:52)`, `v106_singletons (expand_v106_test.mbt:92)`, `v107_ssm_dgp (expand_v107_test.mbt:26)`, `v108_dgp (expand_v108_test.mbt:51)`, `v109_plr_data (expand_v109_test.mbt:44)`, `v110_rdd_data (expand_v110_test.mbt:45)`, `v115_rdd_data (expand_v115_test.mbt:76)`, `v115_exact_quadratic (expand_v115_test.mbt:335)`, `v116_assert_exact (expand_v116_test.mbt:134)`, `v117_threshold_data (expand_v117_test.mbt:39)`, `v117_xor_data (expand_v117_test.mbt:54)`, `v117_prob_dev (expand_v117_test.mbt:82)`, `v118_data (expand_v118_test.mbt:70)`, `v118_weights (expand_v118_test.mbt:84)`, `v118_mean (expand_v118_test.mbt:94)`, `v118_clf_data (expand_v118_test.mbt:114)`, `v120_max_abs_diff (expand_v120_test.mbt:54)`, `v120_means (expand_v120_test.mbt:87)`, `v120_expect (expand_v120_test.mbt:160)`, `v120_kfold_folds (expand_v120_test.mbt:6692)`, `v120_check_ridge (expand_v120_test.mbt:6717)`, `v120_check_enet (expand_v120_test.mbt:6749)`, `v121_max_abs_diff (expand_v121_test.mbt:50)`, `v121_expect (expand_v121_test.mbt:72)`, `v122_expect_bool (expand_v122_test.mbt:257)`, `v127_panel (expand_v127_test.mbt:40)`, `v127_raw (expand_v127_test.mbt:85)`, `v128_cs_data (expand_v128_test.mbt:31)`, `v128_xs_data (expand_v128_test.mbt:404)`, `v130_cs_data (expand_v130_test.mbt:36)`, `zz_gate_y_variant (expand_v130_test.mbt:485)`, `v1316_did_data (expand_v131_test.mbt:18)`, `v1317_data (expand_v131_test.mbt:177)`, `v1320_dgp (expand_v132_test.mbt:43)`, `v1330_data (expand_v133_test.mbt:37)`, `v1340_data (expand_v134_test.mbt:49)`, `v1350_data (expand_v135_test.mbt:42)`, `v1380_data (expand_v138_test.mbt:99)`, `v1390_data (expand_v139_test.mbt:78)`, `v1440_plr_fixture (expand_v144_test.mbt:22)`, `v1480_corr (expand_v148_test.mbt:57)`, `v1480_cell_fit (expand_v148_test.mbt:87)`, `v1510_dot (expand_v151_test.mbt:41)`, `v1510_center (expand_v151_test.mbt:50)`, `v1510_resid_after (expand_v151_test.mbt:79)`, `v1510_corr (expand_v151_test.mbt:250)`, `v1550_score_gate_dgp (expand_v155_test.mbt:36)`, `v1590_data (expand_v159_test.mbt:131)`, `build_clustered_dgp (plr_cluster_test.mbt:10)`, `build_row_dgp (plr_cluster_test.mbt:57)`, `rng_double2 (sensitivity_test.mbt:876)`, `make_did_cs_CS2021 (dgp_did_cs_CS2021.mbt:60)`, `DoubleMLDIDCrossSectionData::new (did_cross_section.mbt:35)`, `DoubleMLDIDCrossSection::new (did_cross_section.mbt:188)`, `DoubleMLDIDCrossSection::psi_a (did_cross_section.mbt:252)`, `DoubleMLDIDCrossSection::psi_b (did_cross_section.mbt:286)`, `DoubleMLDIDCrossSection::predictions_g_d0_t0 (did_cross_section.mbt:301)`, `DoubleMLDIDCrossSection::predictions_g_d0_t1 (did_cross_section.mbt:316)`, `DoubleMLDIDCrossSection::predictions_g_d1_t0 (did_cross_section.mbt:331)`, `DoubleMLDIDCrossSection::predictions_g_d1_t1 (did_cross_section.mbt:346)`, `DoubleMLDIDCrossSection::predictions_m (did_cross_section.mbt:363)`, `DoubleMLDIDCrossSection::coef (did_cross_section.mbt:377)`, `DoubleMLDIDCrossSection::se (did_cross_section.mbt:389)`, `DoubleMLDIDCrossSection::confint (did_cross_section.mbt:451)`, `crossfit_nuisance (did_cross_section.mbt:519)`, `fit_g_subset_predict (did_cross_section.mbt:630)`, `norm_ppf (did_cross_section.mbt:711)`, `compute_score (did_cross_section.mbt:738)`, `DoubleMLDIDCrossSection::tune (did_cross_section.mbt:1143)`, `DoubleMLDIDCrossSection::bootstrap (did_cross_section.mbt:1191)`, `DoubleMLDIDCrossSection::sensitivity_analysis (did_cross_section.mbt:1291)`, `DoubleMLDIDCrossSection::sensitivity_analysis_cluster (did_cross_section.mbt:1323)`, `DoubleMLDIDCrossSection::sandwich_se (did_cross_section.mbt:1400)`, `DoubleMLDIDCrossSection::cluster_sandwich_se (did_cross_section.mbt:1436)`, `DoubleMLDIDCrossSection::bias_corrected_coef (did_cross_section.mbt:1510)`, `build_iv_clustered_dgp (pliv_cluster_test.mbt:10)`, `make_irm_confounded_data (dgp_irm_confounded.mbt:34)`, `make_confounded_plr_data (dgp_plr_confounded.mbt:29)`, `plr_iv_test_dgp (plr_iv_type_wbtest.mbt:41)`, `make_simple_plr_data (bootstrap_v061_wbtest.mbt:19)`, `assert_bootstrap_t_stat_basic (bootstrap_v061_wbtest.mbt:42)`, `make_irm_heterogeneous_data (dgp_irm_heterogeneous.mbt:35)`, `expand_v100_psi_b_row (expand_v100_apos_test.mbt:124)`, `expand_v100_cluster_ids (expand_v100_apos_test.mbt:139)`, `expand_v100_square (expand_v100_apos_test.mbt:697)`, `expand_v100_didcs_cluster_ids (expand_v100_didcs_test.mbt:247)`, `expand_v100_didmulti_cluster_ids (expand_v100_didmulti_test.mbt:239)`
+Specification gaps (escalated, no `//@ requires`/`//@ ensures`): `DoubleMLAPO::new (apo.mbt:101)`, `DoubleMLAPO::coef (apo.mbt:196)`, `DoubleMLAPO::se (apo.mbt:207)`, `DoubleMLAPO::confint (apo.mbt:218)`, `DoubleMLAPO::predictions_g (apo.mbt:229)`, `DoubleMLAPO::predictions_m (apo.mbt:240)`, `indicator_level (apo.mbt:251)`, `cross_fit_apo (apo.mbt:275)`, `DoubleMLAPO::fit (apo.mbt:337)`, `DoubleMLAPO::fit_cluster (apo.mbt:549)`, `DoubleMLAPO::sandwich_se (apo.mbt:766)`, `DoubleMLAPO::cluster_sandwich_se (apo.mbt:799)`, `DoubleMLAPO::bias_corrected_coef (apo.mbt:858)`, `DoubleMLAPO::bootstrap (apo.mbt:895)`, `DoubleMLAPO::tune (apo.mbt:968)`, `DoubleMLAPOS::tune (apo.mbt:1024)`, `DoubleMLAPO::sensitivity_nu2_elements (apo.mbt:1094)`, `DoubleMLAPO::sensitivity_analysis (apo.mbt:1127)`, `DoubleMLAPO::sensitivity_analysis_cluster (apo.mbt:1157)`, `DoubleMLAPOS::new (apo.mbt:1282)`, `DoubleMLAPOS::fit (apo.mbt:1379)`, `DoubleMLAPOS::coefs (apo.mbt:1693)`, `DoubleMLAPOS::ses (apo.mbt:1704)`, `DoubleMLAPOS::psi_b_row_at (apo.mbt:1808)`, `DoubleMLAPOS::psi_a_row_at (apo.mbt:1838)`, `DoubleMLAPOS::m_inv_1x1_at (apo.mbt:1868)`, `DoubleMLAPOS::sandwich_se_at (apo.mbt:1919)`, `DoubleMLAPOS::cluster_sandwich_se_at (apo.mbt:1965)`, `DoubleMLAPOS::bias_corrected_coef_at (apo.mbt:2019)`, `DoubleMLAPOS::bootstrap (apo.mbt:2045)`, `DoubleMLAPOS::confint (apo.mbt:2094)`, `DoubleMLAPOS::boot_t_stats (apo.mbt:2148)`, `DoubleMLAPOS::causal_contrast (apo.mbt:2200)`, `DoubleMLAPOS::sensitivity_analysis (apo.mbt:2266)`, `DoubleMLAPOS::sensitivity_analysis_cluster (apo.mbt:2314)`, `DoubleMLDIDData::new (did.mbt:31)`, `DoubleMLDID::new (did.mbt:252)`, `DoubleMLDID::coef (did.mbt:345)`, `DoubleMLDID::se (did.mbt:356)`, `DoubleMLDID::confint (did.mbt:369)`, `cross_fit_did (did.mbt:433)`, `DoubleMLDID::fit (did.mbt:483)`, `DoubleMLDID::bootstrap (did.mbt:793)`, `DoubleMLDID::sensitivity_nu2_elements (did.mbt:873)`, `DoubleMLDID::sensitivity_analysis (did.mbt:940)`, `DoubleMLDID::sensitivity_analysis_cluster (did.mbt:975)`, `DoubleMLDID::sandwich_se (did.mbt:1027)`, `DoubleMLDID::cluster_sandwich_se (did.mbt:1057)`, `DoubleMLDID::bias_corrected_coef (did.mbt:1114)`, `DoubleMLDID::tune (did.mbt:1196)`, `GBLearner::fit_weighted (gbl.mbt:125)`, `predict (gbl.mbt:249)`, `DoubleMLIRM::new (irm.mbt:109)`, `DoubleMLIRM::coef (irm.mbt:184)`, `DoubleMLIRM::se (irm.mbt:195)`, `DoubleMLIRM::confint (irm.mbt:209)`, `filter_indices (irm.mbt:314)`, `clip_vec (irm.mbt:327)`, `cross_fit_irm (irm.mbt:352)`, `DoubleMLIRM::fit (irm.mbt:462)`, `DoubleMLIRM::fit_cluster (irm.mbt:730)`, `DoubleMLIRM::bootstrap (irm.mbt:935)`, `DoubleMLIRM::tune (irm.mbt:1014)`, `DoubleMLIRM::sensitivity_nu2_elements (irm.mbt:1089)`, `DoubleMLIRM::sensitivity_analysis (irm.mbt:1116)`, `DoubleMLIRM::sensitivity_analysis_cluster (irm.mbt:1154)`, `DoubleMLIRM::sandwich_se (irm.mbt:1197)`, `DoubleMLIRM::cluster_sandwich_se (irm.mbt:1238)`, `DoubleMLIRM::bias_corrected_coef (irm.mbt:1296)`, `silverman_bandwidth (kde.mbt:14)`, `sample_sd (kde.mbt:32)`, `percentile_sorted (kde.mbt:65)`, `gaussian_kde (kde.mbt:88)`, `gaussian_kde_weighted (kde.mbt:125)`, `DoubleMLLPQData::new (lpq.mbt:14)`, `lpq_score (lpq.mbt:37)`, `lpq_score_ipw (lpq.mbt:68)`, `DoubleMLLPQ::new (lpq.mbt:178)`, `DoubleMLLPQ::fit (lpq.mbt:236)`, `DoubleMLLPQ::bootstrap (lpq.mbt:536)`, `DoubleMLLPQ::sensitivity_analysis (lpq.mbt:580)`, `DoubleMLLPQ::sensitivity_analysis_cluster (lpq.mbt:608)`, `DoubleMLLPQ::confint (lpq.mbt:655)`, `DoubleMLLPQ::coef (lpq.mbt:677)`, `DoubleMLLPQ::se (lpq.mbt:688)`, `DoubleMLLPQ::predictions_g0 (lpq.mbt:701)`, `DoubleMLLPQ::predictions_g1 (lpq.mbt:714)`, `DoubleMLLPQ::predictions_m (lpq.mbt:727)`, `DoubleMLLPQ::m_inv_1x1 (lpq.mbt:838)`, `DoubleMLLPQ::sandwich_se (lpq.mbt:872)`, `DoubleMLLPQ::cluster_sandwich_se (lpq.mbt:911)`, `DoubleMLLPQ::bias_corrected_coef (lpq.mbt:956)`, `DoubleMLPLR::new (plr.mbt:98)`, `DoubleMLPLR::coef (plr.mbt:158)`, `DoubleMLPLR::se (plr.mbt:171)`, `DoubleMLPLR::confint (plr.mbt:187)`, `plr_score_elements (plr.mbt:348)`, `DoubleMLPLR::fit (plr.mbt:414)`, `DoubleMLPLR::fit_cluster (plr.mbt:673)`, `DoubleMLPLR::bootstrap (plr.mbt:976)`, `DoubleMLPLR::sensitivity_analysis (plr.mbt:1086)`, `DoubleMLPLR::sensitivity_analysis_cluster (plr.mbt:1129)`, `DoubleMLPLR::sandwich_se (plr.mbt:1180)`, `DoubleMLPLR::cluster_sandwich_se (plr.mbt:1215)`, `DoubleMLPLR::bias_corrected_coef (plr.mbt:1272)`, `DoubleMLRDDData::new (rdd.mbt:15)`, `DoubleMLRDD::new (rdd.mbt:160)`, `rdd_design (rdd.mbt:354)`, `weighted_xtx_transpose (rdd.mbt:405)`, `rdd_side (rdd.mbt:460)`, `DoubleMLRDD::fit (rdd.mbt:663)`, `DoubleMLRDD::coef (rdd.mbt:1001)`, `DoubleMLRDD::se (rdd.mbt:1012)`, `DoubleMLRDD::confint (rdd.mbt:1023)`, `DoubleMLRDD::leverage (rdd.mbt:1194)`, `rdd_hac_require_df (rdd.mbt:1261)`, `DoubleMLRDD::hac_se (rdd.mbt:1321)`, `DoubleMLRDD::cluster_hac_se (rdd.mbt:1462)`, `DoubleMLRDD::sensitivity_analysis (rdd.mbt:1556)`, `DoubleMLRDD::sensitivity_analysis_cluster (rdd.mbt:1593)`, `DoubleMLRDD::bootstrap (rdd.mbt:1720)`, `DoubleMLRDD::tune (rdd.mbt:1831)`, `DoubleMLRDD::bias (rdd.mbt:2089)`, `DoubleMLRDD::tau_bc (rdd.mbt:2228)`, `DoubleMLRDD::tau_bc_collapsed (rdd.mbt:2290)`, `DoubleMLRDD::tau_bc_se (rdd.mbt:2343)`, `DoubleMLRDD::bandwidth_mse (rdd.mbt:2414)`, `DoubleMLRDD::bandwidth_variance_term (rdd.mbt:2487)`, `rdd_pilot_stage (rdd.mbt:2580)`, `rdd_nn_matched_sigma4 (rdd.mbt:2658)`, `nn_residual (rdd.mbt:2806)`, `rdd_rb_side (rdd.mbt:2982)`, `DoubleMLRDD::tau_bc_se_rb (rdd.mbt:3199)`, `bootstrap_indices (rfl.mbt:150)`, `cart_fit (rfl.mbt:202)`, `cart_leaf_value (rfl.mbt:495)`, `sort_indices_by_feature (rfl.mbt:555)`, `RFLearner::fit_weighted (rfl.mbt:610)`, `predict (rfl.mbt:677)`, `DoubleMLSSMData::new (ssm.mbt:18)`, `DoubleMLSSM::new (ssm.mbt:152)`, `DoubleMLSSM::coef (ssm.mbt:286)`, `DoubleMLSSM::se (ssm.mbt:297)`, `DoubleMLSSM::confint (ssm.mbt:308)`, `DoubleMLSSM::bootstrap (ssm.mbt:356)`, `DoubleMLSSM::tune (ssm.mbt:438)`, `DoubleMLSSM::psi_a (ssm.mbt:469)`, `DoubleMLSSM::psi_b (ssm.mbt:480)`, `DoubleMLSSM::sensitivity_analysis (ssm.mbt:498)`, `DoubleMLSSM::sensitivity_analysis_cluster (ssm.mbt:526)`, `augment_one_col (ssm.mbt:553)`, `filter_two_values (ssm.mbt:570)`, `cross_fit_ssm (ssm.mbt:600)`, `DoubleMLSSM::fit (ssm.mbt:692)`, `DoubleMLSSM::sandwich_se (ssm.mbt:957)`, `DoubleMLSSM::cluster_sandwich_se (ssm.mbt:988)`, `DoubleMLSSM::bias_corrected_coef (ssm.mbt:1047)`, `DoubleMLCVAR::new (cvar.mbt:128)`, `DoubleMLCVAR::coef (cvar.mbt:280)`, `DoubleMLCVAR::se (cvar.mbt:292)`, `DoubleMLCVAR::confint (cvar.mbt:304)`, `DoubleMLCVAR::predictions_g (cvar.mbt:317)`, `DoubleMLCVAR::predictions_m (cvar.mbt:333)`, `DoubleMLCVAR::sensitivity_analysis (cvar.mbt:376)`, `DoubleMLCVAR::sensitivity_analysis_cluster (cvar.mbt:431)`, `stratified_half_split (cvar.mbt:465)`, `cvar_ipw_score (cvar.mbt:535)`, `solve_ipw_root (cvar.mbt:573)`, `cvar_inner_crossfit (cvar.mbt:668)`, `DoubleMLCVAR::fit (cvar.mbt:841)`, `DoubleMLCVAR::tune (cvar.mbt:1213)`, `DoubleMLCVAR::bootstrap (cvar.mbt:1265)`, `DoubleMLCVAR::sandwich_se (cvar.mbt:1328)`, `DoubleMLCVAR::cluster_sandwich_se (cvar.mbt:1356)`, `DoubleMLCVAR::bias_corrected_coef (cvar.mbt:1414)`, `DoubleMLData::new (data.mbt:42)`, `DoubleMLIIVMData::new (iivm.mbt:18)`, `DoubleMLIIVM::new (iivm.mbt:178)`, `DoubleMLIIVM::coef (iivm.mbt:292)`, `DoubleMLIIVM::se (iivm.mbt:303)`, `DoubleMLIIVM::confint (iivm.mbt:316)`, `filter_by_value (iivm.mbt:400)`, `cross_fit_iivm (iivm.mbt:434)`, `DoubleMLIIVM::fit (iivm.mbt:550)`, `DoubleMLIIVM::fit_cluster (iivm.mbt:817)`, `DoubleMLIIVM::bootstrap (iivm.mbt:1035)`, `DoubleMLIIVM::tune (iivm.mbt:1111)`, `DoubleMLIIVM::sensitivity_analysis (iivm.mbt:1156)`, `DoubleMLIIVM::sensitivity_analysis_cluster (iivm.mbt:1181)`, `DoubleMLIIVM::sandwich_se (iivm.mbt:1230)`, `DoubleMLIIVM::cluster_sandwich_se (iivm.mbt:1258)`, `DoubleMLIIVM::bias_corrected_coef (iivm.mbt:1315)`, `DoubleMLBinaryData::new (lplr.mbt:46)`, `prelim_beta_per_fold (lplr.mbt:76)`, `lplr_score_at (lplr.mbt:184)`, `newton_solve_score (lplr.mbt:236)`, `DoubleMLLPLR::new (lplr.mbt:354)`, `DoubleMLLPLR::coef (lplr.mbt:530)`, `DoubleMLLPLR::se (lplr.mbt:541)`, `DoubleMLLPLR::confint (lplr.mbt:552)`, `DoubleMLLPLR::predictions_t (lplr.mbt:565)`, `DoubleMLLPLR::predictions_m (lplr.mbt:578)`, `DoubleMLLPLR::predictions_a (lplr.mbt:593)`, `concat_d_x (lplr.mbt:608)`, `DoubleMLLPLR::fit (lplr.mbt:661)`, `DoubleMLLPLR::bootstrap (lplr.mbt:1452)`, `DoubleMLLPLR::tune (lplr.mbt:1535)`, `cross_fit_predict_inner (lplr.mbt:1618)`, `predict (lplr.mbt:1687)`, `DoubleMLLPLR::sensitivity_analysis (lplr.mbt:1750)`, `DoubleMLLPLR::sensitivity_analysis_cluster (lplr.mbt:1782)`, `DoubleMLLPLR::sandwich_se (lplr.mbt:1886)`, `DoubleMLLPLR::cluster_sandwich_se (lplr.mbt:1922)`, `DoubleMLLPLR::bias_corrected_coef (lplr.mbt:1968)`, `DoubleMLPLIVData::new (pliv.mbt:23)`, `DoubleMLPLIV::new (pliv.mbt:155)`, `DoubleMLPLIV::coef (pliv.mbt:206)`, `DoubleMLPLIV::se (pliv.mbt:217)`, `DoubleMLPLIV::confint (pliv.mbt:230)`, `DoubleMLPLIV::fit (pliv.mbt:310)`, `DoubleMLPLIV::fit_cluster (pliv.mbt:539)`, `DoubleMLPLIV::bootstrap (pliv.mbt:733)`, `DoubleMLPLIV::tune (pliv.mbt:811)`, `DoubleMLPLIV::sensitivity_analysis (pliv.mbt:875)`, `DoubleMLPLIV::sensitivity_analysis_cluster (pliv.mbt:897)`, `DoubleMLPLIV::sandwich_se (pliv.mbt:943)`, `DoubleMLPLIV::cluster_sandwich_se (pliv.mbt:971)`, `DoubleMLPLIV::bias_corrected_coef (pliv.mbt:1028)`, `DoubleMLPanelData::new (plpr.mbt:51)`, `sort_rows_by_id_time (plpr.mbt:95)`, `unit_means (plpr.mbt:116)`, `est_coef_cluster (plpr.mbt:198)`, `var_est_cluster (plpr.mbt:252)`, `transform_panel (plpr.mbt:319)`, `DoubleMLPLPR::new (plpr.mbt:554)`, `DoubleMLPLPR::coef (plpr.mbt:655)`, `DoubleMLPLPR::se (plpr.mbt:666)`, `DoubleMLPLPR::confint (plpr.mbt:677)`, `DoubleMLPLPR::predictions_l (plpr.mbt:690)`, `DoubleMLPLPR::predictions_m (plpr.mbt:703)`, `DoubleMLPLPR::sensitivity_analysis (plpr.mbt:763)`, `DoubleMLPLPR::fit (plpr.mbt:801)`, `DoubleMLPLPR::bootstrap (plpr.mbt:1181)`, `DoubleMLPLPR::tune (plpr.mbt:1277)`, `DoubleMLPLPR::sensitivity_analysis_cluster (plpr.mbt:1330)`, `DoubleMLPLPR::sandwich_se (plpr.mbt:1401)`, `DoubleMLPLPR::cluster_sandwich_se (plpr.mbt:1437)`, `DoubleMLPLPR::bias_corrected_coef (plpr.mbt:1495)`, `tune_score_outcome (tune.mbt:175)`, `tune_argmin (tune.mbt:215)`, `tune_score_grid (tune.mbt:278)`, `DoubleMLPLR::tune (tune.mbt:352)`, `GBClassifier::fit_weighted (gbclf.mbt:163)`, `predict (gbclf.mbt:302)`, `kahan_sum (kahan.mbt:58)`, `Fold::new (kfold.mbt:225)`, `check_sample_splitting (kfold.mbt:288)`, `kfold_stratified (kfold.mbt:346)`, `kfold (kfold.mbt:439)`, `slice_matrix_rows (kfold.mbt:487)`, `slice_vector (kfold.mbt:501)`, `expand_unit_folds_to_rows (kfold.mbt:536)`, `build_row_unit_map (kfold.mbt:584)`, `cluster_causal_param_and_se (kfold.mbt:640)`, `cross_fit_predict (kfold.mbt:675)`, `double_cross_fit_predict (kfold.mbt:731)`, `RFClassifier::fit_weighted (rfclf.mbt:148)`, `predict (rfclf.mbt:212)`, `DoubleMLDIDCSData::new (did_cs.mbt:37)`, `discover_groups_times (did_cs.mbt:85)`, `DoubleMLDIDCS::new (did_cs.mbt:322)`, `DoubleMLDIDCS::coef_at (did_cs.mbt:446)`, `DoubleMLDIDCS::se_at (did_cs.mbt:491)`, `DoubleMLDIDCS::group_at (did_cs.mbt:774)`, `DoubleMLDIDCS::period_at (did_cs.mbt:789)`, `DoubleMLDIDCS::cell_flat_at (did_cs.mbt:941)`, `DoubleMLDIDCS::cell_psi_a_row_at (did_cs.mbt:969)`, `DoubleMLDIDCS::cell_psi_b_row_at (did_cs.mbt:995)`, `DoubleMLDIDCS::m_inv_1x1_at (did_cs.mbt:1030)`, `DoubleMLDIDCS::sandwich_se_at (did_cs.mbt:1092)`, `DoubleMLDIDCS::cluster_sandwich_se_at (did_cs.mbt:1161)`, `DoubleMLDIDCS::fit (did_cs.mbt:1244)`, `DoubleMLDIDCS::bootstrap (did_cs.mbt:1871)`, `DoubleMLDIDCS::sensitivity_analysis (did_cs.mbt:1953)`, `DoubleMLDIDCS::confint (did_cs.mbt:1999)`, `DoubleMLDIDCS::sensitivity_analysis_cluster (did_cs.mbt:2071)`, `DoubleMLDIDCS::tune (did_cs.mbt:2201)`, `cholesky (linalg.mbt:12)`, `solve_spd (linalg.mbt:74)`, `add_ridge (linalg.mbt:120)`, `inv_spd (linalg.mbt:141)`, `LinearRegression::coefficients (linear.mbt:46)`, `LinearRegression::fit (linear.mbt:96)`, `LinearRegression::xtwx_inv_diag (linear.mbt:134)`, `LinearRegression::covariance_diagonal (linear.mbt:163)`, `LinearRegression::fit_weighted (linear.mbt:197)`, `LinearRegression::predict (linear.mbt:257)`, `LinearRegression::sandwich_se_weighted (linear.mbt:287)`, `LinearRegression::sandwich_se (linear.mbt:350)`, `predict (linear.mbt:438)`, `Matrix::zeros (matrix.mbt:27)`, `Matrix::ones (matrix.mbt:43)`, `Matrix::from_array (matrix.mbt:61)`, `Matrix::copy (matrix.mbt:112)`, `Matrix::from_rows (matrix.mbt:136)`, `matmul (matrix.mbt:162)`, `matvec (matrix.mbt:194)`, `matvec_t (matrix.mbt:219)`, `dot (matrix.mbt:247)`, `make_irm_data (dgp_irm.mbt:45)`, `make_ssm_data (dgp_ssm.mbt:42)`, `predict (learner.mbt:83)`, `predict (learner.mbt:132)`, `gather_rows (learner.mbt:350)`, `cross_fit_predict_conditional_dispatch (learner.mbt:383)`, `var_est (var_est.mbt:24)`, `var_est_with_jacobian (var_est.mbt:76)`, `count_eq (apo_test.mbt:22)`, `make_iivm_data (dgp_iivm.mbt:44)`, `make_lplr_LZZ2020 (dgp_lplr.mbt:41)`, `make_pliv_CHS2015 (dgp_pliv.mbt:32)`, `make_pliv_data (dgp_pliv.mbt:146)`, `make_plpr_CP2025 (dgp_plpr.mbt:46)`, `LogisticRegression::coefficients (logistic.mbt:31)`, `LogisticRegression::fit (logistic.mbt:105)`, `LogisticRegression::predict (logistic.mbt:218)`, `LogisticRegression::predict_class (logistic.mbt:251)`, `argsort_asc (p_adjust.mbt:91)`, `romano_wolf_p_adjust (p_adjust.mbt:128)`, `holm_bonferroni_p_adjust (p_adjust.mbt:231)`, `bonferroni_p_adjust (p_adjust.mbt:270)`, `bh_fdr_p_adjust (p_adjust.mbt:303)`, `by_fdr_p_adjust (p_adjust.mbt:347)`, `bh_step_up_sorted (p_adjust.mbt:404)`, `tsbh_p_adjust (p_adjust.mbt:500)`, `storey_m0_hat (p_adjust.mbt:559)`, `tsby_p_adjust (p_adjust.mbt:625)`, `array_min (quantile.mbt:7)`, `array_max (quantile.mbt:26)`, `outcome_indicator (quantile.mbt:40)`, `cross_fit_conditional (quantile.mbt:77)`, `pq_score_ipw (quantile.mbt:116)`, `pq_score_orthogonal (quantile.mbt:156)`, `fit_propensity (quantile.mbt:191)`, `solve_pq (quantile.mbt:236)`, `DoubleMLPQ::new (quantile.mbt:479)`, `DoubleMLPQ::fit (quantile.mbt:536)`, `DoubleMLPQ::fit_cluster (quantile.mbt:759)`, `DoubleMLPQ::coef (quantile.mbt:913)`, `DoubleMLPQ::se (quantile.mbt:924)`, `DoubleMLPQ::confint (quantile.mbt:976)`, `DoubleMLPQ::bootstrap (quantile.mbt:1006)`, `DoubleMLPQ::sensitivity_analysis (quantile.mbt:1050)`, `DoubleMLPQ::sensitivity_analysis_cluster (quantile.mbt:1072)`, `DoubleMLPQ::m_inv_1x1 (quantile.mbt:1176)`, `DoubleMLPQ::sandwich_se (quantile.mbt:1217)`, `DoubleMLPQ::cluster_sandwich_se (quantile.mbt:1258)`, `DoubleMLPQ::bias_corrected_coef (quantile.mbt:1303)`, `DoubleMLPQ::tune (quantile.mbt:1342)`, `DoubleMLQTE::fit (quantile.mbt:1575)`, `DoubleMLQTE::fit_cluster (quantile.mbt:1848)`, `DoubleMLQTE::confint (quantile.mbt:2075)`, `DoubleMLQTE::bootstrap (quantile.mbt:2137)`, `DoubleMLQTE::sensitivity_analysis (quantile.mbt:2215)`, `DoubleMLQTE::sensitivity_analysis_cluster (quantile.mbt:2271)`, `DoubleMLQTE::m_inv_1x1_at (quantile.mbt:2442)`, `DoubleMLQTE::psi_row (quantile.mbt:2470)`, `DoubleMLQTE::sandwich_se_at (quantile.mbt:2536)`, `DoubleMLQTE::cluster_sandwich_se_at (quantile.mbt:2574)`, `DoubleMLQTE::bias_corrected_coef_at (quantile.mbt:2628)`, `DoubleMLQTE::joint_covariance (quantile.mbt:2740)`, `DoubleMLQTE::cluster_joint_covariance (quantile.mbt:2814)`, `DoubleMLQTE::tune (quantile.mbt:2901)`, `psi_at (sandwich.mbt:215)`, `sandwich_variance_hc0 (sandwich.mbt:273)`, `sandwich_variance_hc1 (sandwich.mbt:317)`, `sandwich_variance_hc2 (sandwich.mbt:366)`, `sandwich_variance_hc3 (sandwich.mbt:416)`, `cluster_sandwich_variance (sandwich.mbt:534)`, `bias_corrected_theta (sandwich.mbt:646)`, `did_bootstrap_t_stat (bootstrap.mbt:70)`, `DoubleMLDIDMulti::new (did_multi.mbt:83)`, `expand_gt_keyword (did_multi.mbt:211)`, `DoubleMLDIDMulti::coef_at_idx (did_multi.mbt:305)`, `DoubleMLDIDMulti::se_at_idx (did_multi.mbt:337)`, `did_multi_inner_cell_at_idx (did_multi.mbt:381)`, `DoubleMLDIDMulti::sandwich_se_at_idx (did_multi.mbt:459)`, `DoubleMLDIDMulti::cluster_sandwich_se_at_idx (did_multi.mbt:515)`, `DoubleMLDIDMulti::bias_corrected_coef_at_idx (did_multi.mbt:560)`, `DoubleMLDIDMulti::tune (did_multi.mbt:682)`, `DoubleMLDIDMulti::bootstrap (did_multi.mbt:732)`, `DoubleMLDIDMulti::t_stats (did_multi.mbt:826)`, `DoubleMLDIDMulti::p_values (did_multi.mbt:856)`, `DoubleMLDIDMulti::p_adjust (did_multi.mbt:942)`, `DoubleMLDIDMulti::confint (did_multi.mbt:1029)`, `draw_bootstrap_weights (did_multi.mbt:1126)`, `DoubleMLDIDMulti::aggregate_group (did_multi.mbt:1175)`, `DoubleMLDIDMulti::aggregate_time (did_multi.mbt:1196)`, `DoubleMLDIDMulti::aggregate_event (did_multi.mbt:1217)`, `DoubleMLDIDMulti::sensitivity_analysis (did_multi.mbt:1263)`, `DoubleMLDIDMulti::sensitivity_analysis_cluster (did_multi.mbt:1333)`, `build_lzz2020_dgp (lplr_test.mbt:21)`, `build_panel_dgp (plpr_test.mbt:12)`, `aggregate_coef_se (aggregator.mbt:33)`, `DoubleMLBLP::new (blp_policy.mbt:68)`, `DoubleMLBLP::fit (blp_policy.mbt:106)`, `DoubleMLBLP::coef (blp_policy.mbt:356)`, `DoubleMLBLP::se (blp_policy.mbt:367)`, `DoubleMLBLP::n_obs (blp_policy.mbt:379)`, `DoubleMLBLP::bootstrap (blp_policy.mbt:409)`, `DoubleMLBLP::rss (blp_policy.mbt:462)`, `DoubleMLBLP::sensitivity_analysis (blp_policy.mbt:498)`, `DoubleMLBLP::sensitivity_analysis_cluster (blp_policy.mbt:564)`, `DoubleMLBLP::var_y (blp_policy.mbt:620)`, `DoubleMLBLP::orth_signal (blp_policy.mbt:635)`, `DoubleMLBLP::basis (blp_policy.mbt:650)`, `DoubleMLBLP::predictions (blp_policy.mbt:670)`, `DoubleMLBLP::confint_joint (blp_policy.mbt:721)`, `DoubleMLBLP::blp_hat_diagonal (blp_policy.mbt:922)`, `DoubleMLBLP::leverage (blp_policy.mbt:958)`, `blp_hac_require_df (blp_policy.mbt:986)`, `DoubleMLBLP::hac_se (blp_policy.mbt:1032)`, `DoubleMLBLP::cluster_hac_se (blp_policy.mbt:1175)`, `policy_tree_build (blp_policy.mbt:1276)`, `DoubleMLPolicyTree::new (blp_policy.mbt:1585)`, `policy_tree_ints_to_doubles (blp_policy.mbt:1707)`, `policy_tree_ints_from_doubles (blp_policy.mbt:1721)`, `policy_tree_cache_decode (blp_policy.mbt:1782)`, `policy_tree_honest_leaf_se (blp_policy.mbt:1840)`, `DoubleMLPolicyTree::fit (blp_policy.mbt:1870)`, `DoubleMLPolicyTree::set_min_leaf_n (blp_policy.mbt:2227)`, `DoubleMLPolicyTree::predict (blp_policy.mbt:2289)`, `DoubleMLPolicyTree::split_feature (blp_policy.mbt:2307)`, `DoubleMLPolicyTree::split_value (blp_policy.mbt:2318)`, `DoubleMLPolicyTree::leaf_se (blp_policy.mbt:2408)`, `DoubleMLPolicyTree::leaf_se_reliable (blp_policy.mbt:2438)`, `DoubleMLPolicyTree::unreliable_leaves (blp_policy.mbt:2459)`, `DoubleMLPolicyTree::smallest_leaf_count (blp_policy.mbt:2483)`, `DoubleMLPolicyTree::policy_value (blp_policy.mbt:2537)`, `DoubleMLPolicyTree::policy_value_se (blp_policy.mbt:2605)`, `DoubleMLPolicyTree::leaf_influence (blp_policy.mbt:2668)`, `DoubleMLPolicyTree::leaf_psi_a (blp_policy.mbt:2709)`, `DoubleMLPolicyTree::sensitivity_analysis (blp_policy.mbt:2785)`, `DoubleMLDIDBinaryData::new (did_binary.mbt:30)`, `preprocess_did_binary (did_binary.mbt:111)`, `DoubleMLDIDBinary::new (did_binary.mbt:355)`, `DoubleMLDIDBinary::coef (did_binary.mbt:515)`, `DoubleMLDIDBinary::se (did_binary.mbt:527)`, `DoubleMLDIDBinary::confint (did_binary.mbt:541)`, `DoubleMLDIDBinary::predictions_m (did_binary.mbt:558)`, `DoubleMLDIDBinary::predictions_g0 (did_binary.mbt:572)`, `DoubleMLDIDBinary::predictions_g1 (did_binary.mbt:586)`, `DoubleMLDIDBinary::sandwich_se (did_binary.mbt:655)`, `DoubleMLDIDBinary::cluster_sandwich_se (did_binary.mbt:681)`, `DoubleMLDIDBinary::bias_corrected_coef (did_binary.mbt:703)`, `DoubleMLDIDBinary::psi_a_long (did_binary.mbt:724)`, `DoubleMLDIDBinary::psi_b_long (did_binary.mbt:744)`, `DoubleMLDIDBinary::inner_psi_a (did_binary.mbt:767)`, `DoubleMLDIDBinary::inner_psi_b (did_binary.mbt:782)`, `DoubleMLDIDBinary::fit (did_binary.mbt:806)`, `DoubleMLDIDBinary::bootstrap (did_binary.mbt:951)`, `DoubleMLDIDBinary::sensitivity_analysis (did_binary.mbt:980)`, `DoubleMLDIDBinary::sensitivity_analysis_cluster (did_binary.mbt:1000)`, `DoubleMLDIDBinary::tune (did_binary.mbt:1080)`, `stratified_kfold (resampling.mbt:19)`, `repeated_kfold (resampling.mbt:130)`, `matrix_predict (vectorized.mbt:50)`, `vector_subtract (vectorized.mbt:77)`, `vector_add (vectorized.mbt:96)`, `vector_scale (vectorized.mbt:115)`, `vector_multiply (vectorized.mbt:135)`, `vector_divide (vectorized.mbt:165)`, `reg_fit_means (regularized.mbt:119)`, `reg_mean_one_weights (regularized.mbt:152)`, `enet_coordinate_descent (regularized.mbt:200)`, `Ridge::coefficients (regularized.mbt:381)`, `Ridge::intercept (regularized.mbt:393)`, `Ridge::fit_weighted (regularized.mbt:421)`, `Ridge::predict (regularized.mbt:479)`, `predict (regularized.mbt:508)`, `Lasso::coefficients (regularized.mbt:576)`, `Lasso::intercept (regularized.mbt:588)`, `Lasso::fit_weighted (regularized.mbt:612)`, `Lasso::predict (regularized.mbt:650)`, `predict (regularized.mbt:677)`, `ElasticNet::coefficients (regularized.mbt:749)`, `ElasticNet::intercept (regularized.mbt:761)`, `ElasticNet::fit_weighted (regularized.mbt:784)`, `ElasticNet::predict (regularized.mbt:828)`, `predict (regularized.mbt:855)`, `enet_objective (regularized.mbt:879)`, `irm_style_sensitivity (sensitivity.mbt:31)`, `irm_style_sensitivity_from_elements (sensitivity.mbt:78)`, `sensitivity_from_variance_baselines (sensitivity.mbt:149)`, `irm_style_sensitivity_cluster_from_elements (sensitivity.mbt:233)`, `irm_style_sensitivity_cluster (sensitivity.mbt:319)`, `empirical_quantile (sensitivity.mbt:405)`, `irm_style_sensitivity_cluster_multi (sensitivity.mbt:451)`, `single_psi_sensitivity (sensitivity.mbt:492)`, `compute_sensitivity_bias (sensitivity.mbt:569)`, `gain_statistics (sensitivity.mbt:692)`, `GainStatsSource::new (sensitivity.mbt:862)`, `GainStatsSource::from_blp (sensitivity.mbt:908)`, `GainStatsSource::from_blp_cv (sensitivity.mbt:977)`, `GainStatsSource::from_blp_cv_repeated (sensitivity.mbt:1097)`, `GainStatsSource::from_blp_hc0 (sensitivity.mbt:1223)`, `median_sorted (sensitivity.mbt:1345)`, `joint_sensitivity (sensitivity.mbt:1519)`, `make_apo_data (v063_wbtest.mbt:16)`, `build_irm_tune_data (v065_wbtest.mbt:67)`, `build_dgp_data (v066_wbtest.mbt:21)`, `PSProcessorConfig::new (ps_processor.mbt:38)`, `PSProcessor::adjust_ps (ps_processor.mbt:248)`, `folds_to_cv_partition (ps_processor.mbt:331)`, `pava (ps_processor.mbt:440)`, `pool_tied_x (ps_processor.mbt:541)`, `fit_isotonic (ps_processor.mbt:581)`, `predict_isotonic (ps_processor.mbt:654)`, `isotonic_calibrate_cv (ps_processor.mbt:748)`, `normalize_ipw (ps_processor.mbt:910)`, `cs_bin_panel_subset (did_cs_binary.mbt:97)`, `cs_bin_crossfit_nuisance (did_cs_binary.mbt:219)`, `fit_cs_bin_g (did_cs_binary.mbt:391)`, `cs_bin_score_obs (did_cs_binary.mbt:441)`, `DoubleMLDIDCSBinary::new (did_cs_binary.mbt:718)`, `DoubleMLDIDCSBinary::coef (did_cs_binary.mbt:807)`, `DoubleMLDIDCSBinary::se (did_cs_binary.mbt:819)`, `DoubleMLDIDCSBinary::confint (did_cs_binary.mbt:832)`, `DoubleMLDIDCSBinary::predictions_g_d0_t0 (did_cs_binary.mbt:939)`, `DoubleMLDIDCSBinary::predictions_g_d0_t1 (did_cs_binary.mbt:954)`, `DoubleMLDIDCSBinary::predictions_g_d1_t0 (did_cs_binary.mbt:969)`, `DoubleMLDIDCSBinary::predictions_g_d1_t1 (did_cs_binary.mbt:984)`, `DoubleMLDIDCSBinary::predictions_m (did_cs_binary.mbt:1000)`, `DoubleMLDIDCSBinary::psi_a (did_cs_binary.mbt:1015)`, `DoubleMLDIDCSBinary::psi_b (did_cs_binary.mbt:1028)`, `DoubleMLDIDCSBinary::bootstrap (did_cs_binary.mbt:1193)`, `DoubleMLDIDCSBinary::cs_bin_sensitivity_nu2_elements (did_cs_binary.mbt:1263)`, `DoubleMLDIDCSBinary::cs_bin_sensitivity_residuals (did_cs_binary.mbt:1382)`, `DoubleMLDIDCSBinary::sensitivity_analysis_cluster (did_cs_binary.mbt:1465)`, `DoubleMLDIDCSBinary::sandwich_se (did_cs_binary.mbt:1521)`, `DoubleMLDIDCSBinary::cluster_sandwich_se (did_cs_binary.mbt:1554)`, `DoubleMLDIDCSBinary::bias_corrected_coef (did_cs_binary.mbt:1612)`, `DoubleMLDIDCSBinary::tune (did_cs_binary.mbt:1704)`, `mean_at (logistic_test.mbt:23)`, `permute (logistic_test.mbt:39)`, `make_did_CS2021 (dgp_did_CS2021.mbt:47)`, `make_did_SZ2020 (dgp_did_SZ2020.mbt:23)`, `make_simple_rdd_dgp (dgp_simple_rdd.mbt:46)`, `make_plr_CCDDHNR2018 (dgp_plr_CCDDHNR.mbt:49)`, `make_plr_turrell2018 (dgp_plr_turrell.mbt:24)`, `aggregate_group (did_aggregation.mbt:41)`, `aggregate_time (did_aggregation.mbt:107)`, `aggregate_event (did_aggregation.mbt:168)`, `generic_bootstrap_t_stat (bootstrap_helper.mbt:47)`, `generic_bootstrap_single_psi (bootstrap_helper.mbt:104)`, `generic_bootstrap_ols_per_coef (bootstrap_helper.mbt:165)`, `make_irm_discrete_treatments (dgp_irm_discrete.mbt:28)`, `make_pliv_multiway_cluster (dgp_pliv_cluster.mbt:39)`, `v085_int_array_eq (expand_v085_test.mbt:77)`, `v085_dbl_array_close (expand_v085_test.mbt:94)`, `expand_v086_psi (expand_v086_test.mbt:72)`, `expand_v086_ref_hc0 (expand_v086_test.mbt:96)`, `expand_v087_psi (expand_v087_test.mbt:99)`, `expand_v087_ref_hc0 (expand_v087_test.mbt:133)`, `expand_v087_ref_leverage (expand_v087_test.mbt:166)`, `expand_v087_ssm_data (expand_v087_test.mbt:207)`, `expand_v087_cs_binary_data (expand_v087_test.mbt:260)`, `expand_v088_input_a (expand_v088_test.mbt:74)`, `expand_v089_psi (expand_v089_test.mbt:86)`, `expand_v089_ref_hc0 (expand_v089_test.mbt:111)`, `expand_v089_ref_leverage (expand_v089_test.mbt:137)`, `expand_v089_ref_cluster (expand_v089_test.mbt:171)`, `expand_v089_did_binary_data (expand_v089_test.mbt:222)`, `expand_v089_apo_data (expand_v089_test.mbt:273)`, `expand_v090_data (expand_v090_test.mbt:85)`, `expand_v091_data (expand_v091_test.mbt:92)`, `expand_v091_iivm_data (expand_v091_test.mbt:119)`, `expand_v091_cluster_ids (expand_v091_test.mbt:166)`, `expand_v091_old_accumulator (expand_v091_test.mbt:183)`, `expand_v092_lplr_data (expand_v092_test.mbt:74)`, `expand_v092_cluster_ids (expand_v092_test.mbt:135)`, `expand_v093_lpq_data (expand_v093_test.mbt:83)`, `expand_v093_cluster_ids (expand_v093_test.mbt:132)`, `expand_v093_lpq_data_scaled (expand_v093_test.mbt:381)`, `expand_v094_pq_data_scaled (expand_v094_test.mbt:82)`, `expand_v094_cluster_ids (expand_v094_test.mbt:126)`, `expand_v095_qte_data (expand_v095_test.mbt:105)`, `expand_v095_row (expand_v095_test.mbt:159)`, `expand_v095_cluster_ids (expand_v095_test.mbt:170)`, `expand_v095_qte_data_wide (expand_v095_test.mbt:928)`, `v096_dgp (expand_v096_test.mbt:85)`, `v096_dgp_lopsided (expand_v096_test.mbt:124)`, `v096_side_wls (expand_v096_test.mbt:166)`, `v096_meat (expand_v096_test.mbt:246)`, `v096_meat_leverage (expand_v096_test.mbt:262)`, `v097_dgp (expand_v097_test.mbt:28)`, `v097_dgp_constant_leverage (expand_v097_test.mbt:50)`, `v097_reference (expand_v097_test.mbt:79)`, `v097_xa (expand_v097_test.mbt:147)`, `v097_hc_se (expand_v097_test.mbt:160)`, `v098_dbl_array_eq_nan_aware (expand_v098_test.mbt:121)`, `v098_dgp (expand_v098_test.mbt:172)`, `v098_int_array_eq (expand_v098_test.mbt:457)`, `v098_leaf_means_match_raw (expand_v098_test.mbt:474)`, `v099_dgp (expand_v099_test.mbt:61)`, `v099_identical (expand_v099_test.mbt:84)`, `expand_v101_qte_data (expand_v101_test.mbt:53)`, `expand_v101_cluster_ids (expand_v101_test.mbt:86)`, `expand_v101_row (expand_v101_test.mbt:99)`, `v106_build_panel (expand_v106_test.mbt:52)`, `v106_singletons (expand_v106_test.mbt:92)`, `v107_ssm_dgp (expand_v107_test.mbt:26)`, `v108_dgp (expand_v108_test.mbt:51)`, `v109_plr_data (expand_v109_test.mbt:44)`, `v110_rdd_data (expand_v110_test.mbt:45)`, `v115_rdd_data (expand_v115_test.mbt:76)`, `v115_exact_quadratic (expand_v115_test.mbt:335)`, `v116_lcg (expand_v116_test.mbt:57)`, `v116_assert_exact (expand_v116_test.mbt:134)`, `v117_threshold_data (expand_v117_test.mbt:39)`, `v117_xor_data (expand_v117_test.mbt:54)`, `v117_prob_dev (expand_v117_test.mbt:82)`, `v118_data (expand_v118_test.mbt:70)`, `v118_weights (expand_v118_test.mbt:84)`, `v118_mean (expand_v118_test.mbt:94)`, `v118_clf_data (expand_v118_test.mbt:114)`, `v120_max_abs_diff (expand_v120_test.mbt:54)`, `v120_means (expand_v120_test.mbt:87)`, `v120_expect (expand_v120_test.mbt:160)`, `v120_kfold_folds (expand_v120_test.mbt:6692)`, `v120_check_ridge (expand_v120_test.mbt:6717)`, `v120_check_enet (expand_v120_test.mbt:6749)`, `v121_max_abs_diff (expand_v121_test.mbt:50)`, `v121_expect (expand_v121_test.mbt:72)`, `v122_expect_bool (expand_v122_test.mbt:257)`, `v127_panel (expand_v127_test.mbt:40)`, `v127_raw (expand_v127_test.mbt:85)`, `v128_cs_data (expand_v128_test.mbt:31)`, `v128_xs_data (expand_v128_test.mbt:404)`, `v130_cs_data (expand_v130_test.mbt:36)`, `zz_gate_y_variant (expand_v130_test.mbt:485)`, `v1316_did_data (expand_v131_test.mbt:18)`, `v1317_data (expand_v131_test.mbt:177)`, `v1320_dgp (expand_v132_test.mbt:43)`, `v1330_data (expand_v133_test.mbt:37)`, `v1340_data (expand_v134_test.mbt:49)`, `v1350_data (expand_v135_test.mbt:42)`, `v1380_data (expand_v138_test.mbt:99)`, `v1390_data (expand_v139_test.mbt:78)`, `v1440_plr_fixture (expand_v144_test.mbt:22)`, `v1480_corr (expand_v148_test.mbt:57)`, `v1480_cell_fit (expand_v148_test.mbt:87)`, `v1510_dot (expand_v151_test.mbt:41)`, `v1510_center (expand_v151_test.mbt:50)`, `v1510_resid_after (expand_v151_test.mbt:79)`, `v1510_corr (expand_v151_test.mbt:250)`, `v1550_score_gate_dgp (expand_v155_test.mbt:36)`, `v1590_data (expand_v159_test.mbt:131)`, `build_clustered_dgp (plr_cluster_test.mbt:10)`, `build_row_dgp (plr_cluster_test.mbt:57)`, `rng_double2 (sensitivity_test.mbt:876)`, `make_did_cs_CS2021 (dgp_did_cs_CS2021.mbt:60)`, `DoubleMLDIDCrossSectionData::new (did_cross_section.mbt:35)`, `DoubleMLDIDCrossSection::new (did_cross_section.mbt:188)`, `DoubleMLDIDCrossSection::psi_a (did_cross_section.mbt:252)`, `DoubleMLDIDCrossSection::psi_b (did_cross_section.mbt:286)`, `DoubleMLDIDCrossSection::predictions_g_d0_t0 (did_cross_section.mbt:301)`, `DoubleMLDIDCrossSection::predictions_g_d0_t1 (did_cross_section.mbt:316)`, `DoubleMLDIDCrossSection::predictions_g_d1_t0 (did_cross_section.mbt:331)`, `DoubleMLDIDCrossSection::predictions_g_d1_t1 (did_cross_section.mbt:346)`, `DoubleMLDIDCrossSection::predictions_m (did_cross_section.mbt:363)`, `DoubleMLDIDCrossSection::coef (did_cross_section.mbt:377)`, `DoubleMLDIDCrossSection::se (did_cross_section.mbt:389)`, `DoubleMLDIDCrossSection::confint (did_cross_section.mbt:451)`, `crossfit_nuisance (did_cross_section.mbt:519)`, `fit_g_subset_predict (did_cross_section.mbt:630)`, `norm_ppf (did_cross_section.mbt:711)`, `compute_score (did_cross_section.mbt:738)`, `DoubleMLDIDCrossSection::tune (did_cross_section.mbt:1143)`, `DoubleMLDIDCrossSection::bootstrap (did_cross_section.mbt:1191)`, `DoubleMLDIDCrossSection::sensitivity_analysis (did_cross_section.mbt:1291)`, `DoubleMLDIDCrossSection::sensitivity_analysis_cluster (did_cross_section.mbt:1323)`, `DoubleMLDIDCrossSection::sandwich_se (did_cross_section.mbt:1400)`, `DoubleMLDIDCrossSection::cluster_sandwich_se (did_cross_section.mbt:1436)`, `DoubleMLDIDCrossSection::bias_corrected_coef (did_cross_section.mbt:1510)`, `build_iv_clustered_dgp (pliv_cluster_test.mbt:10)`, `make_irm_confounded_data (dgp_irm_confounded.mbt:34)`, `make_confounded_plr_data (dgp_plr_confounded.mbt:29)`, `plr_iv_test_dgp (plr_iv_type_wbtest.mbt:41)`, `make_simple_plr_data (bootstrap_v061_wbtest.mbt:19)`, `assert_bootstrap_t_stat_basic (bootstrap_v061_wbtest.mbt:42)`, `make_irm_heterogeneous_data (dgp_irm_heterogeneous.mbt:35)`, `expand_v100_psi_b_row (expand_v100_apos_test.mbt:124)`, `expand_v100_cluster_ids (expand_v100_apos_test.mbt:139)`, `expand_v100_square (expand_v100_apos_test.mbt:697)`, `expand_v100_didcs_cluster_ids (expand_v100_didcs_test.mbt:247)`, `expand_v100_didmulti_cluster_ids (expand_v100_didmulti_test.mbt:239)`
 
 ## 9. Method summary
 
@@ -4725,6 +4713,29 @@ Specification gaps (escalated, no `//@ requires`/`//@ ensures`): `DoubleMLAPO::n
 LunaFlow analyze riantr/moonbit_doubleML@latest --funnel
 ```
 
-The findings tables above are bounded, so this report may not carry every finding. The ones it does not carry are in the `_findings.jsonl` sidecar beside this file -- one JSON object per finding, with the family, the severity, the function, the file, the line, the message, the method and the confidence. The sidecar holds EVERY finding the report rendered, so nothing is lost to the bound.
+The findings tables above are bounded, so this report may not carry every finding. The ones it does not carry are in the `_findings.jsonl` sidecar beside this file -- one JSON object per finding, with the family, the severity, the function, the file, the line, the scope, the message, the method and the confidence. The sidecar holds EVERY finding the report rendered, so nothing is lost to the bound.
 
+### 10.1 Which code the findings are about
+
+A module's tree can hold a copy of somebody else's code: the toolchain writes a module's vendored dependencies into `.mooncakes`, `moon fetch` writes the modules it fetched into `.repos`, and a project may keep its own checked-in copy under `.ref` -- `riantr/moonbit_openssl` keeps `moonbitlang/core` there, and that directory carries its own `moon.mod`. A finding is the **project's** when its file is not under one of those directories, and a **dependency's** when it is. The rule is the FIRST segment of the path, so `md/digest.mbt` is the project's and `md/vendor/digest.mbt` is too.
+
+| Scope | Findings |
+| --- | ---: |
+| project | 3528 |
+| dependency | 0 |
+| **total** | 3528 |
+
+| Family | Project findings | Dependency findings | Total |
+| --- | ---: | ---: | ---: |
+| RANGE-VIOLATION | 1442 | 0 | 1442 |
+| TAINT-ALLOC | 918 | 0 | 918 |
+| INDEX-OOB | 711 | 0 | 711 |
+| TAINT-INDEX | 236 | 0 | 236 |
+| INTEGER-OVERFLOW | 164 | 0 | 164 |
+| UNSUPPORTED | 21 | 0 | 21 |
+| BUDGET-EXCEEDED | 20 | 0 | 20 |
+| DIVISION-BY-ZERO | 14 | 0 | 14 |
+| TAINT-INDEX-RANGE | 2 | 0 | 2 |
+
+The counts are the DISTINCT findings -- a finding two layers both reported is one row, exactly as the sidecar has it -- and they are the whole set the tables above rendered, not a sample of it.
 Full method description, comparison with Frama-C/TIS, Joern, CodeQL, SVF and Soot, and the acceptance tests are in `docs/design.md`.

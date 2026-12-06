@@ -917,7 +917,7 @@
 {"k":"cond","fn":"Infer::run_fn","file":"src/types/infer.mbt","line":1156,"stmt":29,"name":"if","value":"?","tainted":true,"trial":1,"detail":"b"}
 {"k":"call","fn":"Infer::run_fn","file":"src/types/infer.mbt","line":1157,"stmt":0,"name":"ann_to_ty","value":"1","tainted":true,"trial":1,"detail":"self,b"}
 {"k":"enter","fn":"ann_to_ty","file":"src/types/types.mbt","line":139,"stmt":0,"name":"ann_to_ty","value":"1","tainted":false,"trial":1,"detail":""}
-{"k":"unsupported","fn":"ann_to_ty","file":"src/types/types.mbt","line":140,"stmt":9,"name":"match","value":"","tainted":false,"trial":1,"detail":"match ann {  => TUnknown Int | Int32 | int => TInt Float | float => TFloat Double | double => TFloat Bool | bool => TBool String | string | str => TStr None => TNone Unit => TNone _ => ann_to_list_ty(ann)}"}
+{"k":"unsupported","fn":"ann_to_ty","file":"src/types/types.mbt","line":140,"stmt":7,"name":"match","value":"","tainted":false,"trial":1,"detail":"match ann {  => TUnknown Int | Int32 | int => TInt Float | float => TFloat Double | double => TFloat Bool | bool => TBool String | string | str => TStr None => TNone Unit => TNone _ => ann_to_list_ty(ann)}"}
 {"k":"call","fn":"Infer::run_fn","file":"src/types/infer.mbt","line":1157,"stmt":0,"name":".declare_sym","value":"?","tainted":true,"trial":1,"detail":"self,b"}
 {"k":"call","fn":"Infer::run_fn","file":"src/types/infer.mbt","line":1164,"stmt":0,"name":".scan_returns","value":"?","tainted":true,"trial":1,"detail":"self,f"}
 {"k":"def","fn":"Infer::run_fn","file":"src/types/infer.mbt","line":1164,"stmt":33,"name":"ret","value":"?","tainted":true,"trial":1,"detail":"self,f"}
@@ -947,19 +947,19 @@
 {"k":"cond","fn":"Infer::run_fn","file":"src/types/infer.mbt","line":1156,"stmt":29,"name":"if","value":"?","tainted":true,"trial":2,"detail":"b"}
 {"k":"call","fn":"Infer::run_fn","file":"src/types/infer.mbt","line":1157,"stmt":0,"name":"ann_to_ty","value":"1","tainted":true,"trial":2,"detail":"self,b"}
 {"k":"enter","fn":"ann_to_ty","file":"src/types/types.mbt","line":139,"stmt":0,"name":"ann_to_ty","value":"1","tainted":false,"trial":2,"detail":""}
-{"k":"unsupported","fn":"ann_to_ty","file":"src/types/types.mbt","line":140,"stmt":9,"name":"match","value":"","tainted":false,"trial":2,"detail":"match ann {  => TUnknown Int | Int32 | int => TInt Float | float => TFloat Double | double => TFloat Bool | bool => TBool String | string | str => TStr None => TNone Unit => TNone _ => ann_to_list_ty(ann)}"}
+{"k":"unsupported","fn":"ann_to_ty","file":"src/types/types.mbt","line":140,"stmt":7,"name":"match","value":"","tainted":false,"trial":2,"detail":"match ann {  => TUnknown Int | Int32 | int => TInt Float | float => TFloat Double | double => TFloat Bool | bool => TBool String | string | str => TStr None => TNone Unit => TNone _ => ann_to_list_ty(ann)}"}
 {"k":"call","fn":"Infer::run_fn","file":"src/types/infer.mbt","line":1157,"stmt":0,"name":".declare_sym","value":"?","tainted":true,"trial":2,"detail":"self,b"}
 {"k":"def","fn":"Infer::run_fn","file":"src/types/infer.mbt","line":1155,"stmt":30,"name":"b","value":"1","tainted":true,"trial":2,"detail":"bs"}
 {"k":"cond","fn":"Infer::run_fn","file":"src/types/infer.mbt","line":1156,"stmt":29,"name":"if","value":"?","tainted":true,"trial":2,"detail":"b"}
 {"k":"call","fn":"Infer::run_fn","file":"src/types/infer.mbt","line":1157,"stmt":0,"name":"ann_to_ty","value":"1","tainted":true,"trial":2,"detail":"self,b"}
 {"k":"enter","fn":"ann_to_ty","file":"src/types/types.mbt","line":139,"stmt":0,"name":"ann_to_ty","value":"1","tainted":false,"trial":2,"detail":""}
-{"k":"unsupported","fn":"ann_to_ty","file":"src/types/types.mbt","line":140,"stmt":9,"name":"match","value":"","tainted":false,"trial":2,"detail":"match ann {  => TUnknown Int | Int32 | int => TInt Float | float => TFloat Double | double => TFloat Bool | bool => TBool String | string | str => TStr None => TNone Unit => TNone _ => ann_to_list_ty(ann)}"}
+{"k":"unsupported","fn":"ann_to_ty","file":"src/types/types.mbt","line":140,"stmt":7,"name":"match","value":"","tainted":false,"trial":2,"detail":"match ann {  => TUnknown Int | Int32 | int => TInt Float | float => TFloat Double | double => TFloat Bool | bool => TBool String | string | str => TStr None => TNone Unit => TNone _ => ann_to_list_ty(ann)}"}
 {"k":"call","fn":"Infer::run_fn","file":"src/types/infer.mbt","line":1157,"stmt":0,"name":".declare_sym","value":"?","tainted":true,"trial":2,"detail":"self,b"}
 {"k":"def","fn":"Infer::run_fn","file":"src/types/infer.mbt","line":1155,"stmt":30,"name":"b","value":"-1","tainted":true,"trial":2,"detail":"bs"}
 {"k":"cond","fn":"Infer::run_fn","file":"src/types/infer.mbt","line":1156,"stmt":29,"name":"if","value":"?","tainted":true,"trial":2,"detail":"b"}
 {"k":"call","fn":"Infer::run_fn","file":"src/types/infer.mbt","line":1157,"stmt":0,"name":"ann_to_ty","value":"1","tainted":true,"trial":2,"detail":"self,b"}
 {"k":"enter","fn":"ann_to_ty","file":"src/types/types.mbt","line":139,"stmt":0,"name":"ann_to_ty","value":"1","tainted":false,"trial":2,"detail":""}
-{"k":"unsupported","fn":"ann_to_ty","file":"src/types/types.mbt","line":140,"stmt":9,"name":"match","value":"","tainted":false,"trial":2,"detail":"match ann {  => TUnknown Int | Int32 | int => TInt Float | float => TFloat Double | double => TFloat Bool | bool => TBool String | string | str => TStr None => TNone Unit => TNone _ => ann_to_list_ty(ann)}"}
+{"k":"unsupported","fn":"ann_to_ty","file":"src/types/types.mbt","line":140,"stmt":7,"name":"match","value":"","tainted":false,"trial":2,"detail":"match ann {  => TUnknown Int | Int32 | int => TInt Float | float => TFloat Double | double => TFloat Bool | bool => TBool String | string | str => TStr None => TNone Unit => TNone _ => ann_to_list_ty(ann)}"}
 {"k":"call","fn":"Infer::run_fn","file":"src/types/infer.mbt","line":1157,"stmt":0,"name":".declare_sym","value":"?","tainted":true,"trial":2,"detail":"self,b"}
 {"k":"call","fn":"Infer::run_fn","file":"src/types/infer.mbt","line":1164,"stmt":0,"name":".scan_returns","value":"?","tainted":true,"trial":2,"detail":"self,f"}
 {"k":"def","fn":"Infer::run_fn","file":"src/types/infer.mbt","line":1164,"stmt":33,"name":"ret","value":"?","tainted":true,"trial":2,"detail":"self,f"}
@@ -986,13 +986,13 @@
 {"k":"cond","fn":"Infer::run_fn","file":"src/types/infer.mbt","line":1156,"stmt":29,"name":"if","value":"?","tainted":true,"trial":3,"detail":"b"}
 {"k":"call","fn":"Infer::run_fn","file":"src/types/infer.mbt","line":1157,"stmt":0,"name":"ann_to_ty","value":"1","tainted":true,"trial":3,"detail":"self,b"}
 {"k":"enter","fn":"ann_to_ty","file":"src/types/types.mbt","line":139,"stmt":0,"name":"ann_to_ty","value":"1","tainted":false,"trial":3,"detail":""}
-{"k":"unsupported","fn":"ann_to_ty","file":"src/types/types.mbt","line":140,"stmt":9,"name":"match","value":"","tainted":false,"trial":3,"detail":"match ann {  => TUnknown Int | Int32 | int => TInt Float | float => TFloat Double | double => TFloat Bool | bool => TBool String | string | str => TStr None => TNone Unit => TNone _ => ann_to_list_ty(ann)}"}
+{"k":"unsupported","fn":"ann_to_ty","file":"src/types/types.mbt","line":140,"stmt":7,"name":"match","value":"","tainted":false,"trial":3,"detail":"match ann {  => TUnknown Int | Int32 | int => TInt Float | float => TFloat Double | double => TFloat Bool | bool => TBool String | string | str => TStr None => TNone Unit => TNone _ => ann_to_list_ty(ann)}"}
 {"k":"call","fn":"Infer::run_fn","file":"src/types/infer.mbt","line":1157,"stmt":0,"name":".declare_sym","value":"?","tainted":true,"trial":3,"detail":"self,b"}
 {"k":"def","fn":"Infer::run_fn","file":"src/types/infer.mbt","line":1155,"stmt":30,"name":"b","value":"0","tainted":true,"trial":3,"detail":"bs"}
 {"k":"cond","fn":"Infer::run_fn","file":"src/types/infer.mbt","line":1156,"stmt":29,"name":"if","value":"?","tainted":true,"trial":3,"detail":"b"}
 {"k":"call","fn":"Infer::run_fn","file":"src/types/infer.mbt","line":1157,"stmt":0,"name":"ann_to_ty","value":"1","tainted":true,"trial":3,"detail":"self,b"}
 {"k":"enter","fn":"ann_to_ty","file":"src/types/types.mbt","line":139,"stmt":0,"name":"ann_to_ty","value":"1","tainted":false,"trial":3,"detail":""}
-{"k":"unsupported","fn":"ann_to_ty","file":"src/types/types.mbt","line":140,"stmt":9,"name":"match","value":"","tainted":false,"trial":3,"detail":"match ann {  => TUnknown Int | Int32 | int => TInt Float | float => TFloat Double | double => TFloat Bool | bool => TBool String | string | str => TStr None => TNone Unit => TNone _ => ann_to_list_ty(ann)}"}
+{"k":"unsupported","fn":"ann_to_ty","file":"src/types/types.mbt","line":140,"stmt":7,"name":"match","value":"","tainted":false,"trial":3,"detail":"match ann {  => TUnknown Int | Int32 | int => TInt Float | float => TFloat Double | double => TFloat Bool | bool => TBool String | string | str => TStr None => TNone Unit => TNone _ => ann_to_list_ty(ann)}"}
 {"k":"call","fn":"Infer::run_fn","file":"src/types/infer.mbt","line":1157,"stmt":0,"name":".declare_sym","value":"?","tainted":true,"trial":3,"detail":"self,b"}
 {"k":"call","fn":"Infer::run_fn","file":"src/types/infer.mbt","line":1164,"stmt":0,"name":".scan_returns","value":"?","tainted":true,"trial":3,"detail":"self,f"}
 {"k":"def","fn":"Infer::run_fn","file":"src/types/infer.mbt","line":1164,"stmt":33,"name":"ret","value":"?","tainted":true,"trial":3,"detail":"self,f"}
@@ -1186,86 +1186,86 @@
 {"k":"source","fn":"ty_union","file":"src/types/types.mbt","line":45,"stmt":0,"name":"members","value":"[]","tainted":true,"trial":0,"detail":"parameter"}
 {"k":"enter","fn":"ty_union","file":"src/types/types.mbt","line":45,"stmt":0,"name":"ty_union","value":"1","tainted":true,"trial":0,"detail":""}
 {"k":"def","fn":"ty_union","file":"src/types/types.mbt","line":46,"stmt":0,"name":"flat","value":"[]","tainted":false,"trial":0,"detail":""}
-{"k":"unsupported","fn":"ty_union","file":"src/types/types.mbt","line":60,"stmt":6,"name":"match","value":"","tainted":false,"trial":0,"detail":"match flat.length() { 0 => TUnknown 1 => flat[0] _ => TUnion(flat)}"}
+{"k":"unsupported","fn":"ty_union","file":"src/types/types.mbt","line":60,"stmt":4,"name":"match","value":"","tainted":false,"trial":0,"detail":"match flat.length() { 0 => TUnknown 1 => flat[0] _ => TUnion(flat)}"}
 {"k":"def","fn":"ty_union","file":"src/types/types.mbt","line":45,"stmt":-1,"name":"<ret>","value":"()","tainted":false,"trial":0,"detail":""}
 {"k":"source","fn":"ty_union","file":"src/types/types.mbt","line":45,"stmt":0,"name":"members","value":"[0]","tainted":true,"trial":1,"detail":"parameter"}
 {"k":"enter","fn":"ty_union","file":"src/types/types.mbt","line":45,"stmt":0,"name":"ty_union","value":"1","tainted":true,"trial":1,"detail":""}
 {"k":"def","fn":"ty_union","file":"src/types/types.mbt","line":46,"stmt":0,"name":"flat","value":"[]","tainted":false,"trial":1,"detail":""}
-{"k":"def","fn":"ty_union","file":"src/types/types.mbt","line":57,"stmt":5,"name":"m","value":"0","tainted":true,"trial":1,"detail":"members"}
+{"k":"def","fn":"ty_union","file":"src/types/types.mbt","line":57,"stmt":3,"name":"m","value":"0","tainted":true,"trial":1,"detail":"members"}
 {"k":"call","fn":"ty_union","file":"src/types/types.mbt","line":58,"stmt":0,"name":"add","value":"1","tainted":true,"trial":1,"detail":"m"}
-{"k":"unsupported","fn":"ty_union","file":"src/types/types.mbt","line":60,"stmt":6,"name":"match","value":"","tainted":false,"trial":1,"detail":"match flat.length() { 0 => TUnknown 1 => flat[0] _ => TUnion(flat)}"}
+{"k":"unsupported","fn":"ty_union","file":"src/types/types.mbt","line":60,"stmt":4,"name":"match","value":"","tainted":false,"trial":1,"detail":"match flat.length() { 0 => TUnknown 1 => flat[0] _ => TUnion(flat)}"}
 {"k":"def","fn":"ty_union","file":"src/types/types.mbt","line":45,"stmt":-1,"name":"<ret>","value":"()","tainted":false,"trial":1,"detail":""}
 {"k":"source","fn":"ty_union","file":"src/types/types.mbt","line":45,"stmt":0,"name":"members","value":"[0, 1, -1]","tainted":true,"trial":2,"detail":"parameter"}
 {"k":"enter","fn":"ty_union","file":"src/types/types.mbt","line":45,"stmt":0,"name":"ty_union","value":"1","tainted":true,"trial":2,"detail":""}
 {"k":"def","fn":"ty_union","file":"src/types/types.mbt","line":46,"stmt":0,"name":"flat","value":"[]","tainted":false,"trial":2,"detail":""}
-{"k":"def","fn":"ty_union","file":"src/types/types.mbt","line":57,"stmt":5,"name":"m","value":"0","tainted":true,"trial":2,"detail":"members"}
+{"k":"def","fn":"ty_union","file":"src/types/types.mbt","line":57,"stmt":3,"name":"m","value":"0","tainted":true,"trial":2,"detail":"members"}
 {"k":"call","fn":"ty_union","file":"src/types/types.mbt","line":58,"stmt":0,"name":"add","value":"1","tainted":true,"trial":2,"detail":"m"}
-{"k":"def","fn":"ty_union","file":"src/types/types.mbt","line":57,"stmt":5,"name":"m","value":"1","tainted":true,"trial":2,"detail":"members"}
+{"k":"def","fn":"ty_union","file":"src/types/types.mbt","line":57,"stmt":3,"name":"m","value":"1","tainted":true,"trial":2,"detail":"members"}
 {"k":"call","fn":"ty_union","file":"src/types/types.mbt","line":58,"stmt":0,"name":"add","value":"1","tainted":true,"trial":2,"detail":"m"}
-{"k":"def","fn":"ty_union","file":"src/types/types.mbt","line":57,"stmt":5,"name":"m","value":"-1","tainted":true,"trial":2,"detail":"members"}
+{"k":"def","fn":"ty_union","file":"src/types/types.mbt","line":57,"stmt":3,"name":"m","value":"-1","tainted":true,"trial":2,"detail":"members"}
 {"k":"call","fn":"ty_union","file":"src/types/types.mbt","line":58,"stmt":0,"name":"add","value":"1","tainted":true,"trial":2,"detail":"m"}
-{"k":"unsupported","fn":"ty_union","file":"src/types/types.mbt","line":60,"stmt":6,"name":"match","value":"","tainted":false,"trial":2,"detail":"match flat.length() { 0 => TUnknown 1 => flat[0] _ => TUnion(flat)}"}
+{"k":"unsupported","fn":"ty_union","file":"src/types/types.mbt","line":60,"stmt":4,"name":"match","value":"","tainted":false,"trial":2,"detail":"match flat.length() { 0 => TUnknown 1 => flat[0] _ => TUnion(flat)}"}
 {"k":"def","fn":"ty_union","file":"src/types/types.mbt","line":45,"stmt":-1,"name":"<ret>","value":"()","tainted":false,"trial":2,"detail":""}
 {"k":"source","fn":"ty_union","file":"src/types/types.mbt","line":45,"stmt":0,"name":"members","value":"[1, 0]","tainted":true,"trial":3,"detail":"parameter"}
 {"k":"enter","fn":"ty_union","file":"src/types/types.mbt","line":45,"stmt":0,"name":"ty_union","value":"1","tainted":true,"trial":3,"detail":""}
 {"k":"def","fn":"ty_union","file":"src/types/types.mbt","line":46,"stmt":0,"name":"flat","value":"[]","tainted":false,"trial":3,"detail":""}
-{"k":"def","fn":"ty_union","file":"src/types/types.mbt","line":57,"stmt":5,"name":"m","value":"1","tainted":true,"trial":3,"detail":"members"}
+{"k":"def","fn":"ty_union","file":"src/types/types.mbt","line":57,"stmt":3,"name":"m","value":"1","tainted":true,"trial":3,"detail":"members"}
 {"k":"call","fn":"ty_union","file":"src/types/types.mbt","line":58,"stmt":0,"name":"add","value":"1","tainted":true,"trial":3,"detail":"m"}
-{"k":"def","fn":"ty_union","file":"src/types/types.mbt","line":57,"stmt":5,"name":"m","value":"0","tainted":true,"trial":3,"detail":"members"}
+{"k":"def","fn":"ty_union","file":"src/types/types.mbt","line":57,"stmt":3,"name":"m","value":"0","tainted":true,"trial":3,"detail":"members"}
 {"k":"call","fn":"ty_union","file":"src/types/types.mbt","line":58,"stmt":0,"name":"add","value":"1","tainted":true,"trial":3,"detail":"m"}
-{"k":"unsupported","fn":"ty_union","file":"src/types/types.mbt","line":60,"stmt":6,"name":"match","value":"","tainted":false,"trial":3,"detail":"match flat.length() { 0 => TUnknown 1 => flat[0] _ => TUnion(flat)}"}
+{"k":"unsupported","fn":"ty_union","file":"src/types/types.mbt","line":60,"stmt":4,"name":"match","value":"","tainted":false,"trial":3,"detail":"match flat.length() { 0 => TUnknown 1 => flat[0] _ => TUnion(flat)}"}
 {"k":"def","fn":"ty_union","file":"src/types/types.mbt","line":45,"stmt":-1,"name":"<ret>","value":"()","tainted":false,"trial":3,"detail":""}
 {"k":"source","fn":"ty_join","file":"src/types/types.mbt","line":70,"stmt":0,"name":"a","value":"?","tainted":true,"trial":0,"detail":"parameter"}
 {"k":"source","fn":"ty_join","file":"src/types/types.mbt","line":70,"stmt":0,"name":"b","value":"?","tainted":true,"trial":0,"detail":"parameter"}
 {"k":"enter","fn":"ty_join","file":"src/types/types.mbt","line":70,"stmt":0,"name":"ty_join","value":"2","tainted":true,"trial":0,"detail":""}
-{"k":"unsupported","fn":"ty_join","file":"src/types/types.mbt","line":71,"stmt":7,"name":"match","value":"","tainted":false,"trial":0,"detail":"match(a, b) {(TUnknown, x) => x(x, TUnknown) => x(TInt, TFloat) |(TFloat, TInt) => ty_union([TInt, TFloat])(TUnion(xs), t) |(t, TUnion(xs)) => { let ms : Array[Ty] =[] for x in xs { ms.push(x)} ms.push(t) ty_union(ms)}(x, y) => if x == y { x} else { ty_union([x, y])}}"}
+{"k":"unsupported","fn":"ty_join","file":"src/types/types.mbt","line":71,"stmt":5,"name":"match","value":"","tainted":false,"trial":0,"detail":"match(a, b) {(TUnknown, x) => x(x, TUnknown) => x(TInt, TFloat) |(TFloat, TInt) => ty_union([TInt, TFloat])(TUnion(xs), t) |(t, TUnion(xs)) => { let ms : Array[Ty] =[] for x in xs { ms.push(x)} ms.push(t) ty_union(ms)}(x, y) => if x == y { x} else { ty_union([x, y])}}"}
 {"k":"def","fn":"ty_join","file":"src/types/types.mbt","line":70,"stmt":-1,"name":"<ret>","value":"()","tainted":false,"trial":0,"detail":""}
 {"k":"source","fn":"ty_name","file":"src/types/types.mbt","line":88,"stmt":0,"name":"t","value":"?","tainted":true,"trial":0,"detail":"parameter"}
 {"k":"enter","fn":"ty_name","file":"src/types/types.mbt","line":88,"stmt":0,"name":"ty_name","value":"1","tainted":true,"trial":0,"detail":""}
-{"k":"unsupported","fn":"ty_name","file":"src/types/types.mbt","line":89,"stmt":8,"name":"match","value":"","tainted":false,"trial":0,"detail":"match t { TUnknown => Unknown TNone => None TInt => int TFloat => float TBool => bool TStr => str TList(e) => [\\{ty_name(e)}] TFunc(n, _, _, _) => fn \\{n} TUnknownFn(n) => fn \\{n} (signature not read) TUnion(ms) => { let ns : Array[String] =[] for m in ms { ns.push(ty_name(m))} Union[\\{ns.join(, )}]}}"}
+{"k":"unsupported","fn":"ty_name","file":"src/types/types.mbt","line":89,"stmt":6,"name":"match","value":"","tainted":false,"trial":0,"detail":"match t { TUnknown => Unknown TNone => None TInt => int TFloat => float TBool => bool TStr => str TList(e) => [\\{ty_name(e)}] TFunc(n, _, _, _) => fn \\{n} TUnknownFn(n) => fn \\{n} (signature not read) TUnion(ms) => { let ns : Array[String] =[] for m in ms { ns.push(ty_name(m))} Union[\\{ns.join(, )}]}}"}
 {"k":"def","fn":"ty_name","file":"src/types/types.mbt","line":88,"stmt":-1,"name":"<ret>","value":"()","tainted":false,"trial":0,"detail":""}
 {"k":"source","fn":"ann_to_ty","file":"src/types/types.mbt","line":139,"stmt":0,"name":"ann","value":"\"\"","tainted":true,"trial":0,"detail":"parameter"}
 {"k":"enter","fn":"ann_to_ty","file":"src/types/types.mbt","line":139,"stmt":0,"name":"ann_to_ty","value":"1","tainted":true,"trial":0,"detail":""}
-{"k":"unsupported","fn":"ann_to_ty","file":"src/types/types.mbt","line":140,"stmt":9,"name":"match","value":"","tainted":false,"trial":0,"detail":"match ann {  => TUnknown Int | Int32 | int => TInt Float | float => TFloat Double | double => TFloat Bool | bool => TBool String | string | str => TStr None => TNone Unit => TNone _ => ann_to_list_ty(ann)}"}
+{"k":"unsupported","fn":"ann_to_ty","file":"src/types/types.mbt","line":140,"stmt":7,"name":"match","value":"","tainted":false,"trial":0,"detail":"match ann {  => TUnknown Int | Int32 | int => TInt Float | float => TFloat Double | double => TFloat Bool | bool => TBool String | string | str => TStr None => TNone Unit => TNone _ => ann_to_list_ty(ann)}"}
 {"k":"def","fn":"ann_to_ty","file":"src/types/types.mbt","line":139,"stmt":-1,"name":"<ret>","value":"()","tainted":false,"trial":0,"detail":""}
 {"k":"source","fn":"ann_to_ty","file":"src/types/types.mbt","line":139,"stmt":0,"name":"ann","value":"\"abc\"","tainted":true,"trial":1,"detail":"parameter"}
 {"k":"enter","fn":"ann_to_ty","file":"src/types/types.mbt","line":139,"stmt":0,"name":"ann_to_ty","value":"1","tainted":true,"trial":1,"detail":""}
-{"k":"unsupported","fn":"ann_to_ty","file":"src/types/types.mbt","line":140,"stmt":9,"name":"match","value":"","tainted":false,"trial":1,"detail":"match ann {  => TUnknown Int | Int32 | int => TInt Float | float => TFloat Double | double => TFloat Bool | bool => TBool String | string | str => TStr None => TNone Unit => TNone _ => ann_to_list_ty(ann)}"}
+{"k":"unsupported","fn":"ann_to_ty","file":"src/types/types.mbt","line":140,"stmt":7,"name":"match","value":"","tainted":false,"trial":1,"detail":"match ann {  => TUnknown Int | Int32 | int => TInt Float | float => TFloat Double | double => TFloat Bool | bool => TBool String | string | str => TStr None => TNone Unit => TNone _ => ann_to_list_ty(ann)}"}
 {"k":"def","fn":"ann_to_ty","file":"src/types/types.mbt","line":139,"stmt":-1,"name":"<ret>","value":"()","tainted":false,"trial":1,"detail":""}
 {"k":"source","fn":"ann_to_ty","file":"src/types/types.mbt","line":139,"stmt":0,"name":"ann","value":"\"../../etc/passwd\"","tainted":true,"trial":2,"detail":"parameter"}
 {"k":"enter","fn":"ann_to_ty","file":"src/types/types.mbt","line":139,"stmt":0,"name":"ann_to_ty","value":"1","tainted":true,"trial":2,"detail":""}
-{"k":"unsupported","fn":"ann_to_ty","file":"src/types/types.mbt","line":140,"stmt":9,"name":"match","value":"","tainted":false,"trial":2,"detail":"match ann {  => TUnknown Int | Int32 | int => TInt Float | float => TFloat Double | double => TFloat Bool | bool => TBool String | string | str => TStr None => TNone Unit => TNone _ => ann_to_list_ty(ann)}"}
+{"k":"unsupported","fn":"ann_to_ty","file":"src/types/types.mbt","line":140,"stmt":7,"name":"match","value":"","tainted":false,"trial":2,"detail":"match ann {  => TUnknown Int | Int32 | int => TInt Float | float => TFloat Double | double => TFloat Bool | bool => TBool String | string | str => TStr None => TNone Unit => TNone _ => ann_to_list_ty(ann)}"}
 {"k":"def","fn":"ann_to_ty","file":"src/types/types.mbt","line":139,"stmt":-1,"name":"<ret>","value":"()","tainted":false,"trial":2,"detail":""}
 {"k":"source","fn":"ann_to_ty","file":"src/types/types.mbt","line":139,"stmt":0,"name":"ann","value":"\"0000000000000000000000000000000000000...\"","tainted":true,"trial":3,"detail":"parameter"}
 {"k":"enter","fn":"ann_to_ty","file":"src/types/types.mbt","line":139,"stmt":0,"name":"ann_to_ty","value":"1","tainted":true,"trial":3,"detail":""}
-{"k":"unsupported","fn":"ann_to_ty","file":"src/types/types.mbt","line":140,"stmt":9,"name":"match","value":"","tainted":false,"trial":3,"detail":"match ann {  => TUnknown Int | Int32 | int => TInt Float | float => TFloat Double | double => TFloat Bool | bool => TBool String | string | str => TStr None => TNone Unit => TNone _ => ann_to_list_ty(ann)}"}
+{"k":"unsupported","fn":"ann_to_ty","file":"src/types/types.mbt","line":140,"stmt":7,"name":"match","value":"","tainted":false,"trial":3,"detail":"match ann {  => TUnknown Int | Int32 | int => TInt Float | float => TFloat Double | double => TFloat Bool | bool => TBool String | string | str => TStr None => TNone Unit => TNone _ => ann_to_list_ty(ann)}"}
 {"k":"def","fn":"ann_to_ty","file":"src/types/types.mbt","line":139,"stmt":-1,"name":"<ret>","value":"()","tainted":false,"trial":3,"detail":""}
 {"k":"source","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":174,"stmt":0,"name":"ann","value":"\"\"","tainted":true,"trial":0,"detail":"parameter"}
 {"k":"enter","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":174,"stmt":0,"name":"ann_to_list_ty","value":"1","tainted":true,"trial":0,"detail":""}
-{"k":"def","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":175,"stmt":10,"name":"n","value":"0","tainted":true,"trial":0,"detail":"ann"}
-{"k":"cond","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":176,"stmt":15,"name":"if","value":"false","tainted":false,"trial":0,"detail":"n"}
-{"k":"cond","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":189,"stmt":14,"name":"if","value":"false","tainted":false,"trial":0,"detail":"n"}
+{"k":"def","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":175,"stmt":8,"name":"n","value":"0","tainted":true,"trial":0,"detail":"ann"}
+{"k":"cond","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":176,"stmt":13,"name":"if","value":"false","tainted":false,"trial":0,"detail":"n"}
+{"k":"cond","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":189,"stmt":12,"name":"if","value":"false","tainted":false,"trial":0,"detail":"n"}
 {"k":"def","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":174,"stmt":-1,"name":"<ret>","value":"()","tainted":false,"trial":0,"detail":"TUnknown"}
 {"k":"source","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":174,"stmt":0,"name":"ann","value":"\"abc\"","tainted":true,"trial":1,"detail":"parameter"}
 {"k":"enter","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":174,"stmt":0,"name":"ann_to_list_ty","value":"1","tainted":true,"trial":1,"detail":""}
-{"k":"def","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":175,"stmt":10,"name":"n","value":"3","tainted":true,"trial":1,"detail":"ann"}
-{"k":"cond","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":176,"stmt":15,"name":"if","value":"false","tainted":false,"trial":1,"detail":"n"}
+{"k":"def","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":175,"stmt":8,"name":"n","value":"3","tainted":true,"trial":1,"detail":"ann"}
+{"k":"cond","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":176,"stmt":13,"name":"if","value":"false","tainted":false,"trial":1,"detail":"n"}
 {"k":"index","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":185,"stmt":0,"name":"ann","value":"0","tainted":false,"trial":1,"detail":"n,ann"}
 {"k":"index","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":185,"stmt":0,"name":"ann","value":"2","tainted":true,"trial":1,"detail":"n,ann"}
-{"k":"cond","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":189,"stmt":14,"name":"if","value":"true","tainted":true,"trial":1,"detail":"n,ann"}
+{"k":"cond","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":189,"stmt":12,"name":"if","value":"true","tainted":true,"trial":1,"detail":"n,ann"}
 {"k":"call","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":186,"stmt":0,"name":"str_slice","value":"3","tainted":true,"trial":1,"detail":"ann,n"}
 {"k":"enter","fn":"str_slice","file":"src/types/types.mbt","line":427,"stmt":0,"name":"str_slice","value":"3","tainted":false,"trial":1,"detail":""}
 {"k":"call","fn":"str_slice","file":"src/types/types.mbt","line":428,"stmt":0,"name":"StringBuilder","value":"0","tainted":false,"trial":1,"detail":""}
-{"k":"def","fn":"str_slice","file":"src/types/types.mbt","line":428,"stmt":22,"name":"buf","value":"?","tainted":false,"trial":1,"detail":""}
+{"k":"def","fn":"str_slice","file":"src/types/types.mbt","line":428,"stmt":19,"name":"buf","value":"?","tainted":false,"trial":1,"detail":""}
 {"k":"call","fn":"str_slice","file":"src/types/types.mbt","line":432,"stmt":0,"name":".to_owned","value":"?","tainted":true,"trial":1,"detail":"buf,from,to"}
 {"k":"call","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":186,"stmt":0,"name":"ann_to_ty","value":"1","tainted":false,"trial":1,"detail":"buf,from,to,ann,n"}
 {"k":"enter","fn":"ann_to_ty","file":"src/types/types.mbt","line":139,"stmt":0,"name":"ann_to_ty","value":"1","tainted":false,"trial":1,"detail":""}
-{"k":"unsupported","fn":"ann_to_ty","file":"src/types/types.mbt","line":140,"stmt":9,"name":"match","value":"","tainted":false,"trial":1,"detail":"match ann {  => TUnknown Int | Int32 | int => TInt Float | float => TFloat Double | double => TFloat Bool | bool => TBool String | string | str => TStr None => TNone Unit => TNone _ => ann_to_list_ty(ann)}"}
+{"k":"unsupported","fn":"ann_to_ty","file":"src/types/types.mbt","line":140,"stmt":7,"name":"match","value":"","tainted":false,"trial":1,"detail":"match ann {  => TUnknown Int | Int32 | int => TInt Float | float => TFloat Double | double => TFloat Bool | bool => TBool String | string | str => TStr None => TNone Unit => TNone _ => ann_to_list_ty(ann)}"}
 {"k":"call","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":186,"stmt":0,"name":"TList","value":"1","tainted":false,"trial":1,"detail":"buf,from,to,ann,n"}
 {"k":"def","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":174,"stmt":-1,"name":"<ret>","value":"()","tainted":false,"trial":1,"detail":"buf,from,to,ann,n"}
 {"k":"source","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":174,"stmt":0,"name":"ann","value":"\"../../etc/passwd\"","tainted":true,"trial":2,"detail":"parameter"}
 {"k":"enter","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":174,"stmt":0,"name":"ann_to_list_ty","value":"1","tainted":true,"trial":2,"detail":""}
-{"k":"def","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":175,"stmt":10,"name":"n","value":"16","tainted":true,"trial":2,"detail":"ann"}
+{"k":"def","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":175,"stmt":8,"name":"n","value":"16","tainted":true,"trial":2,"detail":"ann"}
 {"k":"index","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":177,"stmt":0,"name":"ann","value":"0","tainted":false,"trial":2,"detail":"n,ann"}
 {"k":"index","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":178,"stmt":0,"name":"ann","value":"1","tainted":false,"trial":2,"detail":"n,ann"}
 {"k":"index","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":179,"stmt":0,"name":"ann","value":"2","tainted":false,"trial":2,"detail":"n,ann"}
@@ -1273,20 +1273,20 @@
 {"k":"index","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":181,"stmt":0,"name":"ann","value":"4","tainted":false,"trial":2,"detail":"n,ann"}
 {"k":"index","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":182,"stmt":0,"name":"ann","value":"5","tainted":false,"trial":2,"detail":"n,ann"}
 {"k":"index","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":183,"stmt":0,"name":"ann","value":"15","tainted":true,"trial":2,"detail":"n,ann"}
-{"k":"cond","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":176,"stmt":15,"name":"if","value":"true","tainted":true,"trial":2,"detail":"n,ann"}
+{"k":"cond","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":176,"stmt":13,"name":"if","value":"true","tainted":true,"trial":2,"detail":"n,ann"}
 {"k":"call","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":184,"stmt":0,"name":"str_slice","value":"3","tainted":true,"trial":2,"detail":"ann,n"}
 {"k":"enter","fn":"str_slice","file":"src/types/types.mbt","line":427,"stmt":0,"name":"str_slice","value":"3","tainted":false,"trial":2,"detail":""}
 {"k":"call","fn":"str_slice","file":"src/types/types.mbt","line":428,"stmt":0,"name":"StringBuilder","value":"0","tainted":false,"trial":2,"detail":""}
-{"k":"def","fn":"str_slice","file":"src/types/types.mbt","line":428,"stmt":22,"name":"buf","value":"?","tainted":false,"trial":2,"detail":""}
+{"k":"def","fn":"str_slice","file":"src/types/types.mbt","line":428,"stmt":19,"name":"buf","value":"?","tainted":false,"trial":2,"detail":""}
 {"k":"call","fn":"str_slice","file":"src/types/types.mbt","line":432,"stmt":0,"name":".to_owned","value":"?","tainted":true,"trial":2,"detail":"buf,from,to"}
 {"k":"call","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":184,"stmt":0,"name":"ann_to_ty","value":"1","tainted":false,"trial":2,"detail":"buf,from,to,ann,n"}
 {"k":"enter","fn":"ann_to_ty","file":"src/types/types.mbt","line":139,"stmt":0,"name":"ann_to_ty","value":"1","tainted":false,"trial":2,"detail":""}
-{"k":"unsupported","fn":"ann_to_ty","file":"src/types/types.mbt","line":140,"stmt":9,"name":"match","value":"","tainted":false,"trial":2,"detail":"match ann {  => TUnknown Int | Int32 | int => TInt Float | float => TFloat Double | double => TFloat Bool | bool => TBool String | string | str => TStr None => TNone Unit => TNone _ => ann_to_list_ty(ann)}"}
+{"k":"unsupported","fn":"ann_to_ty","file":"src/types/types.mbt","line":140,"stmt":7,"name":"match","value":"","tainted":false,"trial":2,"detail":"match ann {  => TUnknown Int | Int32 | int => TInt Float | float => TFloat Double | double => TFloat Bool | bool => TBool String | string | str => TStr None => TNone Unit => TNone _ => ann_to_list_ty(ann)}"}
 {"k":"call","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":184,"stmt":0,"name":"TList","value":"1","tainted":false,"trial":2,"detail":"buf,from,to,ann,n"}
 {"k":"def","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":174,"stmt":-1,"name":"<ret>","value":"()","tainted":false,"trial":2,"detail":"buf,from,to,ann,n"}
 {"k":"source","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":174,"stmt":0,"name":"ann","value":"\"0000000000000000000000000000000000000...\"","tainted":true,"trial":3,"detail":"parameter"}
 {"k":"enter","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":174,"stmt":0,"name":"ann_to_list_ty","value":"1","tainted":true,"trial":3,"detail":""}
-{"k":"def","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":175,"stmt":10,"name":"n","value":"64","tainted":true,"trial":3,"detail":"ann"}
+{"k":"def","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":175,"stmt":8,"name":"n","value":"64","tainted":true,"trial":3,"detail":"ann"}
 {"k":"index","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":177,"stmt":0,"name":"ann","value":"0","tainted":false,"trial":3,"detail":"n,ann"}
 {"k":"index","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":178,"stmt":0,"name":"ann","value":"1","tainted":false,"trial":3,"detail":"n,ann"}
 {"k":"index","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":179,"stmt":0,"name":"ann","value":"2","tainted":false,"trial":3,"detail":"n,ann"}
@@ -1294,39 +1294,39 @@
 {"k":"index","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":181,"stmt":0,"name":"ann","value":"4","tainted":false,"trial":3,"detail":"n,ann"}
 {"k":"index","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":182,"stmt":0,"name":"ann","value":"5","tainted":false,"trial":3,"detail":"n,ann"}
 {"k":"index","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":183,"stmt":0,"name":"ann","value":"63","tainted":true,"trial":3,"detail":"n,ann"}
-{"k":"cond","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":176,"stmt":15,"name":"if","value":"true","tainted":true,"trial":3,"detail":"n,ann"}
+{"k":"cond","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":176,"stmt":13,"name":"if","value":"true","tainted":true,"trial":3,"detail":"n,ann"}
 {"k":"call","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":184,"stmt":0,"name":"str_slice","value":"3","tainted":true,"trial":3,"detail":"ann,n"}
 {"k":"enter","fn":"str_slice","file":"src/types/types.mbt","line":427,"stmt":0,"name":"str_slice","value":"3","tainted":false,"trial":3,"detail":""}
 {"k":"call","fn":"str_slice","file":"src/types/types.mbt","line":428,"stmt":0,"name":"StringBuilder","value":"0","tainted":false,"trial":3,"detail":""}
-{"k":"def","fn":"str_slice","file":"src/types/types.mbt","line":428,"stmt":22,"name":"buf","value":"?","tainted":false,"trial":3,"detail":""}
+{"k":"def","fn":"str_slice","file":"src/types/types.mbt","line":428,"stmt":19,"name":"buf","value":"?","tainted":false,"trial":3,"detail":""}
 {"k":"call","fn":"str_slice","file":"src/types/types.mbt","line":432,"stmt":0,"name":".to_owned","value":"?","tainted":true,"trial":3,"detail":"buf,from,to"}
 {"k":"call","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":184,"stmt":0,"name":"ann_to_ty","value":"1","tainted":false,"trial":3,"detail":"buf,from,to,ann,n"}
 {"k":"enter","fn":"ann_to_ty","file":"src/types/types.mbt","line":139,"stmt":0,"name":"ann_to_ty","value":"1","tainted":false,"trial":3,"detail":""}
-{"k":"unsupported","fn":"ann_to_ty","file":"src/types/types.mbt","line":140,"stmt":9,"name":"match","value":"","tainted":false,"trial":3,"detail":"match ann {  => TUnknown Int | Int32 | int => TInt Float | float => TFloat Double | double => TFloat Bool | bool => TBool String | string | str => TStr None => TNone Unit => TNone _ => ann_to_list_ty(ann)}"}
+{"k":"unsupported","fn":"ann_to_ty","file":"src/types/types.mbt","line":140,"stmt":7,"name":"match","value":"","tainted":false,"trial":3,"detail":"match ann {  => TUnknown Int | Int32 | int => TInt Float | float => TFloat Double | double => TFloat Bool | bool => TBool String | string | str => TStr None => TNone Unit => TNone _ => ann_to_list_ty(ann)}"}
 {"k":"call","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":184,"stmt":0,"name":"TList","value":"1","tainted":false,"trial":3,"detail":"buf,from,to,ann,n"}
 {"k":"def","fn":"ann_to_list_ty","file":"src/types/types.mbt","line":174,"stmt":-1,"name":"<ret>","value":"()","tainted":false,"trial":3,"detail":"buf,from,to,ann,n"}
 {"k":"source","fn":"is_numeric","file":"src/types/types.mbt","line":193,"stmt":0,"name":"t","value":"?","tainted":true,"trial":0,"detail":"parameter"}
 {"k":"enter","fn":"is_numeric","file":"src/types/types.mbt","line":193,"stmt":0,"name":"is_numeric","value":"1","tainted":true,"trial":0,"detail":""}
-{"k":"unsupported","fn":"is_numeric","file":"src/types/types.mbt","line":194,"stmt":16,"name":"match","value":"","tainted":false,"trial":0,"detail":"match t { TInt | TFloat => true TUnion(ms) => { let mut all = true for m in ms { if !(m is TInt) && !(m is TFloat) { all = false}} all} _ => false}"}
+{"k":"unsupported","fn":"is_numeric","file":"src/types/types.mbt","line":194,"stmt":14,"name":"match","value":"","tainted":false,"trial":0,"detail":"match t { TInt | TFloat => true TUnion(ms) => { let mut all = true for m in ms { if !(m is TInt) && !(m is TFloat) { all = false}} all} _ => false}"}
 {"k":"def","fn":"is_numeric","file":"src/types/types.mbt","line":193,"stmt":-1,"name":"<ret>","value":"()","tainted":false,"trial":0,"detail":""}
 {"k":"source","fn":"ty_assignable","file":"src/types/types.mbt","line":220,"stmt":0,"name":"v","value":"?","tainted":true,"trial":0,"detail":"parameter"}
 {"k":"source","fn":"ty_assignable","file":"src/types/types.mbt","line":220,"stmt":0,"name":"target","value":"?","tainted":true,"trial":0,"detail":"parameter"}
 {"k":"enter","fn":"ty_assignable","file":"src/types/types.mbt","line":220,"stmt":0,"name":"ty_assignable","value":"2","tainted":true,"trial":0,"detail":""}
-{"k":"unsupported","fn":"ty_assignable","file":"src/types/types.mbt","line":221,"stmt":17,"name":"match","value":"","tainted":false,"trial":0,"detail":"match(v, target) {(_, TUnknown) |(TUnknown, _) => true(a, b) if a == b => true(TInt, TFloat) => true(TList(a), TList(b)) => ty_assignable(a, b)(_, TUnion(ms)) => { let mut ok = false for m in ms { if ty_assignable(v, m) { ok = true}} ok}(TUnion(_), _) => true _ => false}"}
+{"k":"unsupported","fn":"ty_assignable","file":"src/types/types.mbt","line":221,"stmt":15,"name":"match","value":"","tainted":false,"trial":0,"detail":"match(v, target) {(_, TUnknown) |(TUnknown, _) => true(a, b) if a == b => true(TInt, TFloat) => true(TList(a), TList(b)) => ty_assignable(a, b)(_, TUnion(ms)) => { let mut ok = false for m in ms { if ty_assignable(v, m) { ok = true}} ok}(TUnion(_), _) => true _ => false}"}
 {"k":"def","fn":"ty_assignable","file":"src/types/types.mbt","line":220,"stmt":-1,"name":"<ret>","value":"()","tainted":false,"trial":0,"detail":""}
 {"k":"source","fn":"binop_result","file":"src/types/types.mbt","line":246,"stmt":0,"name":"op","value":"?","tainted":true,"trial":0,"detail":"parameter"}
 {"k":"source","fn":"binop_result","file":"src/types/types.mbt","line":246,"stmt":0,"name":"l","value":"?","tainted":true,"trial":0,"detail":"parameter"}
 {"k":"source","fn":"binop_result","file":"src/types/types.mbt","line":246,"stmt":0,"name":"r","value":"?","tainted":true,"trial":0,"detail":"parameter"}
 {"k":"enter","fn":"binop_result","file":"src/types/types.mbt","line":246,"stmt":0,"name":"binop_result","value":"3","tainted":true,"trial":0,"detail":""}
-{"k":"cond","fn":"binop_result","file":"src/types/types.mbt","line":257,"stmt":18,"name":"if","value":"true","tainted":true,"trial":0,"detail":"op,@ast,l"}
-{"k":"unsupported","fn":"binop_result","file":"src/types/types.mbt","line":260,"stmt":21,"name":"match","value":"","tainted":false,"trial":0,"detail":"match op { OpAdd => if is_numeric(l) && is_numeric(r) { if l is TFloat || r is TFloat { Some(TFloat)} else if l is TUnion(_) || r is TUnion(_) { Some(ty_join(l, r))} else { Some(TInt)}} else if l is TStr && r is TStr { Some(TStr)} else if l is TList(_) && r is TList(_) { Some(l)} else { None} OpSub | OpMul | OpDiv | OpMod => if is_numeric(l) && is_numeric(r) { if l is TFloat || r is TFloat { Some(TFloat)} else { Some(TInt)}} else { None} OpEq | OpNe | OpLt | OpLe | OpGt | OpGe => { let ordered =(is_numeric(l) && is_numeric(r)) ||(l is TStr && r is TStr) let eq_ok = if op == OpEq || op == OpNe { ordered ||(l is TBool && r is TBool)} else { ordered} if eq_ok { Some(TBool)} else { None}} OpAnd | OpOr => if l is TBool && r is TBool { Some(TBool)} else { None} OpMatch => Some(TBool) OpPipe => Some(TUnknown) OpBitAnd | OpBitOr | OpBitXor | OpShl | OpShr => if l is TInt && r is TInt { Some(TInt)} else { None}}"}
+{"k":"cond","fn":"binop_result","file":"src/types/types.mbt","line":257,"stmt":17,"name":"if","value":"false","tainted":true,"trial":0,"detail":"op,@ast,l,TUnknown,r"}
+{"k":"unsupported","fn":"binop_result","file":"src/types/types.mbt","line":260,"stmt":18,"name":"match","value":"","tainted":false,"trial":0,"detail":"match op { OpAdd => if is_numeric(l) && is_numeric(r) { if l is TFloat || r is TFloat { Some(TFloat)} else if l is TUnion(_) || r is TUnion(_) { Some(ty_join(l, r))} else { Some(TInt)}} else if l is TStr && r is TStr { Some(TStr)} else if l is TList(_) && r is TList(_) { Some(l)} else { None} OpSub | OpMul | OpDiv | OpMod => if is_numeric(l) && is_numeric(r) { if l is TFloat || r is TFloat { Some(TFloat)} else { Some(TInt)}} else { None} OpEq | OpNe | OpLt | OpLe | OpGt | OpGe => { let ordered =(is_numeric(l) && is_numeric(r)) ||(l is TStr && r is TStr) let eq_ok = if op == OpEq || op == OpNe { ordered ||(l is TBool && r is TBool)} else { ordered} if eq_ok { Some(TBool)} else { None}} OpAnd | OpOr => if l is TBool && r is TBool { Some(TBool)} else { None} OpMatch => Some(TBool) OpPipe => Some(TUnknown) OpBitAnd | OpBitOr | OpBitXor | OpShl | OpShr => if l is TInt && r is TInt { Some(TInt)} else { None}}"}
 {"k":"def","fn":"binop_result","file":"src/types/types.mbt","line":246,"stmt":-1,"name":"<ret>","value":"()","tainted":false,"trial":0,"detail":""}
 {"k":"source","fn":"str_slice","file":"src/types/types.mbt","line":427,"stmt":0,"name":"s","value":"\"\"","tainted":true,"trial":0,"detail":"parameter"}
 {"k":"source","fn":"str_slice","file":"src/types/types.mbt","line":427,"stmt":0,"name":"from","value":"-1","tainted":true,"trial":0,"detail":"parameter"}
 {"k":"source","fn":"str_slice","file":"src/types/types.mbt","line":427,"stmt":0,"name":"to","value":"-1","tainted":true,"trial":0,"detail":"parameter"}
 {"k":"enter","fn":"str_slice","file":"src/types/types.mbt","line":427,"stmt":0,"name":"str_slice","value":"3","tainted":true,"trial":0,"detail":""}
 {"k":"call","fn":"str_slice","file":"src/types/types.mbt","line":428,"stmt":0,"name":"StringBuilder","value":"0","tainted":false,"trial":0,"detail":""}
-{"k":"def","fn":"str_slice","file":"src/types/types.mbt","line":428,"stmt":22,"name":"buf","value":"?","tainted":false,"trial":0,"detail":""}
+{"k":"def","fn":"str_slice","file":"src/types/types.mbt","line":428,"stmt":19,"name":"buf","value":"?","tainted":false,"trial":0,"detail":""}
 {"k":"call","fn":"str_slice","file":"src/types/types.mbt","line":432,"stmt":0,"name":".to_owned","value":"?","tainted":true,"trial":0,"detail":"buf,from,to"}
 {"k":"def","fn":"str_slice","file":"src/types/types.mbt","line":427,"stmt":-1,"name":"<ret>","value":"?","tainted":true,"trial":0,"detail":"buf,from,to"}
 {"k":"source","fn":"str_slice","file":"src/types/types.mbt","line":427,"stmt":0,"name":"s","value":"\"\"","tainted":true,"trial":1,"detail":"parameter"}
@@ -1334,7 +1334,7 @@
 {"k":"source","fn":"str_slice","file":"src/types/types.mbt","line":427,"stmt":0,"name":"to","value":"0","tainted":true,"trial":1,"detail":"parameter"}
 {"k":"enter","fn":"str_slice","file":"src/types/types.mbt","line":427,"stmt":0,"name":"str_slice","value":"3","tainted":true,"trial":1,"detail":""}
 {"k":"call","fn":"str_slice","file":"src/types/types.mbt","line":428,"stmt":0,"name":"StringBuilder","value":"0","tainted":false,"trial":1,"detail":""}
-{"k":"def","fn":"str_slice","file":"src/types/types.mbt","line":428,"stmt":22,"name":"buf","value":"?","tainted":false,"trial":1,"detail":""}
+{"k":"def","fn":"str_slice","file":"src/types/types.mbt","line":428,"stmt":19,"name":"buf","value":"?","tainted":false,"trial":1,"detail":""}
 {"k":"call","fn":"str_slice","file":"src/types/types.mbt","line":432,"stmt":0,"name":".to_owned","value":"?","tainted":true,"trial":1,"detail":"buf,from,to"}
 {"k":"def","fn":"str_slice","file":"src/types/types.mbt","line":427,"stmt":-1,"name":"<ret>","value":"?","tainted":true,"trial":1,"detail":"buf,from,to"}
 {"k":"source","fn":"str_slice","file":"src/types/types.mbt","line":427,"stmt":0,"name":"s","value":"\"\"","tainted":true,"trial":2,"detail":"parameter"}
@@ -1342,7 +1342,7 @@
 {"k":"source","fn":"str_slice","file":"src/types/types.mbt","line":427,"stmt":0,"name":"to","value":"1","tainted":true,"trial":2,"detail":"parameter"}
 {"k":"enter","fn":"str_slice","file":"src/types/types.mbt","line":427,"stmt":0,"name":"str_slice","value":"3","tainted":true,"trial":2,"detail":""}
 {"k":"call","fn":"str_slice","file":"src/types/types.mbt","line":428,"stmt":0,"name":"StringBuilder","value":"0","tainted":false,"trial":2,"detail":""}
-{"k":"def","fn":"str_slice","file":"src/types/types.mbt","line":428,"stmt":22,"name":"buf","value":"?","tainted":false,"trial":2,"detail":""}
+{"k":"def","fn":"str_slice","file":"src/types/types.mbt","line":428,"stmt":19,"name":"buf","value":"?","tainted":false,"trial":2,"detail":""}
 {"k":"call","fn":"str_slice","file":"src/types/types.mbt","line":432,"stmt":0,"name":".to_owned","value":"?","tainted":true,"trial":2,"detail":"buf,from,to"}
 {"k":"def","fn":"str_slice","file":"src/types/types.mbt","line":427,"stmt":-1,"name":"<ret>","value":"?","tainted":true,"trial":2,"detail":"buf,from,to"}
 {"k":"source","fn":"str_slice","file":"src/types/types.mbt","line":427,"stmt":0,"name":"s","value":"\"\"","tainted":true,"trial":3,"detail":"parameter"}
@@ -1350,7 +1350,7 @@
 {"k":"source","fn":"str_slice","file":"src/types/types.mbt","line":427,"stmt":0,"name":"to","value":"2","tainted":true,"trial":3,"detail":"parameter"}
 {"k":"enter","fn":"str_slice","file":"src/types/types.mbt","line":427,"stmt":0,"name":"str_slice","value":"3","tainted":true,"trial":3,"detail":""}
 {"k":"call","fn":"str_slice","file":"src/types/types.mbt","line":428,"stmt":0,"name":"StringBuilder","value":"0","tainted":false,"trial":3,"detail":""}
-{"k":"def","fn":"str_slice","file":"src/types/types.mbt","line":428,"stmt":22,"name":"buf","value":"?","tainted":false,"trial":3,"detail":""}
+{"k":"def","fn":"str_slice","file":"src/types/types.mbt","line":428,"stmt":19,"name":"buf","value":"?","tainted":false,"trial":3,"detail":""}
 {"k":"call","fn":"str_slice","file":"src/types/types.mbt","line":432,"stmt":0,"name":".to_owned","value":"?","tainted":true,"trial":3,"detail":"buf,from,to"}
 {"k":"def","fn":"str_slice","file":"src/types/types.mbt","line":427,"stmt":-1,"name":"<ret>","value":"?","tainted":true,"trial":3,"detail":"buf,from,to"}
 {"k":"source","fn":"build_type_graph","file":"src/types/typegraph.mbt","line":59,"stmt":0,"name":"decls","value":"[]","tainted":true,"trial":0,"detail":"parameter"}

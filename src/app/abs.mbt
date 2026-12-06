@@ -520,14 +520,44 @@ fn abs_binop(
         }
         OpMod => {
           eva_check_divzero(ctx, al, ah, bl, bh, a_expr.span.start_line)
-          // `Int32::abs` OVERFLOWS on -2147483648 -- and the parameter SEEDING
-          // puts the lower bound exactly there -- so the magnitude is taken
-          // in 64 bits.
-          let ah64 = ah.to_int64().abs()
-          let bh64 = bh.to_int64().abs()
-          let m = if ah64 > bh64 { ah64 - 1 } else { bh64 - 1 }
-          let (lo, hi) = eva_clamp32(0L, if m < 0L { 0L } else { m })
-          AbsCell::new(AInt(lo, hi), t)
+          // THE REMAINDER IS BOUNDED BY THE DIVISOR, not by the dividend.
+          //
+          // MEASURED on the toolchain (2026-12-06): `-7 % 3 = -1`,
+          // `7 % -3 = 1`, `-7 % -3 = -1` -- the remainder keeps the sign of
+          // the DIVIDEND, and its magnitude is below the divisor's. So
+          // `v % 16` lies in [0, 15] when `v` is not negative, and
+          // `digits[v % 16]` is in bounds for a 16-element array.
+          //
+          // The bound used to come from the LARGER of the two magnitudes, so
+          // the remainder of a 16-element lookup was given the range of the
+          // whole Int32 -- and the lookup was reported as an index that may
+          // be out of bounds on code that cannot be.
+          let mag_a = abs_magnitude(al, ah)
+          let mag_b = abs_magnitude(bl, bh)
+          if mag_b == 0L {
+            // The divisor is zero: the modulo traps, and there is no value.
+            AbsCell::new(ATop, t)
+          } else {
+            let mut m = mag_b - 1L
+            if mag_a < m {
+              m = mag_a
+            }
+            if m < 0L {
+              m = 0L
+            }
+            // The sign of the remainder is the sign of the dividend.
+            let (lo, hi) = if al >= 0 && ah <= 0 {
+              (0L, 0L)
+            } else if al >= 0 {
+              (0L, m)
+            } else if ah <= 0 {
+              (-m, 0L)
+            } else {
+              (-m, m)
+            }
+            let (clo, chi) = eva_clamp32(lo, hi)
+            AbsCell::new(AInt(clo, chi), t)
+          }
         }
         OpEq => {
           let (ct, cf) = abs_cmp(
@@ -675,6 +705,21 @@ fn sat_dec(v : Int32) -> Int32 {
 }
 
 ///|
+/// The largest magnitude an interval can hold.
+///
+/// `Int32::abs` OVERFLOWS on -2147483648 -- and the parameter SEEDING puts
+/// the lower bound exactly there -- so the magnitude is taken in 64 bits.
+fn abs_magnitude(lo : Int32, hi : Int32) -> Int64 {
+  let a = if lo < 0 { -lo.to_int64() } else { lo.to_int64() }
+  let b = if hi < 0 { -hi.to_int64() } else { hi.to_int64() }
+  if a > b {
+    a
+  } else {
+    b
+  }
+}
+
+///|
 fn refine_into(st : AbsState, cond : Expr, truth : Bool) -> Unit {
   match cond.kind {
     EBin(OpAnd, a, b) =>
@@ -689,6 +734,12 @@ fn refine_into(st : AbsState, cond : Expr, truth : Bool) -> Unit {
       }
     EUn(UnNot, a) => refine_into(st, a, !truth)
     EBin(op, a, b) => {
+      // THE PATTERN TEST narrows the None-ness FACT, not an interval: an
+      // Option has no interval, so there is nothing to narrow here. The
+      // narrowing is done by `eva_refine_cond`, on the branch.
+      if op == OpIs {
+        return
+      }
       let eff = if truth { op } else { negate_op(op) }
       match (a.kind, b.kind) {
         (EName(n), EInt(c)) =>
@@ -1617,6 +1668,10 @@ fn abs_stmt(
       // CFG's own unreachable-statement finding is what the reader gets.
       let in_loop = eva.loop_depth > 0
       let ra = if may_true {
+        // The condition HOLDS on this branch, so the facts are narrowed by
+        // it: `if x is None { return }` says the code after the `if` has a
+        // `Some`.
+        eva_refine_cond(eva, cond, true)
         abs_block(ctx, sa, eva, a)
       } else {
         if !in_loop {
@@ -1634,6 +1689,9 @@ fn abs_stmt(
       let after_a = eva_copy(eva)
       eva_assign(eva, snap)
       let rb = if may_false {
+        // The condition does NOT hold on this branch: the other side of the
+        // test.
+        eva_refine_cond(eva, cond, false)
         abs_block(ctx, sb, eva, b)
       } else {
         if !in_loop {
@@ -1649,10 +1707,20 @@ fn abs_stmt(
         AbsState::new()
       }
       let after_b = eva_copy(eva)
-      // The join is of the two BRANCHES, not of the branches and the state
-      // before them: a fact that was true before the `if` and is false on
-      // both branches is false after it.
-      eva_assign(eva, eva_join(after_a, after_b))
+      // The facts after the `if` follow the SAME rule as the abstract state
+      // below: a branch that RETURNS does not reach the code after the `if`,
+      // so it must not be joined into the state that reaches it. Joining it
+      // threw the narrowing away -- the `if whole is None { return None }`
+      // guard was then reported as a None dereference on the `unwrap` after
+      // it, because the branch that held the None-ness was joined into the
+      // state that cannot reach it.
+      if branch_returns(a) {
+        eva_assign(eva, after_b)
+      } else if branch_returns(b) {
+        eva_assign(eva, after_a)
+      } else {
+        eva_assign(eva, eva_join(after_a, after_b))
+      }
       if branch_returns(a) {
         // The then-branch RETURNS: the code after the `if` is reached only
         // from the else branch.

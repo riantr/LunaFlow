@@ -19,41 +19,41 @@
 | --- | --- |
 | Source files parsed | 270 |
 | Functions extracted | 3318 |
-| Statements understood | 18397 |
-| Statements unsupported | 776 |
-| Frontend coverage | 95.9% |
+| Statements understood | 18354 |
+| Statements unsupported | 725 |
+| Frontend coverage | 96.2% |
 | Parse issues | 0 |
 | CFG functions | 600 of 1464 — the first 600 in file order; 864 functions had no CFG and can carry no CFG finding |
-| Trace events | 677003 |
-| Interpreted steps | 137437 |
-| Observed functions | 1238 |
-| Entry selection | every function, PACKAGE BY PACKAGE, each package with its own step budget (100000 steps): 1 of the 17 packages spent their budget, and 1238 functions were entered |
+| Trace events | 675959 |
+| Interpreted steps | 139525 |
+| Observed functions | 1217 |
+| Entry selection | every function, PACKAGE BY PACKAGE, each package with its own step budget for the whole package (100000 steps): 1 of the 17 packages spent their budget, and 1217 functions were entered |
 
 ### 2.1 The packages
 
 The scan ran package by package, and each package was a run of its own with its own step budget. The table says what each one cost.
 
-| Package | Functions entered | Functions skipped | Steps | Trace events | Findings | Its own budget |
+| Package | Functions entered | Functions skipped | Steps | Trace events | Findings | Its own package step budget |
 | --- | --- | --- | --- | --- | --- | --- |
-| `src/sa` | 154 | 0 | 2519 | 12186 | 9 | not reached |
+| `src/sa` | 154 | 0 | 2482 | 12069 | 9 | not reached |
 | `src/ast` | 8 | 0 | 8 | 32 | 0 | not reached |
 | `src/cli` | 1 | 0 | 24 | 15 | 0 | not reached |
 | `src/core` | 57 | 0 | 2165 | 6336 | 1 | not reached |
-| `src/flow` | 519 | 226 | 100424 | 478569 | 43492 | spent |
-| `src/walk` | 60 | 0 | 325 | 2733 | 2 | not reached |
-| `src/lexer` | 50 | 0 | 5669 | 12507 | 2389 | not reached |
-| `src/types` | 33 | 0 | 222 | 1549 | 3 | not reached |
+| `src/flow` | 498 | 247 | 101929 | 474035 | 38669 | spent |
+| `src/walk` | 60 | 0 | 322 | 2733 | 2 | not reached |
+| `src/lexer` | 50 | 0 | 5669 | 12529 | 2396 | not reached |
+| `src/types` | 33 | 0 | 218 | 1549 | 3 | not reached |
 | `src/interp` | 53 | 0 | 339 | 2058 | 9 | not reached |
-| `src/parser` | 147 | 0 | 12723 | 45077 | 153 | not reached |
+| `src/parser` | 147 | 0 | 13351 | 48661 | 153 | not reached |
 | `src/report` | 22 | 0 | 71 | 378 | 0 | not reached |
-| `src/jsoncli` | 16 | 0 | 74 | 376 | 0 | not reached |
+| `src/jsoncli` | 16 | 0 | 73 | 377 | 0 | not reached |
 | `src/samples` | 1 | 0 | 1 | 12 | 0 | not reached |
 | `src/pipeline` | 68 | 0 | 509 | 2432 | 2 | not reached |
 | `src/moonfiles` | 42 | 0 | 10976 | 110609 | 354 | not reached |
 | `src/statecheck` | 4 | 0 | 1356 | 2018 | 0 | not reached |
 | `` | 3 | 0 | 32 | 72 | 0 | not reached |
 
-| Wall time (analyzer) | 18478 ms |
+| Wall time (analyzer) | 18697 ms |
 | Selected level | L3 (funnel: L1 → L2 → L3) |
 
 ## 3. Proof-strength levels and funnel
@@ -76,7 +76,7 @@ flowchart LR
   classDef l2 fill:#fff9c4,stroke:#f9a825
   classDef l3 fill:#e1bee7,stroke:#6a1b9a
   L1["L1 concrete: 212 findings"]:::l1
-  L2["L2 abstract: 218 findings, 174 new"]:::l2
+  L2["L2 abstract: 216 findings, 173 new"]:::l2
   L3["L3 contracts: 0 proved / 0 failed / 0 unknown"]:::l3
   L1 -->|"dedup, escalate"| L2
   L2 -->|"critical functions"| L3
@@ -84,15 +84,15 @@ flowchart LR
 
 | Level | Checks | New vs previous | Functions / VCs | Note |
 | --- | --- | --- | --- | --- |
-| L1 concrete | 212 findings | — | 1238 functions | observed facts |
-| L2 abstract | 218 findings | 174 | 1464 functions, 202189 steps | exhaustive over the input abstraction |
-| L3 contracts | 0 VCs | 0 failed, 0 unknown | 134 critical functions | specs required |
+| L1 concrete | 212 findings | — | 1217 functions | observed facts |
+| L2 abstract | 216 findings | 173 | 1464 functions, 219611 steps | exhaustive over the input abstraction |
+| L3 contracts | 0 VCs | 0 failed, 0 unknown | 135 critical functions | specs required |
 
 ### 3.3 Escalation and specification gaps
 
-Escalated functions (have at least one L1/L2 finding or a contract): `ok_segment`, `mm_parsed_with`, `path_tail`, `pred_of`, `bb_is_leader`, `bb_entry`, `bb_exits`, `Bb::dump`, `lower_if`, `Cfg::node_after`, `build_else`, `Cfg::dump`, `cfl_return_site_at`, `cfl_ordinary_from`, `reverse_postorder`, `dominance_frontiers`, `pta_step`, `pta_sweep_heap`, `ir_blocks`, `ssa_check`, `collect_defs`, `place_phis`, `prepare`, `assign_versions`, `rename`, `rename_block`, `phi_version`, `index_of`, `finish`, `subscript`, `reaches`, `ifds_reach_rel`, `ifds_supergraph_returns`, `join_of_nodes`, `solve_propagation`, `solve_round_robin`, `solve_edges`, `cprop_after`, `ir_exits`, `bb_node_line`, `bb_block_lines`, `bb_edges`, `cfl_labels_text`, `ifds_tabulate`, `interval_state_join`, `pta_fs_step`, `solve_worklist`, `cp_store_node`, `cp_call_node`, `cp_return_site`, `cp_count_label`, `dm_param_source`, `dm_recompute`, `as_array`, `closer_ahead`, `Lexer::run`, `Lexer::lex_attribute`, `Lexer::lex_number`, `Lexer::slice`, `Lexer::lex_string`, `Lexer::lex_regex`, `Lexer::lex_template_string`, `Lexer::copy_interp`, `Lexer::at_lambda_head_after`, `Lexer::copy_nested_string`, `Lexer::copy_nested_char`, `Lexer::lex_char`, `Lexer::lex_block_string`, `Lexer::lex_name`, `Lexer::lex_op`, `parse_hex_double`, `ann_to_list_ty`, `sig_at`, `omittable_at`, `Parser::peek`, `Parser::span`, `Parser::bump`, `group_end`, `Parser::tuple_struct_refs`, `starts_variant`, `Parser::skip_indexed`, `Parser::parse_is`, `Parser::rest_binding_at`, `Parser::shorthand_field_at`, `Parser::at_log_payload_brace`, `Parser::skip_log_payload`, `Parser::at_arrow_lambda`, `Parser::at_next`, `Parser::at_struct_literal`, `Parser::peek2`, `merge_group`, `taint_message`, `moonbit_fences`, `fence_census`, `take_n`, `ident_from`, `strip_fn_modifiers`, `mermaid_states`, `civil_from_days`, `resolve_label`, `Cfg::source_order`, `cfl_chain`, `dominators`, `compute_idom`, `intersect`, `new_ssa`, `icfg_of`, `ir_block_succ`, `interval_state_same`, `solve_widening`, `narrow_round`, `reaching_use_defs`, `states_after`, `cg_derive_list`, `powerset_of`, `pta_demand_run`, `cprop_whole_and_apart`, `cprop_distributes`, `cprop_distribution_report`, `dl_taint_facts_of`, `dl_same_triple`, `ss_step`, `ss_sweep`, `union_of`, `dl_facts_of`, `dl_has_tuple`, `enter_guard`, `lit_step`, `Parser::harvest_ctors`, `collect_using`, `declared_name_after_kw`, `Parser::pattern_binding_at`, `file_request`, `taint_findings`
+Escalated functions (have at least one L1/L2 finding or a contract): `ok_segment`, `mm_parsed_with`, `path_tail`, `pred_of`, `bb_is_leader`, `bb_entry`, `bb_exits`, `Bb::dump`, `lower_if`, `Cfg::node_after`, `build_else`, `Cfg::dump`, `cfl_return_site_at`, `cfl_ordinary_from`, `reverse_postorder`, `dominance_frontiers`, `pta_site_names`, `pta_step`, `pta_sweep_heap`, `ir_blocks`, `ssa_check`, `collect_defs`, `place_phis`, `prepare`, `assign_versions`, `rename`, `rename_block`, `phi_version`, `index_of`, `finish`, `subscript`, `reaches`, `ifds_reach_rel`, `ifds_supergraph_returns`, `join_of_nodes`, `solve_propagation`, `solve_round_robin`, `solve_edges`, `cprop_after`, `ir_exits`, `bb_node_line`, `bb_block_lines`, `bb_edges`, `cfl_labels_text`, `ifds_tabulate`, `interval_state_join`, `pta_fs_step`, `pta_after`, `solve_worklist`, `cp_store_node`, `cp_call_node`, `cp_return_site`, `cp_count_label`, `dm_param_source`, `dm_recompute`, `as_array`, `closer_ahead`, `Lexer::run`, `Lexer::lex_attribute`, `Lexer::lex_number`, `Lexer::slice`, `Lexer::lex_string`, `Lexer::lex_regex`, `Lexer::lex_template_string`, `Lexer::copy_interp`, `Lexer::at_lambda_head_after`, `Lexer::copy_nested_string`, `Lexer::copy_nested_char`, `Lexer::lex_char`, `Lexer::lex_block_string`, `Lexer::lex_name`, `Lexer::lex_op`, `parse_hex_double`, `ann_to_list_ty`, `sig_at`, `omittable_at`, `Parser::peek`, `Parser::span`, `Parser::bump`, `group_end`, `Parser::tuple_struct_refs`, `starts_variant`, `Parser::skip_indexed`, `Parser::parse_is`, `Parser::rest_binding_at`, `Parser::shorthand_field_at`, `Parser::at_log_payload_brace`, `Parser::skip_log_payload`, `Parser::at_arrow_lambda`, `Parser::at_next`, `Parser::at_struct_literal`, `Parser::peek2`, `merge_group`, `taint_message`, `moonbit_fences`, `fence_census`, `take_n`, `ident_from`, `strip_fn_modifiers`, `mermaid_states`, `civil_from_days`, `resolve_label`, `Cfg::source_order`, `dominators`, `compute_idom`, `intersect`, `new_ssa`, `icfg_of`, `ir_block_succ`, `interval_state_same`, `solve_widening`, `narrow_round`, `reaching_use_defs`, `states_after`, `cg_derive_list`, `powerset_of`, `pta_demand_run`, `cprop_whole_and_apart`, `cprop_distributes`, `cprop_distribution_report`, `dl_taint_facts_of`, `dl_same_triple`, `ss_step`, `ss_sweep`, `union_of`, `dl_facts_of`, `dl_has_tuple`, `enter_guard`, `lit_step`, `Parser::harvest_ctors`, `collect_using`, `declared_name_after_kw`, `Parser::pattern_binding_at`, `file_request`, `taint_findings`
 
-Functions escalated without any contract (spec gap at L3): `ok_segment (src/sa/main.mbt:2231)`, `mermaid_states (src/sa/mermaid.mbt:43)`, `civil_from_days (src/sa/provenance.mbt:157)`, `resolve_label (src/sa/provenance.mbt:283)`, `mm_parsed_with (src/sa/mermaid_test.mbt:85)`, `path_tail (src/core/core.mbt:59)`, `bb_is_leader (src/flow/bb.mbt:280)`, `bb_entry (src/flow/bb.mbt:378)`, `bb_exits (src/flow/bb.mbt:415)`, `Bb::dump (src/flow/bb.mbt:455)`, `lower_if (src/flow/ir.mbt:279)`, `Cfg::source_order (src/flow/cfg.mbt:163)`, `Cfg::node_after (src/flow/cfg.mbt:203)`, `pred_of (src/flow/cfg.mbt:268)`, `build_else (src/flow/cfg.mbt:481)`, `Cfg::dump (src/flow/cfg.mbt:508)`, `cfl_return_site_at (src/flow/cfl.mbt:164)`, `cfl_ordinary_from (src/flow/cfl.mbt:278)`, `cfl_chain (src/flow/cfl.mbt:515)`, `dominators (src/flow/dom.mbt:94)`, `dominance_frontiers (src/flow/dom.mbt:137)`, `reverse_postorder (src/flow/dom.mbt:184)`, `compute_idom (src/flow/dom.mbt:229)`, `intersect (src/flow/dom.mbt:280)`, `pta_step (src/flow/pta.mbt:506)`, `pta_sweep_heap (src/flow/pta.mbt:605)`, `ssa_check (src/flow/ssa.mbt:250)`, `new_ssa (src/flow/ssa.mbt:362)`, `collect_defs (src/flow/ssa.mbt:409)`, `place_phis (src/flow/ssa.mbt:446)`, `prepare (src/flow/ssa.mbt:502)`, `assign_versions (src/flow/ssa.mbt:586)`, `rename (src/flow/ssa.mbt:678)`, `rename_block (src/flow/ssa.mbt:704)`, `phi_version (src/flow/ssa.mbt:873)`, `index_of (src/flow/ssa.mbt:937)`, `finish (src/flow/ssa.mbt:950)`, `subscript (src/flow/ssa.mbt:1184)`, `reaches (src/flow/icfg.mbt:250)`, `icfg_of (src/flow/icfg.mbt:284)`, `ifds_reach_rel (src/flow/ifds.mbt:246)`, `ifds_supergraph_returns (src/flow/ifds.mbt:443)`, `cprop_after (src/flow/cprop.mbt:399)`, `ir_blocks (src/flow/ir_cfg.mbt:169)`, `ir_block_succ (src/flow/ir_cfg.mbt:224)`, `ir_exits (src/flow/ir_cfg.mbt:307)`, `bb_node_line (src/flow/bb_test.mbt:127)`, `bb_block_lines (src/flow/bb_test.mbt:133)`, `bb_edges (src/flow/bb_test.mbt:164)`, `join_of_nodes (src/flow/lattice.mbt:104)`, `cfl_labels_text (src/flow/cfl_test.mbt:77)`, `ifds_tabulate (src/flow/ifds_tab.mbt:70)`, `interval_state_join (src/flow/interval.mbt:538)`, `interval_state_same (src/flow/interval.mbt:554)`, `solve_widening (src/flow/interval.mbt:611)`, `narrow_round (src/flow/interval.mbt:675)`, `pta_fs_step (src/flow/pta_flow.mbt:202)`, `reaching_use_defs (src/flow/reaching.mbt:254)`, `solve_round_robin (src/flow/worklist.mbt:36)`, `solve_propagation (src/flow/worklist.mbt:78)`, `states_after (src/flow/worklist.mbt:132)`, `solve_edges (src/flow/worklist.mbt:176)`, `solve_worklist (src/flow/worklist.mbt:261)`, `cg_derive_list (src/flow/callgraph.mbt:281)`, `cp_store_node (src/flow/icfg_test.mbt:95)`, `cp_call_node (src/flow/icfg_test.mbt:122)`, `cp_return_site (src/flow/icfg_test.mbt:136)`, `cp_count_label (src/flow/icfg_test.mbt:153)`, `powerset_of (src/flow/laws_test.mbt:76)`, `dm_param_source (src/flow/pta_demand.mbt:269)`, `dm_recompute (src/flow/pta_demand.mbt:303)`, `pta_demand_run (src/flow/pta_demand.mbt:394)`, `cprop_whole_and_apart (src/flow/ifds_distrib.mbt:90)`, `cprop_distributes (src/flow/ifds_distrib.mbt:135)`, `cprop_distribution_report (src/flow/ifds_distrib.mbt:157)`, `dl_taint_facts_of (src/flow/datalog_taint.mbt:195)`, `dl_same_triple (src/flow/datalog_taint.mbt:361)`, `ss_step (src/flow/pta_storeless.mbt:326)`, `ss_sweep (src/flow/pta_storeless.mbt:401)`, `union_of (src/flow/reaching_test.mbt:59)`, `dl_facts_of (src/flow/datalog_pointer.mbt:85)`, `dl_has_tuple (src/flow/datalog_pointer.mbt:296)`, `as_array (src/walk/walk.mbt:1287)`, `enter_guard (src/walk/guardfacts.mbt:481)`, `closer_ahead (src/lexer/lexer.mbt:330)`, `Lexer::run (src/lexer/lexer.mbt:368)`, `Lexer::lex_attribute (src/lexer/lexer.mbt:523)`, `lit_step (src/lexer/lexer.mbt:582)`, `Lexer::lex_number (src/lexer/lexer.mbt:624)`, `Lexer::slice (src/lexer/lexer.mbt:853)`, `Lexer::lex_string (src/lexer/lexer.mbt:864)`, `Lexer::lex_regex (src/lexer/lexer.mbt:944)`, `Lexer::lex_template_string (src/lexer/lexer.mbt:1005)`, `Lexer::copy_interp (src/lexer/lexer.mbt:1067)`, `Lexer::at_lambda_head_after (src/lexer/lexer.mbt:1254)`, `Lexer::copy_nested_string (src/lexer/lexer.mbt:1407)`, `Lexer::copy_nested_char (src/lexer/lexer.mbt:1430)`, `Lexer::lex_char (src/lexer/lexer.mbt:1483)`, `Lexer::lex_block_string (src/lexer/lexer.mbt:1777)`, `Lexer::lex_name (src/lexer/lexer.mbt:1915)`, `Lexer::lex_op (src/lexer/lexer.mbt:1972)`, `parse_hex_double (src/lexer/lexer.mbt:2335)`, `ann_to_list_ty (src/types/types.mbt:174)`, `sig_at (src/interp/interp.mbt:1112)`, `omittable_at (src/interp/interp.mbt:3374)`, `Parser::peek (src/parser/parser.mbt:308)`, `Parser::span (src/parser/parser.mbt:313)`, `Parser::bump (src/parser/parser.mbt:318)`, `Parser::harvest_ctors (src/parser/parser.mbt:1293)`, `group_end (src/parser/parser.mbt:1346)`, `Parser::tuple_struct_refs (src/parser/parser.mbt:1667)`, `collect_using (src/parser/parser.mbt:1921)`, `starts_variant (src/parser/parser.mbt:1984)`, `Parser::skip_indexed (src/parser/parser.mbt:2630)`, `declared_name_after_kw (src/parser/parser.mbt:3474)`, `Parser::parse_is (src/parser/parser.mbt:5004)`, `Parser::pattern_binding_at (src/parser/parser.mbt:5091)`, `Parser::rest_binding_at (src/parser/parser.mbt:5139)`, `Parser::shorthand_field_at (src/parser/parser.mbt:5174)`, `Parser::at_log_payload_brace (src/parser/parser.mbt:5820)`, `Parser::skip_log_payload (src/parser/parser.mbt:5829)`, `Parser::at_arrow_lambda (src/parser/parser.mbt:6664)`, `Parser::at_next (src/parser/parser.mbt:6823)`, `Parser::at_struct_literal (src/parser/parser.mbt:6869)`, `Parser::peek2 (src/parser/parser.mbt:7088)`, `file_request (src/jsoncli/main.mbt:441)`, `merge_group (src/pipeline/pipeline.mbt:496)`, `taint_findings (src/pipeline/taintcheck.mbt:60)`, `taint_message (src/pipeline/taintcheck.mbt:144)`, `moonbit_fences (src/moonfiles/moonfiles.mbt:211)`, `fence_census (src/moonfiles/moonfiles.mbt:257)`, `take_n (src/moonfiles/moonfiles.mbt:460)`, `ident_from (src/moonfiles/moonfiles.mbt:509)`, `strip_fn_modifiers (src/moonfiles/moonfiles.mbt:757)`
+Functions escalated without any contract (spec gap at L3): `ok_segment (src/sa/main.mbt:2231)`, `mermaid_states (src/sa/mermaid.mbt:43)`, `civil_from_days (src/sa/provenance.mbt:157)`, `resolve_label (src/sa/provenance.mbt:283)`, `mm_parsed_with (src/sa/mermaid_test.mbt:85)`, `path_tail (src/core/core.mbt:59)`, `bb_is_leader (src/flow/bb.mbt:280)`, `bb_entry (src/flow/bb.mbt:378)`, `bb_exits (src/flow/bb.mbt:415)`, `Bb::dump (src/flow/bb.mbt:455)`, `lower_if (src/flow/ir.mbt:279)`, `Cfg::source_order (src/flow/cfg.mbt:163)`, `Cfg::node_after (src/flow/cfg.mbt:203)`, `pred_of (src/flow/cfg.mbt:268)`, `build_else (src/flow/cfg.mbt:481)`, `Cfg::dump (src/flow/cfg.mbt:508)`, `cfl_return_site_at (src/flow/cfl.mbt:164)`, `cfl_ordinary_from (src/flow/cfl.mbt:278)`, `dominators (src/flow/dom.mbt:94)`, `dominance_frontiers (src/flow/dom.mbt:137)`, `reverse_postorder (src/flow/dom.mbt:184)`, `compute_idom (src/flow/dom.mbt:229)`, `intersect (src/flow/dom.mbt:280)`, `pta_after (src/flow/pta.mbt:308)`, `pta_site_names (src/flow/pta.mbt:362)`, `pta_step (src/flow/pta.mbt:506)`, `pta_sweep_heap (src/flow/pta.mbt:605)`, `ssa_check (src/flow/ssa.mbt:250)`, `new_ssa (src/flow/ssa.mbt:362)`, `collect_defs (src/flow/ssa.mbt:409)`, `place_phis (src/flow/ssa.mbt:446)`, `prepare (src/flow/ssa.mbt:502)`, `assign_versions (src/flow/ssa.mbt:586)`, `rename (src/flow/ssa.mbt:678)`, `rename_block (src/flow/ssa.mbt:704)`, `phi_version (src/flow/ssa.mbt:873)`, `index_of (src/flow/ssa.mbt:937)`, `finish (src/flow/ssa.mbt:950)`, `subscript (src/flow/ssa.mbt:1184)`, `reaches (src/flow/icfg.mbt:250)`, `icfg_of (src/flow/icfg.mbt:284)`, `ifds_reach_rel (src/flow/ifds.mbt:246)`, `ifds_supergraph_returns (src/flow/ifds.mbt:443)`, `cprop_after (src/flow/cprop.mbt:399)`, `ir_blocks (src/flow/ir_cfg.mbt:169)`, `ir_block_succ (src/flow/ir_cfg.mbt:224)`, `ir_exits (src/flow/ir_cfg.mbt:307)`, `bb_node_line (src/flow/bb_test.mbt:127)`, `bb_block_lines (src/flow/bb_test.mbt:133)`, `bb_edges (src/flow/bb_test.mbt:164)`, `join_of_nodes (src/flow/lattice.mbt:104)`, `cfl_labels_text (src/flow/cfl_test.mbt:77)`, `ifds_tabulate (src/flow/ifds_tab.mbt:70)`, `interval_state_join (src/flow/interval.mbt:538)`, `interval_state_same (src/flow/interval.mbt:554)`, `solve_widening (src/flow/interval.mbt:611)`, `narrow_round (src/flow/interval.mbt:675)`, `pta_fs_step (src/flow/pta_flow.mbt:202)`, `reaching_use_defs (src/flow/reaching.mbt:254)`, `solve_round_robin (src/flow/worklist.mbt:36)`, `solve_propagation (src/flow/worklist.mbt:78)`, `states_after (src/flow/worklist.mbt:132)`, `solve_edges (src/flow/worklist.mbt:176)`, `solve_worklist (src/flow/worklist.mbt:261)`, `cg_derive_list (src/flow/callgraph.mbt:281)`, `cp_store_node (src/flow/icfg_test.mbt:95)`, `cp_call_node (src/flow/icfg_test.mbt:122)`, `cp_return_site (src/flow/icfg_test.mbt:136)`, `cp_count_label (src/flow/icfg_test.mbt:153)`, `powerset_of (src/flow/laws_test.mbt:76)`, `dm_param_source (src/flow/pta_demand.mbt:269)`, `dm_recompute (src/flow/pta_demand.mbt:303)`, `pta_demand_run (src/flow/pta_demand.mbt:394)`, `cprop_whole_and_apart (src/flow/ifds_distrib.mbt:90)`, `cprop_distributes (src/flow/ifds_distrib.mbt:135)`, `cprop_distribution_report (src/flow/ifds_distrib.mbt:157)`, `dl_taint_facts_of (src/flow/datalog_taint.mbt:195)`, `dl_same_triple (src/flow/datalog_taint.mbt:361)`, `ss_step (src/flow/pta_storeless.mbt:326)`, `ss_sweep (src/flow/pta_storeless.mbt:401)`, `union_of (src/flow/reaching_test.mbt:59)`, `dl_facts_of (src/flow/datalog_pointer.mbt:85)`, `dl_has_tuple (src/flow/datalog_pointer.mbt:296)`, `as_array (src/walk/walk.mbt:1287)`, `enter_guard (src/walk/guardfacts.mbt:481)`, `closer_ahead (src/lexer/lexer.mbt:330)`, `Lexer::run (src/lexer/lexer.mbt:368)`, `Lexer::lex_attribute (src/lexer/lexer.mbt:523)`, `lit_step (src/lexer/lexer.mbt:582)`, `Lexer::lex_number (src/lexer/lexer.mbt:624)`, `Lexer::slice (src/lexer/lexer.mbt:853)`, `Lexer::lex_string (src/lexer/lexer.mbt:864)`, `Lexer::lex_regex (src/lexer/lexer.mbt:944)`, `Lexer::lex_template_string (src/lexer/lexer.mbt:1005)`, `Lexer::copy_interp (src/lexer/lexer.mbt:1067)`, `Lexer::at_lambda_head_after (src/lexer/lexer.mbt:1254)`, `Lexer::copy_nested_string (src/lexer/lexer.mbt:1407)`, `Lexer::copy_nested_char (src/lexer/lexer.mbt:1430)`, `Lexer::lex_char (src/lexer/lexer.mbt:1483)`, `Lexer::lex_block_string (src/lexer/lexer.mbt:1777)`, `Lexer::lex_name (src/lexer/lexer.mbt:1915)`, `Lexer::lex_op (src/lexer/lexer.mbt:1972)`, `parse_hex_double (src/lexer/lexer.mbt:2335)`, `ann_to_list_ty (src/types/types.mbt:174)`, `sig_at (src/interp/interp.mbt:1112)`, `omittable_at (src/interp/interp.mbt:3374)`, `Parser::peek (src/parser/parser.mbt:308)`, `Parser::span (src/parser/parser.mbt:313)`, `Parser::bump (src/parser/parser.mbt:318)`, `Parser::harvest_ctors (src/parser/parser.mbt:1293)`, `group_end (src/parser/parser.mbt:1346)`, `Parser::tuple_struct_refs (src/parser/parser.mbt:1667)`, `collect_using (src/parser/parser.mbt:1921)`, `starts_variant (src/parser/parser.mbt:1984)`, `Parser::skip_indexed (src/parser/parser.mbt:2630)`, `declared_name_after_kw (src/parser/parser.mbt:3474)`, `Parser::parse_is (src/parser/parser.mbt:5004)`, `Parser::pattern_binding_at (src/parser/parser.mbt:5091)`, `Parser::rest_binding_at (src/parser/parser.mbt:5139)`, `Parser::shorthand_field_at (src/parser/parser.mbt:5174)`, `Parser::at_log_payload_brace (src/parser/parser.mbt:5820)`, `Parser::skip_log_payload (src/parser/parser.mbt:5829)`, `Parser::at_arrow_lambda (src/parser/parser.mbt:6664)`, `Parser::at_next (src/parser/parser.mbt:6823)`, `Parser::at_struct_literal (src/parser/parser.mbt:6869)`, `Parser::peek2 (src/parser/parser.mbt:7088)`, `file_request (src/jsoncli/main.mbt:441)`, `merge_group (src/pipeline/pipeline.mbt:496)`, `taint_findings (src/pipeline/taintcheck.mbt:60)`, `taint_message (src/pipeline/taintcheck.mbt:144)`, `moonbit_fences (src/moonfiles/moonfiles.mbt:211)`, `fence_census (src/moonfiles/moonfiles.mbt:257)`, `take_n (src/moonfiles/moonfiles.mbt:460)`, `ident_from (src/moonfiles/moonfiles.mbt:509)`, `strip_fn_modifiers (src/moonfiles/moonfiles.mbt:757)`
 
 ## 4. Control-flow analysis
 
@@ -102,7 +102,7 @@ CFG nodes are built from the parsed statement tree; execution paths come from th
 
 #### `scan_to` (src/sa/main.mbt)
 
-_Diagram omitted: 156 nodes exceeds the readability cap (90). Findings for this function are listed below._
+_Diagram omitted: 155 nodes exceeds the readability cap (90). Findings for this function are listed below._
 
 #### `d_strata` (src/flow/datalog.mbt)
 
@@ -327,10 +327,10 @@ flowchart TD
   n7["let mut propagated = 0"]:::stmtNode
   n8["let mut skipped = 0"]:::stmtNode
   n9{{"for v in g.source_order()"}}:::loopNode
-  n10{"if pta_alloc_of(g.kinds[v])"}:::branchNode
-  n11("merge"):::mergeNode
-  n12[""]:::stmtNode
-  n13["{ let obj = pta_site_of(sites, 0, v) wl.push((pta_bound_name(g.kinds[v]), pfg_set_one(o..."]:::stmtNode
+  n10{"if (pta_alloc_of(g.kinds[v]) is Some(_))"}:::branchNode
+  n11["let obj = pta_site_of(sites, 0, v)"]:::stmtNode
+  n12["wl.push((pta_bound_name(g.kinds[v]), pfg_set_one(obj)))"]:::stmtNode
+  n13("merge"):::mergeNode
   n14("after-loop"):::mergeNode
   n15{{"for pair in pfg_assign_edges(g)"}}:::loopNode
   n16["let _ = pfg_add_edge(graph, pair.0, pair.1)"]:::stmtNode
@@ -388,10 +388,10 @@ flowchart TD
   n6 --> n7
   n7 --> n8
   n8 --> n9
-  n10 -->|true| n11
-  n10 -->|false| n11
   n11 --> n12
+  n10 -->|true| n11
   n12 --> n13
+  n10 -->|false| n13
   n9 -->|true| n10
   n13 -.->|back| n9
   n9 -->|false| n14
@@ -909,56 +909,58 @@ flowchart TD
   n8["let g = cfgs[fi]"]:::stmtNode
   n9["let mut v = 0"]:::stmtNode
   n10{{"while (v #lt; g.kinds.length())"}}:::loopNode
-  n11{"if pta_alloc_of(g.kinds[v])"}:::branchNode
-  n12("merge"):::mergeNode
-  n13[""]:::stmtNode
-  n14["{ fi_of.push(fi) node_of.push(v) line_of.push(g.spans[v].start.line) col_of.push(g.span..."]:::stmtNode
-  n15["v = v + 1"]:::stmtNode
-  n16("after-loop"):::mergeNode
-  n17["fi = fi + 1"]:::stmtNode
+  n11{"if (pta_alloc_of(g.kinds[v]) is Some(_))"}:::branchNode
+  n12["fi_of.push(fi)"]:::stmtNode
+  n13["node_of.push(v)"]:::stmtNode
+  n14["line_of.push(g.spans[v].start.line)"]:::stmtNode
+  n15["col_of.push(g.spans[v].start.col)"]:::stmtNode
+  n16("merge"):::mergeNode
+  n17["v = v + 1"]:::stmtNode
   n18("after-loop"):::mergeNode
-  n19["let order : Array[Int32] =[]"]:::stmtNode
-  n20["let mut i = 0"]:::stmtNode
-  n21{{"while (i #lt; fi_of.length())"}}:::loopNode
-  n22["order.push(i)"]:::stmtNode
-  n23["i = i + 1"]:::stmtNode
-  n24("after-loop"):::mergeNode
-  n25["let mut a = 1"]:::stmtNode
-  n26{{"while (a #lt; order.length())"}}:::loopNode
-  n27["let cur = order[a]"]:::stmtNode
-  n28["let mut b = a - 1"]:::stmtNode
-  n29["let mut placed = false"]:::stmtNode
-  n30{{"while ((b #gt;= 0) && !placed)"}}:::loopNode
-  n31["let prev = order[b]"]:::stmtNode
-  n32{"if pta_after(line_of[prev], col_of[prev], fi_of[prev], node_of[prev], line_of[cur], col..."}:::branchNode
-  n33["order[b + 1] = prev"]:::stmtNode
-  n34["b = b - 1"]:::stmtNode
-  n35["placed = true"]:::stmtNode
-  n36("merge"):::mergeNode
-  n37("after-loop"):::mergeNode
-  n38["order[b + 1] = cur"]:::stmtNode
-  n39["a = a + 1"]:::stmtNode
-  n40("after-loop"):::mergeNode
-  n41["let sites : Map[String, String] = Map([])"]:::stmtNode
-  n42["let mut prev_line = - 1"]:::stmtNode
-  n43["let mut k = 0"]:::stmtNode
-  n44["let mut r = 0"]:::stmtNode
-  n45{{"while (r #lt; order.length())"}}:::loopNode
-  n46["let idx = order[r]"]:::stmtNode
-  n47["let line = line_of[idx]"]:::stmtNode
-  n48{"if (line == prev_line)"}:::branchNode
-  n49["k = k + 1"]:::stmtNode
-  n50["prev_line = line"]:::stmtNode
-  n51["k = 1"]:::stmtNode
-  n52("merge"):::mergeNode
-  n53["let key = fi_of[idx].to_string() + : + node_of[idx].to_string()"]:::stmtNode
-  n54{"if (k == 1)"}:::branchNode
-  n55["sites.set(key, o + line.to_string())"]:::stmtNode
-  n56["sites.set(key, o + line.to_string() + _ + k.to_string())"]:::stmtNode
-  n57("merge"):::mergeNode
-  n58["r = r + 1"]:::stmtNode
-  n59("after-loop"):::mergeNode
-  n60["sites"]:::stmtNode
+  n19["fi = fi + 1"]:::stmtNode
+  n20("after-loop"):::mergeNode
+  n21["let order : Array[Int32] =[]"]:::stmtNode
+  n22["let mut i = 0"]:::stmtNode
+  n23{{"while (i #lt; fi_of.length())"}}:::loopNode
+  n24["order.push(i)"]:::stmtNode
+  n25["i = i + 1"]:::stmtNode
+  n26("after-loop"):::mergeNode
+  n27["let mut a = 1"]:::stmtNode
+  n28{{"while (a #lt; order.length())"}}:::loopNode
+  n29["let cur = order[a]"]:::stmtNode
+  n30["let mut b = a - 1"]:::stmtNode
+  n31["let mut placed = false"]:::stmtNode
+  n32{{"while ((b #gt;= 0) && !placed)"}}:::loopNode
+  n33["let prev = order[b]"]:::stmtNode
+  n34{"if pta_after(line_of[prev], col_of[prev], fi_of[prev], node_of[prev], line_of[cur], col..."}:::branchNode
+  n35["order[b + 1] = prev"]:::stmtNode
+  n36["b = b - 1"]:::stmtNode
+  n37["placed = true"]:::stmtNode
+  n38("merge"):::mergeNode
+  n39("after-loop"):::mergeNode
+  n40["order[b + 1] = cur"]:::stmtNode
+  n41["a = a + 1"]:::stmtNode
+  n42("after-loop"):::mergeNode
+  n43["let sites : Map[String, String] = Map([])"]:::stmtNode
+  n44["let mut prev_line = - 1"]:::stmtNode
+  n45["let mut k = 0"]:::stmtNode
+  n46["let mut r = 0"]:::stmtNode
+  n47{{"while (r #lt; order.length())"}}:::loopNode
+  n48["let idx = order[r]"]:::stmtNode
+  n49["let line = line_of[idx]"]:::stmtNode
+  n50{"if (line == prev_line)"}:::branchNode
+  n51["k = k + 1"]:::stmtNode
+  n52["prev_line = line"]:::stmtNode
+  n53["k = 1"]:::stmtNode
+  n54("merge"):::mergeNode
+  n55["let key = fi_of[idx].to_string() + : + node_of[idx].to_string()"]:::stmtNode
+  n56{"if (k == 1)"}:::branchNode
+  n57["sites.set(key, o + line.to_string())"]:::stmtNode
+  n58["sites.set(key, o + line.to_string() + _ + k.to_string())"]:::stmtNode
+  n59("merge"):::mergeNode
+  n60["r = r + 1"]:::stmtNode
+  n61("after-loop"):::mergeNode
+  n62["sites"]:::stmtNode
   n0 --> n2
   n2 --> n3
   n3 --> n4
@@ -967,131 +969,123 @@ flowchart TD
   n6 --> n7
   n8 --> n9
   n9 --> n10
-  n11 -->|true| n12
-  n11 -->|false| n12
   n12 --> n13
   n13 --> n14
   n14 --> n15
-  n10 -->|true| n11
-  n15 -.->|back| n10
-  n10 -->|false| n16
+  n11 -->|true| n12
+  n15 --> n16
+  n11 -->|false| n16
   n16 --> n17
-  n7 -->|true| n8
-  n17 -.->|back| n7
-  n7 -->|false| n18
+  n10 -->|true| n11
+  n17 -.->|back| n10
+  n10 -->|false| n18
   n18 --> n19
-  n19 --> n20
+  n7 -->|true| n8
+  n19 -.->|back| n7
+  n7 -->|false| n20
   n20 --> n21
+  n21 --> n22
   n22 --> n23
-  n21 -->|true| n22
-  n23 -.->|back| n21
-  n21 -->|false| n24
   n24 --> n25
-  n25 --> n26
+  n23 -->|true| n24
+  n25 -.->|back| n23
+  n23 -->|false| n26
+  n26 --> n27
   n27 --> n28
-  n28 --> n29
   n29 --> n30
+  n30 --> n31
   n31 --> n32
   n33 --> n34
-  n32 -->|true| n33
-  n32 -->|false| n35
-  n34 --> n36
   n35 --> n36
-  n30 -->|true| n31
-  n36 -.->|back| n30
-  n30 -->|false| n37
+  n34 -->|true| n35
+  n34 -->|false| n37
+  n36 --> n38
   n37 --> n38
-  n38 --> n39
-  n26 -->|true| n27
-  n39 -.->|back| n26
-  n26 -->|false| n40
+  n32 -->|true| n33
+  n38 -.->|back| n32
+  n32 -->|false| n39
+  n39 --> n40
   n40 --> n41
-  n41 --> n42
+  n28 -->|true| n29
+  n41 -.->|back| n28
+  n28 -->|false| n42
   n42 --> n43
   n43 --> n44
   n44 --> n45
+  n45 --> n46
   n46 --> n47
-  n47 --> n48
-  n50 --> n51
-  n48 -->|true| n49
-  n48 -->|false| n50
-  n49 --> n52
-  n51 --> n52
+  n48 --> n49
+  n49 --> n50
   n52 --> n53
+  n50 -->|true| n51
+  n50 -->|false| n52
+  n51 --> n54
   n53 --> n54
-  n54 -->|true| n55
-  n54 -->|false| n56
-  n55 --> n57
-  n56 --> n57
-  n57 --> n58
-  n45 -->|true| n46
-  n58 -.->|back| n45
-  n45 -->|false| n59
+  n54 --> n55
+  n55 --> n56
+  n56 -->|true| n57
+  n56 -->|false| n58
+  n57 --> n59
+  n58 --> n59
   n59 --> n60
-  n60 --> n1
+  n47 -->|true| n48
+  n60 -.->|back| n47
+  n47 -->|false| n61
+  n61 --> n62
+  n62 --> n1
 ```
 
 Observed path (trial 0, first 24 events): `def@363` -> `def@364` -> `def@365` -> `def@366` -> `def@367` -> `cond@368` -> `def@382` -> `def@383` -> `cond@384` -> `def@390` -> `cond@391` -> `call@416` -> `def@416` -> `def@417` -> `def@418` -> `def@419` -> `cond@420` -> `def@362` -> `def@363` -> `def@364` -> `def@365` -> `def@366` -> `def@367` -> `cond@368`
 
 ### 4.2 CFG findings
 
-| Rule | Severity | Verdict | Function | Location | Message | Method | Confidence |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| BUDGET-EXCEEDED | warning | unknown | path_tail | src/core/core.mbt:70 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | pred_of | src/flow/cfg.mbt:286 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | bb_exits | src/flow/bb.mbt:435 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | Bb::dump | src/flow/bb.mbt:483 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | pred_of | src/flow/cfg.mbt:286 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | Cfg::dump | src/flow/cfg.mbt:528 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | cfl_ordinary_from | src/flow/cfl.mbt:300 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | cfl_ordinary_from | src/flow/cfl.mbt:300 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | dominance_frontiers | src/flow/dom.mbt:165 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | pta_step | src/flow/pta.mbt:517 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | ir_blocks | src/flow/ir_cfg.mbt:184 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | ir_blocks | src/flow/ir_cfg.mbt:182 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | ssa_check | src/flow/ssa.mbt:314 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | collect_defs | src/flow/ssa.mbt:415 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | place_phis | src/flow/ssa.mbt:464 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | prepare | src/flow/ssa.mbt:516 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | assign_versions | src/flow/ssa.mbt:634 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | rename | src/flow/ssa.mbt:687 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | index_of | src/flow/ssa.mbt:945 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | finish | src/flow/ssa.mbt:959 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | pred_of | src/flow/cfg.mbt:286 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | ifds_supergraph_returns | src/flow/ifds.mbt:456 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | join_of_nodes | src/flow/lattice.mbt:113 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | join_of_nodes | src/flow/lattice.mbt:113 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | solve_propagation | src/flow/worklist.mbt:110 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | solve_round_robin | src/flow/worklist.mbt:47 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | join_of_nodes | src/flow/lattice.mbt:113 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | solve_round_robin | src/flow/worklist.mbt:47 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | solve_edges | src/flow/worklist.mbt:210 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | ir_blocks | src/flow/ir_cfg.mbt:182 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | bb_edges | src/flow/bb_test.mbt:173 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | cfl_labels_text | src/flow/cfl_test.mbt:83 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | solve_propagation | src/flow/worklist.mbt:109 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | join_of_nodes | src/flow/lattice.mbt:115 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | join_of_nodes | src/flow/lattice.mbt:113 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | pred_of | src/flow/cfg.mbt:285 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | pred_of | src/flow/cfg.mbt:285 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | pred_of | src/flow/cfg.mbt:285 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | join_of_nodes | src/flow/lattice.mbt:115 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | join_of_nodes | src/flow/lattice.mbt:113 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | Lexer::run | src/lexer/lexer.mbt:399 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | Parser::skip_indexed | src/parser/parser.mbt:2638 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | Parser::parse_is | src/parser/parser.mbt:5035 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | moonbit_fences | src/moonfiles/moonfiles.mbt:242 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | fence_census | src/moonfiles/moonfiles.mbt:277 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | moonbit_fences | src/moonfiles/moonfiles.mbt:242 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
-| BUDGET-EXCEEDED | warning | unknown | strip_fn_modifiers | src/moonfiles/moonfiles.mbt:799 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| Rule | Severity | Verdict | Function | Location | Scope | Message | Method | Confidence |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| BUDGET-EXCEEDED | warning | unknown | path_tail | src/core/core.mbt:70 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | pred_of | src/flow/cfg.mbt:286 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | bb_exits | src/flow/bb.mbt:435 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | Bb::dump | src/flow/bb.mbt:483 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | Cfg::dump | src/flow/cfg.mbt:528 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | cfl_ordinary_from | src/flow/cfl.mbt:300 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | dominance_frontiers | src/flow/dom.mbt:165 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | pta_site_names | src/flow/pta.mbt:408 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | pta_site_names | src/flow/pta.mbt:407 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | ir_blocks | src/flow/ir_cfg.mbt:184 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | ir_blocks | src/flow/ir_cfg.mbt:182 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | ssa_check | src/flow/ssa.mbt:314 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | collect_defs | src/flow/ssa.mbt:415 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | place_phis | src/flow/ssa.mbt:464 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | prepare | src/flow/ssa.mbt:516 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | assign_versions | src/flow/ssa.mbt:634 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | rename | src/flow/ssa.mbt:687 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | index_of | src/flow/ssa.mbt:945 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | finish | src/flow/ssa.mbt:959 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | ifds_supergraph_returns | src/flow/ifds.mbt:456 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | join_of_nodes | src/flow/lattice.mbt:113 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | solve_propagation | src/flow/worklist.mbt:110 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | solve_round_robin | src/flow/worklist.mbt:47 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | solve_edges | src/flow/worklist.mbt:210 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | bb_edges | src/flow/bb_test.mbt:173 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | cfl_labels_text | src/flow/cfl_test.mbt:83 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | pta_after | src/flow/pta.mbt:323 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | join_of_nodes | src/flow/lattice.mbt:115 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | pred_of | src/flow/cfg.mbt:285 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | Lexer::run | src/lexer/lexer.mbt:397 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | Parser::skip_indexed | src/parser/parser.mbt:2638 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | Parser::parse_is | src/parser/parser.mbt:5035 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | moonbit_fences | src/moonfiles/moonfiles.mbt:242 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | fence_census | src/moonfiles/moonfiles.mbt:277 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
+| BUDGET-EXCEEDED | warning | unknown | strip_fn_modifiers | src/moonfiles/moonfiles.mbt:799 | project | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided | dynamic | 0.6 |
 
 ### 4.3 Static vs dynamic attribution
 
 | Signal | Method | What a hit means | Known limitation |
 | --- | --- | --- | --- |
 | Unreachable statement | static | no CFG predecessor; often after `return`/`break` | parser gaps can hide real predecessors |
-| Infinite loop | static + dynamic | constant-true condition without break, or iteration cap reached | loops whose exit depends on unmodelled calls are reported as *budget*, not proven infinite |
+| Infinite loop | static (CFG), L2 abstract, dynamic | constant-true condition without break, or iteration cap reached | a loop whose body holds a construct the parser does not model is NOT claimed: all three producers refuse it, because the `break` may be inside the unmodelled part |
 | Uncovered code | dynamic (coverage import) | zero hits in the observed test suite | absence of execution is not proof of dead code |
+
+The infinite-loop rule is produced by three layers, and each of them files its claims in its own section: the CFG's and the interpreter's are in section 4.2 above, and the abstract layer's are in section 5.2. The family table in section 10.1 counts the rule over the whole deduplicated finding set, which is the same set the summary carries.
 
 ## 5. Data flow, taint and the memory layout
 
@@ -1153,255 +1147,253 @@ flowchart LR
 
 ### 5.1 Taint sinks
 
-| Rule | Severity | Verdict | Function | Location | Message | Method | Confidence |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| TAINT-INDEX | error | certain | ok_segment | src/sa/main.mbt:2235 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | ok_segment | src/sa/main.mbt:2238 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX-RANGE | warning | certain | mm_parsed_with | src/sa/mermaid_test.mbt:93 | untrusted input determines an array index; the observed index was inside the array, so no out-of-bounds access was witnessed | dynamic+symbolic | 0.5 |
-| TAINT-INDEX | error | certain | bb_is_leader | src/flow/bb.mbt:281 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | bb_entry | src/flow/bb.mbt:380 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | bb_entry | src/flow/bb.mbt:381 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | bb_exits | src/flow/bb.mbt:424 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | bb_exits | src/flow/bb.mbt:425 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | lower_if | src/flow/ir.mbt:304 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | lower_if | src/flow/ir.mbt:305 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Cfg::node_after | src/flow/cfg.mbt:204 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Cfg::node_after | src/flow/cfg.mbt:205 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Cfg::node_after | src/flow/cfg.mbt:206 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Cfg::node_after | src/flow/cfg.mbt:207 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | pred_of | src/flow/cfg.mbt:285 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | build_else | src/flow/cfg.mbt:494 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | cfl_return_site_at | src/flow/cfl.mbt:168 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | cfl_return_site_at | src/flow/cfl.mbt:169 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | cfl_return_site_at | src/flow/cfl.mbt:170 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | cfl_ordinary_from | src/flow/cfl.mbt:290 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | cfl_ordinary_from | src/flow/cfl.mbt:295 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | cfl_ordinary_from | src/flow/cfl.mbt:296 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | reverse_postorder | src/flow/dom.mbt:197 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | reverse_postorder | src/flow/dom.mbt:198 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | reverse_postorder | src/flow/dom.mbt:200 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | reverse_postorder | src/flow/dom.mbt:201 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | dominance_frontiers | src/flow/dom.mbt:154 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | dominance_frontiers | src/flow/dom.mbt:155 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | dominance_frontiers | src/flow/dom.mbt:156 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | dominance_frontiers | src/flow/dom.mbt:161 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | dominance_frontiers | src/flow/dom.mbt:162 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | dominance_frontiers | src/flow/dom.mbt:163 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | dominance_frontiers | src/flow/dom.mbt:165 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | pta_step | src/flow/pta.mbt:515 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | pta_sweep_heap | src/flow/pta.mbt:615 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | prepare | src/flow/ssa.mbt:511 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | rename | src/flow/ssa.mbt:686 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | rename_block | src/flow/ssa.mbt:710 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | rename_block | src/flow/ssa.mbt:711 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | phi_version | src/flow/ssa.mbt:874 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | phi_version | src/flow/ssa.mbt:878 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | rename_block | src/flow/ssa.mbt:714 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | rename_block | src/flow/ssa.mbt:719 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | rename_block | src/flow/ssa.mbt:720 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | rename_block | src/flow/ssa.mbt:721 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | rename_block | src/flow/ssa.mbt:727 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | rename_block | src/flow/ssa.mbt:728 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | rename_block | src/flow/ssa.mbt:730 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | rename_block | src/flow/ssa.mbt:731 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | rename_block | src/flow/ssa.mbt:732 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX-RANGE | warning | certain | subscript | src/flow/ssa.mbt:1197 | untrusted input determines an array index; the observed index was inside the array, so no out-of-bounds access was witnessed | dynamic+symbolic | 0.5 |
-| TAINT-INDEX | error | certain | reaches | src/flow/icfg.mbt:262 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | reaches | src/flow/icfg.mbt:263 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | reaches | src/flow/icfg.mbt:264 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | ifds_reach_rel | src/flow/ifds.mbt:261 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | ifds_reach_rel | src/flow/ifds.mbt:268 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | join_of_nodes | src/flow/lattice.mbt:112 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | solve_propagation | src/flow/worklist.mbt:108 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | solve_propagation | src/flow/worklist.mbt:109 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | solve_propagation | src/flow/worklist.mbt:111 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | solve_edges | src/flow/worklist.mbt:208 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | solve_edges | src/flow/worklist.mbt:209 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | solve_edges | src/flow/worklist.mbt:211 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | cprop_after | src/flow/cprop.mbt:401 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | ir_exits | src/flow/ir_cfg.mbt:314 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | bb_node_line | src/flow/bb_test.mbt:128 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | bb_block_lines | src/flow/bb_test.mbt:136 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX-RANGE | warning | certain | ifds_tabulate | src/flow/ifds_tab.mbt:80 | untrusted input determines an array index; the observed index was inside the array, so no out-of-bounds access was witnessed | dynamic+symbolic | 0.5 |
-| TAINT-INDEX | error | certain | pta_fs_step | src/flow/pta_flow.mbt:209 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | solve_propagation | src/flow/worklist.mbt:91 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | solve_edges | src/flow/worklist.mbt:191 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | solve_worklist | src/flow/worklist.mbt:275 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | cp_store_node | src/flow/icfg_test.mbt:116 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | cp_call_node | src/flow/icfg_test.mbt:131 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | cp_return_site | src/flow/icfg_test.mbt:139 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | cp_count_label | src/flow/icfg_test.mbt:156 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | dm_param_source | src/flow/pta_demand.mbt:277 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | dm_param_source | src/flow/pta_demand.mbt:278 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | dm_recompute | src/flow/pta_demand.mbt:304 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | dm_recompute | src/flow/pta_demand.mbt:306 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | solve_worklist | src/flow/worklist.mbt:293 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | as_array | src/walk/walk.mbt:1291 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | closer_ahead | src/lexer/lexer.mbt:337 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | closer_ahead | src/lexer/lexer.mbt:338 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | closer_ahead | src/lexer/lexer.mbt:339 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | closer_ahead | src/lexer/lexer.mbt:340 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | closer_ahead | src/lexer/lexer.mbt:352 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::run | src/lexer/lexer.mbt:371 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::run | src/lexer/lexer.mbt:396 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::run | src/lexer/lexer.mbt:397 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::lex_attribute | src/lexer/lexer.mbt:530 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::lex_attribute | src/lexer/lexer.mbt:536 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::lex_number | src/lexer/lexer.mbt:634 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::lex_number | src/lexer/lexer.mbt:635 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::lex_number | src/lexer/lexer.mbt:647 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::lex_number | src/lexer/lexer.mbt:657 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::lex_number | src/lexer/lexer.mbt:775 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::slice | src/lexer/lexer.mbt:857 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::lex_string | src/lexer/lexer.mbt:874 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::lex_string | src/lexer/lexer.mbt:875 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::lex_string | src/lexer/lexer.mbt:879 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::lex_regex | src/lexer/lexer.mbt:950 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::lex_regex | src/lexer/lexer.mbt:953 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::lex_template_string | src/lexer/lexer.mbt:1014 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::copy_interp | src/lexer/lexer.mbt:1105 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::at_lambda_head_after | src/lexer/lexer.mbt:1257 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::at_lambda_head_after | src/lexer/lexer.mbt:1261 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::at_lambda_head_after | src/lexer/lexer.mbt:1262 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::copy_nested_string | src/lexer/lexer.mbt:1409 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::copy_nested_string | src/lexer/lexer.mbt:1415 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::copy_nested_char | src/lexer/lexer.mbt:1432 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::copy_nested_char | src/lexer/lexer.mbt:1438 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::lex_char | src/lexer/lexer.mbt:1510 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::lex_block_string | src/lexer/lexer.mbt:1794 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::lex_name | src/lexer/lexer.mbt:1920 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::lex_name | src/lexer/lexer.mbt:1926 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::lex_name | src/lexer/lexer.mbt:1956 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::lex_name | src/lexer/lexer.mbt:1957 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::lex_name | src/lexer/lexer.mbt:1961 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::lex_op | src/lexer/lexer.mbt:1975 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::lex_op | src/lexer/lexer.mbt:2001 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Lexer::lex_op | src/lexer/lexer.mbt:2002 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX-RANGE | warning | certain | ann_to_list_ty | src/types/types.mbt:185 | untrusted input determines an array index; the observed index was inside the array, so no out-of-bounds access was witnessed | dynamic+symbolic | 0.5 |
-| TAINT-INDEX-RANGE | warning | certain | ann_to_list_ty | src/types/types.mbt:183 | untrusted input determines an array index; the observed index was inside the array, so no out-of-bounds access was witnessed | dynamic+symbolic | 0.5 |
-| TAINT-INDEX | error | certain | sig_at | src/interp/interp.mbt:1116 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | omittable_at | src/interp/interp.mbt:3378 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Parser::peek | src/parser/parser.mbt:309 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Parser::span | src/parser/parser.mbt:314 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Parser::bump | src/parser/parser.mbt:319 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | group_end | src/parser/parser.mbt:1350 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Parser::tuple_struct_refs | src/parser/parser.mbt:1678 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | starts_variant | src/parser/parser.mbt:1999 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Parser::rest_binding_at | src/parser/parser.mbt:5143 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Parser::shorthand_field_at | src/parser/parser.mbt:5175 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Parser::at_log_payload_brace | src/parser/parser.mbt:5822 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Parser::at_log_payload_brace | src/parser/parser.mbt:5825 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Parser::skip_log_payload | src/parser/parser.mbt:5844 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Parser::skip_log_payload | src/parser/parser.mbt:5847 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Parser::at_arrow_lambda | src/parser/parser.mbt:6668 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Parser::at_next | src/parser/parser.mbt:6824 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Parser::at_struct_literal | src/parser/parser.mbt:6871 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | Parser::peek2 | src/parser/parser.mbt:7090 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | ident_from | src/moonfiles/moonfiles.mbt:512 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | ident_from | src/moonfiles/moonfiles.mbt:513 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| Rule | Severity | Verdict | Function | Location | Scope | Message | Method | Confidence |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TAINT-INDEX | error | certain | ok_segment | src/sa/main.mbt:2235 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | ok_segment | src/sa/main.mbt:2238 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX-RANGE | warning | certain | mm_parsed_with | src/sa/mermaid_test.mbt:93 | project | untrusted input determines an array index; the observed index was inside the array, so no out-of-bounds access was witnessed | dynamic+symbolic | 0.5 |
+| TAINT-INDEX | error | certain | bb_is_leader | src/flow/bb.mbt:281 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | bb_entry | src/flow/bb.mbt:380 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | bb_entry | src/flow/bb.mbt:381 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | bb_exits | src/flow/bb.mbt:424 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | bb_exits | src/flow/bb.mbt:425 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | lower_if | src/flow/ir.mbt:304 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | lower_if | src/flow/ir.mbt:305 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Cfg::node_after | src/flow/cfg.mbt:204 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Cfg::node_after | src/flow/cfg.mbt:205 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Cfg::node_after | src/flow/cfg.mbt:206 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Cfg::node_after | src/flow/cfg.mbt:207 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | pred_of | src/flow/cfg.mbt:285 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | build_else | src/flow/cfg.mbt:494 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | cfl_return_site_at | src/flow/cfl.mbt:168 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | cfl_return_site_at | src/flow/cfl.mbt:169 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | cfl_return_site_at | src/flow/cfl.mbt:170 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | cfl_ordinary_from | src/flow/cfl.mbt:290 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | cfl_ordinary_from | src/flow/cfl.mbt:295 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | cfl_ordinary_from | src/flow/cfl.mbt:296 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | reverse_postorder | src/flow/dom.mbt:197 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | reverse_postorder | src/flow/dom.mbt:198 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | reverse_postorder | src/flow/dom.mbt:200 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | reverse_postorder | src/flow/dom.mbt:201 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | dominance_frontiers | src/flow/dom.mbt:154 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | dominance_frontiers | src/flow/dom.mbt:155 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | dominance_frontiers | src/flow/dom.mbt:156 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | dominance_frontiers | src/flow/dom.mbt:161 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | dominance_frontiers | src/flow/dom.mbt:162 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | dominance_frontiers | src/flow/dom.mbt:163 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | dominance_frontiers | src/flow/dom.mbt:165 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | pta_step | src/flow/pta.mbt:515 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | pta_sweep_heap | src/flow/pta.mbt:615 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | prepare | src/flow/ssa.mbt:511 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | rename | src/flow/ssa.mbt:686 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | rename_block | src/flow/ssa.mbt:710 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | rename_block | src/flow/ssa.mbt:711 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | phi_version | src/flow/ssa.mbt:874 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | phi_version | src/flow/ssa.mbt:878 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | rename_block | src/flow/ssa.mbt:714 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | rename_block | src/flow/ssa.mbt:719 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | rename_block | src/flow/ssa.mbt:720 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | rename_block | src/flow/ssa.mbt:721 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | rename_block | src/flow/ssa.mbt:727 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | rename_block | src/flow/ssa.mbt:728 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | rename_block | src/flow/ssa.mbt:730 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | rename_block | src/flow/ssa.mbt:731 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | rename_block | src/flow/ssa.mbt:732 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX-RANGE | warning | certain | subscript | src/flow/ssa.mbt:1197 | project | untrusted input determines an array index; the observed index was inside the array, so no out-of-bounds access was witnessed | dynamic+symbolic | 0.5 |
+| TAINT-INDEX | error | certain | reaches | src/flow/icfg.mbt:262 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | reaches | src/flow/icfg.mbt:263 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | reaches | src/flow/icfg.mbt:264 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | ifds_reach_rel | src/flow/ifds.mbt:261 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | ifds_reach_rel | src/flow/ifds.mbt:268 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | join_of_nodes | src/flow/lattice.mbt:112 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | solve_propagation | src/flow/worklist.mbt:108 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | solve_propagation | src/flow/worklist.mbt:109 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | solve_propagation | src/flow/worklist.mbt:111 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | solve_edges | src/flow/worklist.mbt:208 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | solve_edges | src/flow/worklist.mbt:209 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | solve_edges | src/flow/worklist.mbt:211 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | cprop_after | src/flow/cprop.mbt:401 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | ir_exits | src/flow/ir_cfg.mbt:314 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | bb_node_line | src/flow/bb_test.mbt:128 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | bb_block_lines | src/flow/bb_test.mbt:136 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX-RANGE | warning | certain | ifds_tabulate | src/flow/ifds_tab.mbt:80 | project | untrusted input determines an array index; the observed index was inside the array, so no out-of-bounds access was witnessed | dynamic+symbolic | 0.5 |
+| TAINT-INDEX | error | certain | pta_fs_step | src/flow/pta_flow.mbt:209 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | solve_propagation | src/flow/worklist.mbt:91 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | solve_edges | src/flow/worklist.mbt:191 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | solve_worklist | src/flow/worklist.mbt:275 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | cp_store_node | src/flow/icfg_test.mbt:116 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | cp_call_node | src/flow/icfg_test.mbt:131 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | cp_return_site | src/flow/icfg_test.mbt:139 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | cp_count_label | src/flow/icfg_test.mbt:156 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | dm_param_source | src/flow/pta_demand.mbt:277 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | dm_param_source | src/flow/pta_demand.mbt:278 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | dm_recompute | src/flow/pta_demand.mbt:304 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | dm_recompute | src/flow/pta_demand.mbt:306 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | as_array | src/walk/walk.mbt:1291 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | closer_ahead | src/lexer/lexer.mbt:337 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | closer_ahead | src/lexer/lexer.mbt:338 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | closer_ahead | src/lexer/lexer.mbt:339 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | closer_ahead | src/lexer/lexer.mbt:340 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | closer_ahead | src/lexer/lexer.mbt:352 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::run | src/lexer/lexer.mbt:371 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::run | src/lexer/lexer.mbt:396 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::run | src/lexer/lexer.mbt:397 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::lex_attribute | src/lexer/lexer.mbt:530 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::lex_attribute | src/lexer/lexer.mbt:536 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::lex_number | src/lexer/lexer.mbt:634 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::lex_number | src/lexer/lexer.mbt:635 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::lex_number | src/lexer/lexer.mbt:647 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::lex_number | src/lexer/lexer.mbt:657 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::lex_number | src/lexer/lexer.mbt:775 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::slice | src/lexer/lexer.mbt:857 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::lex_string | src/lexer/lexer.mbt:874 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::lex_string | src/lexer/lexer.mbt:875 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::lex_string | src/lexer/lexer.mbt:879 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::lex_regex | src/lexer/lexer.mbt:950 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::lex_regex | src/lexer/lexer.mbt:953 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::lex_template_string | src/lexer/lexer.mbt:1014 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::copy_interp | src/lexer/lexer.mbt:1105 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::at_lambda_head_after | src/lexer/lexer.mbt:1257 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::at_lambda_head_after | src/lexer/lexer.mbt:1261 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::at_lambda_head_after | src/lexer/lexer.mbt:1262 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::copy_nested_string | src/lexer/lexer.mbt:1409 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::copy_nested_string | src/lexer/lexer.mbt:1415 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::copy_nested_char | src/lexer/lexer.mbt:1432 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::copy_nested_char | src/lexer/lexer.mbt:1438 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::lex_char | src/lexer/lexer.mbt:1510 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::lex_block_string | src/lexer/lexer.mbt:1794 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::lex_name | src/lexer/lexer.mbt:1920 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::lex_name | src/lexer/lexer.mbt:1926 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::lex_name | src/lexer/lexer.mbt:1956 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::lex_name | src/lexer/lexer.mbt:1957 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::lex_name | src/lexer/lexer.mbt:1961 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::lex_op | src/lexer/lexer.mbt:1975 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::lex_op | src/lexer/lexer.mbt:2001 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Lexer::lex_op | src/lexer/lexer.mbt:2002 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX-RANGE | warning | certain | ann_to_list_ty | src/types/types.mbt:185 | project | untrusted input determines an array index; the observed index was inside the array, so no out-of-bounds access was witnessed | dynamic+symbolic | 0.5 |
+| TAINT-INDEX-RANGE | warning | certain | ann_to_list_ty | src/types/types.mbt:183 | project | untrusted input determines an array index; the observed index was inside the array, so no out-of-bounds access was witnessed | dynamic+symbolic | 0.5 |
+| TAINT-INDEX | error | certain | sig_at | src/interp/interp.mbt:1116 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | omittable_at | src/interp/interp.mbt:3378 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Parser::peek | src/parser/parser.mbt:309 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Parser::span | src/parser/parser.mbt:314 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Parser::bump | src/parser/parser.mbt:319 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | group_end | src/parser/parser.mbt:1350 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Parser::tuple_struct_refs | src/parser/parser.mbt:1678 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | starts_variant | src/parser/parser.mbt:1999 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Parser::rest_binding_at | src/parser/parser.mbt:5143 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Parser::shorthand_field_at | src/parser/parser.mbt:5175 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Parser::at_log_payload_brace | src/parser/parser.mbt:5822 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Parser::at_log_payload_brace | src/parser/parser.mbt:5825 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Parser::skip_log_payload | src/parser/parser.mbt:5844 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Parser::skip_log_payload | src/parser/parser.mbt:5847 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Parser::at_arrow_lambda | src/parser/parser.mbt:6668 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Parser::at_next | src/parser/parser.mbt:6824 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Parser::at_struct_literal | src/parser/parser.mbt:6871 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | Parser::peek2 | src/parser/parser.mbt:7090 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | ident_from | src/moonfiles/moonfiles.mbt:512 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | ident_from | src/moonfiles/moonfiles.mbt:513 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
 
 ### 5.2 L2 abstract findings (may-analysis)
 
 Abstract interpretation joins all paths and widens loops, so these alarms are *may* properties: a hit means the abstract state cannot exclude the defect, not that a concrete input was observed. Three rules keep the may-analysis from crying wolf. A branch that is unreachable in ONE iteration of a loop is not reported, because the loop's state changes between the iterations. A tainted index is only claimed when the container is known to be an array: the analyzer cannot see the type of a struct's field, and a Map's key is not an offset that untrusted input chose. And an allocation size that is PROVABLY CONSTANT is not claimed as one that untrusted input chose: no tainted value controls a size that is the same on every input.
 
-**Scope.** The abstract layer analysed 1464 of 1464 — every function the abstract layer can analyse, in 202189 steps.
+**Scope.** The abstract layer analysed 1464 of 1464 — every function the abstract layer can analyse, in 219611 steps.
 
-| Rule | Severity | Verdict | Function | Location | Message | Method | Confidence |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| TAINT-INDEX | error | certain | ok_segment | src/sa/main.mbt:2235 | tainted value from parameter `from` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | ok_segment | src/sa/main.mbt:2238 | tainted value from parameter `from` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | mermaid_states | src/sa/mermaid.mbt:89 | tainted value from parameters `verdicts` and `max_files` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | mm_parsed_with | src/sa/mermaid_test.mbt:93 | tainted value from parameter `n` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | lower_if | src/flow/ir.mbt:304 | tainted value from parameter `elif_at` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | lower_if | src/flow/ir.mbt:305 | tainted value from parameter `elif_at` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | pred_of | src/flow/cfg.mbt:285 | tainted value from parameter `succ` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | build_else | src/flow/cfg.mbt:494 | tainted value from parameter `i` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | cfl_ordinary_from | src/flow/cfl.mbt:290 | tainted value from parameter `start` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| INFINITE-LOOP | warning | certain | cfl_chain | src/flow/cfl.mbt:523 | loop condition is true for the whole abstract input set and has no break | L2-abstract | 0.7 |
-| TAINT-ALLOC | error | certain | dominators | src/flow/dom.mbt:97 | tainted value from parameter `bb` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | dominators | src/flow/dom.mbt:117 | tainted value from parameter `bb` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | dominance_frontiers | src/flow/dom.mbt:162 | tainted value from parameter `bb` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | dominance_frontiers | src/flow/dom.mbt:163 | tainted value from parameter `bb` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | dominance_frontiers | src/flow/dom.mbt:162 | tainted value from parameters `bb` and `dom` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | dominance_frontiers | src/flow/dom.mbt:163 | tainted value from parameters `bb` and `dom` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | reverse_postorder | src/flow/dom.mbt:190 | tainted value from parameter `bb` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | reverse_postorder | src/flow/dom.mbt:192 | tainted value from parameter `bb` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | reverse_postorder | src/flow/dom.mbt:197 | tainted value from parameter `bb` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | reverse_postorder | src/flow/dom.mbt:201 | tainted value from parameter `bb` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| INFINITE-LOOP | warning | certain | reverse_postorder | src/flow/dom.mbt:195 | loop condition is true for the whole abstract input set and has no break | L2-abstract | 0.7 |
-| TAINT-ALLOC | error | certain | compute_idom | src/flow/dom.mbt:235 | tainted value from parameter `bb` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | compute_idom | src/flow/dom.mbt:253 | tainted value from parameters `bb` and `rpo` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | compute_idom | src/flow/dom.mbt:262 | tainted value from parameter `rpo` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | intersect | src/flow/dom.mbt:289 | tainted value from parameter `a` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | intersect | src/flow/dom.mbt:289 | tainted value from parameter `b` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | intersect | src/flow/dom.mbt:290 | tainted value from parameter `a` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | intersect | src/flow/dom.mbt:289 | tainted value from parameters `a` and `idom` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | intersect | src/flow/dom.mbt:290 | tainted value from parameters `a` and `idom` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | intersect | src/flow/dom.mbt:292 | tainted value from parameter `b` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | intersect | src/flow/dom.mbt:292 | tainted value from parameters `a` and `idom` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | intersect | src/flow/dom.mbt:293 | tainted value from parameter `b` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | intersect | src/flow/dom.mbt:292 | tainted value from parameters `b` and `idom` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | intersect | src/flow/dom.mbt:293 | tainted value from parameters `b` and `idom` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | intersect | src/flow/dom.mbt:289 | tainted value from parameters `b` and `idom` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | pta_step | src/flow/pta.mbt:515 | tainted value from parameter `fi` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | pta_sweep_heap | src/flow/pta.mbt:615 | tainted value from parameter `fi` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | new_ssa | src/flow/ssa.mbt:369 | tainted value from parameter `bb` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | prepare | src/flow/ssa.mbt:530 | tainted value from parameter `s` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | subscript | src/flow/ssa.mbt:1197 | tainted value from parameter `n` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | reaches | src/flow/icfg.mbt:251 | tainted value from parameter `succ` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | reaches | src/flow/icfg.mbt:262 | tainted value from parameter `from` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | reaches | src/flow/icfg.mbt:263 | tainted value from parameter `from` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | reaches | src/flow/icfg.mbt:264 | tainted value from parameters `from` and `succ` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | ifds_reach_rel | src/flow/ifds.mbt:261 | tainted value from parameter `node` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | ifds_reach_rel | src/flow/ifds.mbt:268 | tainted value from parameter `node` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | cprop_after | src/flow/cprop.mbt:401 | tainted value from parameter `v` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | join_of_nodes | src/flow/lattice.mbt:112 | tainted value from parameter `nodes` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | ifds_tabulate | src/flow/ifds_tab.mbt:80 | tainted value from parameter `start` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | ifds_tabulate | src/flow/ifds_tab.mbt:92 | tainted value from parameter `x` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | ifds_tabulate | src/flow/ifds_tab.mbt:93 | tainted value from parameter `x` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | solve_propagation | src/flow/worklist.mbt:91 | tainted value from parameter `n` may control an allocation size | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | solve_propagation | src/flow/worklist.mbt:91 | allocation size may be negative | L2-abstract | 0.9 |
-| TAINT-INDEX | error | certain | solve_propagation | src/flow/worklist.mbt:108 | tainted value from parameter `succ` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | solve_propagation | src/flow/worklist.mbt:109 | tainted value from parameter `succ` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | solve_propagation | src/flow/worklist.mbt:111 | tainted value from parameter `succ` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | solve_edges | src/flow/worklist.mbt:191 | tainted value from parameter `n` may control an allocation size | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | solve_edges | src/flow/worklist.mbt:191 | allocation size may be negative | L2-abstract | 0.9 |
-| TAINT-INDEX | error | certain | solve_edges | src/flow/worklist.mbt:208 | tainted value from parameter `succ` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | solve_edges | src/flow/worklist.mbt:209 | tainted value from parameter `succ` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | solve_edges | src/flow/worklist.mbt:211 | tainted value from parameter `succ` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | solve_worklist | src/flow/worklist.mbt:275 | tainted value from parameter `n` may control an allocation size | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | solve_worklist | src/flow/worklist.mbt:275 | allocation size may be negative | L2-abstract | 0.9 |
-| TAINT-INDEX | error | certain | solve_worklist | src/flow/worklist.mbt:293 | tainted value from parameter `succs` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | cp_store_node | src/flow/icfg_test.mbt:116 | tainted value from parameter `nth` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | cp_call_node | src/flow/icfg_test.mbt:131 | tainted value from parameter `nth` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | cprop_whole_and_apart | src/flow/ifds_distrib.mbt:97 | tainted value from parameter `node` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | cprop_whole_and_apart | src/flow/ifds_distrib.mbt:98 | tainted value from parameter `node` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | cprop_distributes | src/flow/ifds_distrib.mbt:141 | tainted value from parameter `node` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | cprop_distribution_report | src/flow/ifds_distrib.mbt:163 | tainted value from parameter `node` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | cprop_distribution_report | src/flow/ifds_distrib.mbt:164 | tainted value from parameter `node` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | dl_taint_facts_of | src/flow/datalog_taint.mbt:201 | tainted value from parameter `fi` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | ss_step | src/flow/pta_storeless.mbt:327 | tainted value from parameter `fi` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | ss_sweep | src/flow/pta_storeless.mbt:404 | tainted value from parameter `fi` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | union_of | src/flow/reaching_test.mbt:62 | tainted value from parameter `nodes` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | dl_facts_of | src/flow/datalog_pointer.mbt:88 | tainted value from parameter `fi` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | as_array | src/walk/walk.mbt:1291 | tainted value from parameter `from` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| UNREACHABLE | info | certain | enter_guard | src/walk/guardfacts.mbt:484 | else-branch is unreachable for the abstract input set | L2-abstract | 0.8 |
-| TAINT-INDEX | error | certain | closer_ahead | src/lexer/lexer.mbt:337 | tainted value from parameter `start` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | closer_ahead | src/lexer/lexer.mbt:338 | tainted value from parameter `start` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | closer_ahead | src/lexer/lexer.mbt:339 | tainted value from parameter `start` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | closer_ahead | src/lexer/lexer.mbt:340 | tainted value from parameter `start` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | closer_ahead | src/lexer/lexer.mbt:344 | tainted value from parameter `start` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | closer_ahead | src/lexer/lexer.mbt:345 | tainted value from parameter `start` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | closer_ahead | src/lexer/lexer.mbt:352 | tainted value from parameter `start` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | group_end | src/parser/parser.mbt:1350 | tainted value from parameter `i` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | collect_using | src/parser/parser.mbt:1929 | tainted value from parameter `i` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | collect_using | src/parser/parser.mbt:1937 | tainted value from parameter `i` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | starts_variant | src/parser/parser.mbt:1999 | tainted value from parameter `i` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | declared_name_after_kw | src/parser/parser.mbt:3492 | tainted value from parameter `kw_i` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | declared_name_after_kw | src/parser/parser.mbt:3495 | tainted value from parameter `kw_i` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| UNREACHABLE | info | certain | taint_findings | src/pipeline/taintcheck.mbt:80 | else-branch is unreachable for the abstract input set | L2-abstract | 0.8 |
-| TAINT-INDEX | error | certain | ident_from | src/moonfiles/moonfiles.mbt:512 | tainted value from parameter `from` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | ident_from | src/moonfiles/moonfiles.mbt:513 | tainted value from parameter `from` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| Rule | Severity | Verdict | Function | Location | Scope | Message | Method | Confidence |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TAINT-INDEX | error | certain | ok_segment | src/sa/main.mbt:2235 | project | tainted value from parameter `from` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | ok_segment | src/sa/main.mbt:2238 | project | tainted value from parameter `from` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | mermaid_states | src/sa/mermaid.mbt:89 | project | tainted value from parameters `verdicts` and `max_files` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | mm_parsed_with | src/sa/mermaid_test.mbt:93 | project | tainted value from parameter `n` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | lower_if | src/flow/ir.mbt:304 | project | tainted value from parameter `elif_at` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | lower_if | src/flow/ir.mbt:305 | project | tainted value from parameter `elif_at` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | pred_of | src/flow/cfg.mbt:285 | project | tainted value from parameter `succ` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | build_else | src/flow/cfg.mbt:494 | project | tainted value from parameter `i` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | cfl_ordinary_from | src/flow/cfl.mbt:290 | project | tainted value from parameter `start` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | dominators | src/flow/dom.mbt:97 | project | tainted value from parameter `bb` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | dominators | src/flow/dom.mbt:117 | project | tainted value from parameter `bb` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | dominance_frontiers | src/flow/dom.mbt:162 | project | tainted value from parameter `bb` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | dominance_frontiers | src/flow/dom.mbt:163 | project | tainted value from parameter `bb` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | dominance_frontiers | src/flow/dom.mbt:162 | project | tainted value from parameters `bb` and `dom` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | dominance_frontiers | src/flow/dom.mbt:163 | project | tainted value from parameters `bb` and `dom` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | reverse_postorder | src/flow/dom.mbt:190 | project | tainted value from parameter `bb` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | reverse_postorder | src/flow/dom.mbt:192 | project | tainted value from parameter `bb` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | reverse_postorder | src/flow/dom.mbt:197 | project | tainted value from parameter `bb` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | reverse_postorder | src/flow/dom.mbt:201 | project | tainted value from parameter `bb` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| INFINITE-LOOP | warning | certain | reverse_postorder | src/flow/dom.mbt:195 | project | loop condition is true for the whole abstract input set and has no break | L2-abstract | 0.7 |
+| TAINT-ALLOC | error | certain | compute_idom | src/flow/dom.mbt:235 | project | tainted value from parameter `bb` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | compute_idom | src/flow/dom.mbt:253 | project | tainted value from parameters `bb` and `rpo` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | compute_idom | src/flow/dom.mbt:262 | project | tainted value from parameter `rpo` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | intersect | src/flow/dom.mbt:289 | project | tainted value from parameter `a` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | intersect | src/flow/dom.mbt:289 | project | tainted value from parameter `b` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | intersect | src/flow/dom.mbt:290 | project | tainted value from parameter `a` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | intersect | src/flow/dom.mbt:289 | project | tainted value from parameters `a` and `idom` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | intersect | src/flow/dom.mbt:290 | project | tainted value from parameters `a` and `idom` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | intersect | src/flow/dom.mbt:292 | project | tainted value from parameter `b` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | intersect | src/flow/dom.mbt:292 | project | tainted value from parameters `a` and `idom` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | intersect | src/flow/dom.mbt:293 | project | tainted value from parameter `b` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | intersect | src/flow/dom.mbt:292 | project | tainted value from parameters `b` and `idom` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | intersect | src/flow/dom.mbt:293 | project | tainted value from parameters `b` and `idom` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | intersect | src/flow/dom.mbt:289 | project | tainted value from parameters `b` and `idom` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | pta_step | src/flow/pta.mbt:515 | project | tainted value from parameter `fi` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | pta_sweep_heap | src/flow/pta.mbt:615 | project | tainted value from parameter `fi` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | new_ssa | src/flow/ssa.mbt:369 | project | tainted value from parameter `bb` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | prepare | src/flow/ssa.mbt:530 | project | tainted value from parameter `s` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | subscript | src/flow/ssa.mbt:1197 | project | tainted value from parameter `n` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | reaches | src/flow/icfg.mbt:251 | project | tainted value from parameter `succ` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | reaches | src/flow/icfg.mbt:262 | project | tainted value from parameter `from` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | reaches | src/flow/icfg.mbt:263 | project | tainted value from parameter `from` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | reaches | src/flow/icfg.mbt:264 | project | tainted value from parameters `from` and `succ` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | ifds_reach_rel | src/flow/ifds.mbt:261 | project | tainted value from parameter `node` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | ifds_reach_rel | src/flow/ifds.mbt:268 | project | tainted value from parameter `node` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | cprop_after | src/flow/cprop.mbt:401 | project | tainted value from parameter `v` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | join_of_nodes | src/flow/lattice.mbt:112 | project | tainted value from parameter `nodes` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | ifds_tabulate | src/flow/ifds_tab.mbt:80 | project | tainted value from parameter `start` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | ifds_tabulate | src/flow/ifds_tab.mbt:92 | project | tainted value from parameter `x` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | ifds_tabulate | src/flow/ifds_tab.mbt:93 | project | tainted value from parameter `x` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | solve_propagation | src/flow/worklist.mbt:91 | project | tainted value from parameter `n` may control an allocation size | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | solve_propagation | src/flow/worklist.mbt:91 | project | allocation size may be negative | L2-abstract | 0.9 |
+| TAINT-INDEX | error | certain | solve_propagation | src/flow/worklist.mbt:108 | project | tainted value from parameter `succ` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | solve_propagation | src/flow/worklist.mbt:109 | project | tainted value from parameter `succ` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | solve_propagation | src/flow/worklist.mbt:111 | project | tainted value from parameter `succ` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | solve_edges | src/flow/worklist.mbt:191 | project | tainted value from parameter `n` may control an allocation size | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | solve_edges | src/flow/worklist.mbt:191 | project | allocation size may be negative | L2-abstract | 0.9 |
+| TAINT-INDEX | error | certain | solve_edges | src/flow/worklist.mbt:208 | project | tainted value from parameter `succ` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | solve_edges | src/flow/worklist.mbt:209 | project | tainted value from parameter `succ` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | solve_edges | src/flow/worklist.mbt:211 | project | tainted value from parameter `succ` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | solve_worklist | src/flow/worklist.mbt:275 | project | tainted value from parameter `n` may control an allocation size | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | solve_worklist | src/flow/worklist.mbt:275 | project | allocation size may be negative | L2-abstract | 0.9 |
+| TAINT-INDEX | error | certain | solve_worklist | src/flow/worklist.mbt:293 | project | tainted value from parameter `succs` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | cp_store_node | src/flow/icfg_test.mbt:116 | project | tainted value from parameter `nth` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | cp_call_node | src/flow/icfg_test.mbt:131 | project | tainted value from parameter `nth` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | cprop_whole_and_apart | src/flow/ifds_distrib.mbt:97 | project | tainted value from parameter `node` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | cprop_whole_and_apart | src/flow/ifds_distrib.mbt:98 | project | tainted value from parameter `node` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | cprop_distributes | src/flow/ifds_distrib.mbt:141 | project | tainted value from parameter `node` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | cprop_distribution_report | src/flow/ifds_distrib.mbt:163 | project | tainted value from parameter `node` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | cprop_distribution_report | src/flow/ifds_distrib.mbt:164 | project | tainted value from parameter `node` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | dl_taint_facts_of | src/flow/datalog_taint.mbt:201 | project | tainted value from parameter `fi` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | ss_step | src/flow/pta_storeless.mbt:327 | project | tainted value from parameter `fi` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | ss_sweep | src/flow/pta_storeless.mbt:404 | project | tainted value from parameter `fi` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | union_of | src/flow/reaching_test.mbt:62 | project | tainted value from parameter `nodes` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | dl_facts_of | src/flow/datalog_pointer.mbt:88 | project | tainted value from parameter `fi` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | as_array | src/walk/walk.mbt:1291 | project | tainted value from parameter `from` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| UNREACHABLE | info | certain | enter_guard | src/walk/guardfacts.mbt:484 | project | else-branch is unreachable for the abstract input set | L2-abstract | 0.8 |
+| TAINT-INDEX | error | certain | closer_ahead | src/lexer/lexer.mbt:337 | project | tainted value from parameter `start` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | closer_ahead | src/lexer/lexer.mbt:338 | project | tainted value from parameter `start` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | closer_ahead | src/lexer/lexer.mbt:339 | project | tainted value from parameter `start` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | closer_ahead | src/lexer/lexer.mbt:340 | project | tainted value from parameter `start` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | closer_ahead | src/lexer/lexer.mbt:344 | project | tainted value from parameter `start` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | closer_ahead | src/lexer/lexer.mbt:345 | project | tainted value from parameter `start` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | closer_ahead | src/lexer/lexer.mbt:352 | project | tainted value from parameter `start` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | group_end | src/parser/parser.mbt:1350 | project | tainted value from parameter `i` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | collect_using | src/parser/parser.mbt:1929 | project | tainted value from parameter `i` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | collect_using | src/parser/parser.mbt:1937 | project | tainted value from parameter `i` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | starts_variant | src/parser/parser.mbt:1999 | project | tainted value from parameter `i` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | declared_name_after_kw | src/parser/parser.mbt:3492 | project | tainted value from parameter `kw_i` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | declared_name_after_kw | src/parser/parser.mbt:3495 | project | tainted value from parameter `kw_i` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| UNREACHABLE | info | certain | taint_findings | src/pipeline/taintcheck.mbt:80 | project | else-branch is unreachable for the abstract input set | L2-abstract | 0.8 |
+| TAINT-INDEX | error | certain | ident_from | src/moonfiles/moonfiles.mbt:512 | project | tainted value from parameter `from` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | ident_from | src/moonfiles/moonfiles.mbt:513 | project | tainted value from parameter `from` may reach an array index / buffer offset | L2-abstract | 0.6 |
 
 ### 5.3 EVA findings (evolved value analysis)
 
@@ -1409,132 +1401,131 @@ The evolved value analysis rides on the same fixpoint and asks the second questi
 
 The index class is proved by the interval the abstract domain already computes — the array's length and the index's range are both known, so the comparison covers the whole input abstraction — and it is filed here because an index is a value USED to address storage.
 
-| Rule | Severity | Verdict | Function | Location | Message | Method | Confidence |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| INTEGER-OVERFLOW | error | certain | ok_segment | src/sa/main.mbt:2235 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | ok_segment | src/sa/main.mbt:2235 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | ok_segment | src/sa/main.mbt:2238 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | ok_segment | src/sa/main.mbt:2238 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | civil_from_days | src/sa/provenance.mbt:158 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INTEGER-OVERFLOW | error | certain | civil_from_days | src/sa/provenance.mbt:160 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INTEGER-OVERFLOW | error | certain | civil_from_days | src/sa/provenance.mbt:161 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INTEGER-OVERFLOW | error | certain | civil_from_days | src/sa/provenance.mbt:163 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INTEGER-OVERFLOW | error | certain | civil_from_days | src/sa/provenance.mbt:164 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INTEGER-OVERFLOW | error | certain | civil_from_days | src/sa/provenance.mbt:165 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | resolve_label | src/sa/provenance.mbt:299 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | mm_parsed_with | src/sa/mermaid_test.mbt:93 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | mm_parsed_with | src/sa/mermaid_test.mbt:94 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | lower_if | src/flow/ir.mbt:304 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | lower_if | src/flow/ir.mbt:305 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | lower_if | src/flow/ir.mbt:307 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | Cfg::source_order | src/flow/cfg.mbt:187 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | build_else | src/flow/cfg.mbt:494 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | build_else | src/flow/cfg.mbt:497 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | dominators | src/flow/dom.mbt:116 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | intersect | src/flow/dom.mbt:289 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | intersect | src/flow/dom.mbt:290 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | intersect | src/flow/dom.mbt:292 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | intersect | src/flow/dom.mbt:293 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | pta_step | src/flow/pta.mbt:515 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | pta_sweep_heap | src/flow/pta.mbt:615 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | assign_versions | src/flow/ssa.mbt:631 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | assign_versions | src/flow/ssa.mbt:646 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | assign_versions | src/flow/ssa.mbt:647 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | assign_versions | src/flow/ssa.mbt:649 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | subscript | src/flow/ssa.mbt:1197 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | icfg_of | src/flow/icfg.mbt:302 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | icfg_of | src/flow/icfg.mbt:303 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | icfg_of | src/flow/icfg.mbt:315 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | icfg_of | src/flow/icfg.mbt:347 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | ifds_reach_rel | src/flow/ifds.mbt:261 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | ifds_reach_rel | src/flow/ifds.mbt:268 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | cprop_after | src/flow/cprop.mbt:401 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | ir_blocks | src/flow/ir_cfg.mbt:176 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | ir_block_succ | src/flow/ir_cfg.mbt:266 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | ir_block_succ | src/flow/ir_cfg.mbt:267 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | ifds_tabulate | src/flow/ifds_tab.mbt:80 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | interval_state_join | src/flow/interval.mbt:546 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | interval_state_same | src/flow/interval.mbt:560 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | solve_widening | src/flow/interval.mbt:636 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | solve_widening | src/flow/interval.mbt:642 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | solve_widening | src/flow/interval.mbt:644 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | narrow_round | src/flow/interval.mbt:685 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | narrow_round | src/flow/interval.mbt:690 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | reaching_use_defs | src/flow/reaching.mbt:264 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | solve_round_robin | src/flow/worklist.mbt:54 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | solve_round_robin | src/flow/worklist.mbt:55 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | solve_propagation | src/flow/worklist.mbt:102 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | solve_propagation | src/flow/worklist.mbt:104 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | solve_propagation | src/flow/worklist.mbt:106 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | solve_propagation | src/flow/worklist.mbt:107 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | states_after | src/flow/worklist.mbt:140 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | solve_edges | src/flow/worklist.mbt:202 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | solve_edges | src/flow/worklist.mbt:204 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | solve_edges | src/flow/worklist.mbt:206 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | solve_edges | src/flow/worklist.mbt:207 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | solve_edges | src/flow/worklist.mbt:208 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | solve_worklist | src/flow/worklist.mbt:281 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | solve_worklist | src/flow/worklist.mbt:284 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | solve_worklist | src/flow/worklist.mbt:285 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | solve_worklist | src/flow/worklist.mbt:291 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | solve_worklist | src/flow/worklist.mbt:292 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | cg_derive_list | src/flow/callgraph.mbt:298 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INTEGER-OVERFLOW | error | certain | cp_store_node | src/flow/icfg_test.mbt:116 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | cp_store_node | src/flow/icfg_test.mbt:116 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | cp_call_node | src/flow/icfg_test.mbt:131 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | cp_call_node | src/flow/icfg_test.mbt:131 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | powerset_of | src/flow/laws_test.mbt:86 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | pta_demand_run | src/flow/pta_demand.mbt:428 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | cprop_whole_and_apart | src/flow/ifds_distrib.mbt:97 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | cprop_whole_and_apart | src/flow/ifds_distrib.mbt:98 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | cprop_distributes | src/flow/ifds_distrib.mbt:141 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | cprop_distribution_report | src/flow/ifds_distrib.mbt:163 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | cprop_distribution_report | src/flow/ifds_distrib.mbt:164 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | dl_taint_facts_of | src/flow/datalog_taint.mbt:201 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | dl_same_triple | src/flow/datalog_taint.mbt:367 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | ss_step | src/flow/pta_storeless.mbt:327 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | ss_sweep | src/flow/pta_storeless.mbt:404 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | dl_facts_of | src/flow/datalog_pointer.mbt:88 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | dl_has_tuple | src/flow/datalog_pointer.mbt:307 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | as_array | src/walk/walk.mbt:1291 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | as_array | src/walk/walk.mbt:1292 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | closer_ahead | src/lexer/lexer.mbt:337 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | closer_ahead | src/lexer/lexer.mbt:338 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | closer_ahead | src/lexer/lexer.mbt:339 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | closer_ahead | src/lexer/lexer.mbt:340 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | closer_ahead | src/lexer/lexer.mbt:344 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | closer_ahead | src/lexer/lexer.mbt:344 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | closer_ahead | src/lexer/lexer.mbt:345 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | closer_ahead | src/lexer/lexer.mbt:352 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | lit_step | src/lexer/lexer.mbt:583 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| DIVISION-BY-ZERO | error | certain | lit_step | src/lexer/lexer.mbt:583 | the divisor may be zero, and the runtime turns that into a panic | L2-EVA | 0.7 |
-| INTEGER-OVERFLOW | error | certain | lit_step | src/lexer/lexer.mbt:586 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | parse_hex_double | src/lexer/lexer.mbt:2389 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | parse_hex_double | src/lexer/lexer.mbt:2394 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | Parser::harvest_ctors | src/parser/parser.mbt:1295 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | group_end | src/parser/parser.mbt:1350 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | group_end | src/parser/parser.mbt:1365 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INTEGER-OVERFLOW | error | certain | group_end | src/parser/parser.mbt:1367 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INTEGER-OVERFLOW | error | certain | collect_using | src/parser/parser.mbt:1927 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | collect_using | src/parser/parser.mbt:1929 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | collect_using | src/parser/parser.mbt:1937 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | starts_variant | src/parser/parser.mbt:1996 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | starts_variant | src/parser/parser.mbt:1999 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | starts_variant | src/parser/parser.mbt:1999 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INTEGER-OVERFLOW | error | certain | declared_name_after_kw | src/parser/parser.mbt:3475 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | declared_name_after_kw | src/parser/parser.mbt:3492 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | declared_name_after_kw | src/parser/parser.mbt:3493 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | declared_name_after_kw | src/parser/parser.mbt:3495 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | declared_name_after_kw | src/parser/parser.mbt:3510 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INTEGER-OVERFLOW | error | certain | Parser::pattern_binding_at | src/parser/parser.mbt:5102 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INTEGER-OVERFLOW | error | certain | Parser::shorthand_field_at | src/parser/parser.mbt:5175 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | file_request | src/jsoncli/main.mbt:447 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | file_request | src/jsoncli/main.mbt:448 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | merge_group | src/pipeline/pipeline.mbt:507 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | taint_message | src/pipeline/taintcheck.mbt:145 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | ident_from | src/moonfiles/moonfiles.mbt:512 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | ident_from | src/moonfiles/moonfiles.mbt:513 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | ident_from | src/moonfiles/moonfiles.mbt:514 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| Rule | Severity | Verdict | Function | Location | Scope | Message | Method | Confidence |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| INTEGER-OVERFLOW | error | certain | ok_segment | src/sa/main.mbt:2235 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | ok_segment | src/sa/main.mbt:2235 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | ok_segment | src/sa/main.mbt:2238 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | ok_segment | src/sa/main.mbt:2238 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | civil_from_days | src/sa/provenance.mbt:158 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | civil_from_days | src/sa/provenance.mbt:160 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | civil_from_days | src/sa/provenance.mbt:161 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | civil_from_days | src/sa/provenance.mbt:163 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | civil_from_days | src/sa/provenance.mbt:164 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | civil_from_days | src/sa/provenance.mbt:165 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | resolve_label | src/sa/provenance.mbt:299 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | mm_parsed_with | src/sa/mermaid_test.mbt:94 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | lower_if | src/flow/ir.mbt:304 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | lower_if | src/flow/ir.mbt:305 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | lower_if | src/flow/ir.mbt:307 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | Cfg::source_order | src/flow/cfg.mbt:187 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | build_else | src/flow/cfg.mbt:494 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | build_else | src/flow/cfg.mbt:497 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | dominators | src/flow/dom.mbt:116 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | intersect | src/flow/dom.mbt:289 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | intersect | src/flow/dom.mbt:290 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | intersect | src/flow/dom.mbt:292 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | intersect | src/flow/dom.mbt:293 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | pta_site_names | src/flow/pta.mbt:396 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | pta_step | src/flow/pta.mbt:515 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | pta_sweep_heap | src/flow/pta.mbt:615 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | assign_versions | src/flow/ssa.mbt:631 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | assign_versions | src/flow/ssa.mbt:646 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | assign_versions | src/flow/ssa.mbt:647 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | assign_versions | src/flow/ssa.mbt:649 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | icfg_of | src/flow/icfg.mbt:302 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | icfg_of | src/flow/icfg.mbt:303 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | icfg_of | src/flow/icfg.mbt:315 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | icfg_of | src/flow/icfg.mbt:347 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | ifds_reach_rel | src/flow/ifds.mbt:261 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | ifds_reach_rel | src/flow/ifds.mbt:268 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | cprop_after | src/flow/cprop.mbt:401 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | ir_blocks | src/flow/ir_cfg.mbt:176 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | ir_block_succ | src/flow/ir_cfg.mbt:266 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | ir_block_succ | src/flow/ir_cfg.mbt:267 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | ifds_tabulate | src/flow/ifds_tab.mbt:80 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | interval_state_join | src/flow/interval.mbt:546 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | interval_state_same | src/flow/interval.mbt:560 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | solve_widening | src/flow/interval.mbt:636 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | solve_widening | src/flow/interval.mbt:642 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | solve_widening | src/flow/interval.mbt:644 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | narrow_round | src/flow/interval.mbt:685 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | narrow_round | src/flow/interval.mbt:690 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | reaching_use_defs | src/flow/reaching.mbt:264 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | solve_round_robin | src/flow/worklist.mbt:54 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | solve_round_robin | src/flow/worklist.mbt:55 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | solve_propagation | src/flow/worklist.mbt:102 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | solve_propagation | src/flow/worklist.mbt:104 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | solve_propagation | src/flow/worklist.mbt:106 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | solve_propagation | src/flow/worklist.mbt:107 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | states_after | src/flow/worklist.mbt:140 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | solve_edges | src/flow/worklist.mbt:202 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | solve_edges | src/flow/worklist.mbt:204 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | solve_edges | src/flow/worklist.mbt:206 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | solve_edges | src/flow/worklist.mbt:207 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | solve_edges | src/flow/worklist.mbt:208 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | solve_worklist | src/flow/worklist.mbt:281 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | solve_worklist | src/flow/worklist.mbt:284 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | solve_worklist | src/flow/worklist.mbt:285 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | solve_worklist | src/flow/worklist.mbt:291 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | solve_worklist | src/flow/worklist.mbt:292 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | cg_derive_list | src/flow/callgraph.mbt:298 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | cp_store_node | src/flow/icfg_test.mbt:116 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | cp_store_node | src/flow/icfg_test.mbt:116 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | cp_call_node | src/flow/icfg_test.mbt:131 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | cp_call_node | src/flow/icfg_test.mbt:131 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | powerset_of | src/flow/laws_test.mbt:86 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | pta_demand_run | src/flow/pta_demand.mbt:428 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | cprop_whole_and_apart | src/flow/ifds_distrib.mbt:97 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | cprop_whole_and_apart | src/flow/ifds_distrib.mbt:98 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | cprop_distributes | src/flow/ifds_distrib.mbt:141 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | cprop_distribution_report | src/flow/ifds_distrib.mbt:163 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | cprop_distribution_report | src/flow/ifds_distrib.mbt:164 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | dl_taint_facts_of | src/flow/datalog_taint.mbt:201 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | dl_same_triple | src/flow/datalog_taint.mbt:367 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | ss_step | src/flow/pta_storeless.mbt:327 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | ss_sweep | src/flow/pta_storeless.mbt:404 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | dl_facts_of | src/flow/datalog_pointer.mbt:88 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | dl_has_tuple | src/flow/datalog_pointer.mbt:307 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | as_array | src/walk/walk.mbt:1291 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | as_array | src/walk/walk.mbt:1292 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | closer_ahead | src/lexer/lexer.mbt:337 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | closer_ahead | src/lexer/lexer.mbt:338 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | closer_ahead | src/lexer/lexer.mbt:339 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | closer_ahead | src/lexer/lexer.mbt:340 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | closer_ahead | src/lexer/lexer.mbt:344 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | closer_ahead | src/lexer/lexer.mbt:344 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | closer_ahead | src/lexer/lexer.mbt:345 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | closer_ahead | src/lexer/lexer.mbt:352 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | lit_step | src/lexer/lexer.mbt:583 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| DIVISION-BY-ZERO | error | certain | lit_step | src/lexer/lexer.mbt:583 | project | the divisor may be zero, and the runtime turns that into a panic | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | lit_step | src/lexer/lexer.mbt:586 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | parse_hex_double | src/lexer/lexer.mbt:2389 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | parse_hex_double | src/lexer/lexer.mbt:2394 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | Parser::harvest_ctors | src/parser/parser.mbt:1295 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | group_end | src/parser/parser.mbt:1350 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | group_end | src/parser/parser.mbt:1365 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | group_end | src/parser/parser.mbt:1367 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | collect_using | src/parser/parser.mbt:1927 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | collect_using | src/parser/parser.mbt:1929 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | collect_using | src/parser/parser.mbt:1937 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | starts_variant | src/parser/parser.mbt:1996 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | starts_variant | src/parser/parser.mbt:1999 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | starts_variant | src/parser/parser.mbt:1999 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | declared_name_after_kw | src/parser/parser.mbt:3475 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | declared_name_after_kw | src/parser/parser.mbt:3492 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | declared_name_after_kw | src/parser/parser.mbt:3493 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | declared_name_after_kw | src/parser/parser.mbt:3495 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | declared_name_after_kw | src/parser/parser.mbt:3510 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | Parser::pattern_binding_at | src/parser/parser.mbt:5102 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INTEGER-OVERFLOW | error | certain | Parser::shorthand_field_at | src/parser/parser.mbt:5175 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | file_request | src/jsoncli/main.mbt:447 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | file_request | src/jsoncli/main.mbt:448 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | merge_group | src/pipeline/pipeline.mbt:507 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | taint_message | src/pipeline/taintcheck.mbt:145 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | ident_from | src/moonfiles/moonfiles.mbt:512 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | ident_from | src/moonfiles/moonfiles.mbt:513 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | ident_from | src/moonfiles/moonfiles.mbt:514 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
 
 ### 5.4 The global region
 
@@ -1723,61 +1714,62 @@ _No findings._
 
 ### 5.10 Claims that could not be decided
 
-34 claim(s) could not be decided. They are listed here rather than being absent: an absent claim and a claim that was decided and found clean are NOT the same thing, and only the second is good news.
+35 claim(s) could not be decided. They are listed here rather than being absent: an absent claim and a claim that was decided and found clean are NOT the same thing, and only the second is good news.
 
 | Family | Severity | Function | Location | What could not be decided |
 | --- | --- | --- | --- | --- |
-| BUDGET-EXCEEDED | warning | path_tail | src/core/core.mbt:70 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | pred_of | src/flow/cfg.mbt:286 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | bb_exits | src/flow/bb.mbt:435 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | Bb::dump | src/flow/bb.mbt:483 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | Cfg::dump | src/flow/cfg.mbt:528 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | cfl_ordinary_from | src/flow/cfl.mbt:300 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | dominance_frontiers | src/flow/dom.mbt:165 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | pta_step | src/flow/pta.mbt:517 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | ir_blocks | src/flow/ir_cfg.mbt:184 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | ir_blocks | src/flow/ir_cfg.mbt:182 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | ssa_check | src/flow/ssa.mbt:314 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | collect_defs | src/flow/ssa.mbt:415 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | place_phis | src/flow/ssa.mbt:464 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | prepare | src/flow/ssa.mbt:516 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | assign_versions | src/flow/ssa.mbt:634 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | rename | src/flow/ssa.mbt:687 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | index_of | src/flow/ssa.mbt:945 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | finish | src/flow/ssa.mbt:959 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | ifds_supergraph_returns | src/flow/ifds.mbt:456 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | join_of_nodes | src/flow/lattice.mbt:113 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | solve_propagation | src/flow/worklist.mbt:110 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | solve_round_robin | src/flow/worklist.mbt:47 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | solve_edges | src/flow/worklist.mbt:210 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | bb_edges | src/flow/bb_test.mbt:173 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | cfl_labels_text | src/flow/cfl_test.mbt:83 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | solve_propagation | src/flow/worklist.mbt:109 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | join_of_nodes | src/flow/lattice.mbt:115 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | pred_of | src/flow/cfg.mbt:285 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | Lexer::run | src/lexer/lexer.mbt:399 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | Parser::skip_indexed | src/parser/parser.mbt:2638 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | Parser::parse_is | src/parser/parser.mbt:5035 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | moonbit_fences | src/moonfiles/moonfiles.mbt:242 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | fence_census | src/moonfiles/moonfiles.mbt:277 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
-| BUDGET-EXCEEDED | warning | strip_fn_modifiers | src/moonfiles/moonfiles.mbt:799 | the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | path_tail | src/core/core.mbt:70 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | pred_of | src/flow/cfg.mbt:286 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | bb_exits | src/flow/bb.mbt:435 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | Bb::dump | src/flow/bb.mbt:483 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | Cfg::dump | src/flow/cfg.mbt:528 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | cfl_ordinary_from | src/flow/cfl.mbt:300 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | dominance_frontiers | src/flow/dom.mbt:165 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | pta_site_names | src/flow/pta.mbt:408 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | pta_site_names | src/flow/pta.mbt:407 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | ir_blocks | src/flow/ir_cfg.mbt:184 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | ir_blocks | src/flow/ir_cfg.mbt:182 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | ssa_check | src/flow/ssa.mbt:314 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | collect_defs | src/flow/ssa.mbt:415 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | place_phis | src/flow/ssa.mbt:464 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | prepare | src/flow/ssa.mbt:516 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | assign_versions | src/flow/ssa.mbt:634 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | rename | src/flow/ssa.mbt:687 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | index_of | src/flow/ssa.mbt:945 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | finish | src/flow/ssa.mbt:959 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | ifds_supergraph_returns | src/flow/ifds.mbt:456 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | join_of_nodes | src/flow/lattice.mbt:113 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | solve_propagation | src/flow/worklist.mbt:110 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | solve_round_robin | src/flow/worklist.mbt:47 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | solve_edges | src/flow/worklist.mbt:210 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | bb_edges | src/flow/bb_test.mbt:173 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | cfl_labels_text | src/flow/cfl_test.mbt:83 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | pta_after | src/flow/pta.mbt:323 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | join_of_nodes | src/flow/lattice.mbt:115 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | pred_of | src/flow/cfg.mbt:285 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | Lexer::run | src/lexer/lexer.mbt:397 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | Parser::skip_indexed | src/parser/parser.mbt:2638 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | Parser::parse_is | src/parser/parser.mbt:5035 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | moonbit_fences | src/moonfiles/moonfiles.mbt:242 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | fence_census | src/moonfiles/moonfiles.mbt:277 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
+| BUDGET-EXCEEDED | warning | strip_fn_modifiers | src/moonfiles/moonfiles.mbt:799 | this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided |
 
 
 ### 5.11 Which dimension found which rule
 
 | Family | dynamic+symbolic | L2-EVA | L2-abstract | dynamic | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| TAINT-INDEX | 136 | · | 77 | · | 213 |
-| INDEX-OOB | · | 93 | · | · | 93 |
-| BUDGET-EXCEEDED | · | · | · | 47 | 47 |
+| TAINT-INDEX | 135 | · | 77 | · | 212 |
+| INDEX-OOB | · | 92 | · | · | 92 |
+| BUDGET-EXCEEDED | · | · | · | 35 | 35 |
 | INTEGER-OVERFLOW | · | 30 | · | · | 30 |
 | TAINT-ALLOC | 3 | · | 10 | · | 13 |
 | TAINT-INDEX-RANGE | 5 | · | · | · | 5 |
 | RANGE-VIOLATION | · | · | 3 | · | 3 |
 | UNREACHABLE | · | · | 2 | · | 2 |
-| INFINITE-LOOP | · | · | 2 | · | 2 |
+| INFINITE-LOOP | · | · | 1 | · | 1 |
 | DIVISION-BY-ZERO | · | 1 | · | · | 1 |
-| **Total** | **144** | **124** | **94** | **47** | **409** |
+| **Total** | **143** | **123** | **93** | **35** | **394** |
 
 10 families over 4 method(s); 2 of them were found by MORE THAN ONE method and so rest on more than one kind of evidence: TAINT-INDEX, TAINT-ALLOC.
 
@@ -1829,6 +1821,8 @@ Every definition event is keyed by function, source line and variable, so a valu
 | main | 44 | args | ? |
 | main | 459 | raw | ? |
 | parse | 140 | sp | ? |
+| parse | 190 | sp | ? |
+| parse | 194 | kw | ? |
 | pow10 | 2228 | r | 1 |
 | pow10 | 2229 | i | 0 |
 | pow10 | 2232 | r | 10, 100, 1000, 10000, 100000, 1000000 |
@@ -1843,8 +1837,6 @@ Every definition event is keyed by function, source line and variable, so a valu
 | take_n | 465 | m | ? |
 | take_n | 467 | i | 0 |
 | take_n | 470 | i | 1, 2, 3, 4, 5, 6 |
-| tn_set | 103 | m | ? |
-| tn_set | 104 | x | "", "x" |
 | trim_sp | 45 | a | 0 |
 | trim_sp | 46 | b | 0, 3, 16, 64, 1, ? |
 | trim_sp | 54 | i | 0, 1, 2, 3, 4, 5 |
@@ -1972,7 +1964,6 @@ Every definition event is keyed by function, source line and variable, so a valu
 | pow10 | 2230 | lim | ? |
 | prepare | 505 | rp | [] |
 | pta_run | 649 | fi | 0 |
-| pta_run | 651 | pt | () |
 | quoted | 60 | runs | () |
 | reify | 2170 | buf | ? |
 | render | 286 | buf | ? |
@@ -2097,6 +2088,7 @@ Every definition event is keyed by function, source line and variable, so a valu
 | avail_in | 462 | out | [] |
 | b_floor | 400 | best | ? |
 | base_of | 1940 | out | "" |
+| bb_edges | 165 | out | "" |
 | ... | ... | ... | (truncated at 300 rows) |
 
 ### 6.2 Function-level range union (L1)
@@ -2133,10 +2125,10 @@ Every definition event is keyed by function, source line and variable, so a valu
 | trim_sp | a | 0 | 0 | 253 | 0 | src/moonfiles/moonfiles.mbt:45:3 |
 | trim_sp | b | 0 | 64 | 34 | 0, 3, 16, 64, 1 | src/moonfiles/moonfiles.mbt:46:3 |
 | trim_sp | i | 0 | 63 | 348 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/moonfiles/moonfiles.mbt:54:3-56:4 |
-| Bb | dump | 0 | 3 | 4 | 0, 1, 2, 3 |  |
-| Bb | dump | 0 | 64 | 240 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 |  |
-| Bb | dump | 0 | 64 | 260 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 |  |
-| Ir | dump | 0 | 64 | 65 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 |  |
+| Bb::dump | b | 0 | 3 | 4 | 0, 1, 2, 3 | src/flow/bb.mbt:461:3 |
+| Bb::dump | j | 0 | 64 | 240 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/bb.mbt:474:7 |
+| Bb::dump | k | 0 | 64 | 260 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/bb.mbt:464:5 |
+| Ir::dump | i | 0 | 64 | 65 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/ir.mbt:709:3 |
 | add_flow | g | 0 | 1 | 3 | 0, 1 | src/flow/taint.mbt:444:3-448:4 |
 | alias_of | i | 1 | 63 | 80 | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 | src/parser/parser.mbt:91:5-93:6 |
 | arg_list | i | 0 | 3 | 10 | 0, 1, 2, 3 | src/pipeline/taintcheck.mbt:179:3 |
@@ -2160,10 +2152,10 @@ Every definition event is keyed by function, source line and variable, so a valu
 | lens_tag | l | -1 | 1 | 6 | 0, 1, -1 | src/report/report.mbt:33:3-37:4 |
 | live_out | v | 0 | 14 | 60 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/live.mbt:409:3 |
 | name0570 | n | 0 | 0 | 4 | 0 | src/lexer/lexer_0570_test.mbt:68:3 |
-| pta_run | fi | 0 | 0 | 4 | 0 | src/flow/pta.mbt:649:3 |
+| pta_run | fi | 0 | 0 | 1 | 0 | src/flow/pta.mbt:649:3 |
 | ty_union | m | -1 | 1 | 6 | 0, 1, -1 | src/types/types.mbt:57:3-59:4 |
-| Cfg | dump | 0 | 64 | 495 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 |  |
-| Cfg | dump | 0 | 7 | 8 | 0, 1, 2, 3, 4, 5, 6, 7 |  |
+| Cfg::dump | k | 0 | 64 | 495 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/cfg.mbt:519:7 |
+| Cfg::dump | v | 0 | 7 | 8 | 0, 1, 2, 3, 4, 5, 6, 7 | src/flow/cfg.mbt:514:3 |
 | aggregate | v | -1 | 1 | 6 | 0, 1, -1 | src/sa/main.mbt:467:3-497:4 |
 | build_seq | i | -1 | 2 | 14 | -1, 0, 2, 1 | src/flow/cfg.mbt:301:3 |
 | cfl_chain | i | -1 | -1 | 4 | -1 | src/flow/cfl.mbt:538:3 |
@@ -2231,7 +2223,7 @@ Every definition event is keyed by function, source line and variable, so a valu
 | version_gt | i | 0 | 0 | 4 | 0 | src/sa/version.mbt:53:3 |
 | walk_stmts | s | -1 | 1 | 12 | 0, 1, -1 | src/walk/guardfacts.mbt:571:3-635:4 |
 | wanted | <ret> | 0 | 0 | 4 | false | src/sa/main.mbt:1573:1-1581:2 |
-| SsaIr | dump | 0 | 64 | 65 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 |  |
+| SsaIr::dump | i | 0 | 64 | 65 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/ssa.mbt:1168:3 |
 | apply_nosec | n | -1 | 1 | 6 | 0, 1, -1 | src/sa/profile.mbt:403:3-413:4 |
 | build_seq | cur | -1 | 2 | 8 | -1, 0, 1, 2 | src/flow/cfg.mbt:300:3 |
 | collect | <ret> | 1 | 1 | 4 | true | src/sa/main.mbt:1520:11-1570:2 |
@@ -2262,7 +2254,7 @@ Every definition event is keyed by function, source line and variable, so a valu
 | solve_edges | j | 0 | 64 | 69 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/worklist.mbt:186:3 |
 | solve_edges | k | 0 | 64 | 217 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/worklist.mbt:205:9 |
 | solve_edges | v | 0 | 64 | 69 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/worklist.mbt:192:3 |
-| Lexer | slice | -1 | 2 | 10 | -1, 0, 1, 2 |  |
+| Lexer::slice | i | -1 | 2 | 10 | -1, 0, 1, 2 | src/lexer/lexer.mbt:855:3 |
 | bb_entry | <ret> | -1 | -1 | 4 | -1 | src/flow/bb.mbt:378:1-389:2 |
 | closer_ahead | i | -1 | 2 | 4 | -1, 0, 1, 2 | src/lexer/lexer.mbt:332:3 |
 | closer_ahead | n | 0 | 0 | 4 | 0 | src/lexer/lexer.mbt:331:3 |
@@ -2304,7 +2296,7 @@ Every definition event is keyed by function, source line and variable, so a valu
 | source_sites | k | 0 | 0 | 1 | 0 | src/flow/taint.mbt:311:3 |
 | state_span | col | 1 | 1 | 4 | 1 | src/statecheck/statecheck.mbt:276:3 |
 | states_after | i | 0 | 0 | 4 | 0 | src/flow/worklist.mbt:138:3 |
-| Infer | run_fn | -1 | 1 | 12 | 0, 1, -1 |  |
+| Infer::run_fn | b | -1 | 1 | 12 | 0, 1, -1 | src/types/infer.mbt:1149:3-1154:4 |
 | aggregate | total | 0 | 0 | 4 | 0 | src/sa/main.mbt:456:3 |
 | apply_nosec | hit | 0 | 0 | 6 | false | src/sa/profile.mbt:404:5 |
 | apply_profile | r | -1 | 1 | 6 | 0, 1, -1 | src/sa/profile.mbt:172:3-176:4 |
@@ -2345,12 +2337,11 @@ Every definition event is keyed by function, source line and variable, so a valu
 | ir_exits | leaves | 0 | 1 | 396 | false, true | src/flow/ir_cfg.mbt:311:5 |
 | is_hiding | <ret> | 0 | 1 | 4 | false, true | src/sa/main.mbt:80:5-87:2 |
 | is_letter | <ret> | 1 | 1 | 4 | true | src/lexer/lexer.mbt:250:1-252:2 |
-| join_of_nodes | i | 0 | 64 | 15661 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/lattice.mbt:110:3 |
+| join_of_nodes | i | 0 | 64 | 11521 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/lattice.mbt:110:3 |
 | merge_group | rep | -1 | 1 | 9 | 0, 1, -1 | src/pipeline/pipeline.mbt:507:3 |
 | names0570 | <ret> | 0 | 0 | 4 | 0 | src/lexer/lexer_0570_test.mbt:52:1-62:2 |
 | pta_after | <ret> | 1 | 1 | 4 | true | src/flow/pta.mbt:308:1-332:2 |
 | pta_inter_run | i | 0 | 0 | 5 | 0 | src/flow/pta_inter.mbt:484:3 |
-| pta_run | changed | 1 | 1 | 3 | true | src/flow/pta.mbt:652:5 |
 | reaching_kill | i | 0 | 64 | 130 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/reaching.mbt:152:3 |
 | reaching_kill | v | 0 | 64 | 130 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/reaching.mbt:139:3 |
 | rename_block | si | 0 | 1 | 8 | 0, 1 | src/flow/ssa.mbt:726:3 |
@@ -2359,9 +2350,8 @@ Every definition event is keyed by function, source line and variable, so a valu
 | solve_edges | any | 0 | 1 | 223 | true, false | src/flow/worklist.mbt:197:3 |
 | state_span | line | 1 | 1 | 4 | 1 | src/statecheck/statecheck.mbt:275:3 |
 | subset_of | <ret> | 1 | 1 | 4 | true | src/flow/laws_test.mbt:58:1-65:2 |
-| taint_analyze | g | -1 | 1 | 6 | 0, 1, -1 | src/flow/taint.mbt:243:5 |
 | taint_message | f | -1 | 1 | 6 | 0, 1, -1 | src/pipeline/taintcheck.mbt:148:3-155:4 |
-| Ival | same | 1 | 1 | 1 | true |  |
+| Ival::same | <ret> | 1 | 1 | 1 | true | src/walk/guardfacts.mbt:123:1-134:2 |
 | ann_to_list_ty | n | 0 | 64 | 4 | 0, 3, 16, 64 | src/types/types.mbt:175:3 |
 | assigned_names | s | -1 | 1 | 6 | 0, 1, -1 | src/walk/guardfacts.mbt:377:3-407:4 |
 | avail_transfer | i | 0 | 64 | 195 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/avail.mbt:395:3 |
@@ -2382,7 +2372,6 @@ Every definition event is keyed by function, source line and variable, so a valu
 | cp_count_label | k | 0 | 64 | 260 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/icfg_test.mbt:154:3 |
 | cp_count_label | n | 0 | 64 | 260 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/icfg_test.mbt:155:3 |
 | cp_return_site | k | 0 | 64 | 260 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/icfg_test.mbt:137:3 |
-| cprop_intra_in | v | 0 | 14 | 60 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/cprop_intra.mbt:104:3 |
 | cycle_on | started | 0 | 0 | 4 | false | src/types/typegraph.mbt:170:3 |
 | d_strata | changed | 0 | 1 | 6 | true, false | src/flow/datalog.mbt:871:3 |
 | declared_types | i | 0 | 64 | 65 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/callgraph.mbt:504:3 |
@@ -2412,25 +2401,25 @@ Every definition event is keyed by function, source line and variable, so a valu
 | proof | has_ensure | 0 | 0 | 4 | false | src/moonfiles/moonfiles.mbt:1731:3 |
 | pta_demand_run | i | 0 | 0 | 6 | 0 | src/flow/pta_demand.mbt:400:3 |
 | pta_map_eq | <ret> | 0 | 0 | 1 | false | src/flow/pta_flow.mbt:169:1-180:2 |
-| pta_site_names | a | 1 | 1 | 24 | 1 | src/flow/pta.mbt:390:3 |
+| pta_site_names | a | 1 | 18 | 186 | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 | src/flow/pta.mbt:390:3 |
+| pta_site_names | b | -1 | 17 | 1476 | 0, -1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 | src/flow/pta.mbt:393:5 |
 | pta_site_names | g | -1 | 1 | 18 | 0, 1, -1 | src/flow/pta.mbt:369:5 |
-| pta_site_names | i | 0 | 0 | 24 | 0 | src/flow/pta.mbt:383:3 |
-| pta_site_names | k | 0 | 0 | 24 | 0 | src/flow/pta.mbt:418:3 |
-| pta_site_names | r | 0 | 0 | 24 | 0 | src/flow/pta.mbt:419:3 |
+| pta_site_names | i | 0 | 64 | 792 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/pta.mbt:383:3 |
+| pta_site_names | k | 0 | 0 | 12 | 0 | src/flow/pta.mbt:418:3 |
+| pta_site_names | r | 0 | 0 | 12 | 0 | src/flow/pta.mbt:419:3 |
 | pta_site_names | v | 0 | 64 | 1365 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/pta.mbt:370:5 |
-| pta_step | changed | 0 | 0 | 1023 | false | src/flow/pta.mbt:516:3 |
-| pta_sweep_heap | v | 0 | 64 | 1034 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/pta.mbt:614:3 |
+| pta_step | changed | 0 | 0 | 516 | false | src/flow/pta.mbt:516:3 |
+| pta_sweep_heap | v | 0 | 64 | 520 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/pta.mbt:614:3 |
 | render_reports | r | -1 | 1 | 12 | 0, 1, -1 | src/report/report.mbt:258:3-260:4 |
 | run_core | n_parse | 0 | 0 | 20 | 0 | src/pipeline/pipeline.mbt:244:3 |
 | scale_pow2 | <ret> | 0 | 0 | 4 | 0 | src/lexer/lexer.mbt:2417:1-2436:2 |
 | solve_widening | i | 0 | 0 | 4 | 0 | src/flow/interval.mbt:621:3 |
 | solve_widening | p | 0 | 0 | 2 | 0 | src/flow/interval.mbt:634:5 |
 | solve_widening | v | 0 | 0 | 2 | 0 | src/flow/interval.mbt:640:5 |
-| solve_worklist | i | 0 | 64 | 69 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/worklist.mbt:270:3 |
-| solve_worklist | k | 0 | 64 | 260 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/worklist.mbt:290:11 |
-| solve_worklist | v | 0 | 4 | 9 | 0, 1, 2, 3, 4 | src/flow/worklist.mbt:279:5 |
+| solve_worklist | i | 0 | 0 | 4 | 0 | src/flow/worklist.mbt:270:3 |
+| solve_worklist | v | 0 | 0 | 4 | 0 | src/flow/worklist.mbt:279:5 |
 | ssa_check | unique | 1 | 1 | 1 | true | src/flow/ssa.mbt:266:3 |
-| taint_analyze | fi | 0 | 3 | 10 | 0, 1, 2, 3 | src/flow/taint.mbt:241:3 |
+| taint_analyze | fi | 0 | 0 | 1 | 0 | src/flow/taint.mbt:241:3 |
 | type_expr_refs | i | -1 | -1 | 4 | -1 | src/parser/parser.mbt:1393:3 |
 | aggregate | n_calls | 0 | 0 | 4 | 0 | src/sa/main.mbt:458:3 |
 | aggregate | notices | 0 | 0 | 4 | 0 | src/sa/main.mbt:453:3 |
@@ -2487,7 +2476,6 @@ Every definition event is keyed by function, source line and variable, so a valu
 | pfg_solve | skipped | 0 | 0 | 4 | 0 | src/flow/pfg.mbt:371:3 |
 | powerset_of | total | 1 | 8 | 4 | 1, 2, 8, 4 | src/flow/laws_test.mbt:79:3 |
 | proof | brace_depth | 0 | 0 | 4 | 0 | src/moonfiles/moonfiles.mbt:1732:3 |
-| pta_demand_site | i | 0 | 0 | 4 | 0 | src/flow/pta_demand.mbt:519:3 |
 | pta_site_names | fi | 0 | 3 | 45 | 0, 1, 2, 3 | src/flow/pta.mbt:367:3 |
 | rename_block | slot | 0 | 0 | 332 | 0 | src/flow/ssa.mbt:732:7 |
 | run_core | reason_n | 0 | 0 | 20 | 0 | src/pipeline/pipeline.mbt:279:3 |
@@ -2495,9 +2483,9 @@ Every definition event is keyed by function, source line and variable, so a valu
 | top_level_paren | i | 0 | 0 | 4 | 0 | src/moonfiles/moonfiles.mbt:1090:3 |
 | top_level_paren | j | 0 | 0 | 3 | 0 | src/moonfiles/moonfiles.mbt:1099:7 |
 | version_parts | cur | 0 | 0 | 12 | 0 | src/sa/version.mbt:77:3 |
-| Interval | le | 1 | 1 | 4 | true |  |
-| Ival | inter | 1 | 1 | 1 | true |  |
-| Ival | inter | 1 | 1 | 1 | true |  |
+| Interval::le | <ret> | 1 | 1 | 4 | true | src/flow/interval.mbt:109:5-117:2 |
+| Ival::inter | has_hi | 1 | 1 | 1 | true | src/walk/guardfacts.mbt:112:7 |
+| Ival::inter | has_lo | 1 | 1 | 1 | true | src/walk/guardfacts.mbt:102:7 |
 | aggregate | withheld | 0 | 0 | 4 | 0 | src/sa/main.mbt:455:3 |
 | assign_versions | pi | 0 | 0 | 70 | 0 | src/flow/ssa.mbt:620:7 |
 | assign_versions | vi | 0 | 0 | 1 | 0 | src/flow/ssa.mbt:587:3 |
@@ -2531,20 +2519,21 @@ Every definition event is keyed by function, source line and variable, so a valu
 | pi_object_types | fi | 0 | 0 | 4 | 0 | src/flow/pta_inter.mbt:146:3 |
 | pta_ctx_run_heap | i | 0 | 0 | 16 | 0 | src/flow/pta_ctx.mbt:599:3 |
 | pta_inter_run | head | 0 | 64 | 65 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/pta_inter.mbt:524:3 |
+| pta_site_names | cur | 1 | 18 | 174 | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 | src/flow/pta.mbt:392:5 |
 | quoted_runs | inside | 0 | 0 | 8 | false | src/report/predicate.mbt:77:3 |
 | render_reports | rep | -1 | 1 | 12 | 0, 1, -1 | src/jsoncli/main.mbt:377:3-379:4 |
 | rep_lens_rank | best | 0 | 0 | 13 | 0 | src/pipeline/pipeline.mbt:526:3 |
 | sign_state_eq | same | 1 | 1 | 1 | true | src/flow/sign.mbt:363:3 |
-| solve_worklist | any | 0 | 1 | 266 | true, false | src/flow/worklist.mbt:276:3 |
+| solve_worklist | any | 0 | 1 | 8 | true, false | src/flow/worklist.mbt:276:3 |
 | source_after | <ret> | 0 | 0 | 4 | false | src/flow/cfg.mbt:139:5-144:2 |
 | ssa_check | dangling | 0 | 0 | 1 | 0 | src/flow/ssa.mbt:293:3 |
 | ssa_check | resolved | 1 | 1 | 1 | true | src/flow/ssa.mbt:292:3 |
 | struct_body_refs | i | -1 | -1 | 4 | -1 | src/parser/parser.mbt:1534:3 |
 | truncated_fn | <ret> | -1 | -1 | 4 | -1 | src/walk/walk.mbt:1963:1-1974:2 |
-| Cfg | source_order | 1 | 64 | 64 | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 |  |
-| Cfg | source_order | -1 | 62 | 126 | 0, -1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 |  |
-| Cfg | source_order | 0 | 64 | 65 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 |  |
-| Walker | resolve | 0 | 0 | 4 | false |  |
+| Cfg::source_order | a | 1 | 64 | 64 | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 | src/flow/cfg.mbt:181:3 |
+| Cfg::source_order | b | -1 | 62 | 126 | 0, -1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 | src/flow/cfg.mbt:184:5 |
+| Cfg::source_order | v | 0 | 64 | 65 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/cfg.mbt:165:3 |
+| Walker::resolve | hit | 0 | 0 | 4 | false | src/walk/walk.mbt:386:3 |
 | aggregate | n_checked | 0 | 0 | 4 | 0 | src/sa/main.mbt:459:3 |
 | avail_transfer | scan | 0 | 64 | 195 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/avail.mbt:375:3 |
 | cfl_ordinary_from | e | 0 | 64 | 6323 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/cfl.mbt:294:5 |
@@ -2577,23 +2566,24 @@ Every definition event is keyed by function, source line and variable, so a valu
 | parse_nosec | line_no | 0 | 0 | 8 | 0 | src/sa/profile.mbt:287:3 |
 | profile_keeps | <ret> | 0 | 0 | 1 | false | src/sa/profile.mbt:148:5-157:2 |
 | pta_demand_run | head | 0 | 64 | 65 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/pta_demand.mbt:457:3 |
+| pta_site_names | prev | 0 | 16 | 1314 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/pta.mbt:396:7 |
 | reaching_use_defs | v | 0 | 64 | 260 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/reaching.mbt:259:3 |
 | rep_lens_rank | <ret> | 0 | 0 | 1 | 0 | src/pipeline/pipeline.mbt:525:1-533:2 |
 | reverse_postorder | k | -1 | 63 | 130 | 63, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52 | src/flow/dom.mbt:213:3 |
 | sign_state_eq | <ret> | 1 | 1 | 1 | true | src/flow/sign.mbt:362:5-383:2 |
-| solve_propagation | i | 0 | 3 | 23 | 0, 1, 2, 3 | src/flow/worklist.mbt:100:5 |
-| solve_propagation | j | 0 | 64 | 329 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/worklist.mbt:86:3 |
-| solve_propagation | k | 0 | 64 | 1034 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/worklist.mbt:105:9 |
-| solve_propagation | v | 0 | 64 | 329 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/worklist.mbt:92:3 |
+| solve_propagation | i | 0 | 3 | 20 | 0, 1, 2, 3 | src/flow/worklist.mbt:100:5 |
+| solve_propagation | j | 0 | 64 | 264 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/worklist.mbt:86:3 |
+| solve_propagation | k | 0 | 64 | 868 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/worklist.mbt:105:9 |
+| solve_propagation | v | 0 | 64 | 264 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/worklist.mbt:92:3 |
 | solve_round_robin | i | 0 | 64 | 257 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/worklist.mbt:44:3 |
 | solve_round_robin | v | 0 | 7 | 15 | 0, 1, 2, 3, 4, 5, 6, 7 | src/flow/worklist.mbt:52:5 |
 | split_coord | seen_at | 0 | 0 | 17 | false | src/sa/main.mbt:1478:3 |
 | suffix_of | after_dot | 0 | 0 | 16 | false | src/sa/main.mbt:1923:3 |
 | version_parts | named | 0 | 0 | 12 | false | src/sa/version.mbt:78:3 |
 | walk_module | suspect | -1 | -1 | 4 | -1 | src/walk/walk.mbt:1894:3 |
-| Interval | join | -1 | 2 | 4 | -1, 0, 1, 2 |  |
-| Interval | same | 1 | 1 | 4 | true |  |
-| Ival | is_empty | 1 | 1 | 1 | true |  |
+| Interval::join | <ret> | -1 | 2 | 4 | -1, 0, 1, 2 | src/flow/interval.mbt:142:5-152:2 |
+| Interval::same | <ret> | 1 | 1 | 4 | true | src/flow/interval.mbt:124:5-132:2 |
+| Ival::is_empty | <ret> | 1 | 1 | 1 | true | src/walk/guardfacts.mbt:80:1-91:2 |
 | aggregate | actionable | 0 | 0 | 4 | 0 | src/sa/main.mbt:452:3 |
 | aggregate | unreliable | 0 | 0 | 4 | 0 | src/sa/main.mbt:454:3 |
 | assign_versions | rank | 0 | 64 | 406 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/flow/ssa.mbt:628:7 |
@@ -2628,14 +2618,14 @@ Every definition event is keyed by function, source line and variable, so a valu
 | truncated_fn | suspect | -1 | -1 | 2 | -1 | src/walk/walk.mbt:1967:3 |
 | type_annotation_of | i | 0 | 63 | 84 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 | src/moonfiles/moonfiles.mbt:611:3 |
 | widen_interval | <ret> | -1 | -1 | 4 | -1 | src/flow/interval.mbt:480:5-512:2 |
-| Cfg | node_after | 1 | 1 | 4 | true |  |
-| Cfg | source_order | 1 | 63 | 63 | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 |  |
-| Infer | scan_returns | -1 | 1 | 6 | 0, 1, -1 |  |
-| Interval | holds | 0 | 0 | 4 | false |  |
-| Lexer | lex_char | 0 | 0 | 2 | 0 |  |
-| Lexer | lex_number | 0 | 0 | 1 | false |  |
-| Parser | alias_refs | -1 | -1 | 1 | -1 |  |
-| Parser | at_next | 1 | 1 | 1 | true |  |
+| Cfg::node_after | <ret> | 1 | 1 | 4 | true | src/flow/cfg.mbt:203:1-215:2 |
+| Cfg::source_order | cur | 1 | 63 | 63 | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 | src/flow/cfg.mbt:183:5 |
+| Infer::scan_returns | s | -1 | 1 | 6 | 0, 1, -1 | src/types/infer.mbt:1226:3-1251:4 |
+| Interval::holds | <ret> | 0 | 0 | 4 | false | src/flow/interval.mbt:98:5-104:2 |
+| Lexer::lex_char | chars | 0 | 0 | 2 | 0 | src/lexer/lexer.mbt:1502:3 |
+| Lexer::lex_number | any | 0 | 0 | 1 | false | src/lexer/lexer.mbt:655:3 |
+| Parser::alias_refs | eq | -1 | -1 | 1 | -1 | src/parser/parser.mbt:1634:3 |
+| Parser::at_next | <ret> | 1 | 1 | 1 | true | src/parser/parser.mbt:6823:1-6825:2 |
 | aggregate | n_unchecked | 0 | 0 | 4 | 0 | src/sa/main.mbt:457:3 |
 | assign_versions | total | 64 | 64 | 1 | 64 | src/flow/ssa.mbt:625:5 |
 | build_call_graph | head | 0 | 1 | 8 | 0, 1 | src/flow/callgraph.mbt:745:3 |
@@ -2659,15 +2649,16 @@ Every definition event is keyed by function, source line and variable, so a valu
 | pta_ctx_run_heap | head | 0 | 0 | 8 | 0 | src/flow/pta_ctx.mbt:639:3 |
 | pta_inter_run | no_body | 0 | 0 | 1 | 0 | src/flow/pta_inter.mbt:519:3 |
 | pta_inter_run | skipped | 0 | 0 | 1 | 0 | src/flow/pta_inter.mbt:518:3 |
+| pta_site_names | placed | 0 | 0 | 174 | false | src/flow/pta.mbt:394:5 |
 | raises_with_payload | i | 0 | 0 | 4 | 0 | src/flow/icfg.mbt:205:3 |
 | reports_text_0647 | rep | -1 | 1 | 6 | 0, 1, -1 | src/pipeline/pipeline_0647_test.mbt:333:3-335:4 |
-| solve_propagation | any | 0 | 1 | 1033 | true, false | src/flow/worklist.mbt:97:3 |
+| solve_propagation | any | 0 | 1 | 868 | true, false | src/flow/worklist.mbt:97:3 |
 | ssa_cost_over_files | i | 0 | 3 | 14 | 0, 1, 2, 3 | src/sa/ssa_cost.mbt:106:3 |
 | top_level_paren | depth | 0 | 0 | 4 | 0 | src/moonfiles/moonfiles.mbt:1089:3 |
-| Cfg | source_order | 0 | 0 | 63 | 0 |  |
-| Lexer | lex_number | 10 | 10 | 1 | 10 |  |
-| Parser | parse_if | 0 | 1 | 129 | true, false |  |
-| Walker | is_bound | 0 | 0 | 4 | false |  |
+| Cfg::source_order | prev | 0 | 0 | 63 | 0 | src/flow/cfg.mbt:187:7 |
+| Lexer::lex_number | base | 10 | 10 | 1 | 10 | src/lexer/lexer.mbt:632:3 |
+| Parser::parse_if | going | 0 | 1 | 129 | true, false | src/parser/parser.mbt:4680:3 |
+| Walker::is_bound | <ret> | 0 | 0 | 4 | false | src/walk/walk.mbt:352:1-359:2 |
 | aggregate | n_unknown_fn | 0 | 0 | 4 | 0 | src/sa/main.mbt:462:3 |
 | aggregate | n_unresolved | 0 | 0 | 4 | 0 | src/sa/main.mbt:464:3 |
 | aggregate | parsed_files | 0 | 3 | 10 | 0, 1, 2, 3 | src/sa/main.mbt:450:3 |
@@ -2683,19 +2674,19 @@ Every definition event is keyed by function, source line and variable, so a valu
 | parse_iface | decl_depth | 0 | 0 | 12 | 0 | src/moonfiles/moonfiles.mbt:1313:3 |
 | pi_add_reachable | <ret> | 0 | 0 | 4 | 0 | src/flow/pta_inter.mbt:257:1-304:2 |
 | pta_inter_run | analyzed | 0 | 0 | 2 | 0 | src/flow/pta_inter.mbt:521:3 |
-| pta_sweep_heap | changed | 0 | 1 | 1035 | false, true | src/flow/pta.mbt:613:3 |
+| pta_sweep_heap | changed | 0 | 1 | 520 | false, true | src/flow/pta.mbt:613:3 |
 | solve_widening | changed | 0 | 0 | 2 | false | src/flow/interval.mbt:639:5 |
 | source_sites | prev_line | -1 | -1 | 1 | -1 | src/flow/taint.mbt:310:3 |
 | split_top_commas | depth | 0 | 0 | 4 | 0 | src/moonfiles/moonfiles.mbt:551:3 |
 | struct_body_refs | depth | 0 | 0 | 4 | 0 | src/parser/parser.mbt:1535:3 |
 | taint_spec_sink_text | k | 0 | 0 | 4 | 0 | src/flow/taint.mbt:202:3 |
 | taint_spec_sink_text | n | 0 | 0 | 4 | 0 | src/flow/taint.mbt:217:3 |
-| Interval | is_full | 1 | 1 | 4 | true |  |
-| Lexer | lex_number | 1 | 1 | 1 | true |  |
-| Lexer | lex_number | 0 | 0 | 1 | 0 |  |
-| Parser | harvest_ctors | 0 | 2 | 7 | 0, 1, 2 |  |
-| Parser | lparen_at | 0 | 0 | 1 | false |  |
-| Report | is_notice | 0 | 0 | 1 | false |  |
+| Interval::is_full | <ret> | 1 | 1 | 4 | true | src/flow/interval.mbt:92:5-94:2 |
+| Lexer::lex_number | exact | 1 | 1 | 1 | true | src/lexer/lexer.mbt:654:3 |
+| Lexer::lex_number | value | 0 | 0 | 1 | 0 | src/lexer/lexer.mbt:653:3 |
+| Parser::harvest_ctors | i | 0 | 2 | 7 | 0, 1, 2 | src/parser/parser.mbt:1295:3 |
+| Parser::lparen_at | <ret> | 0 | 0 | 1 | false | src/parser/parser.mbt:6847:1-6855:2 |
+| Report::is_notice | <ret> | 0 | 0 | 1 | false | src/report/report.mbt:98:5-100:2 |
 | aggregate | n_dotdot_call | 0 | 0 | 4 | 0 | src/sa/main.mbt:466:3 |
 | aggregate | n_method_call | 0 | 0 | 4 | 0 | src/sa/main.mbt:465:3 |
 | aggregate | partial_files | 0 | 3 | 10 | 0, 1, 2, 3 | src/sa/main.mbt:451:3 |
@@ -2708,12 +2699,12 @@ Every definition event is keyed by function, source line and variable, so a valu
 | parse_hex_double | n_frac | 0 | 0 | 4 | 0 | src/lexer/lexer.mbt:2341:3 |
 | soundiness_counts | sound | 0 | 0 | 2 | 0 | src/core/soundiness.mbt:328:3 |
 | tally_partial_reasons | v | -1 | 1 | 6 | 0, 1, -1 | src/sa/main.mbt:748:3-765:4 |
-| Cfg | source_order | 0 | 1 | 126 | false, true |  |
-| Interp | tail_bound | 0 | 0 | 4 | false |  |
-| Interval | is_empty | 1 | 1 | 4 | true |  |
-| Lexer | copy_interp | 0 | 1 | 12 | 0, 1 |  |
-| Lexer | lex_name | 0 | 1 | 2 | false, true |  |
-| Walker | tail_bound | 0 | 0 | 4 | false |  |
+| Cfg::source_order | placed | 0 | 1 | 126 | false, true | src/flow/cfg.mbt:185:5 |
+| Interp::tail_bound | <ret> | 0 | 0 | 4 | false | src/interp/interp.mbt:3076:1-3095:2 |
+| Interval::is_empty | <ret> | 1 | 1 | 4 | true | src/flow/interval.mbt:86:5-88:2 |
+| Lexer::copy_interp | depth | 0 | 1 | 12 | 0, 1 | src/lexer/lexer.mbt:1068:3 |
+| Lexer::lex_name | is_alias | 0 | 1 | 2 | false, true | src/lexer/lexer.mbt:1919:3 |
+| Walker::tail_bound | <ret> | 0 | 0 | 4 | false | src/walk/walk.mbt:427:1-445:2 |
 | aggregate | n_arity_agrees | 0 | 0 | 4 | 0 | src/sa/main.mbt:461:3 |
 | aggregate | n_not_callable | 0 | 0 | 4 | 0 | src/sa/main.mbt:463:3 |
 | carries_caveat0611 | <ret> | 0 | 0 | 1 | false | src/core/advice_0611_test.mbt:36:1-43:2 |
@@ -2729,16 +2720,16 @@ Every definition event is keyed by function, source line and variable, so a valu
 | pta_ctx_run_heap | no_body | 0 | 0 | 8 | 0 | src/flow/pta_ctx.mbt:629:3 |
 | pta_inter_run | propagated | 0 | 0 | 1 | 0 | src/flow/pta_inter.mbt:517:3 |
 | pta_inter_run | unresolved | 0 | 0 | 1 | 0 | src/flow/pta_inter.mbt:520:3 |
-| pta_site_names | prev_line | -1 | -1 | 24 | -1 | src/flow/pta.mbt:417:3 |
+| pta_site_names | prev_line | -1 | -1 | 12 | -1 | src/flow/pta.mbt:417:3 |
 | reports_containing | <ret> | 0 | 0 | 4 | false | src/pipeline/pipeline_0452_test.mbt:114:1-121:2 |
 | solve_widening | converged | 0 | 1 | 6 | false, true | src/flow/interval.mbt:627:3 |
 | soundiness_counts | soundy | 0 | 0 | 2 | 0 | src/core/soundiness.mbt:329:3 |
 | strip_fn_modifiers | going | 0 | 1 | 211 | true, false | src/moonfiles/moonfiles.mbt:759:3 |
 | type_annotation_of | depth | 0 | 0 | 4 | 0 | src/moonfiles/moonfiles.mbt:610:3 |
-| Interp | ctx_ledger | 0 | 0 | 4 | 0 |  |
-| Lexer | lex_char | 0 | 0 | 2 | false |  |
-| Lexer | lex_char | 0 | 0 | 2 | false |  |
-| Parser | skip_parens | 0 | 1 | 3 | 0, 1 |  |
+| Interp::ctx_ledger | shared | 0 | 0 | 4 | 0 | src/interp/interp.mbt:561:3 |
+| Lexer::lex_char | bad_point | 0 | 0 | 2 | false | src/lexer/lexer.mbt:1508:3 |
+| Lexer::lex_char | malformed | 0 | 0 | 2 | false | src/lexer/lexer.mbt:1507:3 |
+| Parser::skip_parens | depth | 0 | 1 | 3 | 0, 1 | src/parser/parser.mbt:443:3 |
 | aggregate | n_sig_available | 0 | 0 | 4 | 0 | src/sa/main.mbt:460:3 |
 | build_call_graph | resolved | 0 | 0 | 4 | 0 | src/flow/callgraph.mbt:741:3 |
 | cfl_word_realizable | <ret> | 1 | 1 | 4 | true | src/flow/cfl.mbt:96:5-115:2 |
@@ -2755,88 +2746,88 @@ Every definition event is keyed by function, source line and variable, so a valu
 | raises_with_payload | <ret> | 0 | 1 | 4 | false, true | src/flow/icfg.mbt:204:1-213:2 |
 | solve_round_robin | changed | 0 | 1 | 21 | true, false | src/flow/worklist.mbt:49:3 |
 | soundiness_counts | unsound | 0 | 0 | 2 | 0 | src/core/soundiness.mbt:330:3 |
-| Lexer | lex_char | 0 | 0 | 2 | false |  |
-| Lexer | lex_number | 0 | 0 | 1 | false |  |
-| Lexer | lex_number | 0 | 0 | 1 | false |  |
-| Nosec | covers_family | 1 | 1 | 1 | true |  |
-| Parser | at_fat_arrow | 1 | 1 | 1 | true |  |
-| Parser | fn_type_body | 0 | 1 | 8 | true, false |  |
-| Parser | skip_indexed | 1 | 2 | 798 | 1, 2 |  |
-| Parser | skip_pattern | 0 | 0 | 1 | 0 |  |
-| TraitTable | is_trait | 0 | 0 | 4 | false |  |
+| Lexer::lex_char | terminated | 0 | 0 | 2 | false | src/lexer/lexer.mbt:1489:3 |
+| Lexer::lex_number | is_float | 0 | 0 | 1 | false | src/lexer/lexer.mbt:684:3 |
+| Lexer::lex_number | suffixed | 0 | 0 | 1 | false | src/lexer/lexer.mbt:820:5 |
+| Nosec::covers_family | <ret> | 1 | 1 | 1 | true | src/sa/profile.mbt:197:5-202:2 |
+| Parser::at_fat_arrow | <ret> | 1 | 1 | 1 | true | src/parser/parser.mbt:563:1-565:2 |
+| Parser::fn_type_body | first | 0 | 1 | 8 | true, false | src/parser/parser.mbt:2370:3 |
+| Parser::skip_indexed | depth | 1 | 2 | 798 | 1, 2 | src/parser/parser.mbt:2633:5 |
+| Parser::skip_pattern | depth | 0 | 0 | 1 | 0 | src/parser/parser.mbt:525:3 |
+| TraitTable::is_trait | <ret> | 0 | 0 | 4 | false | src/flow/callgraph.mbt:125:5-127:2 |
 | cfl_pair_counts | realizable | 0 | 0 | 4 | 0 | src/flow/cfl.mbt:455:3 |
 | ifds_supergraph_text | n_c2r | 0 | 0 | 1 | 0 | src/flow/ifds.mbt:360:3 |
 | is_binding_head_name | <ret> | 0 | 0 | 4 | false | src/parser/parser.mbt:5213:1-5221:2 |
 | taint_spec_sink_text | <ret> | 1 | 1 | 4 | true | src/flow/taint.mbt:199:5-226:2 |
-| IfaceSymTab | has_type | 0 | 0 | 4 | false |  |
-| Lexer | copy_interp | 0 | 0 | 4 | false |  |
-| Lexer | lex_regex | 0 | 0 | 4 | false |  |
-| Parser | at_bare_raise | 0 | 0 | 1 | false |  |
-| Parser | harvest_ctors | 0 | 0 | 4 | 0 |  |
-| Parser | skip_to_catch | 0 | 0 | 1 | 0 |  |
+| IfaceSymTab::has_type | <ret> | 0 | 0 | 4 | false | src/core/core.mbt:492:5-502:2 |
+| Lexer::copy_interp | after_at | 0 | 0 | 4 | false | src/lexer/lexer.mbt:1103:3 |
+| Lexer::lex_regex | terminated | 0 | 0 | 4 | false | src/lexer/lexer.mbt:948:3 |
+| Parser::at_bare_raise | <ret> | 0 | 0 | 1 | false | src/parser/parser.mbt:3040:1-3051:2 |
+| Parser::harvest_ctors | depth | 0 | 0 | 4 | 0 | src/parser/parser.mbt:1294:3 |
+| Parser::skip_to_catch | depth | 0 | 0 | 1 | 0 | src/parser/parser.mbt:495:3 |
 | build_call_graph | unresolved | 0 | 0 | 4 | 0 | src/flow/callgraph.mbt:742:3 |
 | ifds_supergraph_text | n_call | 0 | 0 | 1 | 0 | src/flow/ifds.mbt:359:3 |
 | pta_ctx_run_heap | unresolved | 0 | 0 | 8 | 0 | src/flow/pta_ctx.mbt:628:3 |
-| IfaceSymTab | has_value | 0 | 0 | 4 | false |  |
-| Lexer | copy_interp | 0 | 0 | 4 | false |  |
-| Parser | at_lambda_head | 0 | 0 | 1 | false |  |
-| Parser | at_lambda_head | 0 | 0 | 1 | 0 |  |
-| Parser | is_c_style_for | 1 | 1 | 1 | true |  |
-| Parser | is_c_style_for | 0 | 0 | 1 | 0 |  |
-| Parser | next_is_lbrace | 0 | 0 | 1 | false |  |
-| Parser | skip_modifiers | 0 | 1 | 129 | true, false |  |
+| IfaceSymTab::has_value | <ret> | 0 | 0 | 4 | false | src/core/core.mbt:505:5-515:2 |
+| Lexer::copy_interp | after_dot | 0 | 0 | 4 | false | src/lexer/lexer.mbt:1101:3 |
+| Parser::at_lambda_head | <ret> | 0 | 0 | 1 | false | src/parser/parser.mbt:6530:1-6615:2 |
+| Parser::at_lambda_head | depth | 0 | 0 | 1 | 0 | src/parser/parser.mbt:6532:5 |
+| Parser::is_c_style_for | <ret> | 1 | 1 | 1 | true | src/parser/parser.mbt:3991:1-4027:2 |
+| Parser::is_c_style_for | depth | 0 | 0 | 1 | 0 | src/parser/parser.mbt:3993:3 |
+| Parser::next_is_lbrace | <ret> | 0 | 0 | 1 | false | src/parser/parser.mbt:1022:1-1035:2 |
+| Parser::skip_modifiers | again | 0 | 1 | 129 | true, false | src/parser/parser.mbt:984:3 |
 | collect_declared_names | depth | 0 | 0 | 4 | 0 | src/parser/parser.mbt:1746:3 |
 | collect_declared_names | paren | 0 | 0 | 4 | 0 | src/parser/parser.mbt:1752:3 |
 | declared_name_after_kw | moved | 1 | 1 | 4 | true | src/parser/parser.mbt:3489:3 |
-| Parser | at_arrow_lambda | 1 | 1 | 1 | true |  |
-| Parser | at_tuple_struct | 0 | 0 | 1 | false |  |
-| Parser | c_for_init | 0 | 0 | 1 | false |  |
-| Parser | rest_binding_at | 0 | 1 | 4 | false, true |  |
+| Parser::at_arrow_lambda | <ret> | 1 | 1 | 1 | true | src/parser/parser.mbt:6664:1-6669:2 |
+| Parser::at_tuple_struct | <ret> | 0 | 0 | 1 | false | src/parser/parser.mbt:1080:1-1090:2 |
+| Parser::c_for_init | plain_decl | 0 | 0 | 1 | false | src/parser/parser.mbt:4645:3 |
+| Parser::rest_binding_at | <ret> | 0 | 1 | 4 | false, true | src/parser/parser.mbt:5139:1-5151:2 |
 | ifds_supergraph_text | n_to_ret | 0 | 0 | 1 | 0 | src/flow/ifds.mbt:358:3 |
 | type_annotation_of | next_is_eq | 0 | 1 | 83 | true, false | src/moonfiles/moonfiles.mbt:626:7 |
-| Lexer | lex_block_string | 0 | 0 | 1 | false |  |
-| Lexer | lex_number | 0 | 0 | 1 | false |  |
-| Parser | next_is_lbrace | 0 | 8 | 9 | 0, 1, 2, 3, 4, 5, 6, 7, 8 |  |
-| Parser | parse_is_pattern | 0 | 0 | 1 | 0 |  |
-| Parser | skip_decl_braced | 0 | 1 | 12 | 0, 1 |  |
-| Parser | skip_decl_braced | 0 | 1 | 8 | false, true |  |
-| Parser | skip_lambda_body | 0 | 0 | 1 | 0 |  |
-| Parser | skip_lambda_head | 0 | 1 | 3 | 0, 1 |  |
+| Lexer::lex_block_string | closed | 0 | 0 | 1 | false | src/lexer/lexer.mbt:1790:3 |
+| Lexer::lex_number | is_hex_float | 0 | 0 | 1 | false | src/lexer/lexer.mbt:714:3 |
+| Parser::next_is_lbrace | scanned | 0 | 8 | 9 | 0, 1, 2, 3, 4, 5, 6, 7, 8 | src/parser/parser.mbt:1024:3 |
+| Parser::parse_is_pattern | depth | 0 | 0 | 1 | 0 | src/parser/parser.mbt:5236:5 |
+| Parser::skip_decl_braced | depth | 0 | 1 | 12 | 0, 1 | src/parser/parser.mbt:1143:5 |
+| Parser::skip_decl_braced | found | 0 | 1 | 8 | false, true | src/parser/parser.mbt:1113:3 |
+| Parser::skip_lambda_body | depth | 0 | 0 | 1 | 0 | src/parser/parser.mbt:4936:3 |
+| Parser::skip_lambda_head | depth | 0 | 1 | 3 | 0, 1 | src/parser/parser.mbt:6626:5 |
 | type_annotation_of | prev_is_cmp | 0 | 0 | 83 | false | src/moonfiles/moonfiles.mbt:619:7-625:10 |
-| Lexer | copy_interp | 0 | 0 | 4 | false |  |
-| Parser | after_path_marker | 0 | 0 | 2 | false |  |
-| Parser | at_struct_literal | 0 | 0 | 1 | false |  |
+| Lexer::copy_interp | cur_is_alias | 0 | 0 | 4 | false | src/lexer/lexer.mbt:1099:3 |
+| Parser::after_path_marker | <ret> | 0 | 0 | 2 | false | src/parser/parser.mbt:1317:1-1325:2 |
+| Parser::at_struct_literal | <ret> | 0 | 0 | 1 | false | src/parser/parser.mbt:6869:1-6926:2 |
 | native_surface_coverage | covered | 0 | 0 | 4 | 0 | src/core/native_surface.mbt:108:3 |
 | native_surface_coverage | missing | 0 | 0 | 4 | 0 | src/core/native_surface.mbt:109:3 |
-| Lexer | copy_interp | 0 | 0 | 4 | false |  |
-| Parser | parse_comprehension | 0 | 1 | 2 | false, true |  |
-| Parser | parse_is_pattern | 0 | 0 | 1 | false |  |
-| Parser | pattern_binding_at | 0 | 0 | 4 | false |  |
-| Parser | shorthand_field_at | 0 | 0 | 4 | false |  |
-| Parser | skip_rest_of_block | 1 | 2 | 129 | 1, 2 |  |
+| Lexer::copy_interp | cur_is_member | 0 | 0 | 4 | false | src/lexer/lexer.mbt:1078:3 |
+| Parser::parse_comprehension | seen | 0 | 1 | 2 | false, true | src/parser/parser.mbt:6955:3 |
+| Parser::parse_is_pattern | in_type | 0 | 0 | 1 | false | src/parser/parser.mbt:5238:5 |
+| Parser::pattern_binding_at | <ret> | 0 | 0 | 4 | false | src/parser/parser.mbt:5091:1-5111:2 |
+| Parser::shorthand_field_at | <ret> | 0 | 0 | 4 | false | src/parser/parser.mbt:5174:1-5179:2 |
+| Parser::skip_rest_of_block | depth | 1 | 2 | 129 | 1, 2 | src/parser/parser.mbt:6809:3 |
 | collect_declared_names | enum_body | 0 | 0 | 4 | false | src/parser/parser.mbt:1751:3 |
 | collect_declared_names | in_holder | 0 | 0 | 4 | false | src/parser/parser.mbt:1755:3 |
 | parse_moon_mod_imports | in_import | 0 | 0 | 4 | false | src/sa/main.mbt:2114:3 |
-| Lexer | at_lambda_head_after | 1 | 1 | 1 | true |  |
-| Parser | parse_catch_pattern | 0 | 0 | 1 | 0 |  |
-| Parser | parse_is_pattern | 0 | 0 | 1 | false |  |
-| Parser | parse_match_pattern | 0 | 0 | 1 | 0 |  |
-| Parser | skip_decl_braced | 0 | 0 | 4 | false |  |
+| Lexer::at_lambda_head_after | <ret> | 1 | 1 | 1 | true | src/lexer/lexer.mbt:1254:1-1263:2 |
+| Parser::parse_catch_pattern | depth | 0 | 0 | 1 | 0 | src/parser/parser.mbt:598:3 |
+| Parser::parse_is_pattern | after_as | 0 | 0 | 1 | false | src/parser/parser.mbt:5261:5 |
+| Parser::parse_match_pattern | depth | 0 | 0 | 1 | 0 | src/parser/parser.mbt:805:3 |
+| Parser::skip_decl_braced | saw_with | 0 | 0 | 4 | false | src/parser/parser.mbt:1127:3 |
 | collect_iface_symtabs | skipped_dot | 0 | 0 | 4 | 0 | src/sa/main.mbt:2274:3 |
-| Parser | at_log_payload_brace | 1 | 1 | 1 | true |  |
-| Parser | skip_to_arg_boundary | 0 | 0 | 1 | 0 |  |
+| Parser::at_log_payload_brace | <ret> | 1 | 1 | 1 | true | src/parser/parser.mbt:5820:1-5826:2 |
+| Parser::skip_to_arg_boundary | depth | 0 | 0 | 1 | 0 | src/parser/parser.mbt:6678:3 |
 | collect_declared_names | enum_pending | 0 | 0 | 4 | false | src/parser/parser.mbt:1749:3 |
-| Parser | parse_external_binding | 0 | 0 | 4 | false |  |
-| Lexer | lex_block_string | 0 | 1 | 129 | false, true |  |
-| Lexer | lex_block_string | 0 | 0 | 1 | false |  |
-| Report | is_declared_scope_limit | 1 | 1 | 1 | true |  |
+| Parser::parse_external_binding | <ret> | 0 | 0 | 4 | false | src/parser/parser.mbt:2788:1-2807:2 |
+| Lexer::lex_block_string | at_line_start | 0 | 1 | 129 | false, true | src/lexer/lexer.mbt:1792:3 |
+| Lexer::lex_block_string | ended_at_code | 0 | 0 | 1 | false | src/lexer/lexer.mbt:1791:3 |
+| Report::is_declared_scope_limit | <ret> | 1 | 1 | 1 | true | src/report/report.mbt:116:5-118:2 |
 | native_surface_coverage | modelled_only | 0 | 0 | 4 | 0 | src/core/native_surface.mbt:118:3 |
-| Parser | parse_postfix_from | 0 | 0 | 1 | false |  |
-| Interp | cond_mentions_caller_name | 0 | 0 | 4 | false |  |
-| Parser | at_shorthand_struct_pattern | 0 | 0 | 1 | false |  |
-| Parser | at_shorthand_struct_pattern | 0 | 0 | 1 | 0 |  |
-| Parser | catch_group_has_log_payload | 0 | 0 | 1 | false |  |
-| Parser | catch_group_has_log_payload | 0 | 0 | 1 | 0 |  |
+| Parser::parse_postfix_from | had_payload | 0 | 0 | 1 | false | src/parser/parser.mbt:5907:3 |
+| Interp::cond_mentions_caller_name | <ret> | 0 | 0 | 4 | false | src/interp/interp.mbt:3112:1-3124:2 |
+| Parser::at_shorthand_struct_pattern | <ret> | 0 | 0 | 1 | false | src/parser/parser.mbt:4537:1-4570:2 |
+| Parser::at_shorthand_struct_pattern | depth | 0 | 0 | 1 | 0 | src/parser/parser.mbt:4538:3 |
+| Parser::catch_group_has_log_payload | <ret> | 0 | 0 | 1 | false | src/parser/parser.mbt:663:1-693:2 |
+| Parser::catch_group_has_log_payload | depth | 0 | 0 | 1 | 0 | src/parser/parser.mbt:665:3 |
 
 ### 6.3 Abstract may-ranges (L2)
 
@@ -2915,10 +2906,10 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | ss_same | k | [-2147483648, 2147483647] | 1 |
 | ss_step | v | [-2147483648, 2147483647] | 1 |
 | trim_sp | a | [0, 1000001] | 6 |
-| Bb | dump | [0, 1000001] | 6 |
-| Bb | dump | [0, 1000001] | 30 |
-| Bb | dump | [0, 1000001] | 30 |
-| Ir | dump | [0, 1000001] | 7 |
+| Bb::dump | b | [0, 1000001] | 6 |
+| Bb::dump | j | [0, 1000001] | 30 |
+| Bb::dump | k | [0, 1000001] | 30 |
+| Ir::dump | i | [0, 1000001] | 7 |
 | arg_list | i | [0, 1000001] | 6 |
 | as_array | i | [-2147483648, 2147483647] | 7 |
 | avail_in | v | [0, 1000001] | 7 |
@@ -2960,8 +2951,8 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | ss_step | fi | [-2147483648, 2147483647] | 1 |
 | ss_sweep | v | [0, 1000001] | 6 |
 | ss_table | k | [-2147483648, 2147483647] | 1 |
-| Cfg | dump | [0, 1000001] | 30 |
-| Cfg | dump | [0, 1000001] | 6 |
+| Cfg::dump | k | [0, 1000001] | 30 |
+| Cfg::dump | v | [0, 1000001] | 6 |
 | build_seq | i | [-1, 2147483646] | 3 |
 | cfl_chain | i | [-1, -1] | 1 |
 | cg_fns_of | i | [0, 1000001] | 6 |
@@ -3091,7 +3082,7 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | tv_tail | line | [-2147483648, 2147483647] | 1 |
 | type_names | i | [0, 1000005] | 18 |
 | version_gt | i | [0, 1000001] | 6 |
-| SsaIr | dump | [0, 1000001] | 7 |
+| SsaIr::dump | i | [0, 1000001] | 7 |
 | as_array | from | [-2147483648, 2147483647] | 1 |
 | avail_evals | v | [-2147483648, 2147483647] | 1 |
 | build_seq | cur | [-2147483648, 2147483647] | 1 |
@@ -3150,7 +3141,7 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | tchk_stmt | col | [-2147483648, 2147483647] | 1 |
 | tn_field | line | [-2147483648, 2147483647] | 1 |
 | unqualified | i | [2, 1000005] | 12 |
-| Lexer | slice | [-2147483648, 2147483647] | 2 |
+| Lexer::slice | i | [-2147483648, 2147483647] | 2 |
 | bb_is_branch | v | [-2147483648, 2147483647] | 1 |
 | bb_is_leader | v | [-2147483648, 2147483647] | 1 |
 | build_one | next | [-2147483648, 2147483647] | 1 |
@@ -3193,7 +3184,7 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | parse_double | i | [0, 1000006] | 23 |
 | pf_assign | line | [-2147483648, 2147483647] | 1 |
 | pf_subset | mask | [-2147483648, 2147483647] | 1 |
-| pfg_solve | head | [0, 0] | 1 |
+| pfg_solve | head | [0, 1000001] | 7 |
 | pta_site_of | fi | [-2147483648, 2147483647] | 1 |
 | push_version | v | [-2147483648, 2147483647] | 1 |
 | reaches | target | [-2147483648, 2147483647] | 1 |
@@ -3213,9 +3204,9 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | tn_dotdot | line | [-2147483648, 2147483647] | 1 |
 | tn_method | line | [-2147483648, 2147483647] | 1 |
 | tn_struct | line | [-2147483648, 2147483647] | 1 |
-| Lexer | emit | [-2147483648, 2147483647] | 1 |
-| Lexer | emit | [-2147483648, 2147483647] | 1 |
-| Lexer | slice | [-2147483648, 2147483647] | 1 |
+| Lexer::emit | col | [-2147483648, 2147483647] | 1 |
+| Lexer::emit | len | [-2147483648, 2147483647] | 1 |
+| Lexer::slice | to | [-2147483648, 2147483647] | 1 |
 | aggregate | total | [0, 0] | 1 |
 | bb_block_succ | b | [0, 1000001] | 6 |
 | bb_block_succ | i | [0, 1000001] | 7 |
@@ -3226,7 +3217,7 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | cfl_state_key | v | [-2147483648, 2147483647] | 1 |
 | cg_name_after | i | [-2147483648, 2147483647] | 1 |
 | collect_using | i | [-2147483648, 2147483647] | 1 |
-| collect_using | j | [-2147483647, 2147483647] | 2 |
+| collect_using | j | [-2147483647, 2147483647] | 4 |
 | collect_using | n | [0, 2147483647] | 1 |
 | count_notices | n | [0, 1000001] | 6 |
 | cp_store_node | f | [-2147483648, 2147483647] | 1 |
@@ -3268,7 +3259,7 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | source_after | l1 | [-2147483648, 2147483647] | 1 |
 | source_after | l2 | [-2147483648, 2147483647] | 1 |
 | ss_agree | differ | [0, 1000004] | 26 |
-| Lexer | emit | [-2147483648, 2147483647] | 1 |
+| Lexer::emit | line | [-2147483648, 2147483647] | 1 |
 | avail_transfer | i | [0, 1000001] | 7 |
 | avail_universe | v | [0, 1000001] | 6 |
 | bb_block_lines | b | [-2147483648, 2147483647] | 1 |
@@ -3310,11 +3301,12 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | pta_demand_run | i | [0, 1000001] | 19 |
 | pta_demand_run | s | [0, 1000001] | 30 |
 | pta_demand_run | t | [0, 1000001] | 150 |
-| pta_site_names | a | [1, 1] | 1 |
-| pta_site_names | i | [0, 0] | 1 |
-| pta_site_names | k | [0, 0] | 1 |
-| pta_site_names | r | [0, 0] | 1 |
-| pta_site_names | v | [0, 1000001] | 30 |
+| pta_site_names | a | [1, 1000001] | 6 |
+| pta_site_names | b | [-1, 999999] | 15 |
+| pta_site_names | i | [0, 1000001] | 7 |
+| pta_site_names | k | [0, 1000001] | 11 |
+| pta_site_names | r | [0, 1000001] | 6 |
+| pta_site_names | v | [0, 1000001] | 42 |
 | pta_site_of | node | [-2147483648, 2147483647] | 1 |
 | pta_sweep_heap | v | [0, 1000001] | 6 |
 | reaching_graph | i | [0, 1000001] | 7 |
@@ -3332,13 +3324,13 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | starts_variant | i | [-2147483648, 2147483647] | 1 |
 | taint_analyze | fi | [0, 1000002] | 13 |
 | type_expr_refs | i | [-2147483648, 2147483647] | 1 |
-| Cfg | kind_label | [-2147483648, 2147483647] | 1 |
-| Cfg | node_after | [-2147483648, 2147483647] | 1 |
-| Cfg | node_after | [-2147483648, 2147483647] | 1 |
-| Interval | holds | [-2147483648, 2147483647] | 1 |
-| Lexer | lex_char | [0, 0] | 5 |
-| Lexer | slice | [-2147483648, 2147483647] | 1 |
-| Parser | name_at | [-2147483648, 2147483647] | 1 |
+| Cfg::kind_label | v | [-2147483648, 2147483647] | 1 |
+| Cfg::node_after | a | [-2147483648, 2147483647] | 1 |
+| Cfg::node_after | b | [-2147483648, 2147483647] | 1 |
+| Interval::holds | i | [-2147483648, 2147483647] | 1 |
+| Lexer::lex_char | v | [0, 0] | 5 |
+| Lexer::slice | from | [-2147483648, 2147483647] | 1 |
+| Parser::name_at | j | [-2147483648, 2147483647] | 1 |
 | aggregate | n_calls | [0, 0] | 1 |
 | aggregate | notices | [0, 0] | 1 |
 | assign_versions | a | [0, 6] | 30 |
@@ -3386,13 +3378,13 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | parse | first_error | [0, 0] | 1 |
 | parse_double | frac | [0, 0] | 1 |
 | pfg_expr_stores | n | [0, 0] | 1 |
-| pfg_solve | skipped | [0, 0] | 1 |
+| pfg_solve | skipped | [0, 1000001] | 7 |
 | pi_object_types | v | [0, 1000001] | 30 |
 | pi_process_call | t | [0, 1000001] | 6 |
 | proof | brace_depth | [0, 0] | 13 |
 | pta_demand_site | i | [0, 1000001] | 6 |
 | pta_demand_site | s | [0, 1000001] | 30 |
-| pta_site_names | fi | [0, 1000001] | 6 |
+| pta_site_names | fi | [0, 1000001] | 7 |
 | pta_sweep_heap | fi | [-2147483648, 2147483647] | 1 |
 | resolve_label | ups | [0, 1000001] | 7 |
 | run_core | reason_n | [0, 0] | 1 |
@@ -3402,7 +3394,7 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | type_expr_refs | to | [-2147483648, 2147483647] | 1 |
 | value_exit_expr | w | [-2147483648, 2147483647] | 1 |
 | version_parts | cur | [-1, 0] | 13 |
-| Builder | link | [-2147483648, 2147483647] | 1 |
+| Builder::link | from | [-2147483648, 2147483647] | 1 |
 | aggregate | withheld | [0, 0] | 1 |
 | assign_versions | vi | [0, 1000001] | 6 |
 | build_call_graph | i | [0, 1000001] | 6 |
@@ -3444,10 +3436,10 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | ssa_check | dangling | [0, 0] | 1 |
 | strip_visibility | i | [0, 1000002] | 10 |
 | struct_body_refs | i | [-2147483648, 2147483647] | 1 |
-| Cfg | source_order | [1, 1000001] | 6 |
-| Cfg | source_order | [-1, 999999] | 15 |
-| Cfg | source_order | [0, 1000001] | 7 |
-| Parser | lparen_at | [-2147483648, 2147483647] | 1 |
+| Cfg::source_order | a | [1, 1000001] | 6 |
+| Cfg::source_order | b | [-1, 999999] | 15 |
+| Cfg::source_order | v | [0, 1000001] | 7 |
+| Parser::lparen_at | j | [-2147483648, 2147483647] | 1 |
 | aggregate | n_checked | [0, 0] | 1 |
 | avail_transfer | scan | [0, 1000001] | 6 |
 | cfl_ordinary_from | e | [0, 1000001] | 42 |
@@ -3492,7 +3484,7 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | struct_body_refs | to | [-2147483648, 2147483647] | 1 |
 | taint_spec_sink | arg | [-2147483648, 2147483647] | 1 |
 | type_expr_refs | from | [-2147483648, 2147483647] | 1 |
-| Interp | exec_alt | [-2147483648, 2147483647] | 1 |
+| Interp::exec_alt | idx | [-2147483648, 2147483647] | 1 |
 | aggregate | actionable | [0, 0] | 1 |
 | aggregate | unreliable | [0, 0] | 1 |
 | assign_versions | rank | [0, 1000001] | 150 |
@@ -3521,7 +3513,7 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | monotone_violation | v | [0, 1000001] | 6 |
 | notice_lines | printed | [-2147483648, 2147483647] | 1 |
 | parse_hex_double | exp | [0, 0] | 2 |
-| pfg_solve | propagated | [0, 0] | 1 |
+| pfg_solve | propagated | [0, 1000001] | 7 |
 | pick_files | max_files | [-2147483648, 2147483647] | 1 |
 | pta_demand_site | line | [-2147483648, 2147483647] | 1 |
 | pta_heap_ctx_pairs | n | [0, 1000004] | 21 |
@@ -3529,8 +3521,8 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | strip_fn_modifiers | i | [0, 1000002] | 32 |
 | truncated_fn | suspect | [-1, 2147483646] | 3 |
 | type_annotation_of | i | [0, 1000001] | 6 |
-| Lexer | lex_char | [0, 1000001] | 16 |
-| Parser | alias_refs | [-1, -1] | 1 |
+| Lexer::lex_char | chars | [0, 1000001] | 16 |
+| Parser::alias_refs | eq | [-1, -1] | 1 |
 | aggregate | n_unchecked | [0, 0] | 1 |
 | assign_versions | total | [0, 6] | 5 |
 | build_call_graph | head | [0, 1000001] | 7 |
@@ -3561,8 +3553,8 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | ssa_cost_over_files | i | [0, 1000001] | 6 |
 | struct_body_refs | from | [-2147483648, 2147483647] | 1 |
 | top_level_paren | depth | [-1000001, 1000001] | 11 |
-| Lexer | lex_char | [0, 1000001] | 30 |
-| Lexer | lex_number | [10, 10] | 1 |
+| Lexer::lex_char | digits | [0, 1000001] | 30 |
+| Lexer::lex_number | base | [10, 10] | 1 |
 | aggregate | n_unknown_fn | [0, 0] | 1 |
 | aggregate | n_unresolved | [0, 0] | 1 |
 | aggregate | parsed_files | [0, 1000001] | 6 |
@@ -3584,8 +3576,8 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | struct_body_refs | depth | [0, 0] | 1 |
 | taint_spec_sink_text | k | [0, 2] | 4 |
 | taint_spec_sink_text | n | [0, 0] | 1 |
-| Lexer | lex_number | [0, 0] | 1 |
-| Parser | harvest_ctors | [-2147483647, 2147483647] | 2 |
+| Lexer::lex_number | value | [0, 0] | 1 |
+| Parser::harvest_ctors | i | [-2147483647, 2147483647] | 2 |
 | aggregate | n_dotdot_call | [0, 0] | 1 |
 | aggregate | n_method_call | [0, 0] | 1 |
 | aggregate | partial_files | [0, 1000001] | 6 |
@@ -3595,9 +3587,9 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | parse_hex_double | n_frac | [0, 1000001] | 7 |
 | pi_process_call | no_body | [0, 0] | 1 |
 | soundiness_counts | sound | [0, 0] | 1 |
-| Lexer | copy_interp | [-1000001, 1000001] | 11 |
-| Parser | at_lambda_head | [-1000001, 1000001] | 11 |
-| Parser | harvest_ctors | [-2147483648, 2147483647] | 1 |
+| Lexer::copy_interp | depth | [-1000001, 1000001] | 11 |
+| Parser::at_lambda_head | d | [-1000001, 1000001] | 11 |
+| Parser::harvest_ctors | to | [-2147483648, 2147483647] | 1 |
 | aggregate | n_arity_agrees | [0, 0] | 1 |
 | aggregate | n_not_callable | [0, 0] | 1 |
 | cfl_pair_counts | excluded | [0, 1000004] | 26 |
@@ -3620,11 +3612,11 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | strip_fn_modifiers | depth | [-1000001, 1000001] | 22 |
 | type_annotation_of | depth | [-1000001, 1000001] | 11 |
 | walk_module | trusted_line | [-2147483648, 2147483647] | 1 |
-| Interp | analyze_entry | [-2147483648, 2147483647] | 1 |
-| Interp | ctx_ledger | [0, 1000001] | 6 |
-| Parser | rest_binding_at | [-2147483648, 2147483647] | 1 |
-| Parser | skip_braces | [-1000001, 1000001] | 11 |
-| Parser | skip_parens | [-1000001, 1000001] | 11 |
+| Interp::analyze_entry | idx | [-2147483648, 2147483647] | 1 |
+| Interp::ctx_ledger | shared | [0, 1000001] | 6 |
+| Parser::rest_binding_at | j | [-2147483648, 2147483647] | 1 |
+| Parser::skip_braces | depth | [-1000001, 1000001] | 11 |
+| Parser::skip_parens | depth | [-1000001, 1000001] | 11 |
 | aggregate | n_sig_available | [0, 0] | 1 |
 | build_call_graph | resolved | [0, 0] | 1 |
 | collect_trait_table | depth | [0, 0] | 1 |
@@ -3634,28 +3626,28 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | moonbit_fences | start_line | [2, 1000005] | 6 |
 | soundiness_counts | unsound | [0, 0] | 1 |
 | truncated_fn | trusted_line | [-2147483648, 2147483647] | 1 |
-| Lexer | lex_attribute | [-1000001, 1000001] | 22 |
-| Lexer | lex_regex | [-2147483648, 2147483647] | 1 |
-| Parser | harvest_ctors | [-2147483648, 2147483647] | 1 |
-| Parser | skip_indexed | [0, 1000001] | 22 |
-| Parser | skip_pattern | [0, 1] | 2 |
+| Lexer::lex_attribute | depth | [-1000001, 1000001] | 22 |
+| Lexer::lex_regex | start_col | [-2147483648, 2147483647] | 1 |
+| Parser::harvest_ctors | from | [-2147483648, 2147483647] | 1 |
+| Parser::skip_indexed | depth | [0, 1000001] | 22 |
+| Parser::skip_pattern | depth | [0, 1] | 2 |
 | cfl_pair_counts | realizable | [0, 1000004] | 26 |
 | cprop_whole_and_apart | node | [-2147483648, 2147483647] | 1 |
 | ifds_supergraph_text | n_c2r | [0, 0] | 1 |
-| IfaceSig | param_types | [-2147483648, 2147483647] | 1 |
-| Lexer | lex_regex | [-2147483648, 2147483647] | 1 |
-| Parser | after_path_marker | [-2147483648, 2147483647] | 1 |
-| Parser | harvest_ctors | [0, 0] | 1 |
-| Parser | skip_to_catch | [0, 1] | 2 |
+| IfaceSig::param_types | index | [-2147483648, 2147483647] | 1 |
+| Lexer::lex_regex | start_line | [-2147483648, 2147483647] | 1 |
+| Parser::after_path_marker | i | [-2147483648, 2147483647] | 1 |
+| Parser::harvest_ctors | depth | [0, 0] | 1 |
+| Parser::skip_to_catch | depth | [0, 1] | 2 |
 | build_call_graph | unresolved | [0, 0] | 1 |
 | declared_name_after_kw | kw_i | [-2147483648, 2147483647] | 1 |
 | ifds_supergraph_text | n_call | [0, 0] | 1 |
 | pta_ctx_run_heap | unresolved | [0, 0] | 1 |
-| Parser | at_lambda_head | [0, 0] | 1 |
-| Parser | indexed_suffix | [-1000001, 1000001] | 11 |
-| Parser | is_c_style_for | [0, 0] | 1 |
-| Parser | pattern_binding_at | [-2147483648, 2147483647] | 1 |
-| Parser | shorthand_field_at | [-2147483648, 2147483647] | 1 |
+| Parser::at_lambda_head | depth | [0, 0] | 1 |
+| Parser::indexed_suffix | depth | [-1000001, 1000001] | 11 |
+| Parser::is_c_style_for | depth | [0, 0] | 1 |
+| Parser::pattern_binding_at | j | [-2147483648, 2147483647] | 1 |
+| Parser::shorthand_field_at | j | [-2147483648, 2147483647] | 1 |
 | collect_declared_names | depth | [0, 0] | 1 |
 | collect_declared_names | paren | [0, 0] | 1 |
 | declared_name_after_kw | depth | [0, 0] | 2 |
@@ -3663,27 +3655,27 @@ These intervals are the abstract interpreter's fixpoint approximation at widenin
 | scan_to | printed_notice_count | [0, 0] | 1 |
 | fetch_moon_mod_imports | failed | [0, 1000001] | 6 |
 | ifds_supergraph_text | n_to_ret | [0, 0] | 1 |
-| Parser | next_is_lbrace | [0, 8] | 6 |
-| Parser | parse_is_pattern | [0, 1000001] | 16 |
-| Parser | skip_decl_braced | [-1000001, 1000001] | 11 |
-| Parser | skip_lambda_body | [-1000001, 1000001] | 11 |
-| Parser | skip_lambda_head | [-1000001, 1000001] | 11 |
+| Parser::next_is_lbrace | scanned | [0, 8] | 6 |
+| Parser::parse_is_pattern | depth | [0, 1000001] | 16 |
+| Parser::skip_decl_braced | depth | [-1000001, 1000001] | 11 |
+| Parser::skip_lambda_body | depth | [-1000001, 1000001] | 11 |
+| Parser::skip_lambda_head | depth | [-1000001, 1000001] | 11 |
 | cprop_distribution_report | node | [-2147483648, 2147483647] | 1 |
 | native_surface_coverage | covered | [0, 1000001] | 6 |
 | native_surface_coverage | missing | [0, 1000001] | 6 |
 | scan_to | findings_shown_per_file | [-2147483648, 2147483647] | 1 |
-| Parser | parse_is_pattern | [0, 0] | 1 |
-| Parser | pattern_binding_at | [-2147483647, 2147483647] | 1 |
-| Parser | skip_rest_of_block | [0, 1000001] | 11 |
+| Parser::parse_is_pattern | bracket | [0, 0] | 1 |
+| Parser::pattern_binding_at | after | [-2147483647, 2147483647] | 1 |
+| Parser::skip_rest_of_block | depth | [0, 1000001] | 11 |
 | emit_mmd | findings_shown_per_file | [-2147483648, 2147483647] | 1 |
-| Parser | parse_catch_pattern | [0, 0] | 1 |
-| Parser | parse_match_pattern | [0, 0] | 1 |
+| Parser::parse_catch_pattern | depth | [0, 0] | 1 |
+| Parser::parse_match_pattern | depth | [0, 0] | 1 |
 | collect_iface_symtabs | skipped_dot | [0, 1000004] | 73 |
-| Parser | skip_to_arg_boundary | [-1000001, 1000001] | 11 |
-| Parser | parse_external_binding | [0, 2] | 4 |
+| Parser::skip_to_arg_boundary | depth | [-1000001, 1000001] | 11 |
+| Parser::parse_external_binding | seen | [0, 2] | 4 |
 | native_surface_coverage | modelled_only | [0, 1000001] | 6 |
-| Parser | at_shorthand_struct_pattern | [0, 0] | 1 |
-| Parser | catch_group_has_log_payload | [0, 0] | 1 |
+| Parser::at_shorthand_struct_pattern | depth | [0, 0] | 1 |
+| Parser::catch_group_has_log_payload | depth | [0, 0] | 1 |
 
 ## 7. Program slicing
 
@@ -3717,7 +3709,7 @@ Deductive verification is WP-style: each contract becomes verification condition
 
 _No verification condition generated._
 
-Specification gaps (escalated, no `//@ requires`/`//@ ensures`): `ok_segment (src/sa/main.mbt:2231)`, `mermaid_states (src/sa/mermaid.mbt:43)`, `civil_from_days (src/sa/provenance.mbt:157)`, `resolve_label (src/sa/provenance.mbt:283)`, `mm_parsed_with (src/sa/mermaid_test.mbt:85)`, `path_tail (src/core/core.mbt:59)`, `bb_is_leader (src/flow/bb.mbt:280)`, `bb_entry (src/flow/bb.mbt:378)`, `bb_exits (src/flow/bb.mbt:415)`, `Bb::dump (src/flow/bb.mbt:455)`, `lower_if (src/flow/ir.mbt:279)`, `Cfg::source_order (src/flow/cfg.mbt:163)`, `Cfg::node_after (src/flow/cfg.mbt:203)`, `pred_of (src/flow/cfg.mbt:268)`, `build_else (src/flow/cfg.mbt:481)`, `Cfg::dump (src/flow/cfg.mbt:508)`, `cfl_return_site_at (src/flow/cfl.mbt:164)`, `cfl_ordinary_from (src/flow/cfl.mbt:278)`, `cfl_chain (src/flow/cfl.mbt:515)`, `dominators (src/flow/dom.mbt:94)`, `dominance_frontiers (src/flow/dom.mbt:137)`, `reverse_postorder (src/flow/dom.mbt:184)`, `compute_idom (src/flow/dom.mbt:229)`, `intersect (src/flow/dom.mbt:280)`, `pta_step (src/flow/pta.mbt:506)`, `pta_sweep_heap (src/flow/pta.mbt:605)`, `ssa_check (src/flow/ssa.mbt:250)`, `new_ssa (src/flow/ssa.mbt:362)`, `collect_defs (src/flow/ssa.mbt:409)`, `place_phis (src/flow/ssa.mbt:446)`, `prepare (src/flow/ssa.mbt:502)`, `assign_versions (src/flow/ssa.mbt:586)`, `rename (src/flow/ssa.mbt:678)`, `rename_block (src/flow/ssa.mbt:704)`, `phi_version (src/flow/ssa.mbt:873)`, `index_of (src/flow/ssa.mbt:937)`, `finish (src/flow/ssa.mbt:950)`, `subscript (src/flow/ssa.mbt:1184)`, `reaches (src/flow/icfg.mbt:250)`, `icfg_of (src/flow/icfg.mbt:284)`, `ifds_reach_rel (src/flow/ifds.mbt:246)`, `ifds_supergraph_returns (src/flow/ifds.mbt:443)`, `cprop_after (src/flow/cprop.mbt:399)`, `ir_blocks (src/flow/ir_cfg.mbt:169)`, `ir_block_succ (src/flow/ir_cfg.mbt:224)`, `ir_exits (src/flow/ir_cfg.mbt:307)`, `bb_node_line (src/flow/bb_test.mbt:127)`, `bb_block_lines (src/flow/bb_test.mbt:133)`, `bb_edges (src/flow/bb_test.mbt:164)`, `join_of_nodes (src/flow/lattice.mbt:104)`, `cfl_labels_text (src/flow/cfl_test.mbt:77)`, `ifds_tabulate (src/flow/ifds_tab.mbt:70)`, `interval_state_join (src/flow/interval.mbt:538)`, `interval_state_same (src/flow/interval.mbt:554)`, `solve_widening (src/flow/interval.mbt:611)`, `narrow_round (src/flow/interval.mbt:675)`, `pta_fs_step (src/flow/pta_flow.mbt:202)`, `reaching_use_defs (src/flow/reaching.mbt:254)`, `solve_round_robin (src/flow/worklist.mbt:36)`, `solve_propagation (src/flow/worklist.mbt:78)`, `states_after (src/flow/worklist.mbt:132)`, `solve_edges (src/flow/worklist.mbt:176)`, `solve_worklist (src/flow/worklist.mbt:261)`, `cg_derive_list (src/flow/callgraph.mbt:281)`, `cp_store_node (src/flow/icfg_test.mbt:95)`, `cp_call_node (src/flow/icfg_test.mbt:122)`, `cp_return_site (src/flow/icfg_test.mbt:136)`, `cp_count_label (src/flow/icfg_test.mbt:153)`, `powerset_of (src/flow/laws_test.mbt:76)`, `dm_param_source (src/flow/pta_demand.mbt:269)`, `dm_recompute (src/flow/pta_demand.mbt:303)`, `pta_demand_run (src/flow/pta_demand.mbt:394)`, `cprop_whole_and_apart (src/flow/ifds_distrib.mbt:90)`, `cprop_distributes (src/flow/ifds_distrib.mbt:135)`, `cprop_distribution_report (src/flow/ifds_distrib.mbt:157)`, `dl_taint_facts_of (src/flow/datalog_taint.mbt:195)`, `dl_same_triple (src/flow/datalog_taint.mbt:361)`, `ss_step (src/flow/pta_storeless.mbt:326)`, `ss_sweep (src/flow/pta_storeless.mbt:401)`, `union_of (src/flow/reaching_test.mbt:59)`, `dl_facts_of (src/flow/datalog_pointer.mbt:85)`, `dl_has_tuple (src/flow/datalog_pointer.mbt:296)`, `as_array (src/walk/walk.mbt:1287)`, `enter_guard (src/walk/guardfacts.mbt:481)`, `closer_ahead (src/lexer/lexer.mbt:330)`, `Lexer::run (src/lexer/lexer.mbt:368)`, `Lexer::lex_attribute (src/lexer/lexer.mbt:523)`, `lit_step (src/lexer/lexer.mbt:582)`, `Lexer::lex_number (src/lexer/lexer.mbt:624)`, `Lexer::slice (src/lexer/lexer.mbt:853)`, `Lexer::lex_string (src/lexer/lexer.mbt:864)`, `Lexer::lex_regex (src/lexer/lexer.mbt:944)`, `Lexer::lex_template_string (src/lexer/lexer.mbt:1005)`, `Lexer::copy_interp (src/lexer/lexer.mbt:1067)`, `Lexer::at_lambda_head_after (src/lexer/lexer.mbt:1254)`, `Lexer::copy_nested_string (src/lexer/lexer.mbt:1407)`, `Lexer::copy_nested_char (src/lexer/lexer.mbt:1430)`, `Lexer::lex_char (src/lexer/lexer.mbt:1483)`, `Lexer::lex_block_string (src/lexer/lexer.mbt:1777)`, `Lexer::lex_name (src/lexer/lexer.mbt:1915)`, `Lexer::lex_op (src/lexer/lexer.mbt:1972)`, `parse_hex_double (src/lexer/lexer.mbt:2335)`, `ann_to_list_ty (src/types/types.mbt:174)`, `sig_at (src/interp/interp.mbt:1112)`, `omittable_at (src/interp/interp.mbt:3374)`, `Parser::peek (src/parser/parser.mbt:308)`, `Parser::span (src/parser/parser.mbt:313)`, `Parser::bump (src/parser/parser.mbt:318)`, `Parser::harvest_ctors (src/parser/parser.mbt:1293)`, `group_end (src/parser/parser.mbt:1346)`, `Parser::tuple_struct_refs (src/parser/parser.mbt:1667)`, `collect_using (src/parser/parser.mbt:1921)`, `starts_variant (src/parser/parser.mbt:1984)`, `Parser::skip_indexed (src/parser/parser.mbt:2630)`, `declared_name_after_kw (src/parser/parser.mbt:3474)`, `Parser::parse_is (src/parser/parser.mbt:5004)`, `Parser::pattern_binding_at (src/parser/parser.mbt:5091)`, `Parser::rest_binding_at (src/parser/parser.mbt:5139)`, `Parser::shorthand_field_at (src/parser/parser.mbt:5174)`, `Parser::at_log_payload_brace (src/parser/parser.mbt:5820)`, `Parser::skip_log_payload (src/parser/parser.mbt:5829)`, `Parser::at_arrow_lambda (src/parser/parser.mbt:6664)`, `Parser::at_next (src/parser/parser.mbt:6823)`, `Parser::at_struct_literal (src/parser/parser.mbt:6869)`, `Parser::peek2 (src/parser/parser.mbt:7088)`, `file_request (src/jsoncli/main.mbt:441)`, `merge_group (src/pipeline/pipeline.mbt:496)`, `taint_findings (src/pipeline/taintcheck.mbt:60)`, `taint_message (src/pipeline/taintcheck.mbt:144)`, `moonbit_fences (src/moonfiles/moonfiles.mbt:211)`, `fence_census (src/moonfiles/moonfiles.mbt:257)`, `take_n (src/moonfiles/moonfiles.mbt:460)`, `ident_from (src/moonfiles/moonfiles.mbt:509)`, `strip_fn_modifiers (src/moonfiles/moonfiles.mbt:757)`
+Specification gaps (escalated, no `//@ requires`/`//@ ensures`): `ok_segment (src/sa/main.mbt:2231)`, `mermaid_states (src/sa/mermaid.mbt:43)`, `civil_from_days (src/sa/provenance.mbt:157)`, `resolve_label (src/sa/provenance.mbt:283)`, `mm_parsed_with (src/sa/mermaid_test.mbt:85)`, `path_tail (src/core/core.mbt:59)`, `bb_is_leader (src/flow/bb.mbt:280)`, `bb_entry (src/flow/bb.mbt:378)`, `bb_exits (src/flow/bb.mbt:415)`, `Bb::dump (src/flow/bb.mbt:455)`, `lower_if (src/flow/ir.mbt:279)`, `Cfg::source_order (src/flow/cfg.mbt:163)`, `Cfg::node_after (src/flow/cfg.mbt:203)`, `pred_of (src/flow/cfg.mbt:268)`, `build_else (src/flow/cfg.mbt:481)`, `Cfg::dump (src/flow/cfg.mbt:508)`, `cfl_return_site_at (src/flow/cfl.mbt:164)`, `cfl_ordinary_from (src/flow/cfl.mbt:278)`, `dominators (src/flow/dom.mbt:94)`, `dominance_frontiers (src/flow/dom.mbt:137)`, `reverse_postorder (src/flow/dom.mbt:184)`, `compute_idom (src/flow/dom.mbt:229)`, `intersect (src/flow/dom.mbt:280)`, `pta_after (src/flow/pta.mbt:308)`, `pta_site_names (src/flow/pta.mbt:362)`, `pta_step (src/flow/pta.mbt:506)`, `pta_sweep_heap (src/flow/pta.mbt:605)`, `ssa_check (src/flow/ssa.mbt:250)`, `new_ssa (src/flow/ssa.mbt:362)`, `collect_defs (src/flow/ssa.mbt:409)`, `place_phis (src/flow/ssa.mbt:446)`, `prepare (src/flow/ssa.mbt:502)`, `assign_versions (src/flow/ssa.mbt:586)`, `rename (src/flow/ssa.mbt:678)`, `rename_block (src/flow/ssa.mbt:704)`, `phi_version (src/flow/ssa.mbt:873)`, `index_of (src/flow/ssa.mbt:937)`, `finish (src/flow/ssa.mbt:950)`, `subscript (src/flow/ssa.mbt:1184)`, `reaches (src/flow/icfg.mbt:250)`, `icfg_of (src/flow/icfg.mbt:284)`, `ifds_reach_rel (src/flow/ifds.mbt:246)`, `ifds_supergraph_returns (src/flow/ifds.mbt:443)`, `cprop_after (src/flow/cprop.mbt:399)`, `ir_blocks (src/flow/ir_cfg.mbt:169)`, `ir_block_succ (src/flow/ir_cfg.mbt:224)`, `ir_exits (src/flow/ir_cfg.mbt:307)`, `bb_node_line (src/flow/bb_test.mbt:127)`, `bb_block_lines (src/flow/bb_test.mbt:133)`, `bb_edges (src/flow/bb_test.mbt:164)`, `join_of_nodes (src/flow/lattice.mbt:104)`, `cfl_labels_text (src/flow/cfl_test.mbt:77)`, `ifds_tabulate (src/flow/ifds_tab.mbt:70)`, `interval_state_join (src/flow/interval.mbt:538)`, `interval_state_same (src/flow/interval.mbt:554)`, `solve_widening (src/flow/interval.mbt:611)`, `narrow_round (src/flow/interval.mbt:675)`, `pta_fs_step (src/flow/pta_flow.mbt:202)`, `reaching_use_defs (src/flow/reaching.mbt:254)`, `solve_round_robin (src/flow/worklist.mbt:36)`, `solve_propagation (src/flow/worklist.mbt:78)`, `states_after (src/flow/worklist.mbt:132)`, `solve_edges (src/flow/worklist.mbt:176)`, `solve_worklist (src/flow/worklist.mbt:261)`, `cg_derive_list (src/flow/callgraph.mbt:281)`, `cp_store_node (src/flow/icfg_test.mbt:95)`, `cp_call_node (src/flow/icfg_test.mbt:122)`, `cp_return_site (src/flow/icfg_test.mbt:136)`, `cp_count_label (src/flow/icfg_test.mbt:153)`, `powerset_of (src/flow/laws_test.mbt:76)`, `dm_param_source (src/flow/pta_demand.mbt:269)`, `dm_recompute (src/flow/pta_demand.mbt:303)`, `pta_demand_run (src/flow/pta_demand.mbt:394)`, `cprop_whole_and_apart (src/flow/ifds_distrib.mbt:90)`, `cprop_distributes (src/flow/ifds_distrib.mbt:135)`, `cprop_distribution_report (src/flow/ifds_distrib.mbt:157)`, `dl_taint_facts_of (src/flow/datalog_taint.mbt:195)`, `dl_same_triple (src/flow/datalog_taint.mbt:361)`, `ss_step (src/flow/pta_storeless.mbt:326)`, `ss_sweep (src/flow/pta_storeless.mbt:401)`, `union_of (src/flow/reaching_test.mbt:59)`, `dl_facts_of (src/flow/datalog_pointer.mbt:85)`, `dl_has_tuple (src/flow/datalog_pointer.mbt:296)`, `as_array (src/walk/walk.mbt:1287)`, `enter_guard (src/walk/guardfacts.mbt:481)`, `closer_ahead (src/lexer/lexer.mbt:330)`, `Lexer::run (src/lexer/lexer.mbt:368)`, `Lexer::lex_attribute (src/lexer/lexer.mbt:523)`, `lit_step (src/lexer/lexer.mbt:582)`, `Lexer::lex_number (src/lexer/lexer.mbt:624)`, `Lexer::slice (src/lexer/lexer.mbt:853)`, `Lexer::lex_string (src/lexer/lexer.mbt:864)`, `Lexer::lex_regex (src/lexer/lexer.mbt:944)`, `Lexer::lex_template_string (src/lexer/lexer.mbt:1005)`, `Lexer::copy_interp (src/lexer/lexer.mbt:1067)`, `Lexer::at_lambda_head_after (src/lexer/lexer.mbt:1254)`, `Lexer::copy_nested_string (src/lexer/lexer.mbt:1407)`, `Lexer::copy_nested_char (src/lexer/lexer.mbt:1430)`, `Lexer::lex_char (src/lexer/lexer.mbt:1483)`, `Lexer::lex_block_string (src/lexer/lexer.mbt:1777)`, `Lexer::lex_name (src/lexer/lexer.mbt:1915)`, `Lexer::lex_op (src/lexer/lexer.mbt:1972)`, `parse_hex_double (src/lexer/lexer.mbt:2335)`, `ann_to_list_ty (src/types/types.mbt:174)`, `sig_at (src/interp/interp.mbt:1112)`, `omittable_at (src/interp/interp.mbt:3374)`, `Parser::peek (src/parser/parser.mbt:308)`, `Parser::span (src/parser/parser.mbt:313)`, `Parser::bump (src/parser/parser.mbt:318)`, `Parser::harvest_ctors (src/parser/parser.mbt:1293)`, `group_end (src/parser/parser.mbt:1346)`, `Parser::tuple_struct_refs (src/parser/parser.mbt:1667)`, `collect_using (src/parser/parser.mbt:1921)`, `starts_variant (src/parser/parser.mbt:1984)`, `Parser::skip_indexed (src/parser/parser.mbt:2630)`, `declared_name_after_kw (src/parser/parser.mbt:3474)`, `Parser::parse_is (src/parser/parser.mbt:5004)`, `Parser::pattern_binding_at (src/parser/parser.mbt:5091)`, `Parser::rest_binding_at (src/parser/parser.mbt:5139)`, `Parser::shorthand_field_at (src/parser/parser.mbt:5174)`, `Parser::at_log_payload_brace (src/parser/parser.mbt:5820)`, `Parser::skip_log_payload (src/parser/parser.mbt:5829)`, `Parser::at_arrow_lambda (src/parser/parser.mbt:6664)`, `Parser::at_next (src/parser/parser.mbt:6823)`, `Parser::at_struct_literal (src/parser/parser.mbt:6869)`, `Parser::peek2 (src/parser/parser.mbt:7088)`, `file_request (src/jsoncli/main.mbt:441)`, `merge_group (src/pipeline/pipeline.mbt:496)`, `taint_findings (src/pipeline/taintcheck.mbt:60)`, `taint_message (src/pipeline/taintcheck.mbt:144)`, `moonbit_fences (src/moonfiles/moonfiles.mbt:211)`, `fence_census (src/moonfiles/moonfiles.mbt:257)`, `take_n (src/moonfiles/moonfiles.mbt:460)`, `ident_from (src/moonfiles/moonfiles.mbt:509)`, `strip_fn_modifiers (src/moonfiles/moonfiles.mbt:757)`
 
 ## 9. Method summary
 
@@ -3742,6 +3734,30 @@ Specification gaps (escalated, no `//@ requires`/`//@ ensures`): `ok_segment (sr
 LunaFlow analyze riantr/moonbit_static_analysis@latest --funnel
 ```
 
-The findings tables above are bounded, so this report may not carry every finding. The ones it does not carry are in the `_findings.jsonl` sidecar beside this file -- one JSON object per finding, with the family, the severity, the function, the file, the line, the message, the method and the confidence. The sidecar holds EVERY finding the report rendered, so nothing is lost to the bound.
+The findings tables above are bounded, so this report may not carry every finding. The ones it does not carry are in the `_findings.jsonl` sidecar beside this file -- one JSON object per finding, with the family, the severity, the function, the file, the line, the scope, the message, the method and the confidence. The sidecar holds EVERY finding the report rendered, so nothing is lost to the bound.
 
+### 10.1 Which code the findings are about
+
+A module's tree can hold a copy of somebody else's code: the toolchain writes a module's vendored dependencies into `.mooncakes`, `moon fetch` writes the modules it fetched into `.repos`, and a project may keep its own checked-in copy under `.ref` -- `riantr/moonbit_openssl` keeps `moonbitlang/core` there, and that directory carries its own `moon.mod`. A finding is the **project's** when its file is not under one of those directories, and a **dependency's** when it is. The rule is the FIRST segment of the path, so `md/digest.mbt` is the project's and `md/vendor/digest.mbt` is too.
+
+| Scope | Findings |
+| --- | ---: |
+| project | 394 |
+| dependency | 0 |
+| **total** | 394 |
+
+| Family | Project findings | Dependency findings | Total |
+| --- | ---: | ---: | ---: |
+| TAINT-INDEX | 212 | 0 | 212 |
+| INDEX-OOB | 92 | 0 | 92 |
+| BUDGET-EXCEEDED | 35 | 0 | 35 |
+| INTEGER-OVERFLOW | 30 | 0 | 30 |
+| TAINT-ALLOC | 13 | 0 | 13 |
+| TAINT-INDEX-RANGE | 5 | 0 | 5 |
+| RANGE-VIOLATION | 3 | 0 | 3 |
+| UNREACHABLE | 2 | 0 | 2 |
+| INFINITE-LOOP | 1 | 0 | 1 |
+| DIVISION-BY-ZERO | 1 | 0 | 1 |
+
+The counts are the DISTINCT findings -- a finding two layers both reported is one row, exactly as the sidecar has it -- and they are the whole set the tables above rendered, not a sample of it.
 Full method description, comparison with Frama-C/TIS, Joern, CodeQL, SVF and Soot, and the acceptance tests are in `docs/design.md`.

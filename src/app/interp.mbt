@@ -357,6 +357,11 @@ fn arith(op : BinOp, a : Val, b : Val) -> Val {
         OpShl => Val::new(VInt(x.to_int() << y.to_int()), t)
         OpShr => Val::new(VInt(x.to_int() >> y.to_int()), t)
         OpAnd | OpOr => Val::new(VBool(x != 0.0), t)
+        // THE PATTERN TEST: `x is None`. The model does not hold Option
+        // values -- `None` and `Some` are not modelled as values -- so the
+        // test's outcome is unknown, and an unknown condition takes both
+        // branches.
+        OpIs => Val::new(VUnknown, t)
       }
     _ =>
       if op == OpAdd && (a.v is VStr(_) || b.v is VStr(_)) {

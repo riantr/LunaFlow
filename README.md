@@ -5,7 +5,7 @@
 [![mooncakes](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmooncakes.io%2Fapi%2Fv0%2Fmodules%2Friantr%2FLunaFlow&query=%24.version&label=mooncakes&prefix=v)](https://mooncakes.io/docs/riantr/LunaFlow)
 [![release](https://img.shields.io/github/v/release/riantr/LunaFlow)](https://github.com/riantr/LunaFlow/releases)
 [![license](https://img.shields.io/github/license/riantr/LunaFlow)](LICENSE)
-[![tests](https://img.shields.io/badge/tests-371%2F371-brightgreen)](https://mooncakes.io/docs/riantr/LunaFlow)
+[![tests](https://img.shields.io/badge/tests-438%2F438-brightgreen)](https://mooncakes.io/docs/riantr/LunaFlow)
 
 Trace-driven, three-proof-strength control-flow, taint, value-range, slicing and
 contract analysis for MoonBit modules published on
@@ -272,7 +272,7 @@ artefact: counters a CI gate can read without parsing prose.
 ## Install
 
 ```sh
-moon add riantr/LunaFlow@0.1.42
+moon add riantr/LunaFlow@0.1.43
 ```
 
 That is a **module** dependency, and it belongs in the consumer's `moon.mod`.
@@ -280,7 +280,7 @@ That is a **module** dependency, and it belongs in the consumer's `moon.mod`.
 
 ```toml
 import {
-  "riantr/LunaFlow@0.1.42",
+  "riantr/LunaFlow@0.1.43",
 }
 ```
 
@@ -331,7 +331,7 @@ declaration here. Move this declaration to `moon.pkg`."*
 
 `src/cli` is the executable in the same module — the command line over the same
 library. Registry entry:
-[mooncakes.io/docs/riantr/LunaFlow@0.1.42](https://mooncakes.io/docs/riantr/LunaFlow@0.1.42).
+[mooncakes.io/docs/riantr/LunaFlow@0.1.43](https://mooncakes.io/docs/riantr/LunaFlow@0.1.43).
 
 From a checkout of the module directory, the same executable runs directly:
 
@@ -674,6 +674,36 @@ every package that uses it says so in
 `options("allow-experimental-packages": ...)`. And the minimum host toolchain
 moved up with the swap, because the artifact now asks the host for more symbols
 than the standalone module provided.
+
+### What changed in 0.1.43
+
+**THE PATTERN TEST WAS NOT AN OPERATOR, A REMAINDER WAS BOUNDED BY THE DIVIDEND, AND AN OWNERSHIP ANNOTATION NAMED ONE PARAMETER. ALL THREE DEFECTS WERE FOUND BY CLAIMS THAT WERE WRONG, AND ALL THREE ARE REPAIRED HERE — on a corpus of sixty-seven published MoonBit projects the analyser had never been run over before.**
+
+**THE CORPUS IS THE WORKBUDDY SET: 67 projects, 1,073 `.mbt` files, 65 module manifests.** The analyser at 0.1.42 read it in **275,265** steps and made **1,337** claims over **15** families, with **4,772** statements it could not model. It reads it now in **274,770** steps and makes **1,321** claims over **13** families, with **4,747** unmodelled statements. The report is in `docs/qa/WORKBUDDY_REPORT.md`, and every number in it is recomputed by `scripts/qa/workbuddy_measure.mjs`; `scripts/qa/workbuddy_report_check.mjs` goes red when the report and the measurement disagree, and `scripts/qa/workbuddy_report_falsify.mjs` breaks copies of both four ways and requires the check to go red and to name the right thing. Both are gate steps now.
+
+**THE PATTERN TEST WAS NOT AN OPERATOR.** `x is None` IS an operator in MoonBit — MEASURED on the toolchain, the compiler's own diagnostic says "Operator `is` and `==` are ambiguous", and it reports no such warning for `x is Some(v) && v > 0`, so `is` binds tighter than `&&` and sits at the same level as `==`. The LEXER read `is` as an IDENTIFIER and the expression parser only looked for an operator among the operator TOKENS, so `whole is None` was read as the expression `whole` and `is None` was swallowed as an unmodelled tail. The condition said nothing, so the branch the test selects was never narrowed. Three things are repaired: the parser reads `is` as an operator; the facts are narrowed on each branch (`x is None` holding means x IS None, `x is Some(_)` holding means x is NOT None) and ONLY A NAME THAT MAY ALREADY BE None IS TOUCHED, so no None-ness is invented; and the JOIN now follows the rule the abstract state already followed — a branch that RETURNS does not reach the code after the `if`, so it must not be joined into the state that reaches it. The corpus case is `moonbit_TCPDump/src/util/util.mbt:240`, where `if whole is None { return None }` sits three lines above a `whole.unwrap()`. The claim was FALSE, and the NONE-DEREF family is now EMPTY over the whole corpus.
+
+**THE REMAINDER WAS BOUNDED BY THE DIVIDEND.** `v % 16` was given the range of the whole Int32, because the bound came from the larger of the two magnitudes. A remainder is bounded by the DIVISOR. MEASURED on the toolchain: `-7 % 3 = -1`, `7 % -3 = 1`, `-7 % -3 = -1` — the remainder keeps the sign of the DIVIDEND and its magnitude is below the divisor's. The wrong bound cost three INDEX-OOB claims and two INTEGER-OVERFLOW claims, and one UNREACHABLE claim that was not merely wrong but INVERTED: in `moonbit_dmalloc/types.mbt:123` the code is `let r = v % 256; if r < 0 { ... } else { r }`, and the old bound said `r` is never negative, so the then-branch was reported as unreachable.
+
+**AN OWNERSHIP ANNOTATION NAMED ONE PARAMETER.** `#borrow(dev, errbuf)` is ONE attribute that applies to BOTH parameters. MEASURED on the toolchain: the declaration with both names compiles, and the declaration with only `#borrow(dev)` is Error [0055] unannotated_ffi ON THE SECOND PARAMETER. The parser read the first name in the attribute's argument list and dropped the rest, so every parameter but the first was reported as unannotated. All TEN claims of the family on the corpus were false, and the family is now EMPTY.
+
+**THE COMPARISON IS A CONTROLLED EXPERIMENT.** Both sides were measured by `scripts/qa/workbuddy_measure.mjs` over the same corpus, with one thing changed: the binary. The BEFORE binary is the tree at 79d7e65, built in a worktree, and the driver REFUSES to write the comparison unless the two runs read the same number of files in the same project. Claim by claim the two sweeps differ in 18 places: 17 claims are gone — 10 FFI-UNANNOTATED-OWNERSHIP, 1 NONE-DEREF, 3 INDEX-OOB, 2 INTEGER-OVERFLOW and 1 UNREACHABLE — and one is new. The one that is new is a TRUE claim the old parser had DROPPED: `moonbit_ThreadSanitizer/thread.mbt:175` ends in `.state is Finished`, and before the repair the `is` was swallowed as a tail, which turned the WHOLE statement into an unmodelled expression, so the index `target.tid` was never evaluated and never judged.
+
+**EVERY REPAIR HAS A TEST, AND EVERY ONE OF THE REPAIRS WAS PUT BACK, ONE AT A TIME, IN A COPY OF THE TREE, AND THE PACKAGE'S OWN TEST SUITE WAS REQUIRED TO GO RED: 26 of 26 checks pass.** The control copy, unmutated, is 438 of 438 green.
+
+**THE ECOSYSTEM BASELINE MOVED WITH THE ROUND, AND EVERY MOVE IS NAMED.** The set is three pinned modules, re-measured with the analyser at 79d7e65 and the analyser with the repairs reading the SAME trees: `moonbitlang/x` **252 → 249** findings, `moonbitlang/async` **185 → 178**, `moonbitlang/lexer` **4 → 4**. TWELVE false FFI-UNANNOTATED-OWNERSHIP claims are gone — five in x and seven in async. TWO false UNBOUNDED-GROWTH claims are gone — `offsets` and `transitions` in x's `time/zone_windows_data.mbt`, which are `let`s INSIDE a function and not module-level collections: MEASURED on that file alone, the old analyser reads **24** statements and puts both in the module's GLOBAL table (2 top-level globals), the new one reads **56** statements and puts both in the FRAME, and the ONE change that reproduces the new reading on the OLD analyser is removing the `is` from the guard.
+
+**AND FOUR FALSE CLAIMS CAME — and they are named here rather than buried in a re-baselined file.** One UNREACHABLE and three INDEX-OOB, all in the same `Zone::from_windows_rules`, all with the evidence `index [0,0] vs length [0,0]`: the analyser believes `records` is EMPTY, because the three `records.push(...)` calls are inside the `match (start, end)` the frontend cannot model — MEASURED on a three-case probe, a push inside a `match` leaves the array's length at `[0,0]`, and the same push inside an `if` leaves it at `[0,1]`. The program cannot reach that state: the guards that make `rules` non-empty are inside a DIFFERENT `match`, the one over `first_year`, which is not modelled either. **WHICH REPAIR BROUGHT THEM WAS ISOLATED, ONE CHANGE AT A TIME, ON A REPRODUCTION OF THE SAME SHAPE** — a `guard` whose condition is a pattern test inside a loop, the array's pushes inside a `match`, and the array's first element read after the loop. The analyser at 79d7e65 says nothing about it; the analyser with the repairs says the index is out of bounds, with the SAME evidence the real file carries. Four variants were built, each with ONE change taken back: the parser that does not read `is` as an operator makes the claim GONE, and taking back the join, the narrowing of the true branch or the narrowing of the false branch does NOT. It is the PARSE, and the parse is the repair.
+
+**THE COMMITTED CORPUS WAS REGENERATED, BECAUSE THE ANALYSER IS WHAT PRODUCES IT.** `reports/` holds what the analyser wrote; a snapshot of an older analyser is a report of what the analyser used to say. MEASURED with the published recipe (`--funnel --trials 4`, one slice each) over the same two registry corpora and the same fixture: doubleML statements **30,333 → 30,160**, unmodelled **281 → 205**, L1 events **507,978 → 516,391**, L2 findings **3,429 → 3,430**, taint sinks **77 → 78**, findings **3,525 → 3,528**; static_analysis statements **18,397 → 18,354**, unmodelled **776 → 725**, L1 events **677,003 → 675,959**, L2 findings **218 → 216**, taint sinks **144 → 143**, findings **396 → 394**. The FIXTURE corpus is the control that makes this readable: it is a directory in this repository, so it cannot move, and its nine counters do not move either — its trace is **byte-identical**, sha256 `bce2f61b6e4e5df…`.
+
+**THE PUBLISHED INTERFACE GROWS BY ONE LINE.** `BinOp` gains the variant `OpIs`, because the pattern test IS an operator and modelling it as one is what lets the analyser narrow the Option the test selects. A consumer that matches on `BinOp` exhaustively has to name the new arm, so this release's notes declare it. It is the first interface change this tree carries since 0.1.36, and it is the price of reading `is` as what it is.
+
+**AND THE MEASUREMENTS MOVED WITH THE SOURCE, AS THEY ALWAYS DO.** The self-scan over this tree: **78** files, **8,726** statements, **324,844** L1 events, **121** L2 findings, VCs **2 / 1 / 3**, **0** dead, **17** taint sinks. The register of the analyser's claims about its own source is **109**, one more than before, and the one that came is `ffi_check_signature_conflicts` in `ffi.mbt` — a COVERAGE claim, not a defect: the function's own step budget (2000) was exhausted, so no claim about the rest of that function was decided. The tests are **438** on all three targets.
+
+**THE GATE IS GREEN, ALL OF IT: 75 steps, 75 passed, 0 failed, 0 unknown.**
+
+**AND WHAT THIS RELEASE DOES NOT CLOSE IS STATED RATHER THAN PAPERED OVER.** A `match` the frontend cannot model leaves the facts STALE: 35 of the 44 UNREACHABLE claims are in such a function, and this round's own repairs MEASURED the cost of it on the ecosystem — the four false claims named above. The repair is to invalidate the names a skipped construct may have assigned, and the parser can find them in the tokens it already has; it is the next round's list, and it is not forced here. A `.length()` guard does not bound the index it guards: 58 of the 201 INDEX-OOB claims have that shape. The interval domain cannot hold a hole, so a divisor that is known not to be zero still divides by zero. The pattern's binding `v` is not bound. 51 functions were not decided, and the BUDGET-EXCEEDED family says so honestly.
 
 ### What changed in 0.1.42
 
@@ -1442,7 +1472,7 @@ bound** — every one of them is in the report's `_findings.jsonl` sidecar, one
 JSON object per finding, and the count table above the rows is the **whole set,
 family by family**: it sums to exactly the number the marker names. Measured on
 the committed doubleML artefact, the L2's table shows 300 of **2,541**, its count
-table sums to **2,541**, and the sidecar holds **3,525**.
+table sums to **2,541**, and the sidecar holds **3,528**.
 
 **D1 — five rules that could never fire.** Five rules matched only the `::`
 spelling of a qualified path, and the parser renders a qualified path with a
@@ -3656,13 +3686,13 @@ with:**
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\qa\gate.ps1
 ```
 
-It runs the **72** steps in `scripts/qa/gate-steps.json` and prints one line per
+It runs the **75** steps in `scripts/qa/gate-steps.json` and prints one line per
 step — `ok`, `FAIL(n)` or `UNKNOWN(2)` — and then the totals. MEASURED on
 `moon 0.1.20261126` (ccd306a, 2026-11-26), native backend, Windows 11, warm
 `.repos` cache:
 
 ```text
-GATE: 72 passed, 0 failed, 0 unknown (could not be verified)
+GATE: 75 passed, 0 failed, 0 unknown (could not be verified)
 ```
 
 **AND THE THREE COMMANDS UNDER IT, ON THEIR OWN**, for a reader who wants to
@@ -3749,16 +3779,18 @@ these the hard way has been told a falsehood by omission:
   no cold-cache or Linux measurement. The wall clock in the table below is an
   observation of this machine; the counts are the claim.
 * **The tree's own `.mbti` was byte-identical to every release since 0.1.36, and
-  it is not any more.** MEASURED over all **43** tags: `v0.1.36` … `v0.1.42` all
+  it is not any more.** MEASURED over every published tag: `v0.1.36` … `v0.1.42` all
   carry the same **26,207** bytes, and every earlier one differs (`v0.1.35` was
-  **25,583** bytes, `v0.1.30` **24,120`). The tree's own is now **26,349**
-  bytes over **1,285** lines: the scope repair added **three** public
-  functions — `scope_of`, `is_dependency_file` and `unique_findings_exact` — so
-  the published interface has **grown** where it had not changed across seven
-  releases. **A new public function is not a break**: no consumer's build
-  breaks, and `scripts/qa/release_interface.mjs` still finds **0** breaks a
-  consumer can see. What ends here is the *byte-identical* claim, not the
-  compatibility one.
+  **25,583** bytes, `v0.1.30` **24,120`). The tree's own is now **26,686**
+  bytes over **1,295** lines, and it has grown by **17** lines since 0.1.42:
+  six public functions and a `SourceFile` field with its setter from the scope
+  repair — `scope_of`, `is_dependency_file`, `unique_findings_exact`,
+  `file_built_for_target`, `file_name_targets` and `parse_pkg_targets`, plus
+  `abi`, `link` and `build_targets` — and the `BinOp::OpIs` variant from this
+  round, because the pattern test IS an operator. **A new public function is
+  not a break**: no consumer's build breaks, and
+  `scripts/qa/release_interface.mjs` still finds **0** breaks a consumer can
+  see. What ends here is the *byte-identical* claim, not the compatibility one.
 ### The gate, step by step
 
 The gate, and the result it produced for this version:
@@ -3766,12 +3798,12 @@ The gate, and the result it produced for this version:
 | Command | Result |
 |---|---|
 | `moon fmt --check` | exit 0 |
-| `moon check --target native` | exit 0, 82 warnings, 0 errors |
-| `moon check --target wasm` | exit 0, 82 warnings, 0 errors |
-| `moon check --target js` | exit 0, 93 warnings, 0 errors |
-| `moon test src/app --target native` | **427 passed, 0 failed** |
-| `moon test src/app --target wasm` | **427 passed, 0 failed** |
-| `moon test src/app --target js` | **427 passed, 0 failed** |
+| `moon check --target native` | exit 0, 88 warnings, 0 errors |
+| `moon check --target wasm` | exit 0, 88 warnings, 0 errors |
+| `moon check --target js` | exit 0, 100 warnings, 0 errors |
+| `moon test src/app --target native` | **438 passed, 0 failed** |
+| `moon test src/app --target wasm` | **438 passed, 0 failed** |
+| `moon test src/app --target js` | **438 passed, 0 failed** |
 | `node scripts/qa/coverage_route.mjs` | **2 passed, 0 failed** (no reserved identifier, no stale trace) — and it reads the **whole** tree: the string-stripper it uses understands MoonBit's multi-line string, which has **no terminator**, so nothing after one is invisible to it |
 | `node scripts/qa/coverage_route_falsify.mjs` | **11 passed, 0 failed** — the coverage-route check goes red on a reserved identifier planted **after a multi-line literal**, in a file with no literal and before any literal, and names the file; and it stays green on a control (on **copies** of the tree; the tracked sources are never touched) |
 | `moon coverage report -f simp_caret` | exit 0 — `simp_caret` is the format that reads the whole tree; the reporter's own default is `bisect` |
@@ -3804,7 +3836,7 @@ The gate, and the result it produced for this version:
 | `node scripts/qa/qoder_report_falsify.mjs` | **9 passed, 0 failed** — the report check goes red on a changed number, a dropped measurement row, a published row with no measurement and a dropped cell, and it names the right thing; an unmodified copy stays green |
 | `node scripts/qa/tree_intact.mjs` | **4 passed, 0 failed** — the tree is still the tree: every tracked file is still on disk, the committed corpus is byte-identical to the index, and no stray file was left under the corpus. Git's own three answers, and the step is **last** on purpose — a step that runs early cannot see what a later step did |
 | `node scripts/qa/tree_intact_falsify.mjs` | **8 passed, 0 failed** — the tree-intact check goes red on a tracked file **deleted**, on a corpus file **overwritten**, and on a **stray** file left under the corpus, and it says the right reason each time. Every case runs against a git repository of its own |
-| `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\qa\gate.ps1` | **72 passed, 0 failed, 0 unknown** — the local gate, all of it: **72** steps on this release, and the last two are the tree checks. The runner reads the three verdicts apart — **0** is a pass, **1** is a failure, **2** is "could not be verified" — and an unexpected exit code is a failure, because the gate fails closed |
+| `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\qa\gate.ps1` | **75 passed, 0 failed, 0 unknown** — the local gate, all of it: **75** steps on this release, and the last two are the tree checks. The runner reads the three verdicts apart — **0** is a pass, **1** is a failure, **2** is "could not be verified" — and an unexpected exit code is a failure, because the gate fails closed |
 | `node scripts/qa/gate_parity.mjs` | **every check agrees** — every check CI runs is also a step of the local gate (the one-way invariant that a CI-only check broke once: a local 55/55 sat beside a red CI for five commits). The comparison is per SCRIPT, not per argument string, because CI runs `readme_table.mjs --no-selfscan` and `moon test --enable-coverage` where the gate runs the stricter full forms — those are reported as argument differences, not drift. The harmless direction (a gate check CI does not run) is **noted**, not failed. Proved to go red on **copies**: a local step removed is reported, a CI check that vanished stops being reported, and the unmodified pair gives the same answer |
 | `node scripts/qa/selfscan_register.mjs` | **every check agrees** — the register of the analyser's claims about its own source against a live self-scan: every claim is registered with the count that was measured, every registered claim is still made, the headline is the measured count, the rows add up to it, every family it names is a family the analyser has, every site it names is still in the source, and every claim an execution produced is either reproduced by an input or **listed in the report as one no input reproduced** |
 | `node scripts/qa/selfscan_register_falsify.mjs` | **every check agrees** — the register check goes red on a dropped claim, a count that was not measured, a stale headline, a claim that is not made and a family that does not exist, and it stays green on a rewording it must not notice (on a **copy** of the register; the tracked source is never touched) |
@@ -4082,19 +4114,19 @@ the day it runs, so this row is a measurement of a moving target and is kept
 honest by re-running it against the newest one before every release.
 **AND THE NUMBERS DID NOT MOVE WITH THE TOOLCHAIN.** MEASURED on
 `moon 0.1.20261126` (ccd306a, 2026-11-26), the toolchain this release was
-verified on: `moon check` gave **82 / 82 / 93** warnings and **0** errors on
+verified on: `moon check` gave **88 / 88 / 100** warnings and **0** errors on
 native / wasm / js — the same three cells the gate table above publishes — and
-`moon test src/app` gave **427 passed, 0 failed** on each of the three. The measured
+`moon test src/app` gave **438 passed, 0 failed** on each of the three. The measured
 runs committed with the reports — the
 **Time** column is the `elapsed_ms` of the committed artefact itself, so every cell is
 traceable to a file in `reports/`:
 
 | Module | Files | Statements | L1 events | L2 findings | L3 VCs | Dead | Taint sinks | Time |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,333 | 507,978 | 3,429 | 0 (no specs) | 0 | 77 | 10.8 s |
-| `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,397 | 677,003 | 218 | 0 (no specs) | 0 | 144 | 18.5 s |
-| `fixtures/vuln_demo` | 1 | 32 | 604 | 16 | 2 / 1 / 3 | 3 | 7 | 8 ms |
-| `LunaFlow` itself (`--dir .`) | 77 | 8,663 | 290,226 | 121 | 2 / 1 / 3 | 0 | 17 | 1,027 ms |
+| `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,160 | 516,391 | 3,430 | 0 (no specs) | 0 | 78 | 13.3 s |
+| `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,354 | 675,959 | 216 | 0 (no specs) | 0 | 143 | 18.7 s |
+| `fixtures/vuln_demo` | 1 | 32 | 604 | 16 | 2 / 1 / 3 | 3 | 7 | 23 ms |
+| `LunaFlow` itself (`--dir .`) | 78 | 8,726 | 324,844 | 121 | 2 / 1 / 3 | 0 | 17 | 1,291 ms |
 
 The last row has no committed artefact — the self-scan is a run over this
 tree — so its time is the **minimum of five** runs, which is also how the deltas
@@ -4327,7 +4359,7 @@ arrays' lengths — and they are gone: the relation is in the value domain now,
 and a paired fixture says the layer can tell that shape from the same code with
 one of the two pushes removed. The number to read is the one in the table above.
 
-On this tree the row reads **77 files, 8,663 statements, 290,226 events, 121 L2
+On this tree the row reads **78 files, 8,726 statements, 324,844 events, 121 L2
 findings, 0 dead and 17 taint sinks**, and it moved for the four reasons this
 paragraph has been naming all along: the new checks are new source, and the
 analyzer is one of the modules it analyses. The **L2** column moved for a third
@@ -4436,6 +4468,132 @@ only written once.
 
 `scripts/verify.mjs` validates the committed artefacts by pinned file name;
 `scripts/qa/e2e.mjs` validates fresh runs against the same thresholds.
+
+**AND THE ROW MOVED ONCE MORE FOR THE WORKBUDDY ROUND, AND THE WHOLE DRIFT IS
+ATTRIBUTED AND IT CLOSES EXACTLY.** The corpus was `D:/src/WorkBuddy` — **67**
+projects, **1,073** `.mbt` files — and the round's repairs are three: the
+pattern test `x is None` is an operator again (MEASURED on the toolchain: the
+compiler's own diagnostic calls it "Operator `is`"), a remainder is bounded by
+the **divisor** and not by the dividend (MEASURED: `-7 % 3 = -1`, `7 % -3 = 1`,
+so the remainder keeps the sign of the dividend and its magnitude is below the
+divisor's), and an ownership annotation that names SEVERAL parameters
+annotates all of them (MEASURED: the toolchain's own Error [0055]
+`unannotated_ffi` fires on exactly the parameter the annotation does not name).
+On that corpus the claims went **1,337 → 1,321**, and **17** claims were taken
+back against **1** added — the added one is a TRUE claim the old parser had
+dropped, because `is` used to be swallowed as a tail that turned the whole
+statement into an unmodelled expression. `docs/qa/WORKBUDDY_REPORT.md` has the
+per-family table and the fifteen verdicts, and `scripts/qa/workbuddy_measure.mjs`
+is the driver: it reads the corpus with the analyser at `79d7e65` and with the
+analyser that has the repairs, and it **refuses to write the comparison unless
+both runs read the same files in the same project**.
+
+The **events** moved by **+34,618** (290,226 → 324,844), and the drift is
+attributed here rather than left to a reader. **The two analyser builds differ
+by 13 events over the same tree** (324,831 with the old build, 324,844 with the
+new one) — so the repair itself accounts for **13** of it, and the tree's own
+growth accounts for the rest: the new test file **+11,641**, the parser's own
+fourteen new statements **+22,888**, `abs.mbt` **+56** and `eva.mbt` **+20**.
+**13 + 11,641 + 22,888 + 56 + 20 = 34,618**, and it closes to the digit. The
+count tracks the SIZE OF THE ANALYSED PROGRAM and not the quality of the
+analysis: the analyser analyses its own source, and the dynamic layer's model of
+a slightly larger parser walks a slightly larger tree. **THE REPAIRS COST
+THIRTEEN EVENTS ON THIS TREE, AND THAT IS THE NUMBER THAT MATTERS.**
+
+**THE PUBLISHED INTERFACE GAINS ONE LINE IN THIS TREE.** `BinOp` gains the
+variant `OpIs`, because the pattern test IS an operator and modelling it as one
+is what lets the analyser narrow the Option the test selects. A consumer that
+matches on `BinOp` **exhaustively** has to name the new arm, so the next
+release's notes have to declare it: `scripts/qa/release_interface.mjs` calls a
+changed public enum a break a consumer can see, and this tree's `.mbti` is one
+line longer than the one 0.1.42 published. It is the first interface change
+this tree carries since 0.1.36, and it is the price of reading `is` as what it
+is.
+
+**TWO PUBLISHED NUMBERS WERE STALE IN THIS TREE, AND BOTH WERE MEASURED
+AGAIN INSTEAD OF RESTATED.** The gate table above said `moon check` gave
+**82 / 82 / 93** warnings on native / wasm / js. MEASURED on the toolchain
+this release is verified on — `moon 0.1.20261126` (ccd306a) — this tree
+gives **88 / 88 / 100**, and the tree at `79d7e65` gives **the same
+88 / 88 / 100**: so this round's three repairs added **no** warning at all,
+and the drift was inherited. The table now carries the measured numbers.
+And the self-scan's REGISTER said **108** claims while the analyser made
+**109**: the claim that came is `ffi_check_signature_conflicts` in `ffi.mbt`,
+and it says the function's own step budget (2000) was exhausted, so the rest
+of that function was not executed and no claim about it was decided. It is a
+COVERAGE claim and not a defect, and it is registered now — with the
+attribution measured rather than guessed, in four runs with the analyser and
+the tree held apart: the analyser at `79d7e65` reading the tree at
+`79d7e65` makes **108** and does not make this claim; the same analyser
+reading THIS tree makes **109** and makes it; the same analyser reading the
+old tree **plus the round's new test file and nothing else** makes **109**
+and makes it as well; and the analyser with the repairs reading THIS tree
+makes exactly the same **109**, claim for claim, with none added and none
+dropped. So the repairs brought no claim here, and the new test file is what
+tipped the function over its budget — the analyser analyses its own source,
+and the analysed program grew.
+
+**AND THE ECOSYSTEM REGRESSION SET MOVED WITH THE ROUND, AND EVERY MOVE IS
+NAMED.** The set is three pinned modules — `moonbitlang/x@0.5.9`,
+`moonbitlang/async@0.22.11`, `moonbitlang/lexer@0.4.5` — and
+`docs/qa/ecosystem/baseline.json` records what **this** analyser says on
+them, so the baseline was re-measured and re-written. The difference is
+measured claim by claim, with the analyser at `79d7e65` and the analyser
+with the repairs reading the **same** trees: `moonbitlang/x` **252 → 249**
+findings, `moonbitlang/async` **185 → 178**, `moonbitlang/lexer` **4 → 4**.
+
+- **TWELVE FALSE `FFI-UNANNOTATED-OWNERSHIP` CLAIMS ARE GONE** — five in
+  `moonbitlang/x` and seven in `moonbitlang/async`. Every one named a
+  parameter the annotation **did** name: `#borrow(dev, errbuf)` is one
+  attribute that applies to both parameters, and the parser read the first
+  name only.
+- **TWO FALSE `UNBOUNDED-GROWTH` CLAIMS ARE GONE** — `offsets` and
+  `transitions` in `moonbitlang/x`'s `time/zone_windows_data.mbt`. They
+  named a "module-level collection" that is a `let` **inside** a function.
+  That is the qoder round's F3, and it was **blocked** until now by the
+  `is` parse. MEASURED, on that file alone, with the analyser at `79d7e65`
+  and the analyser with the repairs: the old one reads **24** statements
+  and puts `offsets` and `transitions` in the module's **GLOBAL** table
+  (**2** top-level globals), and the new one reads **56** statements and
+  puts both in the **FRAME** — the local they are. And the ONE change that
+  reproduces the new reading on the **old** analyser is removing the `is`
+  from the guard: the old analyser over the file with
+  `(start == None) == (end == None)` reads **56** statements and has **no**
+  top-level globals either. So it is the `is` in the guard, measured rather
+  than assumed, and the locals are locals again — so the claims are gone.
+- **FOUR FALSE CLAIMS CAME** — one `UNREACHABLE` and three `INDEX-OOB`, all
+  in the same `Zone::from_windows_rules`. Their evidence is
+  `index [0,0] vs length [0,0]`: the analyser believes `records` is
+  **empty**. The three `records.push(...)` calls are inside the
+  `match (start, end)` the frontend cannot model, and a push inside such a
+  `match` is not seen — MEASURED on a three-case probe: a push inside a
+  `match` leaves the array's length at `[0,0]`, and the same push inside an
+  `if` leaves it at `[0,1]`. So the length the analyser knows is stale, and
+  a read of the array's first element looks out of bounds. The program
+  cannot reach that state: the guards that make `rules` non-empty
+  (`rules.length() == 1` and `!rules.is_empty()`) are inside a **different**
+  `match` — the one over `first_year` — which is not modelled either, so
+  the analyser cannot see that the loop's array is non-empty.
+  The four claims are FALSE.
+  They are the price of repairing the parse, they are the first **measured**
+  instance of the open item `docs/qa/WORKBUDDY_REPORT.md` §7 names, and they
+  are named here rather than buried in a re-baselined file.
+  **AND WHICH REPAIR BROUGHT THEM WAS ISOLATED, ONE CHANGE AT A TIME, ON A
+  REPRODUCTION OF THE SAME SHAPE** — a `guard` whose condition is a pattern
+  test inside a loop, the array's pushes inside a `match`, and the array's
+  first element read after the loop. The analyser at `79d7e65` says nothing
+  about it; the analyser with the repairs says the index is out of bounds,
+  with the **same** evidence the real file carries (`index [0,0] vs length
+  [0,0]`). Four variants were built, each with ONE change taken back: the
+  parser that does not read `is` as an operator makes the claim **GONE**,
+  and taking back the join, the narrowing of the true branch or the
+  narrowing of the false branch does **not**. It is the **parse**, and the
+  parse is the repair.
+- `moonbitlang/lexer` keeps its **4** findings, and its statement count drops
+  from **426** to **423** while the unmodelled count drops from **89** to
+  **87**: the `is` test is an operator now, so the tails the old parser left
+  behind as statements of their own are one statement each, and two of them
+  are modelled instead of unmodelled.
 
 The artefacts are regenerated with this recipe, and the slice criterion has to
 be spelled **exactly** — a criterion that names no function yields an empty
@@ -5230,8 +5388,8 @@ construct -- and `usage()`'s value is now byte-identical to the toolchain's
   the abstract input set cannot exclude. L3 proves individual VCs from
   specifications. Absence of a finding is never a proof.
 * **Not a full MoonBit frontend.** Unsupported syntax is measured and reported
-  (0.93 % of statements on doubleML, 4.22 % on static_analysis — **281** of
-  **30,333** and **776** of **18,397**, from the committed artefacts' own
+  (0.68 % of statements on doubleML, 3.95 % on static_analysis — **205** of
+  **30,160** and **725** of **18,354**, from the committed artefacts' own
   summaries). Expression and
   statement nesting beyond 256 levels is refused as a recorded parse gap rather
   than risked on the native stack.
@@ -5405,7 +5563,7 @@ VCs, which is what the report says as well.
   library.
 - `src/command` — the CLI implementation, shared by `src/cli` and the root
   package that `moonx` resolves.
-- `scripts/qa/` — **79** `.mjs` harnesses and tools, including the `cli_bin.mjs`
+- `scripts/qa/` — **83** `.mjs` harnesses and tools, including the `cli_bin.mjs`
   resolver they share, beside the `gate.ps1` + `gate-steps.json` runner. Most
   are dependency-free; **29** of them import that resolver to find and run the
   built binary, and **1** more — `release_rehearsal.mjs` — runs it without the

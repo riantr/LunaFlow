@@ -1,0 +1,1707 @@
+{
+ "corpus": "D:\\src\\WorkBuddy",
+ "before": {
+  "cli": "D:\\src\\MiniMax\\Projects\\MoonBit\\_lunaflow_old\\_build\\native\\debug\\build\\src\\cli\\cli.exe",
+  "projects": 67,
+  "scanned": 67,
+  "files": 1073,
+  "steps": 275265,
+  "findings": 1337,
+  "unsupported": 4772,
+  "families": {
+   "UNREACHABLE": 45,
+   "TAINT-INDEX-RANGE": 14,
+   "TAINT-INDEX": 424,
+   "INDEX-OOB": 204,
+   "INTEGER-OVERFLOW": 510,
+   "BUDGET-EXCEEDED": 51,
+   "UNSUPPORTED": 2,
+   "TAINT-ALLOC": 41,
+   "FFI-TARGET-MISMATCH": 17,
+   "DIVISION-BY-ZERO": 9,
+   "RANGE-VIOLATION": 7,
+   "NONE-DEREF": 1,
+   "FFI-UNANNOTATED-OWNERSHIP": 10,
+   "FFI-ADDRESS-UNKNOWN": 1,
+   "FFI-ADDRESS-CONFLICT": 1
+  },
+  "layers": {
+   "L2-abstract": 238,
+   "dynamic+symbolic": 295,
+   "L2-EVA": 724,
+   "dynamic": 51,
+   "L2-FFI": 29
+  },
+  "rows": [
+   {
+    "project": "moonbit_ACG",
+    "files": 8,
+    "statements": 371,
+    "steps": 452,
+    "findings": 1,
+    "unsupported": 33
+   },
+   {
+    "project": "moonbit_ASLR",
+    "files": 13,
+    "statements": 1549,
+    "steps": 4472,
+    "findings": 17,
+    "unsupported": 92
+   },
+   {
+    "project": "moonbit_AddressSanitizer",
+    "files": 13,
+    "statements": 790,
+    "steps": 6036,
+    "findings": 48,
+    "unsupported": 34
+   },
+   {
+    "project": "moonbit_AppContainer",
+    "files": 4,
+    "statements": 342,
+    "steps": 837,
+    "findings": 2,
+    "unsupported": 60
+   },
+   {
+    "project": "moonbit_ApplicationVerifier",
+    "files": 14,
+    "statements": 1075,
+    "steps": 3259,
+    "findings": 12,
+    "unsupported": 71
+   },
+   {
+    "project": "moonbit_CFFExplorer",
+    "files": 10,
+    "statements": 951,
+    "steps": 5486,
+    "findings": 65,
+    "unsupported": 61
+   },
+   {
+    "project": "moonbit_CIG",
+    "files": 10,
+    "statements": 789,
+    "steps": 8132,
+    "findings": 9,
+    "unsupported": 31
+   },
+   {
+    "project": "moonbit_CallerCheck",
+    "files": 11,
+    "statements": 292,
+    "steps": 662,
+    "findings": 3,
+    "unsupported": 27
+   },
+   {
+    "project": "moonbit_CheatEngine",
+    "files": 28,
+    "statements": 1547,
+    "steps": 803,
+    "findings": 7,
+    "unsupported": 185
+   },
+   {
+    "project": "moonbit_ControlFlowGuard",
+    "files": 8,
+    "statements": 466,
+    "steps": 2614,
+    "findings": 10,
+    "unsupported": 49
+   },
+   {
+    "project": "moonbit_CrowdStrike",
+    "files": 19,
+    "statements": 941,
+    "steps": 756,
+    "findings": 1,
+    "unsupported": 46
+   },
+   {
+    "project": "moonbit_DEP",
+    "files": 7,
+    "statements": 411,
+    "steps": 331,
+    "findings": 6,
+    "unsupported": 21
+   },
+   {
+    "project": "moonbit_DependencyWalker",
+    "files": 19,
+    "statements": 1774,
+    "steps": 4248,
+    "findings": 35,
+    "unsupported": 62
+   },
+   {
+    "project": "moonbit_EDR",
+    "files": 10,
+    "statements": 535,
+    "steps": 585,
+    "findings": 1,
+    "unsupported": 71
+   },
+   {
+    "project": "moonbit_EMET",
+    "files": 15,
+    "statements": 509,
+    "steps": 887,
+    "findings": 0,
+    "unsupported": 22
+   },
+   {
+    "project": "moonbit_EvolvedValueAnalysis",
+    "files": 28,
+    "statements": 1720,
+    "steps": 8213,
+    "findings": 4,
+    "unsupported": 225
+   },
+   {
+    "project": "moonbit_ExploitProtection",
+    "files": 23,
+    "statements": 762,
+    "steps": 1224,
+    "findings": 0,
+    "unsupported": 39
+   },
+   {
+    "project": "moonbit_Falco",
+    "files": 10,
+    "statements": 410,
+    "steps": 1200,
+    "findings": 2,
+    "unsupported": 50
+   },
+   {
+    "project": "moonbit_Ghidra",
+    "files": 30,
+    "statements": 1197,
+    "steps": 10406,
+    "findings": 117,
+    "unsupported": 93
+   },
+   {
+    "project": "moonbit_IDA",
+    "files": 10,
+    "statements": 2020,
+    "steps": 20479,
+    "findings": 38,
+    "unsupported": 81
+   },
+   {
+    "project": "moonbit_Intune",
+    "files": 19,
+    "statements": 997,
+    "steps": 12321,
+    "findings": 3,
+    "unsupported": 47
+   },
+   {
+    "project": "moonbit_JobObject",
+    "files": 5,
+    "statements": 380,
+    "steps": 248,
+    "findings": 1,
+    "unsupported": 62
+   },
+   {
+    "project": "moonbit_KSPP",
+    "files": 8,
+    "statements": 329,
+    "steps": 916,
+    "findings": 0,
+    "unsupported": 29
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "files": 124,
+    "statements": 5034,
+    "steps": 24088,
+    "findings": 73,
+    "unsupported": 563
+   },
+   {
+    "project": "moonbit_MicrosoftDefender",
+    "files": 23,
+    "statements": 825,
+    "steps": 421,
+    "findings": 1,
+    "unsupported": 61
+   },
+   {
+    "project": "moonbit_MicrosoftPurviewInformationProtection",
+    "files": 20,
+    "statements": 1136,
+    "steps": 17369,
+    "findings": 31,
+    "unsupported": 117
+   },
+   {
+    "project": "moonbit_PE-bear",
+    "files": 22,
+    "statements": 1726,
+    "steps": 19801,
+    "findings": 69,
+    "unsupported": 167
+   },
+   {
+    "project": "moonbit_PIE",
+    "files": 8,
+    "statements": 355,
+    "steps": 2689,
+    "findings": 16,
+    "unsupported": 64
+   },
+   {
+    "project": "moonbit_PlatformIO",
+    "files": 16,
+    "statements": 955,
+    "steps": 1016,
+    "findings": 0,
+    "unsupported": 63
+   },
+   {
+    "project": "moonbit_ProcMon",
+    "files": 21,
+    "statements": 1358,
+    "steps": 1850,
+    "findings": 7,
+    "unsupported": 88
+   },
+   {
+    "project": "moonbit_QiAnXin",
+    "files": 53,
+    "statements": 2922,
+    "steps": 2198,
+    "findings": 26,
+    "unsupported": 275
+   },
+   {
+    "project": "moonbit_RASP",
+    "files": 10,
+    "statements": 392,
+    "steps": 500,
+    "findings": 0,
+    "unsupported": 11
+   },
+   {
+    "project": "moonbit_RELRO",
+    "files": 8,
+    "statements": 506,
+    "steps": 1903,
+    "findings": 6,
+    "unsupported": 32
+   },
+   {
+    "project": "moonbit_SEHOP",
+    "files": 12,
+    "statements": 552,
+    "steps": 325,
+    "findings": 0,
+    "unsupported": 21
+   },
+   {
+    "project": "moonbit_SMAP",
+    "files": 2,
+    "statements": 236,
+    "steps": 136,
+    "findings": 5,
+    "unsupported": 30
+   },
+   {
+    "project": "moonbit_SMEP",
+    "files": 8,
+    "statements": 581,
+    "steps": 1391,
+    "findings": 4,
+    "unsupported": 41
+   },
+   {
+    "project": "moonbit_SafeStack",
+    "files": 6,
+    "statements": 250,
+    "steps": 113,
+    "findings": 0,
+    "unsupported": 19
+   },
+   {
+    "project": "moonbit_Sandboxie",
+    "files": 12,
+    "statements": 314,
+    "steps": 159,
+    "findings": 2,
+    "unsupported": 36
+   },
+   {
+    "project": "moonbit_Scudo",
+    "files": 14,
+    "statements": 502,
+    "steps": 564,
+    "findings": 21,
+    "unsupported": 45
+   },
+   {
+    "project": "moonbit_ScyllaHide",
+    "files": 26,
+    "statements": 1134,
+    "steps": 570,
+    "findings": 0,
+    "unsupported": 63
+   },
+   {
+    "project": "moonbit_SeccompBPF",
+    "files": 6,
+    "statements": 510,
+    "steps": 5427,
+    "findings": 19,
+    "unsupported": 67
+   },
+   {
+    "project": "moonbit_Sentinel",
+    "files": 12,
+    "statements": 773,
+    "steps": 679,
+    "findings": 4,
+    "unsupported": 30
+   },
+   {
+    "project": "moonbit_ShadowCallStack",
+    "files": 7,
+    "statements": 366,
+    "steps": 206,
+    "findings": 5,
+    "unsupported": 61
+   },
+   {
+    "project": "moonbit_SimExec",
+    "files": 10,
+    "statements": 394,
+    "steps": 1040,
+    "findings": 4,
+    "unsupported": 48
+   },
+   {
+    "project": "moonbit_StackCanary",
+    "files": 6,
+    "statements": 221,
+    "steps": 948,
+    "findings": 9,
+    "unsupported": 36
+   },
+   {
+    "project": "moonbit_SymantecDLP",
+    "files": 22,
+    "statements": 985,
+    "steps": 4402,
+    "findings": 6,
+    "unsupported": 37
+   },
+   {
+    "project": "moonbit_TCPDump",
+    "files": 15,
+    "statements": 2134,
+    "steps": 13547,
+    "findings": 48,
+    "unsupported": 87
+   },
+   {
+    "project": "moonbit_TCPViewer",
+    "files": 15,
+    "statements": 695,
+    "steps": 1744,
+    "findings": 6,
+    "unsupported": 13
+   },
+   {
+    "project": "moonbit_Tetragon",
+    "files": 20,
+    "statements": 459,
+    "steps": 364,
+    "findings": 5,
+    "unsupported": 56
+   },
+   {
+    "project": "moonbit_Themida",
+    "files": 36,
+    "statements": 2079,
+    "steps": 14051,
+    "findings": 85,
+    "unsupported": 68
+   },
+   {
+    "project": "moonbit_ThreadSanitizer",
+    "files": 19,
+    "statements": 1308,
+    "steps": 3916,
+    "findings": 37,
+    "unsupported": 48
+   },
+   {
+    "project": "moonbit_Topsec",
+    "files": 11,
+    "statements": 422,
+    "steps": 282,
+    "findings": 0,
+    "unsupported": 54
+   },
+   {
+    "project": "moonbit_Tracee",
+    "files": 8,
+    "statements": 667,
+    "steps": 2612,
+    "findings": 2,
+    "unsupported": 59
+   },
+   {
+    "project": "moonbit_Valgrind",
+    "files": 6,
+    "statements": 1123,
+    "steps": 9807,
+    "findings": 34,
+    "unsupported": 15
+   },
+   {
+    "project": "moonbit_VisualExpert",
+    "files": 13,
+    "statements": 1398,
+    "steps": 1524,
+    "findings": 25,
+    "unsupported": 41
+   },
+   {
+    "project": "moonbit_WDAC",
+    "files": 12,
+    "statements": 276,
+    "steps": 336,
+    "findings": 0,
+    "unsupported": 37
+   },
+   {
+    "project": "moonbit_WindowsSandbox",
+    "files": 14,
+    "statements": 392,
+    "steps": 396,
+    "findings": 1,
+    "unsupported": 70
+   },
+   {
+    "project": "moonbit_WireShark",
+    "files": 27,
+    "statements": 2366,
+    "steps": 12096,
+    "findings": 185,
+    "unsupported": 104
+   },
+   {
+    "project": "moonbit_WriteProcessMemory_DebugActiveProcess",
+    "files": 8,
+    "statements": 454,
+    "steps": 965,
+    "findings": 6,
+    "unsupported": 67
+   },
+   {
+    "project": "moonbit_XFG",
+    "files": 8,
+    "statements": 539,
+    "steps": 206,
+    "findings": 0,
+    "unsupported": 35
+   },
+   {
+    "project": "moonbit_ZeroPath",
+    "files": 16,
+    "statements": 1702,
+    "steps": 3539,
+    "findings": 14,
+    "unsupported": 46
+   },
+   {
+    "project": "moonbit_checksec",
+    "files": 9,
+    "statements": 776,
+    "steps": 3120,
+    "findings": 67,
+    "unsupported": 43
+   },
+   {
+    "project": "moonbit_dmalloc",
+    "files": 8,
+    "statements": 1125,
+    "steps": 1196,
+    "findings": 45,
+    "unsupported": 43
+   },
+   {
+    "project": "moonbit_pefile",
+    "files": 14,
+    "statements": 1168,
+    "steps": 17939,
+    "findings": 28,
+    "unsupported": 153
+   },
+   {
+    "project": "moonbit_pydbg",
+    "files": 20,
+    "statements": 1012,
+    "steps": 732,
+    "findings": 3,
+    "unsupported": 104
+   },
+   {
+    "project": "moonbit_winappdbg",
+    "files": 14,
+    "statements": 983,
+    "steps": 3178,
+    "findings": 25,
+    "unsupported": 80
+   },
+   {
+    "project": "moonbit_x64dbg",
+    "files": 10,
+    "statements": 810,
+    "steps": 1353,
+    "findings": 31,
+    "unsupported": 83
+   }
+  ]
+ },
+ "after": {
+  "cli": "D:\\src\\MiniMax\\Projects\\MoonBit\\moonbit_LunaFlow\\_build\\native\\debug\\build\\src\\cli\\cli.exe",
+  "projects": 67,
+  "scanned": 67,
+  "files": 1073,
+  "steps": 274770,
+  "findings": 1321,
+  "unsupported": 4747,
+  "families": {
+   "UNREACHABLE": 44,
+   "TAINT-INDEX-RANGE": 14,
+   "TAINT-INDEX": 425,
+   "INDEX-OOB": 201,
+   "INTEGER-OVERFLOW": 508,
+   "BUDGET-EXCEEDED": 51,
+   "UNSUPPORTED": 2,
+   "TAINT-ALLOC": 41,
+   "FFI-TARGET-MISMATCH": 17,
+   "DIVISION-BY-ZERO": 9,
+   "RANGE-VIOLATION": 7,
+   "FFI-ADDRESS-UNKNOWN": 1,
+   "FFI-ADDRESS-CONFLICT": 1
+  },
+  "layers": {
+   "L2-abstract": 237,
+   "dynamic+symbolic": 296,
+   "L2-EVA": 718,
+   "dynamic": 51,
+   "L2-FFI": 19
+  },
+  "rows": [
+   {
+    "project": "moonbit_ACG",
+    "files": 8,
+    "statements": 371,
+    "steps": 452,
+    "findings": 1,
+    "unsupported": 33
+   },
+   {
+    "project": "moonbit_ASLR",
+    "files": 13,
+    "statements": 1549,
+    "steps": 4094,
+    "findings": 17,
+    "unsupported": 92
+   },
+   {
+    "project": "moonbit_AddressSanitizer",
+    "files": 13,
+    "statements": 790,
+    "steps": 6036,
+    "findings": 48,
+    "unsupported": 34
+   },
+   {
+    "project": "moonbit_AppContainer",
+    "files": 4,
+    "statements": 342,
+    "steps": 837,
+    "findings": 2,
+    "unsupported": 60
+   },
+   {
+    "project": "moonbit_ApplicationVerifier",
+    "files": 14,
+    "statements": 1075,
+    "steps": 3259,
+    "findings": 11,
+    "unsupported": 71
+   },
+   {
+    "project": "moonbit_CFFExplorer",
+    "files": 10,
+    "statements": 951,
+    "steps": 5486,
+    "findings": 65,
+    "unsupported": 61
+   },
+   {
+    "project": "moonbit_CIG",
+    "files": 10,
+    "statements": 789,
+    "steps": 8132,
+    "findings": 9,
+    "unsupported": 31
+   },
+   {
+    "project": "moonbit_CallerCheck",
+    "files": 11,
+    "statements": 292,
+    "steps": 662,
+    "findings": 3,
+    "unsupported": 27
+   },
+   {
+    "project": "moonbit_CheatEngine",
+    "files": 28,
+    "statements": 1547,
+    "steps": 800,
+    "findings": 7,
+    "unsupported": 184
+   },
+   {
+    "project": "moonbit_ControlFlowGuard",
+    "files": 8,
+    "statements": 466,
+    "steps": 2614,
+    "findings": 10,
+    "unsupported": 49
+   },
+   {
+    "project": "moonbit_CrowdStrike",
+    "files": 19,
+    "statements": 941,
+    "steps": 756,
+    "findings": 1,
+    "unsupported": 46
+   },
+   {
+    "project": "moonbit_DEP",
+    "files": 7,
+    "statements": 411,
+    "steps": 331,
+    "findings": 6,
+    "unsupported": 21
+   },
+   {
+    "project": "moonbit_DependencyWalker",
+    "files": 19,
+    "statements": 1774,
+    "steps": 4248,
+    "findings": 35,
+    "unsupported": 62
+   },
+   {
+    "project": "moonbit_EDR",
+    "files": 10,
+    "statements": 535,
+    "steps": 585,
+    "findings": 1,
+    "unsupported": 71
+   },
+   {
+    "project": "moonbit_EMET",
+    "files": 15,
+    "statements": 509,
+    "steps": 887,
+    "findings": 0,
+    "unsupported": 22
+   },
+   {
+    "project": "moonbit_EvolvedValueAnalysis",
+    "files": 28,
+    "statements": 1720,
+    "steps": 8213,
+    "findings": 4,
+    "unsupported": 225
+   },
+   {
+    "project": "moonbit_ExploitProtection",
+    "files": 23,
+    "statements": 762,
+    "steps": 1224,
+    "findings": 0,
+    "unsupported": 39
+   },
+   {
+    "project": "moonbit_Falco",
+    "files": 10,
+    "statements": 410,
+    "steps": 1199,
+    "findings": 2,
+    "unsupported": 50
+   },
+   {
+    "project": "moonbit_Ghidra",
+    "files": 30,
+    "statements": 1197,
+    "steps": 10151,
+    "findings": 117,
+    "unsupported": 92
+   },
+   {
+    "project": "moonbit_IDA",
+    "files": 10,
+    "statements": 2020,
+    "steps": 20479,
+    "findings": 38,
+    "unsupported": 81
+   },
+   {
+    "project": "moonbit_Intune",
+    "files": 19,
+    "statements": 997,
+    "steps": 12321,
+    "findings": 3,
+    "unsupported": 47
+   },
+   {
+    "project": "moonbit_JobObject",
+    "files": 5,
+    "statements": 380,
+    "steps": 248,
+    "findings": 1,
+    "unsupported": 62
+   },
+   {
+    "project": "moonbit_KSPP",
+    "files": 8,
+    "statements": 329,
+    "steps": 916,
+    "findings": 0,
+    "unsupported": 29
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "files": 124,
+    "statements": 5038,
+    "steps": 24223,
+    "findings": 73,
+    "unsupported": 563
+   },
+   {
+    "project": "moonbit_MicrosoftDefender",
+    "files": 23,
+    "statements": 825,
+    "steps": 421,
+    "findings": 1,
+    "unsupported": 61
+   },
+   {
+    "project": "moonbit_MicrosoftPurviewInformationProtection",
+    "files": 20,
+    "statements": 1136,
+    "steps": 17369,
+    "findings": 31,
+    "unsupported": 117
+   },
+   {
+    "project": "moonbit_PE-bear",
+    "files": 22,
+    "statements": 1726,
+    "steps": 19801,
+    "findings": 69,
+    "unsupported": 167
+   },
+   {
+    "project": "moonbit_PIE",
+    "files": 8,
+    "statements": 355,
+    "steps": 2689,
+    "findings": 16,
+    "unsupported": 64
+   },
+   {
+    "project": "moonbit_PlatformIO",
+    "files": 16,
+    "statements": 955,
+    "steps": 1016,
+    "findings": 0,
+    "unsupported": 63
+   },
+   {
+    "project": "moonbit_ProcMon",
+    "files": 21,
+    "statements": 1358,
+    "steps": 1851,
+    "findings": 7,
+    "unsupported": 79
+   },
+   {
+    "project": "moonbit_QiAnXin",
+    "files": 53,
+    "statements": 2922,
+    "steps": 2198,
+    "findings": 26,
+    "unsupported": 275
+   },
+   {
+    "project": "moonbit_RASP",
+    "files": 10,
+    "statements": 392,
+    "steps": 500,
+    "findings": 0,
+    "unsupported": 11
+   },
+   {
+    "project": "moonbit_RELRO",
+    "files": 8,
+    "statements": 506,
+    "steps": 1903,
+    "findings": 6,
+    "unsupported": 32
+   },
+   {
+    "project": "moonbit_SEHOP",
+    "files": 12,
+    "statements": 552,
+    "steps": 325,
+    "findings": 0,
+    "unsupported": 21
+   },
+   {
+    "project": "moonbit_SMAP",
+    "files": 2,
+    "statements": 236,
+    "steps": 136,
+    "findings": 5,
+    "unsupported": 30
+   },
+   {
+    "project": "moonbit_SMEP",
+    "files": 8,
+    "statements": 581,
+    "steps": 1391,
+    "findings": 4,
+    "unsupported": 41
+   },
+   {
+    "project": "moonbit_SafeStack",
+    "files": 6,
+    "statements": 250,
+    "steps": 113,
+    "findings": 0,
+    "unsupported": 18
+   },
+   {
+    "project": "moonbit_Sandboxie",
+    "files": 12,
+    "statements": 314,
+    "steps": 159,
+    "findings": 2,
+    "unsupported": 36
+   },
+   {
+    "project": "moonbit_Scudo",
+    "files": 14,
+    "statements": 502,
+    "steps": 564,
+    "findings": 21,
+    "unsupported": 45
+   },
+   {
+    "project": "moonbit_ScyllaHide",
+    "files": 26,
+    "statements": 1134,
+    "steps": 570,
+    "findings": 0,
+    "unsupported": 60
+   },
+   {
+    "project": "moonbit_SeccompBPF",
+    "files": 6,
+    "statements": 510,
+    "steps": 5427,
+    "findings": 19,
+    "unsupported": 67
+   },
+   {
+    "project": "moonbit_Sentinel",
+    "files": 12,
+    "statements": 773,
+    "steps": 679,
+    "findings": 4,
+    "unsupported": 30
+   },
+   {
+    "project": "moonbit_ShadowCallStack",
+    "files": 7,
+    "statements": 366,
+    "steps": 206,
+    "findings": 5,
+    "unsupported": 60
+   },
+   {
+    "project": "moonbit_SimExec",
+    "files": 10,
+    "statements": 394,
+    "steps": 1040,
+    "findings": 4,
+    "unsupported": 48
+   },
+   {
+    "project": "moonbit_StackCanary",
+    "files": 6,
+    "statements": 221,
+    "steps": 948,
+    "findings": 9,
+    "unsupported": 36
+   },
+   {
+    "project": "moonbit_SymantecDLP",
+    "files": 22,
+    "statements": 985,
+    "steps": 4402,
+    "findings": 6,
+    "unsupported": 37
+   },
+   {
+    "project": "moonbit_TCPDump",
+    "files": 15,
+    "statements": 2134,
+    "steps": 13547,
+    "findings": 43,
+    "unsupported": 87
+   },
+   {
+    "project": "moonbit_TCPViewer",
+    "files": 15,
+    "statements": 695,
+    "steps": 1744,
+    "findings": 6,
+    "unsupported": 13
+   },
+   {
+    "project": "moonbit_Tetragon",
+    "files": 20,
+    "statements": 459,
+    "steps": 364,
+    "findings": 5,
+    "unsupported": 56
+   },
+   {
+    "project": "moonbit_Themida",
+    "files": 36,
+    "statements": 2079,
+    "steps": 14051,
+    "findings": 85,
+    "unsupported": 68
+   },
+   {
+    "project": "moonbit_ThreadSanitizer",
+    "files": 19,
+    "statements": 1313,
+    "steps": 3916,
+    "findings": 37,
+    "unsupported": 43
+   },
+   {
+    "project": "moonbit_Topsec",
+    "files": 11,
+    "statements": 422,
+    "steps": 282,
+    "findings": 0,
+    "unsupported": 54
+   },
+   {
+    "project": "moonbit_Tracee",
+    "files": 8,
+    "statements": 667,
+    "steps": 2612,
+    "findings": 2,
+    "unsupported": 59
+   },
+   {
+    "project": "moonbit_Valgrind",
+    "files": 6,
+    "statements": 1123,
+    "steps": 9807,
+    "findings": 34,
+    "unsupported": 15
+   },
+   {
+    "project": "moonbit_VisualExpert",
+    "files": 13,
+    "statements": 1398,
+    "steps": 1524,
+    "findings": 25,
+    "unsupported": 41
+   },
+   {
+    "project": "moonbit_WDAC",
+    "files": 12,
+    "statements": 276,
+    "steps": 336,
+    "findings": 0,
+    "unsupported": 35
+   },
+   {
+    "project": "moonbit_WindowsSandbox",
+    "files": 14,
+    "statements": 392,
+    "steps": 396,
+    "findings": 1,
+    "unsupported": 70
+   },
+   {
+    "project": "moonbit_WireShark",
+    "files": 27,
+    "statements": 2366,
+    "steps": 12096,
+    "findings": 182,
+    "unsupported": 104
+   },
+   {
+    "project": "moonbit_WriteProcessMemory_DebugActiveProcess",
+    "files": 8,
+    "statements": 454,
+    "steps": 965,
+    "findings": 5,
+    "unsupported": 67
+   },
+   {
+    "project": "moonbit_XFG",
+    "files": 8,
+    "statements": 539,
+    "steps": 206,
+    "findings": 0,
+    "unsupported": 35
+   },
+   {
+    "project": "moonbit_ZeroPath",
+    "files": 16,
+    "statements": 1702,
+    "steps": 3539,
+    "findings": 14,
+    "unsupported": 45
+   },
+   {
+    "project": "moonbit_checksec",
+    "files": 9,
+    "statements": 776,
+    "steps": 3124,
+    "findings": 67,
+    "unsupported": 42
+   },
+   {
+    "project": "moonbit_dmalloc",
+    "files": 8,
+    "statements": 1125,
+    "steps": 1196,
+    "findings": 44,
+    "unsupported": 43
+   },
+   {
+    "project": "moonbit_pefile",
+    "files": 14,
+    "statements": 1168,
+    "steps": 17939,
+    "findings": 28,
+    "unsupported": 153
+   },
+   {
+    "project": "moonbit_pydbg",
+    "files": 20,
+    "statements": 1014,
+    "steps": 734,
+    "findings": 3,
+    "unsupported": 104
+   },
+   {
+    "project": "moonbit_winappdbg",
+    "files": 14,
+    "statements": 983,
+    "steps": 3178,
+    "findings": 20,
+    "unsupported": 80
+   },
+   {
+    "project": "moonbit_x64dbg",
+    "files": 10,
+    "statements": 810,
+    "steps": 1353,
+    "findings": 31,
+    "unsupported": 83
+   }
+  ]
+ },
+ "census": {
+  "projects": 67,
+  "modules": 65,
+  "mbtFiles": 1073,
+  "rows": [
+   {
+    "project": "moonbit_ACG",
+    "mbt": 8,
+    "hasMoonMod": false
+   },
+   {
+    "project": "moonbit_ASLR",
+    "mbt": 13,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_AddressSanitizer",
+    "mbt": 13,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_AppContainer",
+    "mbt": 4,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_ApplicationVerifier",
+    "mbt": 14,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_CFFExplorer",
+    "mbt": 10,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_CIG",
+    "mbt": 10,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_CallerCheck",
+    "mbt": 11,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_CheatEngine",
+    "mbt": 28,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_ControlFlowGuard",
+    "mbt": 8,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_CrowdStrike",
+    "mbt": 19,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_DEP",
+    "mbt": 7,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_DependencyWalker",
+    "mbt": 19,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_EDR",
+    "mbt": 10,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_EMET",
+    "mbt": 15,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_EvolvedValueAnalysis",
+    "mbt": 28,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_ExploitProtection",
+    "mbt": 23,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_Falco",
+    "mbt": 10,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_Ghidra",
+    "mbt": 30,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_IDA",
+    "mbt": 10,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_Intune",
+    "mbt": 19,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_JobObject",
+    "mbt": 5,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_KSPP",
+    "mbt": 8,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "mbt": 124,
+    "hasMoonMod": false
+   },
+   {
+    "project": "moonbit_MicrosoftDefender",
+    "mbt": 23,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_MicrosoftPurviewInformationProtection",
+    "mbt": 20,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_PE-bear",
+    "mbt": 22,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_PIE",
+    "mbt": 8,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_PlatformIO",
+    "mbt": 16,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_ProcMon",
+    "mbt": 21,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_QiAnXin",
+    "mbt": 53,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_RASP",
+    "mbt": 10,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_RELRO",
+    "mbt": 8,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_SEHOP",
+    "mbt": 12,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_SMAP",
+    "mbt": 2,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_SMEP",
+    "mbt": 8,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_SafeStack",
+    "mbt": 6,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_Sandboxie",
+    "mbt": 12,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_Scudo",
+    "mbt": 14,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_ScyllaHide",
+    "mbt": 26,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_SeccompBPF",
+    "mbt": 6,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_Sentinel",
+    "mbt": 12,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_ShadowCallStack",
+    "mbt": 7,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_SimExec",
+    "mbt": 10,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_StackCanary",
+    "mbt": 6,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_SymantecDLP",
+    "mbt": 22,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_TCPDump",
+    "mbt": 15,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_TCPViewer",
+    "mbt": 15,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_Tetragon",
+    "mbt": 20,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_Themida",
+    "mbt": 36,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_ThreadSanitizer",
+    "mbt": 19,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_Topsec",
+    "mbt": 11,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_Tracee",
+    "mbt": 8,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_Valgrind",
+    "mbt": 6,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_VisualExpert",
+    "mbt": 13,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_WDAC",
+    "mbt": 12,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_WindowsSandbox",
+    "mbt": 14,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_WireShark",
+    "mbt": 27,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_WriteProcessMemory_DebugActiveProcess",
+    "mbt": 8,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_XFG",
+    "mbt": 8,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_ZeroPath",
+    "mbt": 16,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_checksec",
+    "mbt": 9,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_dmalloc",
+    "mbt": 8,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_pefile",
+    "mbt": 14,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_pydbg",
+    "mbt": 20,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_winappdbg",
+    "mbt": 14,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_x64dbg",
+    "mbt": 10,
+    "hasMoonMod": true
+   }
+  ]
+ },
+ "rows": [
+  {
+   "section": "1. THE CORPUS",
+   "label": "projects in the corpus",
+   "cells": [
+    "67"
+   ]
+  },
+  {
+   "section": "1. THE CORPUS",
+   "label": "projects with a module manifest",
+   "cells": [
+    "65"
+   ]
+  },
+  {
+   "section": "1. THE CORPUS",
+   "label": ".mbt files the analyser reads",
+   "cells": [
+    "1073"
+   ]
+  },
+  {
+   "section": "1. THE CORPUS",
+   "label": "files the before run read",
+   "cells": [
+    "1073"
+   ]
+  },
+  {
+   "section": "1. THE CORPUS",
+   "label": "files the after run read",
+   "cells": [
+    "1073"
+   ]
+  },
+  {
+   "section": "1. THE CORPUS",
+   "label": "projects the before run scanned",
+   "cells": [
+    "67"
+   ]
+  },
+  {
+   "section": "1. THE CORPUS",
+   "label": "projects the after run scanned",
+   "cells": [
+    "67"
+   ]
+  },
+  {
+   "section": "2. THE SWEEP",
+   "label": "steps",
+   "cells": [
+    "275265",
+    "274770",
+    "-495"
+   ]
+  },
+  {
+   "section": "2. THE SWEEP",
+   "label": "findings",
+   "cells": [
+    "1337",
+    "1321",
+    "-16"
+   ]
+  },
+  {
+   "section": "2. THE SWEEP",
+   "label": "statements the frontend could not model",
+   "cells": [
+    "4772",
+    "4747",
+    "-25"
+   ]
+  },
+  {
+   "section": "2. THE SWEEP",
+   "label": "families",
+   "cells": [
+    "15",
+    "13",
+    "-2"
+   ]
+  },
+  {
+   "section": "3. THE FAMILIES",
+   "label": "INTEGER-OVERFLOW",
+   "cells": [
+    "510",
+    "508",
+    "-2"
+   ]
+  },
+  {
+   "section": "3. THE FAMILIES",
+   "label": "TAINT-INDEX",
+   "cells": [
+    "424",
+    "425",
+    "1"
+   ]
+  },
+  {
+   "section": "3. THE FAMILIES",
+   "label": "INDEX-OOB",
+   "cells": [
+    "204",
+    "201",
+    "-3"
+   ]
+  },
+  {
+   "section": "3. THE FAMILIES",
+   "label": "BUDGET-EXCEEDED",
+   "cells": [
+    "51",
+    "51",
+    "0"
+   ]
+  },
+  {
+   "section": "3. THE FAMILIES",
+   "label": "UNREACHABLE",
+   "cells": [
+    "45",
+    "44",
+    "-1"
+   ]
+  },
+  {
+   "section": "3. THE FAMILIES",
+   "label": "TAINT-ALLOC",
+   "cells": [
+    "41",
+    "41",
+    "0"
+   ]
+  },
+  {
+   "section": "3. THE FAMILIES",
+   "label": "FFI-TARGET-MISMATCH",
+   "cells": [
+    "17",
+    "17",
+    "0"
+   ]
+  },
+  {
+   "section": "3. THE FAMILIES",
+   "label": "TAINT-INDEX-RANGE",
+   "cells": [
+    "14",
+    "14",
+    "0"
+   ]
+  },
+  {
+   "section": "3. THE FAMILIES",
+   "label": "DIVISION-BY-ZERO",
+   "cells": [
+    "9",
+    "9",
+    "0"
+   ]
+  },
+  {
+   "section": "3. THE FAMILIES",
+   "label": "RANGE-VIOLATION",
+   "cells": [
+    "7",
+    "7",
+    "0"
+   ]
+  },
+  {
+   "section": "3. THE FAMILIES",
+   "label": "UNSUPPORTED",
+   "cells": [
+    "2",
+    "2",
+    "0"
+   ]
+  },
+  {
+   "section": "3. THE FAMILIES",
+   "label": "FFI-ADDRESS-CONFLICT",
+   "cells": [
+    "1",
+    "1",
+    "0"
+   ]
+  },
+  {
+   "section": "3. THE FAMILIES",
+   "label": "FFI-ADDRESS-UNKNOWN",
+   "cells": [
+    "1",
+    "1",
+    "0"
+   ]
+  },
+  {
+   "section": "3. THE FAMILIES",
+   "label": "FFI-UNANNOTATED-OWNERSHIP",
+   "cells": [
+    "10",
+    "0",
+    "-10"
+   ]
+  },
+  {
+   "section": "3. THE FAMILIES",
+   "label": "NONE-DEREF",
+   "cells": [
+    "1",
+    "0",
+    "-1"
+   ]
+  }
+ ]
+}

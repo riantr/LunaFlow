@@ -460,6 +460,101 @@ fn eva_may_be_none(eva : EvaState, e : Expr) -> Bool {
 }
 
 ///|
+/// Is this expression the PATTERN `None`?
+///
+/// The pattern is written as a bare name -- `x is None` -- so it reaches
+/// the analyser as a NAME, and a call to `None()` would reach it as a
+/// CALL. Both are the same pattern.
+fn eva_is_none_pattern(e : Expr) -> Bool {
+  match e.kind {
+    EName(n) => n == "None"
+    ECall(f, _) => f == "None"
+    _ => false
+  }
+}
+
+///|
+/// Is this expression the PATTERN `Some(...)`?
+fn eva_is_some_pattern(e : Expr) -> Bool {
+  match e.kind {
+    EName(n) => n == "Some"
+    ECall(f, _) => f == "Some"
+    _ => false
+  }
+}
+
+///|
+/// Narrow the None-ness facts on ONE BRANCH of a test.
+///
+/// The PATTERN TEST is the idiom that says what an Option holds:
+///
+///     if whole is None { return None }
+///     whole.unwrap()
+///
+/// says the `unwrap` is safe, and
+///
+///     if x is Some(v) { ... } else { ... }
+///
+/// says the `else` branch has a `None`. Without the narrowing the facts
+/// say the Option may be None on both branches, and the `unwrap` is
+/// reported as a None dereference -- on code that cannot panic.
+///
+/// The narrowing is made on the FACT and not on the abstract state: an
+/// Option has no interval, so the abstract state cannot hold "this name is
+/// not None". The fact map is where that lives.
+///
+/// ONLY A NAME THAT MAY ALREADY BE None IS TOUCHED. A name with no fact is
+/// either not an Option -- and then the test is a type error -- or an
+/// Option that is definitely `Some`, and then the test cannot be false. So
+/// narrowing such a name would invent a None-ness the program does not
+/// have: `let x = Some(1); if x is None { ... }` must not make `x` a
+/// possible None.
+fn eva_refine_cond(eva : EvaState, cond : Expr, truth : Bool) -> Unit {
+  match cond.kind {
+    EBin(OpAnd, a, b) =>
+      if truth {
+        eva_refine_cond(eva, a, true)
+        eva_refine_cond(eva, b, true)
+      }
+    EBin(OpOr, a, b) =>
+      if !truth {
+        eva_refine_cond(eva, a, false)
+        eva_refine_cond(eva, b, false)
+      }
+    EUn(UnNot, a) => eva_refine_cond(eva, a, !truth)
+    EBin(OpIs, recv, pat) =>
+      match recv.kind {
+        EName(n) =>
+          // The fact has to be there for the narrowing to mean anything.
+          match eva.none.get(n) {
+            Some(_) =>
+              if eva_is_none_pattern(pat) {
+                // `x is None` HOLDS: x is None.
+                if truth {
+                  eva.none[n] = true
+                } else {
+                  eva.none.remove(n)
+                }
+              } else if eva_is_some_pattern(pat) {
+                // `x is Some(_)` HOLDS: x is not None.
+                if truth {
+                  eva.none.remove(n)
+                } else {
+                  eva.none[n] = true
+                }
+              }
+            None => ()
+          }
+        // A receiver that is not a NAME -- `self.opt is None`, or
+        // `f() is None` -- is not narrowed: the fact map holds names, and
+        // a field of `self` is not one of them.
+        _ => ()
+      }
+    _ => ()
+  }
+}
+
+///|
 /// Record an EVA finding.
 ///
 /// It carries the mode `L2-EVA`, so the report can tell an evolved value

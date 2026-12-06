@@ -381,6 +381,7 @@ pub(all) enum BinOp {
   OpBitXor
   OpShl
   OpShr
+  OpIs
 }
 pub fn BinOp::equal(Self, Self) -> Bool
 pub fn BinOp::not_equal(Self, Self) -> Bool

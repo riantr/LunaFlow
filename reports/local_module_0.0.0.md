@@ -27,17 +27,17 @@
 | Trace events | 604 |
 | Interpreted steps | 156 |
 | Observed functions | 12 |
-| Entry selection | every function was entered, PACKAGE BY PACKAGE: each of the 1 packages had its own step budget (100000 steps) and none of them was reached; 12 functions were entered |
+| Entry selection | every function was entered, PACKAGE BY PACKAGE: each of the 1 packages had its own step budget for the WHOLE package (100000 steps) and none of them was reached; 12 functions were entered |
 
 ### 2.1 The packages
 
 The scan ran package by package, and each package was a run of its own with its own step budget. The table says what each one cost.
 
-| Package | Functions entered | Functions skipped | Steps | Trace events | Findings | Its own budget |
+| Package | Functions entered | Functions skipped | Steps | Trace events | Findings | Its own package step budget |
 | --- | --- | --- | --- | --- | --- | --- |
 | `` | 12 | 0 | 156 | 561 | 47 | not reached |
 
-| Wall time (analyzer) | 8 ms |
+| Wall time (analyzer) | 23 ms |
 | Selected level | L3 (funnel: L1 → L2 → L3) |
 
 ## 3. Proof-strength levels and funnel
@@ -291,22 +291,24 @@ Observed path (trial 0, first 2 events): `index@81` -> `def@80`
 
 ### 4.2 CFG findings
 
-| Rule | Severity | Verdict | Function | Location | Message | Method | Confidence |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| DEAD-CODE | info | certain | unreachable_demo | lib.mbt:35 | statement is unreachable after an unconditional exit | static | 0.95 |
-| DEAD-CODE | info | certain | unreachable_demo | lib.mbt:36 | statement is unreachable after an unconditional exit | static | 0.95 |
-| UNREACHABLE | info | certain | spin | lib.mbt:42 | CFG node has no incoming edge | static | 0.9 |
-| DEAD-CODE | info | certain | spin | lib.mbt:45 | statement is unreachable after an unconditional exit | static | 0.95 |
-| INFINITE-LOOP | warning | certain | spin | lib.mbt:42 | loop has a back edge but no exit edge (condition is constant true or unparsed) | static | 0.75 |
-| INFINITE-LOOP | warning | certain | spin | lib.mbt:42 | loop did not terminate within the iteration cap (possible infinite loop) | dynamic | 0.7 |
+| Rule | Severity | Verdict | Function | Location | Scope | Message | Method | Confidence |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| DEAD-CODE | info | certain | unreachable_demo | lib.mbt:35 | project | statement is unreachable after an unconditional exit | static | 0.95 |
+| DEAD-CODE | info | certain | unreachable_demo | lib.mbt:36 | project | statement is unreachable after an unconditional exit | static | 0.95 |
+| UNREACHABLE | info | certain | spin | lib.mbt:42 | project | CFG node has no incoming edge | static | 0.9 |
+| DEAD-CODE | info | certain | spin | lib.mbt:45 | project | statement is unreachable after an unconditional exit | static | 0.95 |
+| INFINITE-LOOP | warning | certain | spin | lib.mbt:42 | project | loop has a back edge but no exit edge (condition is constant true or unparsed) | static | 0.75 |
+| INFINITE-LOOP | warning | certain | spin | lib.mbt:42 | project | loop did not terminate within the iteration cap (possible infinite loop) | dynamic | 0.7 |
 
 ### 4.3 Static vs dynamic attribution
 
 | Signal | Method | What a hit means | Known limitation |
 | --- | --- | --- | --- |
 | Unreachable statement | static | no CFG predecessor; often after `return`/`break` | parser gaps can hide real predecessors |
-| Infinite loop | static + dynamic | constant-true condition without break, or iteration cap reached | loops whose exit depends on unmodelled calls are reported as *budget*, not proven infinite |
+| Infinite loop | static (CFG), L2 abstract, dynamic | constant-true condition without break, or iteration cap reached | a loop whose body holds a construct the parser does not model is NOT claimed: all three producers refuse it, because the `break` may be inside the unmodelled part |
 | Uncovered code | dynamic (coverage import) | zero hits in the observed test suite | absence of execution is not proof of dead code |
+
+The infinite-loop rule is produced by three layers, and each of them files its claims in its own section: the CFG's and the interpreter's are in section 4.2 above, and the abstract layer's are in section 5.2. The family table in section 10.1 counts the rule over the whole deduplicated finding set, which is the same set the summary carries.
 
 ## 5. Data flow, taint and the memory layout
 
@@ -389,15 +391,15 @@ flowchart LR
 
 ### 5.1 Taint sinks
 
-| Rule | Severity | Verdict | Function | Location | Message | Method | Confidence |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| TAINT-INDEX | error | certain | lookup | lib.mbt:17 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | make_window | lib.mbt:22 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-ALLOC | error | certain | parse_len | lib.mbt:28 | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | parse_len | lib.mbt:29 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | get_checked | lib.mbt:73 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | get_unsafe | lib.mbt:81 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
-| TAINT-INDEX | error | certain | get_negative | lib.mbt:88 | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| Rule | Severity | Verdict | Function | Location | Scope | Message | Method | Confidence |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TAINT-INDEX | error | certain | lookup | lib.mbt:17 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | make_window | lib.mbt:22 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-ALLOC | error | certain | parse_len | lib.mbt:28 | project | tainted value controls an allocation size | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | parse_len | lib.mbt:29 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | get_checked | lib.mbt:73 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | get_unsafe | lib.mbt:81 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
+| TAINT-INDEX | error | certain | get_negative | lib.mbt:88 | project | tainted value reaches an array index / buffer offset | dynamic+symbolic | 0.8 |
 
 ### 5.2 L2 abstract findings (may-analysis)
 
@@ -405,17 +407,17 @@ Abstract interpretation joins all paths and widens loops, so these alarms are *m
 
 **Scope.** The abstract layer analysed 12 of 12 — every function the abstract layer can analyse, in 182 steps.
 
-| Rule | Severity | Verdict | Function | Location | Message | Method | Confidence |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| TAINT-INDEX | error | certain | lookup | lib.mbt:17 | tainted value from parameter `index` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-ALLOC | error | certain | make_window | lib.mbt:22 | tainted value from parameter `n` may control an allocation size | L2-abstract | 0.6 |
-| RANGE-VIOLATION | warning | certain | make_window | lib.mbt:22 | allocation size may be negative | L2-abstract | 0.9 |
-| TAINT-ALLOC | error | certain | parse_len | lib.mbt:28 | tainted value from parameter `s` may control an allocation size | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | parse_len | lib.mbt:29 | tainted value from parameter `s` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| INFINITE-LOOP | warning | certain | spin | lib.mbt:42 | loop condition is true for the whole abstract input set and has no break | L2-abstract | 0.7 |
-| TAINT-INDEX | error | certain | get_checked | lib.mbt:73 | tainted value from parameter `n` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | get_unsafe | lib.mbt:81 | tainted value from parameter `n` may reach an array index / buffer offset | L2-abstract | 0.6 |
-| TAINT-INDEX | error | certain | get_negative | lib.mbt:88 | tainted value from parameter `n` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| Rule | Severity | Verdict | Function | Location | Scope | Message | Method | Confidence |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TAINT-INDEX | error | certain | lookup | lib.mbt:17 | project | tainted value from parameter `index` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-ALLOC | error | certain | make_window | lib.mbt:22 | project | tainted value from parameter `n` may control an allocation size | L2-abstract | 0.6 |
+| RANGE-VIOLATION | warning | certain | make_window | lib.mbt:22 | project | allocation size may be negative | L2-abstract | 0.9 |
+| TAINT-ALLOC | error | certain | parse_len | lib.mbt:28 | project | tainted value from parameter `s` may control an allocation size | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | parse_len | lib.mbt:29 | project | tainted value from parameter `s` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| INFINITE-LOOP | warning | certain | spin | lib.mbt:42 | project | loop condition is true for the whole abstract input set and has no break | L2-abstract | 0.7 |
+| TAINT-INDEX | error | certain | get_checked | lib.mbt:73 | project | tainted value from parameter `n` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | get_unsafe | lib.mbt:81 | project | tainted value from parameter `n` may reach an array index / buffer offset | L2-abstract | 0.6 |
+| TAINT-INDEX | error | certain | get_negative | lib.mbt:88 | project | tainted value from parameter `n` may reach an array index / buffer offset | L2-abstract | 0.6 |
 
 ### 5.3 EVA findings (evolved value analysis)
 
@@ -423,15 +425,15 @@ The evolved value analysis rides on the same fixpoint and asks the second questi
 
 The index class is proved by the interval the abstract domain already computes — the array's length and the index's range are both known, so the comparison covers the whole input abstraction — and it is filed here because an index is a value USED to address storage.
 
-| Rule | Severity | Verdict | Function | Location | Message | Method | Confidence |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| INDEX-OOB | error | certain | copy_prefix | lib.mbt:6 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | lookup | lib.mbt:17 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | unreachable_demo | lib.mbt:35 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
-| INDEX-OOB | error | certain | get_checked | lib.mbt:73 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | get_unsafe | lib.mbt:81 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INDEX-OOB | error | certain | get_negative | lib.mbt:88 | index may be out of bounds on some inputs | L2-EVA | 0.6 |
-| INTEGER-OVERFLOW | error | certain | double | lib.mbt:96 | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| Rule | Severity | Verdict | Function | Location | Scope | Message | Method | Confidence |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| INDEX-OOB | error | certain | copy_prefix | lib.mbt:6 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | lookup | lib.mbt:17 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | unreachable_demo | lib.mbt:35 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
+| INDEX-OOB | error | certain | get_checked | lib.mbt:73 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | get_unsafe | lib.mbt:81 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INDEX-OOB | error | certain | get_negative | lib.mbt:88 | project | index may be out of bounds on some inputs | L2-EVA | 0.6 |
+| INTEGER-OVERFLOW | error | certain | double | lib.mbt:96 | project | the result may leave the range of its integer type, and MoonBit wraps it silently | L2-EVA | 0.7 |
 
 ### 5.4 The global region
 
@@ -676,6 +678,28 @@ Specification gaps (escalated, no `//@ requires`/`//@ ensures`): `copy_prefix (l
 LunaFlow analyze local/module@latest --funnel
 ```
 
-The findings tables above are bounded, so this report may not carry every finding. The ones it does not carry are in the `_findings.jsonl` sidecar beside this file -- one JSON object per finding, with the family, the severity, the function, the file, the line, the message, the method and the confidence. The sidecar holds EVERY finding the report rendered, so nothing is lost to the bound.
+The findings tables above are bounded, so this report may not carry every finding. The ones it does not carry are in the `_findings.jsonl` sidecar beside this file -- one JSON object per finding, with the family, the severity, the function, the file, the line, the scope, the message, the method and the confidence. The sidecar holds EVERY finding the report rendered, so nothing is lost to the bound.
 
+### 10.1 Which code the findings are about
+
+A module's tree can hold a copy of somebody else's code: the toolchain writes a module's vendored dependencies into `.mooncakes`, `moon fetch` writes the modules it fetched into `.repos`, and a project may keep its own checked-in copy under `.ref` -- `riantr/moonbit_openssl` keeps `moonbitlang/core` there, and that directory carries its own `moon.mod`. A finding is the **project's** when its file is not under one of those directories, and a **dependency's** when it is. The rule is the FIRST segment of the path, so `md/digest.mbt` is the project's and `md/vendor/digest.mbt` is too.
+
+| Scope | Findings |
+| --- | ---: |
+| project | 29 |
+| dependency | 0 |
+| **total** | 29 |
+
+| Family | Project findings | Dependency findings | Total |
+| --- | ---: | ---: | ---: |
+| TAINT-INDEX | 10 | 0 | 10 |
+| INDEX-OOB | 5 | 0 | 5 |
+| TAINT-ALLOC | 4 | 0 | 4 |
+| DEAD-CODE | 3 | 0 | 3 |
+| INFINITE-LOOP | 3 | 0 | 3 |
+| INTEGER-OVERFLOW | 2 | 0 | 2 |
+| UNREACHABLE | 1 | 0 | 1 |
+| RANGE-VIOLATION | 1 | 0 | 1 |
+
+The counts are the DISTINCT findings -- a finding two layers both reported is one row, exactly as the sidecar has it -- and they are the whole set the tables above rendered, not a sample of it.
 Full method description, comparison with Frama-C/TIS, Joern, CodeQL, SVF and Soot, and the acceptance tests are in `docs/design.md`.
