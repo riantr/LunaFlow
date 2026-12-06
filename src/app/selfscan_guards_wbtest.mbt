@@ -3,22 +3,20 @@
 /// THEM.
 ///
 /// MEASURED (2026-12-06), at level 3: the analyser over its own source
-/// reports 105 findings in `src/` and `src/command/` -- and every one of them
+/// reports 108 findings in `src/` and `src/command/` -- and every one of them
 /// is a MAY-claim about an index, a divisor or an arithmetic result,
 /// answered by a guard that is IN the source.  None of them is a defect.
 ///
-/// THE COUNT MOVED FROM 93 TO 105, AND THE THIRTEEN THAT CAME ARE THE NEW
-/// FILE OF THIS ROUND.  `pkgscope.mbt` reads a package's `moon.pkg` and
-/// indexes the token array it lexed, so it makes the analyser's own
-/// may-claims about those indices -- the same class as the ones it has
-/// always made about `lex_at` and `lex_block_string` -- and the guards are
-/// the same shape: the index is bounded by the length of the array it
-/// indexes.  ONE CLAIM WENT THE OTHER WAY, AND IT WENT BECAUSE IT WAS
-/// FALSE: the `INFINITE-LOOP` on `parser.mbt parse_expr` was the abstract
-/// layer calling a loop infinite whose `break` sits inside a `match` arm the
-/// parser does not model.  The CFG and the interpreter both refused that
-/// loop, and this round gave the abstract layer the same guard, so the claim
-/// is gone -- see `docs/qa/MARKDOWN_REPORT.md` §4.1.
+/// THE COUNT MOVED FROM 105 TO 108, AND THE THREE THAT CAME ARE THE ROUND'S
+/// OWN NEW SOURCE.  `lexer.mbt` gained two functions that take the suffix of
+/// a numeric literal, and they advance the offset they are given by one --
+/// the same class of claim the lexer has always made about `lex_at` and
+/// `lex_block_string`, and the same guard: the index is an offset into the
+/// source.  `interp.mbt numeric_result` casts a `Double` to an `Int`, and
+/// `Double::to_int` SATURATES: the claim is the one the seeding is honest
+/// about, and the answer is the caller's -- the value is the result of an
+/// `Int` operation, and the analyser does not carry that into the callee's
+/// parameter.
 ///
 /// THE REGISTER IS CHECKED, NOT ONLY WRITTEN.  It had drifted: it was
 /// measured against 26 claims, and the tree made 29 -- three of them in a
@@ -28,7 +26,7 @@
 /// claim must be here, with the count that was measured, and every claim
 /// here must still be made.
 ///
-/// WHY IT IS 105 NOW, AND WHY THIRTY-FIVE CLAIMS CAME WITH THE SEEDING.
+/// WHY IT IS 108 NOW, AND WHY THIRTY-FIVE CLAIMS CAME WITH THE SEEDING.
 /// It was 35, and the thirty-five that came are all `INTEGER-OVERFLOW` or
 /// `INVALID-CAST`.  They came with the parameter SEEDING, and they are the
 /// honest price of it:
@@ -161,6 +159,14 @@
 ///                                                                     guard bounds the cast
 ///   value.mbt synthesize                  3 x INDEX-OOB         `j < n`, `k >= 0`
 ///   interp.mbt sort_values                4 x INDEX-OOB         `j + 1 < len - i`
+///   interp.mbt numeric_result             INVALID-CAST          the cast
+///                                                                     `Double::to_int`
+///                                                                     saturates; the value is
+///                                                                     the result of an `Int`
+///                                                                     operation at the call
+///                                                                     site, and the analyser
+///                                                                     does not carry that into
+///                                                                     the callee's parameter
 ///   interp.mbt run_function               BUDGET-EXCEEDED       the interpreter's step budget
 ///   conc.mbt conc_cycle_key               TAINT-INDEX           `(min+i) % len`
 ///                                         INDEX-OOB             and `len != 0`
@@ -184,11 +190,18 @@
 ///                                                                     `i + 1` are offsets
 ///   lexer.mbt read_unicode_escape         2 x INTEGER-OVERFLOW  `code * 16 + v`, and both
 ///                                                                     are counted here
+///   lexer.mbt take_int_suffix             INTEGER-OVERFLOW      the index is an offset into
+///                                                                     the source, and the
+///                                                                     function advances it by
+///                                                                     one
+///   lexer.mbt take_double_suffix          INTEGER-OVERFLOW      the same offsets, in the
+///                                                                     suffix reader of a
+///                                                                     double literal
 ///   minimize.mbt Minimizer::minimize_for  INDEX-OOB             `i < trials.len`
 ///   minimize_wbtest.mbt chosen_value      2 x TAINT-INDEX       the analyser's own indices
 ///   parser.mbt P::peek                    TAINT-INDEX           `i >= 0 && i < toks.len`
 ///   parser.mbt P::peek_at                 TAINT-INDEX           `j >= 0 && j < toks.len`
-///   parser.mbt is_op                      BUDGET-EXCEEDED       the interpreter's step budget
+///   parser.mbt skip_balanced_braces       BUDGET-EXCEEDED       the interpreter's step budget
 ///   parser.mbt parse_file                 BUDGET-EXCEEDED       the interpreter's step budget
 ///   parser.mbt parse_if                   BUDGET-EXCEEDED       the recursion depth budget
 ///   pkgscope.mbt pkg_skip_newlines        2 x TAINT-INDEX       the index is a counter into the

@@ -1,0 +1,537 @@
+{
+ "measured_on": "2026-12-06",
+ "corpus": "D:/src/qoder/Projects",
+ "before_commit": "65dd955",
+ "before_cli": "_build/qa/old_tree/_build/native/debug/build/src/cli/cli.exe",
+ "after_cli": "_build/native/debug/build/src/cli/cli.exe",
+ "census": {
+  "before": {
+   "projects": 40,
+   "files": 1297,
+   "steps": 419933,
+   "findings": 2897,
+   "families": 17
+  },
+  "after": {
+   "projects": 40,
+   "files": 863,
+   "steps": 270087,
+   "findings": 1319,
+   "families": 16
+  }
+ },
+ "puma_scan": {
+  "before": {
+   "files": 447,
+   "functions": 10358,
+   "statements": 50780,
+   "unsupported": 11966,
+   "steps": 148737,
+   "level": 3,
+   "abstract_findings": 1513,
+   "dead": 0,
+   "unreachable": 0,
+   "infinite_loop": 0,
+   "taint_sinks": 50,
+   "findings": 1607
+  },
+  "after": {
+   "files": 13,
+   "functions": 96,
+   "statements": 500,
+   "unsupported": 55,
+   "steps": 766,
+   "level": 3,
+   "abstract_findings": 15,
+   "dead": 0,
+   "unreachable": 0,
+   "infinite_loop": 0,
+   "taint_sinks": 1,
+   "findings": 17
+  }
+ },
+ "walk": {
+  "with_gitignore": 863,
+  "without_gitignore": 1297,
+  "projects": 40
+ },
+ "index_oob_length_side": {
+  "before": {
+   "total": 1685,
+   "whole": 1654
+  },
+  "after": {
+   "total": 302,
+   "whole": 269
+  }
+ },
+ "shapes": {
+  "an arrow lambda": 559,
+  "a line that ends with an operator": 434,
+  "a call argument that is an arrow lambda": 101,
+  "a cast inside a call argument": 5,
+  "a line that starts with a dot": 51,
+  "the pipe operator": 7
+ },
+ "probes": [
+  {
+   "name": "chain",
+   "dead": [
+    3,
+    0
+   ],
+   "statements": [
+    12,
+    4
+   ]
+  },
+  {
+   "name": "suffix",
+   "dead": [
+    1,
+    0
+   ],
+   "statements": [
+    4,
+    3
+   ]
+  },
+  {
+   "name": "guard",
+   "dead": [
+    0,
+    0
+   ],
+   "statements": [
+    3,
+    5
+   ]
+  },
+  {
+   "name": "slice",
+   "dead": [
+    1,
+    0
+   ],
+   "statements": [
+    4,
+    1
+   ]
+  },
+  {
+   "name": "breakvalue",
+   "dead": [
+    1,
+    0
+   ],
+   "statements": [
+    5,
+    4
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "section": "1. THE CENSUS",
+   "label": "projects read",
+   "cells": [
+    "40",
+    "40"
+   ]
+  },
+  {
+   "section": "1. THE CENSUS",
+   "label": "files read",
+   "cells": [
+    "1297",
+    "863"
+   ]
+  },
+  {
+   "section": "1. THE CENSUS",
+   "label": "steps",
+   "cells": [
+    "419933",
+    "270087"
+   ]
+  },
+  {
+   "section": "1. THE CENSUS",
+   "label": "findings",
+   "cells": [
+    "2897",
+    "1319"
+   ]
+  },
+  {
+   "section": "1. THE CENSUS",
+   "label": "families",
+   "cells": [
+    "17",
+    "16"
+   ]
+  },
+  {
+   "section": "1. THE CENSUS",
+   "label": "files in `moonbit_PumaScan`",
+   "cells": [
+    "447",
+    "13"
+   ]
+  },
+  {
+   "section": "1. THE CENSUS",
+   "label": "findings in `moonbit_PumaScan`",
+   "cells": [
+    "1607",
+    "17"
+   ]
+  },
+  {
+   "section": "2. THE FAMILIES",
+   "label": "BUDGET-EXCEEDED",
+   "cells": [
+    "67",
+    "50"
+   ]
+  },
+  {
+   "section": "2. THE FAMILIES",
+   "label": "DEAD-CODE",
+   "cells": [
+    "23",
+    "2"
+   ]
+  },
+  {
+   "section": "2. THE FAMILIES",
+   "label": "DIVISION-BY-ZERO",
+   "cells": [
+    "10",
+    "10"
+   ]
+  },
+  {
+   "section": "2. THE FAMILIES",
+   "label": "FFI-ADDRESS-CONFLICT",
+   "cells": [
+    "0",
+    "1"
+   ]
+  },
+  {
+   "section": "2. THE FAMILIES",
+   "label": "FFI-ADDRESS-UNKNOWN",
+   "cells": [
+    "3",
+    "3"
+   ]
+  },
+  {
+   "section": "2. THE FAMILIES",
+   "label": "FFI-SIGNATURE-CONFLICT",
+   "cells": [
+    "8",
+    "0"
+   ]
+  },
+  {
+   "section": "2. THE FAMILIES",
+   "label": "FFI-UNANNOTATED-OWNERSHIP",
+   "cells": [
+    "38",
+    "27"
+   ]
+  },
+  {
+   "section": "2. THE FAMILIES",
+   "label": "INDEX-OOB",
+   "cells": [
+    "1685",
+    "302"
+   ]
+  },
+  {
+   "section": "2. THE FAMILIES",
+   "label": "INFINITE-LOOP",
+   "cells": [
+    "7",
+    "5"
+   ]
+  },
+  {
+   "section": "2. THE FAMILIES",
+   "label": "INTEGER-OVERFLOW",
+   "cells": [
+    "376",
+    "330"
+   ]
+  },
+  {
+   "section": "2. THE FAMILIES",
+   "label": "INVALID-CAST",
+   "cells": [
+    "5",
+    "4"
+   ]
+  },
+  {
+   "section": "2. THE FAMILIES",
+   "label": "RANGE-VIOLATION",
+   "cells": [
+    "17",
+    "16"
+   ]
+  },
+  {
+   "section": "2. THE FAMILIES",
+   "label": "TAINT-ALLOC",
+   "cells": [
+    "94",
+    "79"
+   ]
+  },
+  {
+   "section": "2. THE FAMILIES",
+   "label": "TAINT-INDEX",
+   "cells": [
+    "489",
+    "445"
+   ]
+  },
+  {
+   "section": "2. THE FAMILIES",
+   "label": "TAINT-INDEX-RANGE",
+   "cells": [
+    "19",
+    "17"
+   ]
+  },
+  {
+   "section": "2. THE FAMILIES",
+   "label": "UNBOUNDED-GROWTH",
+   "cells": [
+    "5",
+    "0"
+   ]
+  },
+  {
+   "section": "2. THE FAMILIES",
+   "label": "UNREACHABLE",
+   "cells": [
+    "37",
+    "20"
+   ]
+  },
+  {
+   "section": "2. THE FAMILIES",
+   "label": "UNSUPPORTED",
+   "cells": [
+    "14",
+    "8"
+   ]
+  },
+  {
+   "section": "3. THE LAYERS",
+   "label": "L2-EVA",
+   "cells": [
+    "2076",
+    "646"
+   ]
+  },
+  {
+   "section": "3. THE LAYERS",
+   "label": "L2-FFI",
+   "cells": [
+    "49",
+    "31"
+   ]
+  },
+  {
+   "section": "3. THE LAYERS",
+   "label": "L2-abstract",
+   "cells": [
+    "390",
+    "343"
+   ]
+  },
+  {
+   "section": "3. THE LAYERS",
+   "label": "L2-memory",
+   "cells": [
+    "5",
+    "0"
+   ]
+  },
+  {
+   "section": "3. THE LAYERS",
+   "label": "dynamic",
+   "cells": [
+    "68",
+    "51"
+   ]
+  },
+  {
+   "section": "3. THE LAYERS",
+   "label": "dynamic+symbolic",
+   "cells": [
+    "282",
+    "244"
+   ]
+  },
+  {
+   "section": "3. THE LAYERS",
+   "label": "static",
+   "cells": [
+    "27",
+    "4"
+   ]
+  },
+  {
+   "section": "4. THE DEFECTS",
+   "label": "F1  files read from a tree the project gitignores",
+   "cells": [
+    "434",
+    "0"
+   ]
+  },
+  {
+   "section": "4. THE DEFECTS",
+   "label": "F2  INDEX-OOB claims whose length side is the whole Int32 range",
+   "cells": [
+    "1654",
+    "269"
+   ]
+  },
+  {
+   "section": "4. THE DEFECTS",
+   "label": "F3  UNBOUNDED-GROWTH claims",
+   "cells": [
+    "5",
+    "0"
+   ]
+  },
+  {
+   "section": "6.4 The five probes, before and after",
+   "label": "F5  DEAD-CODE claims in the chain probe",
+   "cells": [
+    "3",
+    "0"
+   ]
+  },
+  {
+   "section": "6.4 The five probes, before and after",
+   "label": "F5  statements in the chain probe",
+   "cells": [
+    "12",
+    "4"
+   ]
+  },
+  {
+   "section": "6.4 The five probes, before and after",
+   "label": "F5  DEAD-CODE claims in the suffix probe",
+   "cells": [
+    "1",
+    "0"
+   ]
+  },
+  {
+   "section": "6.4 The five probes, before and after",
+   "label": "F5  statements in the suffix probe",
+   "cells": [
+    "4",
+    "3"
+   ]
+  },
+  {
+   "section": "6.4 The five probes, before and after",
+   "label": "F5  DEAD-CODE claims in the guard probe",
+   "cells": [
+    "0",
+    "0"
+   ]
+  },
+  {
+   "section": "6.4 The five probes, before and after",
+   "label": "F5  statements in the guard probe",
+   "cells": [
+    "3",
+    "5"
+   ]
+  },
+  {
+   "section": "6.4 The five probes, before and after",
+   "label": "F6  DEAD-CODE claims in the slice probe",
+   "cells": [
+    "1",
+    "0"
+   ]
+  },
+  {
+   "section": "6.4 The five probes, before and after",
+   "label": "F6  statements in the slice probe",
+   "cells": [
+    "4",
+    "1"
+   ]
+  },
+  {
+   "section": "6.4 The five probes, before and after",
+   "label": "F7  DEAD-CODE claims in the breakvalue probe",
+   "cells": [
+    "1",
+    "0"
+   ]
+  },
+  {
+   "section": "6.4 The five probes, before and after",
+   "label": "F7  statements in the breakvalue probe",
+   "cells": [
+    "5",
+    "4"
+   ]
+  },
+  {
+   "section": "5. THE SHAPES",
+   "label": "an arrow lambda",
+   "cells": [
+    "559"
+   ]
+  },
+  {
+   "section": "5. THE SHAPES",
+   "label": "a line that ends with an operator",
+   "cells": [
+    "434"
+   ]
+  },
+  {
+   "section": "5. THE SHAPES",
+   "label": "a call argument that is an arrow lambda",
+   "cells": [
+    "101"
+   ]
+  },
+  {
+   "section": "5. THE SHAPES",
+   "label": "a line that starts with a dot",
+   "cells": [
+    "51"
+   ]
+  },
+  {
+   "section": "5. THE SHAPES",
+   "label": "the pipe operator",
+   "cells": [
+    "7"
+   ]
+  },
+  {
+   "section": "5. THE SHAPES",
+   "label": "a cast inside a call argument",
+   "cells": [
+    "5"
+   ]
+  }
+ ]
+}

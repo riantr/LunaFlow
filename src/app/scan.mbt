@@ -473,9 +473,31 @@ pub async fn load_module(
   excludes~ : Array[String] = [],
 ) -> (ModuleAst, ScanStats) {
   let st : WalkState = { files: [], file_targets: Map([]), truncated: false, }
-  walk_dir(root, "", st, file_limit, 0, excludes, "")
+  // THE PROJECT'S OWN `.gitignore`.  A directory the project says it does not
+  // track is not its source, and the built-in skip list cannot know the name
+  // a project chose for its scratch tree.  MEASURED on the `D:/src/qoder`
+  // corpus (2026-12-12): 33.5% of the files the analyser read and 54.9% of
+  // the claims it made came out of one such directory.  See `ignore.mbt`.
+  let ignore_text = @fs.read_text(path_join(root, ".gitignore")) catch {
+    _ => ""
+  }
+  let ignored_dirs = gitignore_dirs(ignore_text)
+  let skip : Array[String] = []
+  for e in excludes {
+    skip.push(e)
+  }
+  for d in ignored_dirs {
+    if !skip.contains(d) {
+      skip.push(d)
+    }
+  }
+  walk_dir(root, "", st, file_limit, 0, skip, "")
   let files : Array[SourceFile] = []
   let stats = ScanStats::new()
+  // WHAT WAS SKIPPED, AND WHY: the walk's decisions are part of the result.
+  for d in ignored_dirs {
+    stats.skipped_files.push("gitignore: " + d)
+  }
   // The TUPLE is unpacked inside the loop, not in the loop's pattern.  The
   // peer analyser -- the one this project checks itself against -- does not
   // model a tuple pattern in a `for` header, so writing it there made the

@@ -34,6 +34,43 @@ pub fn Tok::is_ident(self : Tok) -> Bool {
 }
 
 ///|
+/// The TYPE SUFFIX of an INTEGER literal, when it has one.
+///
+/// MoonBit spells the type of a literal in the literal itself: `15L` is an
+/// `Int64` and `15u` a `UInt`.  MEASURED with the toolchain (2026-12-12):
+/// `15L`, `15u`, `0x1FL` and `0xFFu` are all accepted, and the lexer used to
+/// split `15L` into the number `15` and the identifier `L`.  The parser then
+/// left the closing delimiter of the expression that held the literal behind:
+/// the stray `)` became a statement of its own, and the CFG reported it as
+/// unreachable code.  The suffix belongs to the literal.
+fn take_int_suffix(src : String, i : Int32, col : Int32) -> (Int32, Int32) {
+  if i >= src.length() {
+    return (i, col)
+  }
+  let d = src.get_char(i).unwrap_or(' ')
+  if d == 'L' || d == 'l' || d == 'u' || d == 'U' {
+    (i + 1, col + 1)
+  } else {
+    (i, col)
+  }
+}
+
+///|
+/// The TYPE SUFFIX of a DOUBLE literal, when it has one: `f`/`F` for a
+/// `Float32`.  MEASURED with the toolchain (2026-12-12): `1.5f` is accepted.
+fn take_double_suffix(src : String, i : Int32, col : Int32) -> (Int32, Int32) {
+  if i >= src.length() {
+    return (i, col)
+  }
+  let d = src.get_char(i).unwrap_or(' ')
+  if d == 'f' || d == 'F' {
+    (i + 1, col + 1)
+  } else {
+    (i, col)
+  }
+}
+
+///|
 pub fn lex(src : String) -> Array[Tok] {
   lex_at(src, 1)
 }
@@ -181,6 +218,9 @@ pub fn lex_at(src : String, base_line : Int32) -> Array[Tok] {
             break
           }
         }
+        let (si, scol) = take_int_suffix(src, i, col)
+        i = si
+        col = scol
         toks.push({
           kind: TInt,
           text: src[start:i].to_owned(),
@@ -211,6 +251,13 @@ pub fn lex_at(src : String, base_line : Int32) -> Array[Tok] {
             break
           }
         }
+        let (si, scol) = if is_double {
+          take_double_suffix(src, i, col)
+        } else {
+          take_int_suffix(src, i, col)
+        }
+        i = si
+        col = scol
         let text = src[start:i].to_owned()
         toks.push({
           kind: if is_double {

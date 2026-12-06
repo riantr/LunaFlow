@@ -794,10 +794,21 @@ fn eva_check_uninit_read(
 /// INDEX OUT OF BOUNDS.
 ///
 /// An index is a value USED to address storage, so the question "what happens
-/// when this value is used?" applies to it directly. The array's length and
-/// the index's interval are both known, so the comparison covers the whole
+/// when this value is used?" applies to it directly. The index's interval is
+/// known, and the array's length is held as an interval -- the whole Int32
+/// range when the length is not known -- so the comparison covers the whole
 /// input abstraction rather than one observed execution — and a read or a
 /// write outside the array is a `RuntimeError: unreachable` at `Array::at`.
+///
+/// A length that is NOT known does not make the claim false: it makes the
+/// claim a MAY-claim, and the report says so -- "index may be out of bounds
+/// on some inputs" at confidence 0.6, against "abstract interval proves the
+/// index is out of bounds" at 0.95 for an index that is out of bounds for
+/// EVERY length in the interval. MEASURED on the qoder corpus
+/// (2026-12-12): 1654 of the 1685 INDEX-OOB claims had the whole Int32 range
+/// as the length side, and the family's own contract text said such an array
+/// was EXCLUDED -- so the text and the implementation disagreed, and the
+/// implementation was the right one.
 ///
 /// The proof is the interval one the abstract domain already computes; what
 /// changes here is the FILING. The finding carries the mode `L2-EVA`, so the

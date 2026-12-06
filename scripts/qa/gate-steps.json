@@ -67,6 +67,8 @@
   "typos",
   "node scripts/qa/ecosystem_regression.mjs",
   "node scripts/qa/ecosystem_regression_falsify.mjs",
+  "node scripts/qa/qoder_report_check.mjs",
+  "node scripts/qa/qoder_report_falsify.mjs",
   "node scripts/qa/tree_intact_falsify.mjs",
   "node scripts/qa/tree_intact.mjs"
 ]

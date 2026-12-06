@@ -603,6 +603,29 @@ jobs:
       - name: Check that the gate lists have not drifted
         run: node scripts/qa/gate_parity.mjs
 
+      # THE QODER ROUND'S REPORT AGAINST ITS MEASUREMENT.
+      #
+      # `docs/qa/QODER_REPORT.md` publishes the numbers of the round over the
+      # forty-project corpus, and `docs/qa/QODER_MEASUREMENTS.json` is what
+      # `scripts/qa/qoder_measure.mjs` measured.  This step compares the two:
+      # a number the report publishes has to be the number that was measured,
+      # and a row the measurement has has to be a row the report publishes --
+      # a number with no measurement behind it is as bad as a measurement with
+      # no number.
+      #
+      # It needs NOTHING but the two tracked files, so it runs here and in the
+      # local gate alike.
+      - name: Check the qoder report against its measurement
+        run: node scripts/qa/qoder_report_check.mjs
+
+      # ... and this one proves the check above can go RED: it breaks COPIES
+      # of the report and of the measurement -- a changed number, a dropped
+      # measurement row, a published row with no measurement, a dropped cell --
+      # and asserts the check notices each one and names the right thing, with
+      # an unmodified copy as the control that must stay GREEN.
+      - name: Check that the qoder-report check can fail
+        run: node scripts/qa/qoder_report_falsify.mjs
+
       # THE TREE IS STILL THE TREE -- THE LAST STEP OF THE RUN.
       #
       # MEASURED BUG (2026-11-28): the local gate came back GREEN with all

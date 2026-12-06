@@ -266,6 +266,44 @@ fn render_tokens(toks : Array[Tok], from : Int32, to : Int32) -> String {
 }
 
 ///|
+/// The type an INTEGER literal names, when it names one.
+///
+/// `15L` is an `Int64` and `15u` a `UInt`.  The suffix is part of the
+/// literal: MEASURED with the toolchain (2026-12-12), `15L`, `15u`, `0x1FL`
+/// and `0xFFu` are all accepted spellings, and the lexer used to split `15L`
+/// into the number `15` and the identifier `L` -- which left the closing
+/// delimiter of the expression that held the literal behind as a statement of
+/// its own.
+fn int_literal_type(s : String) -> String? {
+  if s.length() < 2 {
+    return None
+  }
+  let last = s.get_char(s.length() - 1).unwrap_or(' ')
+  if last == 'L' || last == 'l' {
+    Some("Int64")
+  } else if last == 'u' || last == 'U' {
+    Some("UInt")
+  } else {
+    None
+  }
+}
+
+///|
+/// The type a DOUBLE literal names, when it names one: `1.5f` is a
+/// `Float32`.  MEASURED with the toolchain (2026-12-12): `1.5f` is accepted.
+fn double_literal_type(s : String) -> String? {
+  if s.length() < 2 {
+    return None
+  }
+  let last = s.get_char(s.length() - 1).unwrap_or(' ')
+  if last == 'f' || last == 'F' {
+    Some("Float32")
+  } else {
+    None
+  }
+}
+
+///|
 fn parse_int_literal(s : String) -> Int32 {
   if s.length() > 2 &&
     s.get_char(0) == Some('0') &&
@@ -466,6 +504,17 @@ fn parse_postfix(p : P) -> Expr {
   while true {
     if p.paren > 0 {
       p.skip_all_newlines()
+    } else if p.peek().kind == TNewline && p.next_line_starts_with_dot() {
+      // A METHOD CHAIN continues on the next line when that line starts with
+      // a dot.  MEASURED with the toolchain (2026-12-12): `path` on one line
+      // and `.split("/")` on the next is ONE expression, and the toolchain
+      // compiles it.
+      //
+      // Without this the chain links were left behind: each link became a
+      // statement of its own, the closing `)` of the call was left behind
+      // with it, and the statements that followed a `return` were reported as
+      // unreachable code.
+      p.skip_all_newlines()
     }
     let t = p.peek()
     if is_op(t, "(") {
@@ -489,14 +538,16 @@ fn parse_postfix(p : P) -> Expr {
       let start = p.peek()
       ignore(p.bump())
       p.paren = p.paren + 1
-      let idx = parse_expr(p, 0)
-      p.paren = p.paren - 1
-      p.skip_all_newlines()
-      // A SLICE `a[i:j]` is not an index. Leaving the `:j]` behind shredded
-      // the statement it belonged to -- `return line[i + 1:j].to_string()`
-      // became a return with an unmodelled expression plus three fragments --
-      // and the fragments that followed an exit were then reported as
-      // unreachable code.
+      // A SLICE with NO LOWER BOUND: `a[:n]`.  The `:` has to be read
+      // BEFORE the index expression: the index parser reads a `:` as an
+      // unknown expression and eats it, so the slice was not recognised as
+      // one, the `]` was left behind, and it became a statement of its own
+      // -- which a `return` before it turned into a DEAD-CODE claim.
+      // MEASURED on the qoder corpus (2026-12-06): the claim was filed on
+      // `moonbitlang/x@0.5.9` `fs/file_read.mbt:41`,
+      // `return buffer.unsafe_reinterpret_as_bytes()[:n].to_owned()`.
+      let mut idx = Expr::unknown(span_from(start, start, p.file), "")
+      let mut has_lower = false
       let mut is_slice = false
       let mut slice_end : Expr? = None
       if p.at_op(":") {
@@ -507,7 +558,7 @@ fn parse_postfix(p : P) -> Expr {
           slice_end = Some(parse_expr(p, 0))
           p.skip_all_newlines()
         }
-        // A step `a[i:j:k]` is accepted; the step is not modelled.
+        // A step `a[:n:k]` is accepted; the step is not modelled.
         if p.at_op(":") {
           ignore(p.bump())
           p.skip_all_newlines()
@@ -516,7 +567,35 @@ fn parse_postfix(p : P) -> Expr {
             p.skip_all_newlines()
           }
         }
+      } else {
+        idx = parse_expr(p, 0)
+        has_lower = true
+        p.skip_all_newlines()
+        // A SLICE `a[i:j]` is not an index. Leaving the `:j]` behind shredded
+        // the statement it belonged to -- `return line[i + 1:j].to_string()`
+        // became a return with an unmodelled expression plus three fragments --
+        // and the fragments that followed an exit were then reported as
+        // unreachable code.
+        if p.at_op(":") {
+          is_slice = true
+          ignore(p.bump())
+          p.skip_all_newlines()
+          if !p.at_op("]") {
+            slice_end = Some(parse_expr(p, 0))
+            p.skip_all_newlines()
+          }
+          // A step `a[i:j:k]` is accepted; the step is not modelled.
+          if p.at_op(":") {
+            ignore(p.bump())
+            p.skip_all_newlines()
+            if !p.at_op("]") {
+              ignore(parse_expr(p, 0))
+              p.skip_all_newlines()
+            }
+          }
+        }
       }
+      p.paren = p.paren - 1
       if p.at_op("]") {
         ignore(p.bump())
       }
@@ -528,7 +607,10 @@ fn parse_postfix(p : P) -> Expr {
         p.last_tok().col,
       )
       if is_slice {
-        e = Expr::new(span, ESlice(e, Some(idx), slice_end))
+        e = Expr::new(
+          span,
+          ESlice(e, if has_lower { Some(idx) } else { None }, slice_end),
+        )
       } else {
         e = Expr::new(span, EIndex(e, idx))
       }
@@ -595,6 +677,19 @@ fn parse_postfix(p : P) -> Expr {
         // in the unsupported count rather than pretending it was understood.
         p.unsupported = p.unsupported + 1
       }
+    } else if is_op(t, "=>") {
+      // An ARROW LAMBDA: `x => body`.  The body is an expression, and the
+      // lambda as a whole is one value.
+      //
+      // MEASURED on the qoder corpus (2026-12-12): in `.any(c => f(c))` the
+      // body was left behind, so the closing `)` of the call was left behind
+      // with it, and a `)` that followed a `return` was reported as
+      // unreachable code.
+      ignore(p.bump())
+      p.skip_all_newlines()
+      let body = parse_expr(p, 0)
+      ignore(body)
+      e = Expr::unknown(span_from(t, p.last_tok(), p.file), "arrow lambda")
     } else if t.text == "?" {
       ignore(p.bump())
     } else {
@@ -602,6 +697,48 @@ fn parse_postfix(p : P) -> Expr {
     }
   }
   e
+}
+
+///|
+/// Skip to the `)` that closes a call whose arguments were not fully
+/// modelled.
+///
+/// A cast (`x as Int64`) is an expression the parser does not model, so the
+/// argument list of `f(a as Int64)` was not closed by the parser: the `)` was
+/// left behind, it became a statement of its own, and a `)` that followed a
+/// `return` was reported as unreachable code.  MEASURED on the qoder corpus
+/// (2026-12-12): five of the 863 files the analyser reads have a cast inside
+/// a call's arguments.
+fn skip_to_call_close(p : P) -> Unit {
+  let mut depth = 0
+  while !p.eof() {
+    let t = p.peek()
+    if is_op(t, "(") || is_op(t, "[") || is_op(t, "{") {
+      depth = depth + 1
+      ignore(p.bump())
+      continue
+    }
+    if is_op(t, ")") {
+      if depth == 0 {
+        ignore(p.bump())
+        return
+      }
+      depth = depth - 1
+      ignore(p.bump())
+      continue
+    }
+    if is_op(t, "]") || is_op(t, "}") {
+      if depth == 0 {
+        // The call was never closed: stop rather than eat the end of the
+        // block around it.
+        return
+      }
+      depth = depth - 1
+      ignore(p.bump())
+      continue
+    }
+    ignore(p.bump())
+  }
 }
 
 ///|
@@ -640,6 +777,11 @@ fn parse_call_args(p : P) -> Array[Expr] {
   p.skip_all_newlines()
   if p.at_op(")") {
     ignore(p.bump())
+  } else {
+    // The arguments were not fully modelled, so the call was not closed.
+    // The closing `)` belongs to the call, and the call belongs to the
+    // statement: leaving it behind made it a statement of its own.
+    skip_to_call_close(p)
   }
   p.paren = p.paren - 1
   args
@@ -651,11 +793,28 @@ fn parse_primary(p : P) -> Expr {
   match t.kind {
     TInt => {
       ignore(p.bump())
-      Expr::new(span_from(t, t, p.file), EInt(parse_int_literal(t.text)))
+      // A literal with a TYPE SUFFIX names a type the abstract domain does
+      // not have: `15L` is an Int64 and `15u` a UInt, and the domain's
+      // integer interval is 32 bits wide.  The honest seed for such a value
+      // is the one an Int64 PARAMETER already gets -- TOP -- because a range
+      // claimed for it would be a range of the wrong type, and the check on
+      // it would be a check the contract says is not made.
+      match int_literal_type(t.text) {
+        Some(ty) => Expr::unknown(span_from(t, t, p.file), ty + " literal")
+        None =>
+          Expr::new(span_from(t, t, p.file), EInt(parse_int_literal(t.text)))
+      }
     }
     TDouble => {
       ignore(p.bump())
-      Expr::new(span_from(t, t, p.file), EDouble(parse_double_literal(t.text)))
+      match double_literal_type(t.text) {
+        Some(ty) => Expr::unknown(span_from(t, t, p.file), ty + " literal")
+        None =>
+          Expr::new(
+            span_from(t, t, p.file),
+            EDouble(parse_double_literal(t.text)),
+          )
+      }
     }
     TString => {
       ignore(p.bump())
@@ -953,6 +1112,26 @@ fn skip_balanced_parens(p : P) -> Unit {
 }
 
 ///|
+/// Does the next line start with a `.`?
+///
+/// A method chain continues on the next line when that line starts with a
+/// dot.  MEASURED with the toolchain (2026-12-12): `path` on one line and
+/// `.split("/")` on the next is one expression, and the toolchain compiles
+/// it.
+fn P::next_line_starts_with_dot(self : P) -> Bool {
+  let mut off = 0
+  while off < 64 {
+    let t = self.peek_at(off)
+    if t.kind == TNewline {
+      off = off + 1
+      continue
+    }
+    return t.kind == TOp && t.text == "."
+  }
+  false
+}
+
+///|
 /// Fold the tail of an expression the parser does not model into the statement
 /// it belongs to, and report whether there was one.
 ///
@@ -973,16 +1152,41 @@ fn skip_balanced_parens(p : P) -> Unit {
 fn P::swallow_expr_tail(self : P, stop_at_brace : Bool) -> Bool {
   let mut swallowed = false
   while !self.eof() {
+    // THE DEPTH OF THE BRACKETS THE TAIL OWED.  A call's own closing
+    // delimiter belongs to the call, and the call belongs to the tail: the
+    // `)` of `.any(...)` was left behind when the tail stopped at the first
+    // `)` it met, and the `)` became a statement of its own.
+    let mut depth = 0
     while !self.eof() {
       let t = self.peek()
       if t.kind == TNewline ||
         is_op(t, ";") ||
         is_op(t, "}") ||
-        is_op(t, ")") ||
-        is_op(t, "]") ||
         t.text == "else" ||
         t.text == "catch" {
         break
+      }
+      if is_op(t, ")") || is_op(t, "]") {
+        if depth == 0 {
+          // It closes a bracket the tail did not open: it belongs to the
+          // construct around the statement.
+          break
+        }
+        // It closes a bracket the tail DID open, so the tail owns it.  The
+        // check has to come BEFORE the break above: the branch that used to
+        // handle this sat behind a break on `)` and `]`, so it could never
+        // run, and the `)` of `.any(...)` was left behind as a statement of
+        // its own.
+        depth = depth - 1
+        ignore(self.bump())
+        swallowed = true
+        continue
+      }
+      if is_op(t, "(") || is_op(t, "[") {
+        depth = depth + 1
+        ignore(self.bump())
+        swallowed = true
+        continue
       }
       if is_op(t, "{") {
         if stop_at_brace {
@@ -994,6 +1198,21 @@ fn P::swallow_expr_tail(self : P, stop_at_brace : Bool) -> Bool {
       }
       ignore(self.bump())
       swallowed = true
+    }
+    // A METHOD CHAIN continues on the next line when that line starts with a
+    // dot.  MEASURED with the toolchain (2026-12-12): `path` on one line and
+    // `.split("/")` on the next is ONE expression, and the toolchain compiles
+    // it.  Without this rule the chain links were left behind, each became a
+    // statement of its own, and the ones that followed a `return` were
+    // reported as unreachable code.
+    //
+    // The check comes BEFORE the `!swallowed` return below: when the
+    // expression filled the line exactly, there is nothing left to swallow ON
+    // that line, and the chain still continues on the next one.
+    if self.peek().kind == TNewline && self.next_line_starts_with_dot() {
+      self.skip_all_newlines()
+      swallowed = true
+      continue
     }
     if !swallowed {
       return false
@@ -1049,6 +1268,54 @@ fn parse_block(p : P) -> Array[Stmt] {
 }
 
 ///|
+/// The VALUES a `break` or a `continue` carries.
+///
+/// MoonBit lets both of them carry values: `break input` leaves the loop
+/// with `input`, and `continue i + 1, rest` leaves it with the two values
+/// `i + 1` and `rest`.  MEASURED with the toolchain (2026-12-06): the shape
+/// compiles.
+///
+/// The parser used to read the `break` as an unconditional exit and leave
+/// the values behind, so each of them became a statement of its own -- and a
+/// statement that follows an exit is unreachable code.  MEASURED on the
+/// ecosystem corpora: **263** such statements, and the claims they produced
+/// were on `moonbitlang/async@0.22.11` `src/http/utils.mbt:86`,
+/// `moonbitlang/lexer@0.4.5` `lex_env.mbt:170` and
+/// `moonbitlang/x@0.5.9` `src/socket/addr_utils.mbt:243`.
+///
+/// The values are read and DISCARDED: the analyser's model of a loop has no
+/// place for the value a `break` leaves, and a value that is not modelled
+/// must not become a statement.  The values are on the SAME line as the
+/// `break` -- MEASURED: **all 44** of them in the forty qoder projects and
+/// **all 263** of them in the three ecosystem corpora are -- so the reader
+/// stops at the newline and never eats the statement after it.
+fn parse_break_values(p : P) -> Unit {
+  if p.peek().kind == TNewline || p.at_op(";") || p.at_op("}") || p.eof() {
+    return
+  }
+  while true {
+    ignore(parse_expr(p, 0))
+    if p.at_op(",") {
+      ignore(p.bump())
+      // The next value is on the SAME line: a newline here ends the values,
+      // and the statement after it is not part of this one.
+      if p.peek().kind == TNewline || p.at_op(";") || p.at_op("}") || p.eof() {
+        return
+      }
+      continue
+    }
+    break
+  }
+  // The tail of the values: an operator the analyser does not model.  It is
+  // swallowed only when the values did not already end at the newline, so the
+  // chain rule -- which continues on the next line when that line starts with
+  // a dot -- can never pull a line that is not part of the values into them.
+  if p.peek().kind != TNewline {
+    ignore(p.swallow_expr_tail(false))
+  }
+}
+
+///|
 fn parse_stmt(p : P) -> Stmt? {
   p.skip_newlines()
   if p.at_op("}") || p.eof() {
@@ -1087,9 +1354,11 @@ fn parse_stmt(p : P) -> Stmt? {
     SReturn(e)
   } else if t.text == "break" {
     ignore(p.bump())
+    parse_break_values(p)
     SBreak
   } else if t.text == "continue" {
     ignore(p.bump())
+    parse_break_values(p)
     SContinue
   } else if t.text == "match" {
     ignore(p.bump())

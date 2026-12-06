@@ -3625,6 +3625,10 @@ docs/qa/MARKDOWN_REPORT.md the markdown round: the 176 and the 124 located
                            in the version that produced them, six families
                            adjudicated against the source, and three
                            tool-side defects repaired
+docs/qa/QODER_REPORT.md  the qoder round: forty projects and 1297 files,
+                           the before and the after measured by the same
+                           driver over the same corpus with two binaries,
+                           and five defects in the analyser repaired
 docs/host_requirements.txt  the published wasm's host contract, measured
 reports/                   generated reports for the validation modules
 scripts/verify.mjs         dependency-free acceptance checker
@@ -3652,13 +3656,13 @@ with:**
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\qa\gate.ps1
 ```
 
-It runs the **70** steps in `scripts/qa/gate-steps.json` and prints one line per
+It runs the **72** steps in `scripts/qa/gate-steps.json` and prints one line per
 step — `ok`, `FAIL(n)` or `UNKNOWN(2)` — and then the totals. MEASURED on
 `moon 0.1.20261126` (ccd306a, 2026-11-26), native backend, Windows 11, warm
 `.repos` cache:
 
 ```text
-GATE: 70 passed, 0 failed, 0 unknown (could not be verified)
+GATE: 72 passed, 0 failed, 0 unknown (could not be verified)
 ```
 
 **AND THE THREE COMMANDS UNDER IT, ON THEIR OWN**, for a reader who wants to
@@ -3765,9 +3769,9 @@ The gate, and the result it produced for this version:
 | `moon check --target native` | exit 0, 82 warnings, 0 errors |
 | `moon check --target wasm` | exit 0, 82 warnings, 0 errors |
 | `moon check --target js` | exit 0, 93 warnings, 0 errors |
-| `moon test src/app --target native` | **408 passed, 0 failed** |
-| `moon test src/app --target wasm` | **408 passed, 0 failed** |
-| `moon test src/app --target js` | **408 passed, 0 failed** |
+| `moon test src/app --target native` | **427 passed, 0 failed** |
+| `moon test src/app --target wasm` | **427 passed, 0 failed** |
+| `moon test src/app --target js` | **427 passed, 0 failed** |
 | `node scripts/qa/coverage_route.mjs` | **2 passed, 0 failed** (no reserved identifier, no stale trace) — and it reads the **whole** tree: the string-stripper it uses understands MoonBit's multi-line string, which has **no terminator**, so nothing after one is invisible to it |
 | `node scripts/qa/coverage_route_falsify.mjs` | **11 passed, 0 failed** — the coverage-route check goes red on a reserved identifier planted **after a multi-line literal**, in a file with no literal and before any literal, and names the file; and it stays green on a control (on **copies** of the tree; the tracked sources are never touched) |
 | `moon coverage report -f simp_caret` | exit 0 — `simp_caret` is the format that reads the whole tree; the reporter's own default is `bisect` |
@@ -3788,7 +3792,7 @@ The gate, and the result it produced for this version:
 | `node scripts/qa/metamorphic.mjs` | **every check agrees** — the findings do not depend on the source's spelling: the same program with other identifiers, with its functions in another order, or with `a + b` written as `b + a`, makes the same claims |
 | `node scripts/qa/cfg_signatures.mjs` | **every check agrees** — a signature does not depend on the target: every definition of one name in a compilation unit takes the same number of parameters |
 | `node scripts/qa/cfg_signatures_falsify.mjs` | **every check agrees** — the signature check goes red when the invariant is broken, and it names the function that broke it (on a **copy** of the tree; the source is not touched) |
-| `node scripts/qa/peer_scan.mjs` | **every check agrees** — the peer analyzer reports **no actionable finding in this project's own source**; the fixture corpus is deliberately vulnerable, so it is excluded, and the exclusion is printed. The verdict has a **coverage** as well as a count: the peer must withhold **no** finding, and the files it did not fully parse must be exactly the ones in `docs/qa/PEER_PARSE_GAPS.json` — **75 of 78** files fully understood. **It is a gate step now**, so a local run and CI measure the same thing |
+| `node scripts/qa/peer_scan.mjs` | **every check agrees** — the peer analyzer reports **no actionable finding in this project's own source**; the fixture corpus is deliberately vulnerable, so it is excluded, and the exclusion is printed. The verdict has a **coverage** as well as a count: the peer must withhold **no** finding, and the files it did not fully parse must be exactly the ones in `docs/qa/PEER_PARSE_GAPS.json` — **84 of 87** files fully understood. **It is a gate step now**, so a local run and CI measure the same thing |
 | `node scripts/qa/peer_scan_falsify.mjs` | **every check agrees** — the peer-scan check goes red when a gap is not recorded, when a gap that does not exist is recorded, when a construct's error kind is not the peer's own, and when the peer's report says it withheld a finding; and it stays green on a rewording it must not notice (on **copies** of the ledger and of the peer's captured report; the tracked files are never touched) |
 | `node scripts/qa/version_pin.mjs` | **every check agrees** — the version `@latest` resolves to: the analyser analyses the **registry's latest**, not the oldest version the fetch left behind. The candidate list is given a **decoy** — a version directory one day older, in a scratch probe of its own — so the answer is a choice and not the only possibility, and the tree that was read is checked by its file count. MEASURED: with the fix reverted the check went **red** and named the decoy it had analysed (`files=1`); with the fix it analyses the registry's version (`files=1,542`) |
 | `node scripts/qa/version_pin_falsify.mjs` | **5 passed, 0 failed** — the version-pin check goes red on a candidate **newer** than the registry's latest, and reaches **no verdict** (exit 2) on a registry version that cannot be fetched; and it stays green on the ordinary run |
@@ -3796,9 +3800,11 @@ The gate, and the result it produced for this version:
 | `node scripts/qa/default_output_falsify.mjs` | **13 passed, 0 failed** — the default-output check goes red when it is pointed at the **old** default (`reports`), when it is handed a **source** that declares the old default, and when it runs against a replica whose corpus is at stake — and in every one of those cases **the corpus survives**. Every case runs against a **replica**, so the real corpus is never the thing at risk |
 | `node scripts/qa/ecosystem_regression.mjs` | **every target agrees with the baseline** — the three most-**downloaded** modules in the ecosystem, chosen by the registry's own ranking: `GET /api/v0/modules?popular=N` carries a `trends` field, which is downloads in the last 7 days, and the three highest measured 2026-12-02 were `moonbitlang/x` (**32,435**), `moonbitlang/async` (**28,985**) and `moonbitlang/lexer` (**10,706**). The set is FIXED and the versions are PINNED in `docs/qa/ecosystem/baseline.json` — a ranking that moved with the check would compare this week's code with last week's baseline. Each target is fetched at its pinned version and analysed with this tree, and every counter of the run, the number of findings, the number per family, the number per file and the SHA-256 of the findings sidecar have to match the baseline. A target the registry cannot serve is **UNKNOWN** (exit 2), not a failure; a target the analyser **crashes** on is a failure (exit 1) |
 | `node scripts/qa/ecosystem_regression_falsify.mjs` | **every check agrees** — the regression check goes red on a drifted counter, a drifted family count, a drifted per-file count and a drifted sidecar hash, and it says an **unobtainable** target is UNKNOWN rather than a failure while an analyser that **crashes** is a failure; and it stays green against the committed baseline, which it never writes to (on **copies**; the tracked baseline is never touched) |
+| `node scripts/qa/qoder_report_check.mjs` | **52 passed, 0 failed** — the qoder round's report against its measurement: every number `docs/qa/QODER_REPORT.md` publishes has to be the number that was measured, and every row the measurement has has to be a row the report publishes — a number with no measurement behind it is as bad as a measurement with no number. It needs nothing but the two tracked files, so it runs in CI and in the local gate alike |
+| `node scripts/qa/qoder_report_falsify.mjs` | **9 passed, 0 failed** — the report check goes red on a changed number, a dropped measurement row, a published row with no measurement and a dropped cell, and it names the right thing; an unmodified copy stays green |
 | `node scripts/qa/tree_intact.mjs` | **4 passed, 0 failed** — the tree is still the tree: every tracked file is still on disk, the committed corpus is byte-identical to the index, and no stray file was left under the corpus. Git's own three answers, and the step is **last** on purpose — a step that runs early cannot see what a later step did |
 | `node scripts/qa/tree_intact_falsify.mjs` | **8 passed, 0 failed** — the tree-intact check goes red on a tracked file **deleted**, on a corpus file **overwritten**, and on a **stray** file left under the corpus, and it says the right reason each time. Every case runs against a git repository of its own |
-| `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\qa\gate.ps1` | **70 passed, 0 failed, 0 unknown** — the local gate, all of it: **70** steps on this release, and the last two are the tree checks. The runner reads the three verdicts apart — **0** is a pass, **1** is a failure, **2** is "could not be verified" — and an unexpected exit code is a failure, because the gate fails closed |
+| `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\qa\gate.ps1` | **72 passed, 0 failed, 0 unknown** — the local gate, all of it: **72** steps on this release, and the last two are the tree checks. The runner reads the three verdicts apart — **0** is a pass, **1** is a failure, **2** is "could not be verified" — and an unexpected exit code is a failure, because the gate fails closed |
 | `node scripts/qa/gate_parity.mjs` | **every check agrees** — every check CI runs is also a step of the local gate (the one-way invariant that a CI-only check broke once: a local 55/55 sat beside a red CI for five commits). The comparison is per SCRIPT, not per argument string, because CI runs `readme_table.mjs --no-selfscan` and `moon test --enable-coverage` where the gate runs the stricter full forms — those are reported as argument differences, not drift. The harmless direction (a gate check CI does not run) is **noted**, not failed. Proved to go red on **copies**: a local step removed is reported, a CI check that vanished stops being reported, and the unmodified pair gives the same answer |
 | `node scripts/qa/selfscan_register.mjs` | **every check agrees** — the register of the analyser's claims about its own source against a live self-scan: every claim is registered with the count that was measured, every registered claim is still made, the headline is the measured count, the rows add up to it, every family it names is a family the analyser has, every site it names is still in the source, and every claim an execution produced is either reproduced by an input or **listed in the report as one no input reproduced** |
 | `node scripts/qa/selfscan_register_falsify.mjs` | **every check agrees** — the register check goes red on a dropped claim, a count that was not measured, a stale headline, a claim that is not made and a family that does not exist, and it stays green on a rewording it must not notice (on a **copy** of the register; the tracked source is never touched) |
@@ -4078,7 +4084,7 @@ honest by re-running it against the newest one before every release.
 `moon 0.1.20261126` (ccd306a, 2026-11-26), the toolchain this release was
 verified on: `moon check` gave **82 / 82 / 93** warnings and **0** errors on
 native / wasm / js — the same three cells the gate table above publishes — and
-`moon test src/app` gave **408 passed, 0 failed** on each of the three. The measured
+`moon test src/app` gave **427 passed, 0 failed** on each of the three. The measured
 runs committed with the reports — the
 **Time** column is the `elapsed_ms` of the committed artefact itself, so every cell is
 traceable to a file in `reports/`:
@@ -4088,12 +4094,12 @@ traceable to a file in `reports/`:
 | `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,333 | 507,978 | 3,429 | 0 (no specs) | 0 | 77 | 10.8 s |
 | `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,397 | 677,003 | 218 | 0 (no specs) | 0 | 144 | 18.5 s |
 | `fixtures/vuln_demo` | 1 | 32 | 604 | 16 | 2 / 1 / 3 | 3 | 7 | 8 ms |
-| `LunaFlow` itself (`--dir .`) | 75 | 8,421 | 260,327 | 118 | 2 / 1 / 3 | 0 | 17 | 936 ms |
+| `LunaFlow` itself (`--dir .`) | 77 | 8,663 | 290,226 | 121 | 2 / 1 / 3 | 0 | 17 | 1,027 ms |
 
 The last row has no committed artefact — the self-scan is a run over this
 tree — so its time is the **minimum of five** runs, which is also how the deltas
 below are measured. The wall clock is the **one noisy cell** in that table: five
-runs over the tree this commit names read **1,308 ms** to **1,476 ms**, while every
+runs over the tree this commit names read **1,027 ms** to **1,050 ms**, while every
 count — files, statements, events, L2 findings, VCs, dead, sinks — came back
 **identical on every one of them**. The counts are the deterministic measure; the time is
 an observation of this machine under this load.
@@ -4321,7 +4327,7 @@ arrays' lengths — and they are gone: the relation is in the value domain now,
 and a paired fixture says the layer can tell that shape from the same code with
 one of the two pushes removed. The number to read is the one in the table above.
 
-On this tree the row reads **75 files, 8,421 statements, 260,327 events, 118 L2
+On this tree the row reads **77 files, 8,663 statements, 290,226 events, 121 L2
 findings, 0 dead and 17 taint sinks**, and it moved for the four reasons this
 paragraph has been naming all along: the new checks are new source, and the
 analyzer is one of the modules it analyses. The **L2** column moved for a third
@@ -4333,6 +4339,52 @@ either. And it moved for a fifth reason, the one the **QA round of 2026-11-22**
 brought: two of the claims the analyzer made about this tree were claims it
 could not decide, and the guards that answer them were **incomplete**. They are
 complete now, and the two claims are gone — see [the QA round](#the-qa-round-of-2026-11-22).
+
+**AND THE EVENTS COLUMN MOVED BY 25,708 IN THIS ROUND, AND THE REASON WAS
+MEASURED RATHER THAN GUESSED.** The count did not move because the analyser
+changed — the OLD binary, the tree at `65dd955` built in a worktree, reads
+**290,259** events on THIS tree, and the new one reads **290,226** — it moved
+because **this tree's own source moved**: the round's regression file was
+rewritten as a WHITE-BOX test, so its calls on this package's own functions
+lost their `@app.` qualifier. **A qualified call is not a call the analyser
+can follow.** MEASURED, with a one-file module that differs in one thing: the
+analyser reads **both** of them — **1 file, 2 functions** each — and follows
+only the unqualified one: `helper(n)` gives **70** trace events and **5**
+steps, `@app.helper(n)` gives **50** events and **3** steps. The reason is in
+the parser and the interpreter: `@app` is read as a NAME (`EName("@app")`), the
+`.helper` after it as a **field**, so the call becomes a **method call** — and
+the interpreter's method branch, the one that answers `Array.make` and
+`String::to_array`, records the call and returns an unknown value, and **never
+enters a user function at all**.
+
+**AND THE REASON THE FILE CHANGED SHAPE IS A TOOLCHAIN FACT, MEASURED ON THIS
+TREE.** The qualified spelling is **valid MoonBit in a BLACK-BOX test file** —
+`moon check` on this tree exits **0** with such a file planted — and **invalid
+in a WHITE-BOX one**: the same file, renamed `*_wbtest.mbt`, gives
+`Error: [4037] Cannot use @app: package app is not imported` and `moon check`
+exits **1**. So the file had to become white-box — a black-box one cannot
+call the private helper the round added — and a white-box one cannot spell the
+call the old way, and the analyser's answer to the two spellings is not the
+same. **The command that measures this is the one that works here**: the tree
+without the planted file exits **0**, and the planted white-box file turns it
+red. (A first attempt at this measurement used a probe directory and a
+`moon check` that took the directory as an argument; that command **does not
+check the directory it is given** — a planted syntax error still exited **0** —
+so the reading it produced was void, and the measurement was redone on this
+tree.)
+
+**And the whole delta is attributed, and it closes exactly.** Four copies of
+this tree, differing in one thing each: the tree as it is now reads
+**290,226**; a copy with the five CALL names qualified reads **264,518**; a
+copy with only the five TYPE names qualified reads **290,226**; a copy with
+both reads **264,518**. **264,518 is the number this table published before
+the round, to the digit** — so the regression file's qualifier spelling
+accounts for **the whole 25,708**, and the TYPE names account for **none** of
+it. The files, statements, L2 findings, dead code and taint sinks are
+**unchanged by it**, because following more calls finds nothing new here.
+**The lesson is the tree's, and it is the same one this project has been
+making for twenty rounds: a published number that moved is a question, and the
+question is answered by an experiment and not by an edit.**
 
 **AND THE TAINT SINKS FELL FROM 45 TO 16, AND THAT IS THE REPAIR THIS RELEASE CARRIES.** The dynamic layer used to taint every number a tainted loop condition read, so a counter compared with a tainted bound was tainted, and every index under that counter fired `TAINT-INDEX`. On this tree that was **29** sinks, and the layer could not tell them from the real ones: the value it observed for the counter was **0, 1, 2, …**. The rule is gone, and the sink count with it. The L2 column moved by **one** for the same reason — the L2's own blanket rule was removed long ago, and the two layers now agree about what a counter carries.
 
@@ -5353,7 +5405,7 @@ VCs, which is what the report says as well.
   library.
 - `src/command` — the CLI implementation, shared by `src/cli` and the root
   package that `moonx` resolves.
-- `scripts/qa/` — **76** `.mjs` harnesses and tools, including the `cli_bin.mjs`
+- `scripts/qa/` — **79** `.mjs` harnesses and tools, including the `cli_bin.mjs`
   resolver they share, beside the `gate.ps1` + `gate-steps.json` runner. Most
   are dependency-free; **29** of them import that resolver to find and run the
   built binary, and **1** more — `release_rehearsal.mjs` — runs it without the

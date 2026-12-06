@@ -304,7 +304,7 @@ pub fn family_assumption(kind : FindingKind) -> String {
     FDivZero =>
       "the divisor's interval is the abstract one, so a zero inside it is a real possibility"
     FIndexOob =>
-      "the array's length and the index's interval are both known, so the comparison is over the whole input abstraction"
+      "the index's interval is known, and the array's length is held as an INTERVAL: when the length is not known that interval is the whole Int32 range, so the comparison is over the whole input abstraction and the claim is that the index MAY be out of bounds for a length the caller could have"
     FNoneDeref =>
       "the Option's None-ness was tracked from the branches that produce it, and the unwrap is on a value the analysis could not prove to be Some"
     FUninitRead =>
@@ -392,7 +392,7 @@ pub fn family_excluded(kind : FindingKind) -> String {
     FDivZero =>
       "a divisor whose interval could not be computed, and a floating-point division, where a zero divisor is an infinity rather than a panic"
     FIndexOob =>
-      "an array whose length is not known -- a fixed-size array with an unknown size, and any array read through a pointer-like value -- and an index the analysis proved to be below that array's length"
+      "an index the analysis proved to be inside the array's length interval -- a known length, and an index below it. AN ARRAY WHOSE LENGTH IS NOT KNOWN IS NOT EXCLUDED: its length interval is the whole Int32 range, and the claim is that the index MAY be out of bounds for a length the caller could have"
     FNoneDeref =>
       "an Option that the analysis proved to be Some, and a Result, whose failure is a different family"
     FUninitRead =>
