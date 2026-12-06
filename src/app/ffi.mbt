@@ -122,6 +122,36 @@ pub struct FfiDecl {
   symbol : String
   /// True for `extern "C"`, false for a module import.
   is_c : Bool
+  /// The ABI the declaration names: "C" for `extern "C"`, "js" for
+  /// `extern "js"`, and empty for a MODULE IMPORT, which has no ABI at all.
+  ///
+  /// `is_c` alone cannot tell the three apart -- an `extern "js"` is not a
+  /// C extern and it is not a module import either -- and the toolchain
+  /// treats the three differently: `extern "C"` is rejected on every target
+  /// but native, `extern "js"` on every target but js, and a module import on
+  /// native alone.  MEASURED (2026-11-28): `extern "C"` gives E4156 on js,
+  /// wasm and wasm-gc; `extern "js"` gives E4156 on native, wasm and
+  /// wasm-gc.  The analyzer reported both under one name, and called an
+  /// `extern "js"` a module import in the message.
+  abi : String
+  /// The LINK FORM of a declaration that has no ABI: "builtin" for a
+  /// `%`-prefixed body, "wasm" for an inline wasm body, and "module" for a
+  /// two-string body.  Empty when the declaration has an ABI.
+  ///
+  /// MEASURED against the toolchain (2026-11-28), one package per cell:
+  ///
+  ///   body              native   js      wasm    wasm-gc
+  ///   "%builtin"        ok       ok      ok      ok
+  ///   "(func ...)"      E4156    E4156   ok      ok
+  ///   "module" "sym"    E4156    ok      ok      ok
+  ///
+  /// The analyzer used to call all three a module import and to report it on
+  /// native alone.  That is wrong twice over: a builtin is accepted on every
+  /// target, so reporting it as a defect of the native build INVENTS a claim
+  /// -- MEASURED on `moonbitlang/async@0.22.11`: thirteen of them, all
+  /// false -- and an inline wasm body is a defect of the native AND the js
+  /// build, so reporting it on native alone MISSES one.
+  link : String
   params : Array[FfiParam]
   ret_ty : String
   ret_space : FfiSpace
@@ -772,6 +802,8 @@ fn classify_decls(
       name: d.name,
       symbol: d.symbol,
       is_c: d.is_c,
+      abi: d.abi,
+      link: d.link,
       params,
       ret_ty: d.ret_ty,
       ret_space: space_of_type(d.ret_ty, external_types, types),
@@ -1003,6 +1035,37 @@ pub fn cfg_allows(cfg : String, target : String) -> Bool {
 
 ///|
 /// The target the module publishes, against the kind of declaration it has.
+///
+/// THE FIVE KINDS, AND THE MATRIX THEY OBEY.
+///
+/// MEASURED against the toolchain (2026-11-28), one package per cell, and
+/// every cell measured:
+///
+///   declaration      native   js      wasm    wasm-gc
+///   extern "C"      ok       E4156   E4156   E4156
+///   extern "js"     E4156    ok      E4156   E4156
+///   "%builtin"       ok       ok      ok      ok
+///   inline wasm      E4156    E4156   ok      ok
+///   module import   E4156    ok      ok      ok
+///
+/// The three rows without an ABI are the ones the analyzer used to call by
+/// one name.  Two of the three are now told apart:
+///
+///   a BUILTIN is accepted on every target, so it is never a mismatch;
+///   an INLINE WASM body is a mismatch on native AND on js;
+///   a MODULE IMPORT is a mismatch on native alone.
+///
+/// MEASURED on `moonbitlang/async@0.22.11` (2026-11-28): thirteen claims
+/// about builtins, and every one of them was false -- the toolchain accepts
+/// `= "%identity"` on native, and the analyzer called it a defect of the
+/// native build.
+///
+/// AND THE FILE'S OWN SCOPE.  A package's `moon.pkg` may scope a file to
+/// the targets it is built for, and a file that is not in the build cannot
+/// be a defect of it.  MEASURED on `riantr/moonbit_markdown@0.1.5`
+/// (2026-11-28): seventeen claims, and every one of them was false, because
+/// the files they were about are scoped to `js` and `wasm-gc` while the
+/// module publishes `native`.
 fn ffi_check_target(
   ast : ModuleAst,
   decls : Array[FfiDecl],
@@ -1012,13 +1075,26 @@ fn ffi_check_target(
   if target == "" {
     return
   }
+  // THE SCOPE, BY FILE.  A file the package does not scope is built for
+  // every target, so it is not in this map at all.
+  let scope : Map[String, Array[String]] = Map([])
+  for f in ast.files {
+    if f.build_targets.length() > 0 {
+      scope[f.path] = f.build_targets
+    }
+  }
   for d in decls {
     if !cfg_allows(d.cfg, target) {
       // The declaration is not part of the build for the published target.
       continue
     }
-    if d.is_c {
-      if target == "wasm" {
+    if !file_built_for_target(scope, d.file, target) {
+      // The FILE is not part of the build for the published target either:
+      // the package scopes it to other targets.
+      continue
+    }
+    if d.abi == "C" {
+      if target != "native" {
         findings.push(
           Finding::new(
             FFfiTargetMismatch,
@@ -1027,14 +1103,65 @@ fn ffi_check_target(
             "",
             "'" +
             d.name +
-            "' is a C extern, and the module's preferred target is wasm, where the toolchain rejects extern \"C\" (E4156). The published artifact cannot be built for this target.",
+            "' is a C extern, and the module's preferred target is " +
+            target +
+            ", where the toolchain rejects extern \"C\" (E4156). The published artifact cannot be built for this target.",
             "L2-FFI",
             0.9,
             d.name + " -> " + d.symbol,
           ),
         )
       }
-    } else if target == "native" {
+    } else if d.abi == "js" {
+      if target != "js" {
+        findings.push(
+          Finding::new(
+            FFfiTargetMismatch,
+            d.file,
+            d.line,
+            "",
+            "'" +
+            d.name +
+            "' is a JS extern, and the module's preferred target is " +
+            target +
+            ", where the toolchain rejects extern \"js\" (E4156). The published artifact cannot be built for this target.",
+            "L2-FFI",
+            0.9,
+            d.name + " -> " + d.symbol,
+          ),
+        )
+      }
+    } else if d.link == "builtin" {
+      // A BUILTIN: implemented by the runtime, and MEASURED to be accepted
+      // on every target.  It is not a defect of any build, so the analyzer
+      // says nothing about it.  The analyzer used to call it a module
+      // import and report it against the native build -- which invented
+      // thirteen claims on `moonbitlang/async@0.22.11`.
+      continue
+    } else if d.link == "wasm" {
+      // AN INLINE WASM BODY: the toolchain builds it for wasm and wasm-gc
+      // only, and rejects it on native and on js.
+      if target == "native" || target == "js" {
+        findings.push(
+          Finding::new(
+            FFfiTargetMismatch,
+            d.file,
+            d.line,
+            "",
+            "'" +
+            d.name +
+            "' has an inline wasm body, and the module's preferred target is " +
+            target +
+            ", where the toolchain rejects inline wasm (E4156): only wasm and wasm-gc build it. The published artifact cannot be built for this target.",
+            "L2-FFI",
+            0.9,
+            d.name + " -> " + d.symbol,
+          ),
+        )
+      }
+    } else if d.link == "module" && target == "native" {
+      // A MODULE IMPORT: not a foreign declaration at all, and the
+      // toolchain rejects it on native and asks for `extern "C"` instead.
       findings.push(
         Finding::new(
           FFfiTargetMismatch,

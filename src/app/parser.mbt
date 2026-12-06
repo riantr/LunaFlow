@@ -1790,6 +1790,11 @@ fn parse_ffi_decl(p : P, attrs : Array[Attr]) -> FfiDecl? {
         name,
         symbol,
         is_c,
+        abi,
+        // A declaration WITH an ABI has no link form: the ABI says which
+        // target may build it.  The link form is for the declarations
+        // WITHOUT one.
+        link: "",
         params,
         ret_ty,
         ret_space: SScalar,
@@ -1857,8 +1862,26 @@ fn parse_import_tail(
   }
   let symbol = p.bump().text
   p.skip_all_newlines()
-  if p.peek().kind == TString {
+  // THE LINK FORM.  A declaration without an ABI has one of three shapes,
+  // and the toolchain treats the three differently.  MEASURED against
+  // `moon check --target <t>` (2026-11-28), one package per cell:
+  //
+  //   fn f() = "%builtin"        every target      a BUILTIN
+  //   fn f() = "(func ...)"      wasm and wasm-gc  INLINE WASM
+  //   fn f() = "module" "sym"    all but native    a MODULE IMPORT
+  //
+  // The analyzer used to call all three a module import and to report it on
+  // native alone.  That is wrong for two of the three: a builtin is accepted
+  // on every target, so calling it a defect of the native build invents a
+  // claim, and inline wasm is a defect of the native AND the js build, so
+  // reporting it on native alone misses one.
+  let link = if p.peek().kind == TString {
     ignore(p.bump())
+    "module"
+  } else if symbol.starts_with("%") {
+    "builtin"
+  } else {
+    "wasm"
   }
   let mut cfg = ""
   for a in attrs {
@@ -1870,6 +1893,11 @@ fn parse_import_tail(
     name,
     symbol,
     is_c: false,
+    // A declaration without an ABI has no ABI: it is not a foreign
+    // declaration at all, and the toolchain rejects it on native for that
+    // reason.  WHICH of the three shapes it is, is in `link`.
+    abi: "",
+    link,
     params: ffi_params_of(params, attrs),
     ret_ty,
     ret_space: SScalar,

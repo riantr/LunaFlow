@@ -865,6 +865,27 @@ fn summary_json(
   )
   out.write_string("  \"steps\": " + input.run.steps.to_string() + ",\n")
   out.write_string("  \"elapsed_ms\": " + input.elapsed_ms.to_string() + ",\n")
+  // THE INFINITE-LOOP COUNTER COUNTS THE RULE, NOT ONE OF ITS PRODUCERS.
+  //
+  // The rule is produced by THREE layers -- the CFG (static), the abstract
+  // layer (L2, may-analysis) and the interpreter (dynamic) -- and this
+  // counter used to count the CFG's findings alone.  So on one run the
+  // summary said `infinite_loop: 0` while the report's family table
+  // (section 10.1) said 2, and a reader could not tell which of the two was
+  // right.  MEASURED on `riantr/moonbit_markdown@0.1.5` (2026-11-28): both
+  // findings were the abstract layer's, so the summary's 0 was the wrong
+  // number.
+  //
+  // The count is over the DEDUPLICATED finding set -- the same set the
+  // sidecar holds and the same set the family table counts -- so the two
+  // cannot disagree.  `dead_code` and `unreachable` stay the CFG's own
+  // counts, because the CFG is the only layer that produces those two rules.
+  let mut infinite_n = 0
+  for f in findings {
+    if f.kind == @app.FInfinite {
+      infinite_n = infinite_n + 1
+    }
+  }
   out.write_string(
     "  \"dead_code\": " +
     count_kind(input.cfg_findings, @app.FDead).to_string() +
@@ -875,11 +896,7 @@ fn summary_json(
     count_kind(input.cfg_findings, @app.FUnreachable).to_string() +
     ",\n",
   )
-  out.write_string(
-    "  \"infinite_loop\": " +
-    count_kind(input.cfg_findings, @app.FInfinite).to_string() +
-    ",\n",
-  )
+  out.write_string("  \"infinite_loop\": " + infinite_n.to_string() + ",\n")
   out.write_string(
     "  \"taint_sinks\": " + input.taint.sinks.length().to_string() + ",\n",
   )
@@ -1483,9 +1500,15 @@ async fn analyze(opts : Opts) -> Unit {
   println(
     "unreachable\t" + count_kind(cfg_findings, @app.FUnreachable).to_string(),
   )
-  println(
-    "infinite_loop\t" + count_kind(cfg_findings, @app.FInfinite).to_string(),
-  )
+  // The same count the summary carries: the RULE, over the deduplicated
+  // finding set, so the two printed numbers cannot disagree.
+  let mut infinite_n = 0
+  for f in uniq {
+    if f.kind == @app.FInfinite {
+      infinite_n = infinite_n + 1
+    }
+  }
+  println("infinite_loop\t" + infinite_n.to_string())
   println("taint_sinks\t" + input.taint.sinks.length().to_string())
   println("level\t" + level.to_string())
   match input.abstract_result {

@@ -1729,7 +1729,24 @@ fn abs_stmt(
       let after_loop = eva_copy(eva)
       eva_assign(eva, eva_join(snap, after_loop))
       let (may_true, may_false) = bool_of_abs(last_cond.v)
-      if may_true && !may_false && !has_break_or_return(body) {
+      // THE GAP GUARD, AND WHY THIS LAYER NEEDS IT AS MUCH AS THE CFG DOES.
+      //
+      // The CFG side of this rule already refuses to call a loop infinite when
+      // its body holds a construct the parser did not model (`cfg.mbt`: a
+      // `break` inside a `match` arm is invisible there, so the loop may
+      // end), and the interpreter's side refuses it for the same reason. This
+      // layer is the THIRD producer of the same rule, and it was the only one
+      // that did not apply the guard -- so a `while true { ... match { ...
+      // break ... } }` was called infinite here while the CFG called the same
+      // loop not proven infinite. MEASURED on `riantr/moonbit_markdown@0.1.5`
+      // (2026-11-28): two such claims, and both were false -- `md/html.mbt`
+      // breaks out of the loop from a `match` arm and `md/refs.mbt` sets the
+      // loop's own flag to false from one.
+      //
+      // A body the model does not fully understand is not evidence of an
+      // infinite loop. It is evidence of a loop the tool cannot decide, and
+      // the tool says what it can support instead of guessing.
+      if may_true && !may_false && !has_break_or_return(body) && !has_gap(body) {
         add_finding(
           ctx,
           FInfinite,

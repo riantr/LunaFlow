@@ -276,7 +276,7 @@ like any other, and Phase 1 shows up in it.
 | the 0.1.29 release (`8e50769`) | 51 | 6,388 | 9,903 | 46 | 7 |
 | the D1+D2 tree (`7e35063`) | 53 | 6,579 | 9,903 | **59** | 7 |
 | the Phase-1 tree | 54 | 6,644 | 10,198 | **54** | 8 |
-| the repaired tree | 72 | 8,215 | 232,358 | **107** | 16 |
+| the repaired tree | 75 | 8,421 | 260,327 | **118** | 17 |
 
 The **59 → 54** is Phase 1: the blanket rule invented **five** findings on this
 tree — four in `src/app/interp.mbt` and one in `fixtures/vuln_demo` — and they
@@ -297,8 +297,8 @@ The EVA's own count on this tree reads **32** findings, **14** of them under
 
 **AND THE LAST ROW IS A LIVE ROW, SO IT HAS MOVED SINCE.** The three rows above it
 are measurements of *named commits* — `8e50769`, `7e35063`, the Phase-1 tree —
-and they are history. The last row is **this** tree, and it reads **49** L2
-findings and **16** taint sinks rather than the **46** and **45** this paragraph
+and they are history. The last row is **this** tree, and it reads **118** L2
+findings and **17** taint sinks rather than the **46** and **45** this paragraph
 records, because three later releases added source and repaired the dynamic
 layer's blanket loop rule. The **45 → 16** is that repair: the dynamic layer used
 to taint every number a tainted loop condition read, so a counter compared with a
@@ -306,6 +306,10 @@ tainted bound was tainted and every index under it fired `TAINT-INDEX` — and t
 value it observed for the counter was **0, 1, 2, …**. The L2 had already lost
 that rule in Phase 1; the L1 kept it until the 0.1.41 release. `docs/qa/OPENSSH_REPORT.md`
 has the measurement.
+
+**AND IT MOVED AGAIN FOR THE QA ROUND OF 2026-12-06**: the tree that reads the
+markdown corpus added three files, and the abstract layer's gap guard took one
+false claim away. `docs/qa/MARKDOWN_REPORT.md` §4.1 has the measurement.
 
 The `git worktree` of the 0.1.29 release also **reproduced the README's
 committed self-scan row exactly** — 51 files, 6,388 statements, 9,903 events,

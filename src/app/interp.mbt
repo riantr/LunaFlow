@@ -1129,16 +1129,25 @@ fn exec_block(
         // executed.  Nothing about it was decided -- that is the difference
         // between this finding and a claim about the module, and the verdict
         // is what says so.
+        //
+        // THE NAME OF THIS BUDGET.  There are TWO step budgets in this tool and
+        // they are not the same one: the MODULE's total-step budget, which is
+        // what the report's section 2 names and what `stopped_by` reports, and
+        // the FUNCTION's own `max_steps`, which is what this finding is
+        // about.  Both were called "the budget", and a reader who met the
+        // report's "the step budget (100000 steps) was not reached" and this
+        // finding's "the execution budget was exhausted" could not tell which
+        // one had run out.  So this finding names its own.
         p.findings.push(
           Finding::undecided(
             FBudget,
             p.file,
             s.span.start_line,
             fn_name,
-            "the execution budget was exhausted: the rest of this function was not executed, so no claim about it was decided",
+            "this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided",
             "dynamic",
             0.6,
-            "max_steps=" + p.max_steps.to_string(),
+            "function step budget max_steps=" + p.max_steps.to_string(),
           ),
         )
         p.events.push(

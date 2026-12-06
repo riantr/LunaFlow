@@ -209,7 +209,7 @@ pub fn family_property(kind : FindingKind) -> String {
     FParseGap =>
       "a construct the frontend could not model, folded into the statement it belongs to"
     FBudget =>
-      "an analysis budget was exhausted, so the rest of the function was not analysed"
+      "a function's own step budget was exhausted, so the rest of that function was not analysed"
     FUnsupported => "a tainted value may reach abort/panic"
     FIntOverflow =>
       "an integer operation may leave the range of its type: MoonBit wraps silently, so the value is wrong rather than a crash"

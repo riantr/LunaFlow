@@ -106,6 +106,10 @@ pub fn ffi_map(ModuleAst) -> Map[String, FfiDecl]
 
 pub fn ffi_signature(FfiDecl) -> String
 
+pub fn file_built_for_target(Map[String, Array[String]], String, String) -> Bool
+
+pub fn file_name_targets(String) -> Array[String]
+
 pub fn filter_findings(Array[Finding], Array[String], Array[String]) -> Array[Finding]
 
 pub fn find_func(ModuleAst, String) -> Func?
@@ -199,6 +203,8 @@ pub fn parse_int(String, Int32) -> Int32
 pub fn parse_manifest(String) -> Manifest
 
 pub fn parse_manifest_version(String) -> String
+
+pub fn parse_pkg_targets(String) -> Map[String, Array[String]]
 
 pub fn parse_spec_expr(String, String, Int32) -> Expr?
 
@@ -629,6 +635,8 @@ pub struct FfiDecl {
   name : String
   symbol : String
   is_c : Bool
+  abi : String
+  link : String
   params : Array[FfiParam]
   ret_ty : String
   ret_space : FfiSpace
@@ -1074,6 +1082,7 @@ pub fn SliceResult::new(String, SliceDirection) -> Self
 pub struct SourceFile {
   path : String
   mut package_path : String
+  mut build_targets : Array[String]
   lines : Array[String]
   funcs : Array[Func]
   issues : Array[ParseIssue]
@@ -1086,6 +1095,7 @@ pub struct SourceFile {
   mut unsupported_stmts : Int32
 }
 pub fn SourceFile::new(String, String) -> Self
+pub fn SourceFile::set_build_targets(Self, Array[String]) -> Unit
 pub fn SourceFile::set_package_path(Self, String) -> Unit
 
 pub struct Span {

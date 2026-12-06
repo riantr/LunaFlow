@@ -2,20 +2,23 @@
 /// THE SELF-SCAN'S CLAIMS ABOUT THIS SOURCE, AND THE GUARDS THAT ANSWER
 /// THEM.
 ///
-/// MEASURED (2026-12-05), at level 3: the analyser over its own source
-/// reports 93 findings in `src/` and `src/command/` -- and every one of them
+/// MEASURED (2026-12-06), at level 3: the analyser over its own source
+/// reports 105 findings in `src/` and `src/command/` -- and every one of them
 /// is a MAY-claim about an index, a divisor or an arithmetic result,
 /// answered by a guard that is IN the source.  None of them is a defect.
 ///
-/// THE COUNT MOVED FROM 70 TO 93, AND THE THREE THAT CAME WITH IT ARE THE
-/// REPAIRS OF THIS ROUND.  `lex_quoted` and `read_unicode_escape` are new
-/// (the byte-literal repair), and `family_table` is the count table the
-/// scope split needed: it holds one number per family and per scope, so it
-/// indexes three arrays of the same length.  The claims are the analyser's
-/// own may-claims about those indices -- the same class as the ones it has
+/// THE COUNT MOVED FROM 93 TO 105, AND THE THIRTEEN THAT CAME ARE THE NEW
+/// FILE OF THIS ROUND.  `pkgscope.mbt` reads a package's `moon.pkg` and
+/// indexes the token array it lexed, so it makes the analyser's own
+/// may-claims about those indices -- the same class as the ones it has
 /// always made about `lex_at` and `lex_block_string` -- and the guards are
 /// the same shape: the index is bounded by the length of the array it
-/// indexes.
+/// indexes.  ONE CLAIM WENT THE OTHER WAY, AND IT WENT BECAUSE IT WAS
+/// FALSE: the `INFINITE-LOOP` on `parser.mbt parse_expr` was the abstract
+/// layer calling a loop infinite whose `break` sits inside a `match` arm the
+/// parser does not model.  The CFG and the interpreter both refused that
+/// loop, and this round gave the abstract layer the same guard, so the claim
+/// is gone -- see `docs/qa/MARKDOWN_REPORT.md` §4.1.
 ///
 /// THE REGISTER IS CHECKED, NOT ONLY WRITTEN.  It had drifted: it was
 /// measured against 26 claims, and the tree made 29 -- three of them in a
@@ -25,7 +28,7 @@
 /// claim must be here, with the count that was measured, and every claim
 /// here must still be made.
 ///
-/// WHY IT IS 70 NOW, AND WHY THIRTY-FIVE CLAIMS CAME WITH THE SEEDING.
+/// WHY IT IS 105 NOW, AND WHY THIRTY-FIVE CLAIMS CAME WITH THE SEEDING.
 /// It was 35, and the thirty-five that came are all `INTEGER-OVERFLOW` or
 /// `INVALID-CAST`.  They came with the parameter SEEDING, and they are the
 /// honest price of it:
@@ -63,6 +66,11 @@
 ///   * the inheritance of a container's CONTENTS taint by its LENGTH.  How
 ///     many elements there are says nothing about the taint of the values in
 ///     them, so a length is the SIZE's taint and never the contents'.
+///
+/// THE COUNT HAS MOVED SINCE THAT ROUND: the repairs of the rounds after it
+/// added claims of their own, and the gap guard of this round took one away
+/// -- the false `INFINITE-LOOP` on `parse_expr`, whose `break` the parser
+/// cannot see.
 ///
 /// The claims that are LEFT are the ones that rest on neither rule: an index
 /// that is tainted because the VALUE it selects is untrusted, and an index
@@ -182,8 +190,14 @@
 ///   parser.mbt P::peek_at                 TAINT-INDEX           `j >= 0 && j < toks.len`
 ///   parser.mbt is_op                      BUDGET-EXCEEDED       the interpreter's step budget
 ///   parser.mbt parse_file                 BUDGET-EXCEEDED       the interpreter's step budget
-///   parser.mbt parse_expr                 INFINITE-LOOP         the `break` is in a construct the parser does not model
 ///   parser.mbt parse_if                   BUDGET-EXCEEDED       the recursion depth budget
+///   pkgscope.mbt pkg_skip_newlines        2 x TAINT-INDEX       the index is a counter into the
+///                                         INDEX-OOB             token array, and the guard is
+///                                         INTEGER-OVERFLOW      `j < toks.length()`: the count
+///                                                                     of tokens is the bound
+///   pkgscope.mbt pkg_targets_map          9 x TAINT-INDEX       the same counter, and every
+///                                                                     read of it is behind the
+///                                                                     `i < n` bound
 ///   report.mbt rule_dimension_matrix      3 x INDEX-OOB         `a < len` and `b < len`
 ///   report.mbt abstract_coverage          INTEGER-OVERFLOW      `universe - analysed`, and
 ///                                                                     both are counted here
@@ -275,8 +289,9 @@
 /// WHAT IS NOT PINNED HERE, STATED RATHER THAN PAPERED OVER.
 /// `arg_value`, `cli_args` and `parse_args` live in `src/command`, and
 /// `src/app` cannot import that package: this file has NO test for them, and
-/// that is a recorded gap.  `parse_expr`'s INFINITE-LOOP is pinned in
-/// `peer_findings_test.mbt`, and the `BUDGET-EXCEEDED` family -- which
+/// that is a recorded gap.  `parse_expr` makes NO claim any more -- its
+/// `INFINITE-LOOP` was false, and the guard that refused it is pinned in
+/// `loop_gap_test.mbt` -- and the `BUDGET-EXCEEDED` family -- which
 /// covers `ffi_signature`, `run_function`, `is_op` and `top_funcs` -- in
 /// `verdict_wbtest.mbt`, where it is the UNDECIDED claim the verdict exists
 /// for.  `slice_graph`, `conc_reach_from`, `call_user`, `tail_value` and

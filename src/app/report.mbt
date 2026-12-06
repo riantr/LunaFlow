@@ -1955,13 +1955,13 @@ pub fn render_report(
       if spent == 0 {
         "every function was entered, PACKAGE BY PACKAGE: each of the " +
         packages.length().to_string() +
-        " packages had its own step budget (" +
+        " packages had its own step budget for the WHOLE package (" +
         input.run.max_total_steps.to_string() +
         " steps) and none of them was reached; " +
         input.run.functions_run.to_string() +
         " functions were entered"
       } else {
-        "every function, PACKAGE BY PACKAGE, each package with its own step budget (" +
+        "every function, PACKAGE BY PACKAGE, each package with its own step budget for the whole package (" +
         input.run.max_total_steps.to_string() +
         " steps): " +
         spent.to_string() +
@@ -1976,7 +1976,7 @@ pub fn render_report(
       input.run.functions_run.to_string() +
       " functions in file order (the `--max-functions` cap applies)"
     } else if input.run.stopped_by_budget {
-      "every function, until the module's step budget (" +
+      "every function, until the module's total step budget (" +
       input.run.max_total_steps.to_string() +
       " steps) was spent: " +
       input.run.functions_run.to_string() +
@@ -1984,7 +1984,7 @@ pub fn render_report(
     } else {
       "every function was entered (" +
       input.run.functions_run.to_string() +
-      "); the step budget (" +
+      "); the module's total step budget (" +
       input.run.max_total_steps.to_string() +
       " steps) was not reached"
     }) +
@@ -2000,7 +2000,7 @@ pub fn render_report(
       "The scan ran package by package, and each package was a run of its own with its own step budget. The table says what each one cost.\n\n",
     )
     out.write_string(
-      "| Package | Functions entered | Functions skipped | Steps | Trace events | Findings | Its own budget |\n",
+      "| Package | Functions entered | Functions skipped | Steps | Trace events | Findings | Its own package step budget |\n",
     )
     out.write_string("| --- | --- | --- | --- | --- | --- | --- |\n")
     for p in packages {
@@ -2174,8 +2174,11 @@ pub fn render_report(
   out.write_string(
     "| Signal | Method | What a hit means | Known limitation |\n| --- | --- | --- | --- |\n" +
     "| Unreachable statement | static | no CFG predecessor; often after `return`/`break` | parser gaps can hide real predecessors |\n" +
-    "| Infinite loop | static + dynamic | constant-true condition without break, or iteration cap reached | loops whose exit depends on unmodelled calls are reported as *budget*, not proven infinite |\n" +
+    "| Infinite loop | static (CFG), L2 abstract, dynamic | constant-true condition without break, or iteration cap reached | a loop whose body holds a construct the parser does not model is NOT claimed: all three producers refuse it, because the `break` may be inside the unmodelled part |\n" +
     "| Uncovered code | dynamic (coverage import) | zero hits in the observed test suite | absence of execution is not proof of dead code |\n\n",
+  )
+  out.write_string(
+    "The infinite-loop rule is produced by three layers, and each of them files its claims in its own section: the CFG's and the interpreter's are in section 4.2 above, and the abstract layer's are in section 5.2. The family table in section 10.1 counts the rule over the whole deduplicated finding set, which is the same set the summary carries.\n\n",
   )
   if input.coverage is Some(cov) {
     out.write_string("### 4.4 Imported execution coverage\n\n")

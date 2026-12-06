@@ -3621,6 +3621,10 @@ docs/qa/OPENSSL_REPORT.md  the openssl round: six tool-side defects reported
                            from outside the project, each one reproduced on
                            the same tree with the same command, each number
                            carrying the rule that produced it
+docs/qa/MARKDOWN_REPORT.md the markdown round: the 176 and the 124 located
+                           in the version that produced them, six families
+                           adjudicated against the source, and three
+                           tool-side defects repaired
 docs/host_requirements.txt  the published wasm's host contract, measured
 reports/                   generated reports for the validation modules
 scripts/verify.mjs         dependency-free acceptance checker
@@ -3761,9 +3765,9 @@ The gate, and the result it produced for this version:
 | `moon check --target native` | exit 0, 82 warnings, 0 errors |
 | `moon check --target wasm` | exit 0, 82 warnings, 0 errors |
 | `moon check --target js` | exit 0, 93 warnings, 0 errors |
-| `moon test src/app --target native` | **387 passed, 0 failed** |
-| `moon test src/app --target wasm` | **387 passed, 0 failed** |
-| `moon test src/app --target js` | **387 passed, 0 failed** |
+| `moon test src/app --target native` | **408 passed, 0 failed** |
+| `moon test src/app --target wasm` | **408 passed, 0 failed** |
+| `moon test src/app --target js` | **408 passed, 0 failed** |
 | `node scripts/qa/coverage_route.mjs` | **2 passed, 0 failed** (no reserved identifier, no stale trace) — and it reads the **whole** tree: the string-stripper it uses understands MoonBit's multi-line string, which has **no terminator**, so nothing after one is invisible to it |
 | `node scripts/qa/coverage_route_falsify.mjs` | **11 passed, 0 failed** — the coverage-route check goes red on a reserved identifier planted **after a multi-line literal**, in a file with no literal and before any literal, and names the file; and it stays green on a control (on **copies** of the tree; the tracked sources are never touched) |
 | `moon coverage report -f simp_caret` | exit 0 — `simp_caret` is the format that reads the whole tree; the reporter's own default is `bisect` |
@@ -4074,7 +4078,7 @@ honest by re-running it against the newest one before every release.
 `moon 0.1.20261126` (ccd306a, 2026-11-26), the toolchain this release was
 verified on: `moon check` gave **82 / 82 / 93** warnings and **0** errors on
 native / wasm / js — the same three cells the gate table above publishes — and
-`moon test src/app` gave **387 passed, 0 failed** on each of the three. The measured
+`moon test src/app` gave **408 passed, 0 failed** on each of the three. The measured
 runs committed with the reports — the
 **Time** column is the `elapsed_ms` of the committed artefact itself, so every cell is
 traceable to a file in `reports/`:
@@ -4084,7 +4088,7 @@ traceable to a file in `reports/`:
 | `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,333 | 507,978 | 3,429 | 0 (no specs) | 0 | 77 | 10.8 s |
 | `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,397 | 677,003 | 218 | 0 (no specs) | 0 | 144 | 18.5 s |
 | `fixtures/vuln_demo` | 1 | 32 | 604 | 16 | 2 / 1 / 3 | 3 | 7 | 8 ms |
-| `LunaFlow` itself (`--dir .`) | 72 | 8,215 | 232,358 | 107 | 2 / 1 / 3 | 0 | 16 | 936 ms |
+| `LunaFlow` itself (`--dir .`) | 75 | 8,421 | 260,327 | 118 | 2 / 1 / 3 | 0 | 17 | 936 ms |
 
 The last row has no committed artefact — the self-scan is a run over this
 tree — so its time is the **minimum of five** runs, which is also how the deltas
@@ -4317,8 +4321,8 @@ arrays' lengths — and they are gone: the relation is in the value domain now,
 and a paired fixture says the layer can tell that shape from the same code with
 one of the two pushes removed. The number to read is the one in the table above.
 
-On this tree the row reads **72 files, 8,215 statements, 232,358 events, 107 L2
-findings, 0 dead and 16 taint sinks**, and it moved for the four reasons this
+On this tree the row reads **75 files, 8,421 statements, 260,327 events, 118 L2
+findings, 0 dead and 17 taint sinks**, and it moved for the four reasons this
 paragraph has been naming all along: the new checks are new source, and the
 analyzer is one of the modules it analyses. The **L2** column moved for a third
 reason — the layer's blanket taint rule was replaced, and the five findings it
@@ -5349,7 +5353,7 @@ VCs, which is what the report says as well.
   library.
 - `src/command` — the CLI implementation, shared by `src/cli` and the root
   package that `moonx` resolves.
-- `scripts/qa/` — **75** `.mjs` harnesses and tools, including the `cli_bin.mjs`
+- `scripts/qa/` — **76** `.mjs` harnesses and tools, including the `cli_bin.mjs`
   resolver they share, beside the `gate.ps1` + `gate-steps.json` runner. Most
   are dependency-free; **29** of them import that resolver to find and run the
   built binary, and **1** more — `release_rehearsal.mjs` — runs it without the

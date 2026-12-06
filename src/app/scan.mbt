@@ -359,6 +359,10 @@ priv struct WalkState {
   /// directory that holds the `moon.pkg` the file is part of. The module's
   /// ROOT package is "".
   files : Array[(String, String)]
+  /// The TARGET SCOPE of the packages: the module-relative path of a file
+  /// the package's `moon.pkg` scopes, and the targets it is built for.
+  /// A file that is not in here is built for every target.
+  file_targets : Map[String, Array[String]]
   mut truncated : Bool
 }
 
@@ -393,6 +397,32 @@ async fn walk_dir(
     }
   } else {
     pkg
+  }
+  // THE PACKAGE'S OWN TARGET SCOPE.  A `moon.pkg` may scope a file to the
+  // targets it is built for, and a file that is not part of a build cannot
+  // be a defect of it.  The analyzer used to read the module's `moon.mod`
+  // and never the package's `moon.pkg`, so every foreign declaration in a
+  // file scoped to another target was reported against the module's own
+  // target.  MEASURED on `riantr/moonbit_markdown@0.1.5` (2026-11-28):
+  // seventeen such claims, all of them false.  See `pkgscope.mbt`.
+  if own == @fs.Regular {
+    let pkg_text = @fs.read_text(path_join(dir, "moon.pkg")) catch { _ => "" }
+    if pkg_text != "" {
+      let scope = parse_pkg_targets(pkg_text)
+      // The loop names ONE variable on purpose.  A tuple pattern in a `for`
+      // header is a construct the PEER analyser does not model, so writing it
+      // here would move `src/app/scan.mbt` into the peer's parse-gap ledger
+      // and take this file OUT of the peer's verdict on the source that
+      // ships.  The peer is a cross-check, so it is worth keeping this file
+      // inside the subset it can read.
+      for name in scope.keys().to_array() {
+        let scoped = if rel == "" { name } else { rel + "/" + name }
+        match scope.get(name) {
+          Some(targets) => st.file_targets[scoped] = targets
+          None => ()
+        }
+      }
+    }
   }
   for name in entries {
     if st.files.length() >= limit {
@@ -442,7 +472,7 @@ pub async fn load_module(
   file_limit : Int32,
   excludes~ : Array[String] = [],
 ) -> (ModuleAst, ScanStats) {
-  let st : WalkState = { files: [], truncated: false, }
+  let st : WalkState = { files: [], file_targets: Map([]), truncated: false, }
   walk_dir(root, "", st, file_limit, 0, excludes, "")
   let files : Array[SourceFile] = []
   let stats = ScanStats::new()
@@ -461,6 +491,11 @@ pub async fn load_module(
     let text = @fs.read_text(full) catch { _ => continue }
     let sf = parse_file(rel, text)
     sf.set_package_path(pkg)
+    // THE FILE'S OWN TARGET SCOPE, when the package's `moon.pkg` named it.
+    match st.file_targets.get(rel) {
+      Some(targets) => sf.set_build_targets(targets)
+      None => ()
+    }
     stats.add_file(sf)
     files.push(sf)
   }

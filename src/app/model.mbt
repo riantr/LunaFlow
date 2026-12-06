@@ -296,6 +296,26 @@ pub fn SourceFile::set_package_path(self : SourceFile, pkg : String) -> Unit {
 }
 
 ///|
+/// The TARGETS this file is built for, when the package's `moon.pkg` scopes
+/// it.
+///
+/// Empty means the package did not scope the file, so the file is built for
+/// every target -- the toolchain's default and the only reading the analyzer
+/// may assume.  A file that IS scoped to targets other than the one being
+/// built is not part of that build, and a declaration in it cannot be a
+/// defect of that build.  See `pkgscope.mbt` for the measurement.
+///
+/// The setter is a METHOD for the same reason `set_package_path` is: the
+/// mutation has to live in a declaration compiled on EVERY backend, or the
+/// backends that have no filesystem report the `mut` as unused.
+pub fn SourceFile::set_build_targets(
+  self : SourceFile,
+  targets : Array[String],
+) -> Unit {
+  self.build_targets = targets
+}
+
+///|
 pub struct ParseIssue {
   file : String
   line : Int32
@@ -309,6 +329,10 @@ pub struct SourceFile {
   /// `moon.pkg` the file is part of. The module's ROOT package is "", so the
   /// package of a file is "" when the file sits at the module root.
   mut package_path : String
+  /// The TARGETS this file is built for, when the package's `moon.pkg`
+  /// scopes it.  Empty means the package did not scope it, so the file is
+  /// built for every target.
+  mut build_targets : Array[String]
   lines : Array[String]
   funcs : Array[Func]
   issues : Array[ParseIssue]
@@ -335,6 +359,7 @@ pub fn SourceFile::new(path : String, text : String) -> SourceFile {
   {
     path,
     package_path: "",
+    build_targets: [],
     lines: split_lines(text),
     funcs: [],
     issues: [],
