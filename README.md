@@ -4726,6 +4726,50 @@ so the numbers are not comparable. The comparison baseline in
 `docs/design.md` §8 covers Frama-C / TrustInSoft Analyzer, Joern, CodeQL, SVF
 and Soot as a **design** comparison, not as a measured head-to-head.
 
+### The walk read a different tree on Linux than on Windows
+
+**THE ANALYSER READ A DIFFERENT TREE ON EVERY PLATFORM, AND THE CI WAS RED FOR
+TWO RELEASES BECAUSE OF IT.** `walk_dir` asked the toolchain for a directory's
+entries with `include_hidden=false`, and the toolchain's own `dir.mbt` says
+what that means: *"hidden files (**on Unix: file name starts with `.`, on
+Windows: has the hidden attribute**)"*. A directory named `.ref` has no
+hidden attribute on Windows, so **the walk read it there and never read it on
+Linux** — and a module scanned on the two platforms was not the same scan.
+
+**MEASURED, ON THE PROJECT'S OWN FIXTURE.** `byte_literal.mjs` builds a corpus
+with a vendored copy at `.ref/dep/dep.mbt` and requires findings on **both**
+sides of the scope split, so the split cannot be vacuous. On Windows: **21**
+project findings and **3** dependency findings. In the CI, on Linux: **21**
+project findings and **0** dependency findings — the vendored file was not read
+at all. The CI's verdict was **FAIL (17 passed, 1 failure(s))**, and it was
+red on the **v0.1.43** and the **v0.1.44** pushes. The local gate was green
+throughout, **because the local gate runs on the platform where the walk
+happened to do what the tool documents**.
+
+**THE FIX IS TO ASK FOR THE HIDDEN ENTRIES AND LET THE ANALYSER'S OWN SKIP LIST
+DECIDE.** The rule the analyser means to apply is already written down, in the
+walk itself: `_build`, `.git`, `.mooncakes`, `.repos`, `target`,
+`node_modules`, and whatever the project's `.gitignore` names. That list
+already names the two dot-directories that must not be read, which is why it
+exists at all — and **`.ref` is deliberately not in it**, because a copy of
+somebody else's code under `.ref` is a file the analyser is *meant* to read
+and label **"dependency"** (`scope.mbt`). Asking for the hidden entries makes
+the walk the same walk everywhere.
+
+**AND THE CHANGE IS OUTPUT-NEUTRAL FOR EVERY MEASUREMENT THIS REPOSITORY
+HOLDS, AND THAT IS MEASURED, NOT ASSUMED.** This tree has no dot-directory
+with a `.mbt` file in it that the skip list does not already exclude:
+`.repos` (**14,134** files), `.mooncakes` (**362**) and `_build` are all named
+in the list. The WorkBuddy corpus has none either but `.mooncakes`. The
+README's live numbers, the self-scan, the peer scan, the acceptance record
+and the corpus record are all unchanged by the fix — and the **68**-project
+corpus was re-measured with the fixed analyser to say so.
+
+**THE CI IS THE ONLY PLACE THIS COULD BE SEEN, AND THAT IS THE POINT.** A
+local gate that runs on one platform cannot see a platform difference. This
+one did not see it for two releases because the check that would have caught
+it was green on the machine that ran it.
+
 ### The corpus the round measured, after the round
 
 **THE CORPUS MOVED UNDER THE ROUND'S RECORD, AND THE RECORD NOW SAYS SO.** The

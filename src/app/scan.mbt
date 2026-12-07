@@ -381,7 +381,40 @@ async fn walk_dir(
     st.truncated = true
     return
   }
-  let entries = @fs.readdir(dir, include_hidden=false, sort=true) catch {
+  // THE HIDDEN ENTRIES ARE ASKED FOR, AND THE SKIP LIST BELOW DECIDES.
+  //
+  // `include_hidden=false` sounds like it means "skip the dot-directories",
+  // and on Unix it does.  On Windows it does NOT: MoonBit defines "hidden" as
+  // "on Unix: file name starts with `.`, on Windows: has the hidden attribute"
+  // (the toolchain's own `dir.mbt`, the `include_hidden` docstring), and a
+  // directory named `.ref` on Windows has no hidden attribute.  So the SAME
+  // walk read `.ref/` on Windows and never read it on Linux, and the analyser
+  // analysed a different tree on the two platforms.
+  //
+  // MEASURED, on the tree this repository publishes: the walk's own vendored
+  // fixture is `.ref/dep/dep.mbt`, and the CI -- which runs on Linux -- found
+  // **0** findings on the dependency side of it while the local gate, on
+  // Windows, found **3**.  The project's own side was **21** on both.  The CI
+  // was RED on the last two releases for exactly this reason, and the local
+  // gate could not see it, because the local gate is on the platform where
+  // the walk happened to do what the tool documents.
+  //
+  // The rule the analyser means to apply is the SKIP LIST BELOW: `_build`,
+  // `.git`, `.mooncakes`, `.repos`, `target`, `node_modules`, and whatever
+  // the project's own `.gitignore` names.  That list already names the two
+  // dot-directories that must not be read, which is why it exists at all --
+  // and `.ref` is deliberately NOT in it, because a copy of somebody else's
+  // code under `.ref` is a file the analyser is MEANT to read and label
+  // "dependency" (`scope.mbt`).  Asking for the hidden entries and applying
+  // that list makes the walk the same walk on every platform.
+  //
+  // MEASURED, so that the change is known to be output-neutral here: this
+  // tree has no dot-directory with a `.mbt` file in it that the skip list
+  // does not already exclude -- `.repos` (14,134 files), `.mooncakes` (362)
+  // and `_build` are all named in the list -- and the WorkBuddy corpus has
+  // none either but `.mooncakes`.  So this changes what the analyser reads on
+  // Linux, and changes nothing it reads here.
+  let entries = @fs.readdir(dir, include_hidden=true, sort=true) catch {
     _ => return
   }
   // THE PACKAGE OF THIS DIRECTORY.  A MoonBit package is the directory that
