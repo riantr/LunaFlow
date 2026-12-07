@@ -1,0 +1,461 @@
+{
+ "corpus": "D:\\src\\WorkBuddy",
+ "round": {
+  "artefact": "/docs/qa/WORKBUDDY_MEASUREMENTS.json",
+  "census": {
+   "projects": 67,
+   "modules": 65,
+   "mbtFiles": 1073
+  }
+ },
+ "now": {
+  "census": {
+   "projects": 68,
+   "modules": 66,
+   "mbtFiles": 1098
+  },
+  "arrived": [
+   {
+    "project": "moonbit_Acunetix",
+    "mbt": 25,
+    "hasMoonMod": true
+   }
+  ],
+  "left": []
+ },
+ "claim_difference": {
+  "granularity": "project, rule, file, line",
+  "before": 1342,
+  "after": 1326,
+  "gone": [
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_ApplicationVerifier",
+    "file": "diagnostic.mbt",
+    "line": 72
+   },
+   {
+    "rule": "UNREACHABLE",
+    "project": "moonbit_dmalloc",
+    "file": "types.mbt",
+    "line": 123
+   },
+   {
+    "rule": "NONE-DEREF",
+    "project": "moonbit_TCPDump",
+    "file": "src/util/util.mbt",
+    "line": 240
+   },
+   {
+    "rule": "FFI-UNANNOTATED-OWNERSHIP",
+    "project": "moonbit_TCPDump",
+    "file": "src/platform/platform.mbt",
+    "line": 76
+   },
+   {
+    "rule": "FFI-UNANNOTATED-OWNERSHIP",
+    "project": "moonbit_TCPDump",
+    "file": "src/platform/platform.mbt",
+    "line": 96
+   },
+   {
+    "rule": "FFI-UNANNOTATED-OWNERSHIP",
+    "project": "moonbit_TCPDump",
+    "file": "src/platform/platform.mbt",
+    "line": 96
+   },
+   {
+    "rule": "FFI-UNANNOTATED-OWNERSHIP",
+    "project": "moonbit_TCPDump",
+    "file": "src/platform/platform.mbt",
+    "line": 111
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_ThreadSanitizer",
+    "file": "model.mbt",
+    "line": 418
+   },
+   {
+    "rule": "FFI-UNANNOTATED-OWNERSHIP",
+    "project": "moonbit_winappdbg",
+    "file": "ffi.mbt",
+    "line": 59
+   },
+   {
+    "rule": "FFI-UNANNOTATED-OWNERSHIP",
+    "project": "moonbit_winappdbg",
+    "file": "ffi.mbt",
+    "line": 59
+   },
+   {
+    "rule": "FFI-UNANNOTATED-OWNERSHIP",
+    "project": "moonbit_winappdbg",
+    "file": "ffi.mbt",
+    "line": 59
+   },
+   {
+    "rule": "FFI-UNANNOTATED-OWNERSHIP",
+    "project": "moonbit_winappdbg",
+    "file": "ffi.mbt",
+    "line": 122
+   },
+   {
+    "rule": "FFI-UNANNOTATED-OWNERSHIP",
+    "project": "moonbit_winappdbg",
+    "file": "ffi.mbt",
+    "line": 133
+   },
+   {
+    "rule": "INTEGER-OVERFLOW",
+    "project": "moonbit_WireShark",
+    "file": "src/model/bytes.mbt",
+    "line": 72
+   },
+   {
+    "rule": "INTEGER-OVERFLOW",
+    "project": "moonbit_WireShark",
+    "file": "src/capture/demo.mbt",
+    "line": 59
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_WireShark",
+    "file": "src/capture/demo.mbt",
+    "line": 60
+   },
+   {
+    "rule": "FFI-UNANNOTATED-OWNERSHIP",
+    "project": "moonbit_WriteProcessMemory_DebugActiveProcess",
+    "file": "src/ffi.native.mbt",
+    "line": 17
+   }
+  ],
+  "added": [
+   {
+    "rule": "TAINT-INDEX",
+    "project": "moonbit_ThreadSanitizer",
+    "file": "thread.mbt",
+    "line": 175
+   }
+  ]
+ },
+ "new_member_claims": [
+  {
+   "rule": "INTEGER-OVERFLOW",
+   "project": "moonbit_Acunetix",
+   "file": "cmd/scan/main.mbt",
+   "line": 93,
+   "evidence": "result [-2147483647,2147483648] vs type [-2147483648,2147483647]"
+  },
+  {
+   "rule": "INDEX-OOB",
+   "project": "moonbit_Acunetix",
+   "file": "base/url.mbt",
+   "line": 253,
+   "evidence": "index [0,0] vs length [0,6]"
+  },
+  {
+   "rule": "INDEX-OOB",
+   "project": "moonbit_Acunetix",
+   "file": "base/url.mbt",
+   "line": 254,
+   "evidence": "index [0,0] vs length [0,6]"
+  },
+  {
+   "rule": "INDEX-OOB",
+   "project": "moonbit_Acunetix",
+   "file": "report/aggregate.mbt",
+   "line": 66,
+   "evidence": "index [0,0] vs length [0,6]"
+  },
+  {
+   "rule": "INDEX-OOB",
+   "project": "moonbit_Acunetix",
+   "file": "report/aggregate.mbt",
+   "line": 67,
+   "evidence": "index [0,0] vs length [0,6]"
+  }
+ ],
+ "probes": [
+  {
+   "name": "p1_expr_guard",
+   "shape": "an EXPRESSION compared with a length",
+   "claims": 1,
+   "rules": [
+    "INDEX-OOB"
+   ],
+   "lines": [
+    8
+   ]
+  },
+  {
+   "name": "p2_while_guard",
+   "shape": "a WHILE guard over the length",
+   "claims": 2,
+   "rules": [
+    "INDEX-OOB",
+    "INDEX-OOB"
+   ],
+   "lines": [
+    11,
+    12
+   ]
+  },
+  {
+   "name": "p3_for_range",
+   "shape": "a FOR over a range that ends at the length",
+   "claims": 4,
+   "rules": [
+    "TAINT-INDEX",
+    "TAINT-INDEX",
+    "INDEX-OOB",
+    "INDEX-OOB"
+   ],
+   "lines": [
+    9,
+    10,
+    9,
+    10
+   ]
+  },
+  {
+   "name": "p4_control_out_of_bounds",
+   "shape": "the CONTROL: an index that really is out of bounds",
+   "claims": 2,
+   "rules": [
+    "TAINT-INDEX",
+    "INDEX-OOB"
+   ],
+   "lines": [
+    6,
+    6
+   ]
+  },
+  {
+   "name": "p5_int32_operand",
+   "shape": "an unbounded Int32 operand",
+   "claims": 5,
+   "rules": [
+    "TAINT-INDEX-RANGE",
+    "TAINT-INDEX",
+    "INTEGER-OVERFLOW",
+    "INTEGER-OVERFLOW",
+    "INDEX-OOB"
+   ],
+   "lines": [
+    10,
+    10,
+    7,
+    10,
+    10
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "section": "1. THE CORPUS",
+   "label": "projects in the corpus",
+   "cells": [
+    "68"
+   ]
+  },
+  {
+   "section": "1. THE CORPUS",
+   "label": "projects with a module manifest",
+   "cells": [
+    "66"
+   ]
+  },
+  {
+   "section": "1. THE CORPUS",
+   "label": ".mbt files the analyser reads",
+   "cells": [
+    "1098"
+   ]
+  },
+  {
+   "section": "1. THE CORPUS",
+   "label": "projects the round measured",
+   "cells": [
+    "67"
+   ]
+  },
+  {
+   "section": "1. THE CORPUS",
+   "label": "projects that arrived since the round",
+   "cells": [
+    "1"
+   ]
+  },
+  {
+   "section": "1. THE CORPUS",
+   "label": "projects that left since the round",
+   "cells": [
+    "0"
+   ]
+  },
+  {
+   "section": "1. THE CORPUS",
+   "label": "the project that arrived: moonbit_Acunetix .mbt files",
+   "cells": [
+    "25"
+   ]
+  },
+  {
+   "section": "1. THE CORPUS",
+   "label": "the project that arrived: moonbit_Acunetix has a module manifest",
+   "cells": [
+    "yes"
+   ]
+  },
+  {
+   "section": "2. THE SWEEP",
+   "label": "steps",
+   "cells": [
+    "276752",
+    "276257",
+    "-495"
+   ]
+  },
+  {
+   "section": "2. THE SWEEP",
+   "label": "findings",
+   "cells": [
+    "1342",
+    "1326",
+    "-16"
+   ]
+  },
+  {
+   "section": "2. THE SWEEP",
+   "label": "statements the frontend could not model",
+   "cells": [
+    "4953",
+    "4928",
+    "-25"
+   ]
+  },
+  {
+   "section": "2. THE SWEEP",
+   "label": "families",
+   "cells": [
+    "15",
+    "13",
+    "-2"
+   ]
+  },
+  {
+   "section": "3. THE CLAIM-LEVEL DIFFERENCE",
+   "label": "claims the repairs took back",
+   "cells": [
+    "17"
+   ]
+  },
+  {
+   "section": "3. THE CLAIM-LEVEL DIFFERENCE",
+   "label": "claims the repairs made",
+   "cells": [
+    "1"
+   ]
+  },
+  {
+   "section": "3. THE CLAIM-LEVEL DIFFERENCE",
+   "label": "claims the before run made",
+   "cells": [
+    "1342"
+   ]
+  },
+  {
+   "section": "3. THE CLAIM-LEVEL DIFFERENCE",
+   "label": "claims the after run made",
+   "cells": [
+    "1326"
+   ]
+  },
+  {
+   "section": "4. THE PROJECT THAT ARRIVED",
+   "label": "moonbit_Acunetix: .mbt files",
+   "cells": [
+    "25"
+   ]
+  },
+  {
+   "section": "4. THE PROJECT THAT ARRIVED",
+   "label": "moonbit_Acunetix: statements",
+   "cells": [
+    "1171"
+   ]
+  },
+  {
+   "section": "4. THE PROJECT THAT ARRIVED",
+   "label": "moonbit_Acunetix: steps",
+   "cells": [
+    "1479"
+   ]
+  },
+  {
+   "section": "4. THE PROJECT THAT ARRIVED",
+   "label": "moonbit_Acunetix: claims the before run made",
+   "cells": [
+    "5"
+   ]
+  },
+  {
+   "section": "4. THE PROJECT THAT ARRIVED",
+   "label": "moonbit_Acunetix: claims the after run made",
+   "cells": [
+    "5"
+   ]
+  },
+  {
+   "section": "4. THE PROJECT THAT ARRIVED",
+   "label": "moonbit_Acunetix: INDEX-OOB claims",
+   "cells": [
+    "4"
+   ]
+  },
+  {
+   "section": "4. THE PROJECT THAT ARRIVED",
+   "label": "moonbit_Acunetix: INTEGER-OVERFLOW claims",
+   "cells": [
+    "1"
+   ]
+  },
+  {
+   "section": "5. THE PROBES",
+   "label": "p1_expr_guard: claims",
+   "cells": [
+    "1"
+   ]
+  },
+  {
+   "section": "5. THE PROBES",
+   "label": "p2_while_guard: claims",
+   "cells": [
+    "2"
+   ]
+  },
+  {
+   "section": "5. THE PROBES",
+   "label": "p3_for_range: claims",
+   "cells": [
+    "4"
+   ]
+  },
+  {
+   "section": "5. THE PROBES",
+   "label": "p4_control_out_of_bounds: claims",
+   "cells": [
+    "2"
+   ]
+  },
+  {
+   "section": "5. THE PROBES",
+   "label": "p5_int32_operand: claims",
+   "cells": [
+    "5"
+   ]
+  }
+ ]
+}

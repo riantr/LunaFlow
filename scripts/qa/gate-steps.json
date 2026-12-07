@@ -72,6 +72,8 @@
   "node scripts/qa/workbuddy_report_check.mjs",
   "node scripts/qa/workbuddy_report_falsify.mjs",
   "node scripts/qa/workbuddy_falsify.mjs",
+  "node scripts/qa/workbuddy_corpus_check.mjs",
+  "node scripts/qa/workbuddy_corpus_falsify.mjs",
   "node scripts/qa/tree_intact_falsify.mjs",
   "node scripts/qa/tree_intact.mjs"
 ]

@@ -3706,13 +3706,13 @@ with:**
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\qa\gate.ps1
 ```
 
-It runs the **75** steps in `scripts/qa/gate-steps.json` and prints one line per
+It runs the **77** steps in `scripts/qa/gate-steps.json` and prints one line per
 step — `ok`, `FAIL(n)` or `UNKNOWN(2)` — and then the totals. MEASURED on
 `moon 0.1.20261126` (ccd306a, 2026-11-26), native backend, Windows 11, warm
 `.repos` cache:
 
 ```text
-GATE: 75 passed, 0 failed, 0 unknown (could not be verified)
+GATE: 77 passed, 0 failed, 0 unknown (could not be verified)
 ```
 
 **AND THE THREE COMMANDS UNDER IT, ON THEIR OWN**, for a reader who wants to
@@ -3864,7 +3864,9 @@ The gate, and the result it produced for this version:
 | `node scripts/qa/qoder_report_falsify.mjs` | **9 passed, 0 failed** — the report check goes red on a changed number, a dropped measurement row, a published row with no measurement and a dropped cell, and it names the right thing; an unmodified copy stays green |
 | `node scripts/qa/tree_intact.mjs` | **4 passed, 0 failed** — the tree is still the tree: every tracked file is still on disk, the committed corpus is byte-identical to the index, and no stray file was left under the corpus. Git's own three answers, and the step is **last** on purpose — a step that runs early cannot see what a later step did |
 | `node scripts/qa/tree_intact_falsify.mjs` | **8 passed, 0 failed** — the tree-intact check goes red on a tracked file **deleted**, on a corpus file **overwritten**, and on a **stray** file left under the corpus, and it says the right reason each time. Every case runs against a git repository of its own |
-| `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\qa\gate.ps1` | **75 passed, 0 failed, 0 unknown** — the local gate, all of it: **75** steps on this release, and the last two are the tree checks. The runner reads the three verdicts apart — **0** is a pass, **1** is a failure, **2** is "could not be verified" — and an unexpected exit code is a failure, because the gate fails closed |
+| `node scripts/qa/workbuddy_corpus_check.mjs` | **41 passed, 0 failed** — the corpus the round measured, **after** the round: the document that publishes what the corpus holds now against the measurement the committed driver wrote over it, in both directions, and the list of the claims that changed against the measurement's own list; and the **probe** sources are written out and analysed **again**, so the record says what the analyser does today and not only what it did on the day it was written |
+| `node scripts/qa/workbuddy_corpus_falsify.mjs` | **13 passed, 0 failed** — the corpus check goes red on a published number that was changed, on a row the document publishes and the measurement does not have, on a row the measurement has and the document does not, on a claim dropped from the list, on a claim the list does not have, and on a probe's recorded count that no longer matches — and it stays green on a control (on **copies**; the tracked files are never touched) |
+| `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\qa\gate.ps1` | **77 passed, 0 failed, 0 unknown** — the local gate, all of it: **77** steps on this release, and the last two are the tree checks. The runner reads the three verdicts apart — **0** is a pass, **1** is a failure, **2** is "could not be verified" — and an unexpected exit code is a failure, because the gate fails closed |
 | `node scripts/qa/gate_parity.mjs` | **every check agrees** — every check CI runs is also a step of the local gate (the one-way invariant that a CI-only check broke once: a local 55/55 sat beside a red CI for five commits). The comparison is per SCRIPT, not per argument string, because CI runs `readme_table.mjs --no-selfscan` and `moon test --enable-coverage` where the gate runs the stricter full forms — those are reported as argument differences, not drift. The harmless direction (a gate check CI does not run) is **noted**, not failed. Proved to go red on **copies**: a local step removed is reported, a CI check that vanished stops being reported, and the unmodified pair gives the same answer |
 | `node scripts/qa/selfscan_register.mjs` | **every check agrees** — the register of the analyser's claims about its own source against a live self-scan: every claim is registered with the count that was measured, every registered claim is still made, the headline is the measured count, the rows add up to it, every family it names is a family the analyser has, every site it names is still in the source, and every claim an execution produced is either reproduced by an input or **listed in the report as one no input reproduced** |
 | `node scripts/qa/selfscan_register_falsify.mjs` | **every check agrees** — the register check goes red on a dropped claim, a count that was not measured, a stale headline, a claim that is not made and a family that does not exist, and it stays green on a rewording it must not notice (on a **copy** of the register; the tracked source is never touched) |
@@ -4723,6 +4725,40 @@ workload** has been run — the two analyzers were pointed at different modules,
 so the numbers are not comparable. The comparison baseline in
 `docs/design.md` §8 covers Frama-C / TrustInSoft Analyzer, Joern, CodeQL, SVF
 and Soot as a **design** comparison, not as a measured head-to-head.
+
+### The corpus the round measured, after the round
+
+**THE CORPUS MOVED UNDER THE ROUND'S RECORD, AND THE RECORD NOW SAYS SO.** The
+WorkBuddy corpus is not in this repository — it is a directory on the machine
+the round ran on — and `moonbit_Acunetix` was created in it on **2026-12-06
+22:46**, after the round's sweep and after 0.1.43 was published at **21:56**.
+The round's census — **67** projects, **1,073** `.mbt` files, **65** module
+manifests — is a census of the corpus **as it was**, and a reader who walks the
+corpus today gets **68**, **1,098** and **66**. **`docs/qa/WORKBUDDY_CORPUS_ADDENDUM.md`
+is the record of that move**, beside the measurement it was made from,
+`docs/qa/WORKBUDDY_CORPUS_ADDENDUM.json`, and
+`node scripts/qa/workbuddy_corpus_check.mjs` is what holds the two together.
+
+**AND THE ROUND'S CONCLUSION WAS RE-MEASURED ON THE CORPUS AS IT STANDS, WITH
+THE SAME DRIVER AND THE SAME TWO BINARIES — AND IT HOLDS, TO THE CLAIM.**
+**17** claims the repairs took back and **1** claim the repairs made, which are
+the round's own numbers, and the claims that changed are the same ones at the
+same places. The project that arrived makes **5** claims — **4** `INDEX-OOB`
+and **1** `INTEGER-OVERFLOW` — and **no new family, and no new repair**: every
+one of the five falls in a class the round's verdicts already judge.
+
+**AND THE OPEN ITEM IS BIGGER THAN THE ROUND MEASURED.** The round counted
+"**58 of the 201** `INDEX-OOB` claims" for the one shape its example names.
+MEASURED on the corpus as it stands, the claims a lower bound on the array's
+length would take back are **119 of the 205** — the ones whose evidence says
+the length may be **0** while the index is not negative. The two counts are not
+the same question: the round counted a **syntactic** shape, and this counts the
+claims that are **refutable**. **THE PROBE SOURCES ARE IN THE CHECK**, in
+`scripts/qa/workbuddy_corpus_check.mjs`, and the check writes them out and
+analyses them again: the analyser fires on all three **in-bounds** shapes and on
+the **CONTROL** that really is out of bounds, so the family is alive and those
+claims are false. The repair the round's §7.2 names is the repair this
+measures.
 
 ### The corpus is not in the package
 
@@ -5612,9 +5648,9 @@ VCs, which is what the report says as well.
   library.
 - `src/command` — the CLI implementation, shared by `src/cli` and the root
   package that `moonx` resolves.
-- `scripts/qa/` — **83** `.mjs` harnesses and tools, including the `cli_bin.mjs`
+- `scripts/qa/` — **85** `.mjs` harnesses and tools, including the `cli_bin.mjs`
   resolver they share, beside the `gate.ps1` + `gate-steps.json` runner. Most
-  are dependency-free; **29** of them import that resolver to find and run the
+  are dependency-free; **30** of them import that resolver to find and run the
   built binary, and **1** more — `release_rehearsal.mjs` — runs it without the
   resolver, on purpose. **3** of them run a **published** module through
   `moonx`: `published_items.mjs` against LunaFlow itself, and `peer_scan.mjs`

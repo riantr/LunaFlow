@@ -647,6 +647,22 @@ jobs:
       - name: Check that the workbuddy repairs can be undone
         run: node scripts/qa/workbuddy_falsify.mjs
 
+      # THE CORPUS THE ROUND MEASURED, AFTER THE ROUND.
+      #
+      # The corpus is not in this repository -- it is a directory on the machine
+      # the round ran on -- and it MOVED: a project arrived after the round was
+      # measured. `docs/qa/WORKBUDDY_CORPUS_ADDENDUM.md` publishes what the
+      # corpus holds now, and `docs/qa/WORKBUDDY_CORPUS_ADDENDUM.json` is what
+      # `scripts/qa/workbuddy_measure.mjs` measured over it, with the SAME two
+      # binaries the round used. This step compares the two, and re-analyses the
+      # committed probe sources so the record says what the analyser does today.
+      - name: Check the workbuddy corpus addendum against its measurement
+        run: node scripts/qa/workbuddy_corpus_check.mjs
+
+      # ... and this one proves the check above can go RED, on COPIES.
+      - name: Check that the workbuddy-corpus check can fail
+        run: node scripts/qa/workbuddy_corpus_falsify.mjs
+
       # THE TREE IS STILL THE TREE -- THE LAST STEP OF THE RUN.
       #
       # MEASURED BUG (2026-11-28): the local gate came back GREEN with all
