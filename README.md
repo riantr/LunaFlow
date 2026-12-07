@@ -272,7 +272,7 @@ artefact: counters a CI gate can read without parsing prose.
 ## Install
 
 ```sh
-moon add riantr/LunaFlow@0.1.43
+moon add riantr/LunaFlow@0.1.44
 ```
 
 That is a **module** dependency, and it belongs in the consumer's `moon.mod`.
@@ -280,7 +280,7 @@ That is a **module** dependency, and it belongs in the consumer's `moon.mod`.
 
 ```toml
 import {
-  "riantr/LunaFlow@0.1.43",
+  "riantr/LunaFlow@0.1.44",
 }
 ```
 
@@ -331,7 +331,7 @@ declaration here. Move this declaration to `moon.pkg`."*
 
 `src/cli` is the executable in the same module — the command line over the same
 library. Registry entry:
-[mooncakes.io/docs/riantr/LunaFlow@0.1.43](https://mooncakes.io/docs/riantr/LunaFlow@0.1.43).
+[mooncakes.io/docs/riantr/LunaFlow@0.1.44](https://mooncakes.io/docs/riantr/LunaFlow@0.1.44).
 
 From a checkout of the module directory, the same executable runs directly:
 
@@ -674,6 +674,26 @@ every package that uses it says so in
 `options("allow-experimental-packages": ...)`. And the minimum host toolchain
 moved up with the swap, because the artifact now asks the host for more symbols
 than the standalone module provided.
+
+### What changed in 0.1.44
+
+**THE PUBLISHED-ARTEFACT CHECK WAS READING A TABLE SHAPE THE REPORT STOPPED PRINTING, AND IT WENT RED ON A PUBLISHED RELEASE THAT WAS PERFECTLY GOOD. 0.1.44 IS THE RELEASE THAT REPAIRS THE CHECK AND RE-READS THE PUBLISHED 0.1.43 AGAINST THIS TREE — and 0.1.43 is the first release whose README was never re-read against what the registry actually serves.**
+
+**THE DEFECT IS IN THE CHECK, AND IT WAS FOUND BY RUNNING THE CHECK.** `node scripts/qa/published_items.mjs 0.1.43` came back with **four of its fourteen checks failed**, all four of them saying the same thing: *"a published table is capped at 3 and its count table sums to the whole set it names — cap 3 of 6, the count table sums to **0**"*. **THE PUBLISHED ARTEFACT WAS FINE.** Everything else it measured passed: the sidecar holds every finding the tables did not show (**29** findings, **12** shown), the counterexample section is there (**8** rows) and its table, its sidecar and its counts agree, the published and the local build's counterexample sidecars are **byte-identical** (**1,938 B** each), and the published report matches the local build on the same corpus (**29** findings each). **AND THE FALSIFIER WAS RED FOR THE SAME REASON**: its control — the UNMUTATED copies — did not stay green, and a falsifier that starts from a broken baseline proves nothing, which is the harness's own rule, written in the falsifier's own header.
+
+**THE CAUSE: THE REPORT's COUNT TABLE GREW A COLUMN, AND THE CHECK STILL COUNTED CELLS.** The report used to print one number per family (`| Family | Findings |`) and now prints the two scopes and their total (`| Family | Project | Dependency | Total |`) — the scope repair's change. The check found that table by its **cell count** (`cols !== 2`) and read the number out of the second cell, so against the new shape it found no table at all and summed nothing. **A reader that hard-codes the OLD shape reads the NEW table as no table — and a check that cannot find the thing it checks reports the thing as missing, which is how a good artefact was accused of being bad.**
+
+**THE REPAIR FINDS THE TABLE BY ITS HEADER, AND ASKS FOR MORE.** The shapes are the SHARED ones — `scripts/qa/report_matrix.mjs` owns the header strings, so there is one of them, not a second copy to forget to update — and the count table is located by the header it carries. The **Total** column is what is summed, and the check now also holds the table to a **STRONGER** claim than before: the two scopes have to add up to the Total, or the table is not counting what it says it counts. **MEASURED: `published_items 0.1.43` is now 18 of 18, its falsifier is 6 of 6, and the check STILL reads an older published release — `published_items 0.1.42` is 14 of 14 on the legacy shape.** A repair that fixes a shape and drops the old one would have narrowed the check; this one widened it.
+
+**AND THE PUBLISHED 0.1.43 WAS RE-READ AGAINST THIS TREE, AND IT IS THIS TREE — MEASURED, NOT ASSERTED.** The registry's own answer: `latest_version` **0.1.43**, `build_status` **success**, published **2026-12-06 21:56 +0800**, and the checksum it reports is **74ad8b337e9705f8034d48bda1d6f7e21105b9fb90e0fa66865e2b45e0b7bc2e**. The archive the registry serves, read from the registry's own copy and not from this tree: **2,214,814 bytes**, and **its SHA-256 IS THE CHECKSUM THE REGISTRY REPORTS** — the same digest, byte for byte. Unpacked it is **216** files and **4,387,449** bytes, the largest entry `LunaFlow_Logo.png` at **993,480** bytes, and **0** raw traces and **0** corpus files.
+
+**AND EVERY ONE OF THE 216 FILES IS BYTE-IDENTICAL TO THE BLOB GIT HOLDS FOR IT AT THE COMMIT THE RELEASE WAS MADE FROM — 216 OF 216, COMPARED AS BYTES AND NOT AS SIZES.** The release commit is **22019cb**, and for every path in the archive the blob's own hash is the hash of the file in the archive: **0** differ and **0** are missing from the tree.
+
+**AND THE PUBLISHED CHECKS AGREE.** `verify_published 0.1.43` **4 of 4** — `moon add` pins `riantr/LunaFlow@0.1.43` from a clean consumer, the consumer builds and runs, and the published library API answers. `published_items 0.1.43` **18 of 18**. `published_items_falsify 0.1.43` **6 of 6** — the published-artefact check goes red when the local counterexamples differ by one byte, and when they are absent altogether (on a **copy** of the local artefacts).
+
+**THE PUBLISHED INTERFACE DOES NOT CHANGE.** The `.mbti` this release publishes is byte-identical to the one 0.1.43 published — **26,686** bytes over **1,295** lines — so no consumer's build can break, and `scripts/qa/release_interface.mjs` still finds **0** breaks a consumer can see.
+
+**The gate is green: 75 steps, 75 passed, 0 failed, 0 unknown. The tests are 438 on all three targets.**
 
 ### What changed in 0.1.43
 
@@ -3763,8 +3783,13 @@ these the hard way has been told a falsehood by omission:
   was regenerated on **2026-12-03** from doubleML **0.164.71** and
   static-analysis **0.6.1** — the versions the registry served that day — with
   the published recipe, and the **fixture** corpus was regenerated with the
-  same recipe on **2026-12-04**, after the loop-taint repair. The rehearsal
-  re-runs that recipe against
+  same recipe on **2026-12-04**, after the loop-taint repair, and the **whole**
+  corpus was regenerated a **third** time on **2026-12-06** — because the
+  **analyser** changed and not the registry: the corpora are still doubleML
+  **0.164.71** and static-analysis **0.6.1**, and the numbers moved because the
+  analyser moved. A corpus version that did not change can still need
+  regenerating, because the artefact is what the analyser **wrote** and not what
+  the corpus contained. The rehearsal re-runs that recipe against
   `@latest` **and** against the fixture corpus itself, and exits **0** on that
   day. It will exit **1** the day the registry moves again **or** the day the
   analyser changes and the committed artefact no longer reproduces it, and
@@ -3781,8 +3806,11 @@ these the hard way has been told a falsehood by omission:
 * **The tree's own `.mbti` was byte-identical to every release since 0.1.36, and
   it is not any more.** MEASURED over every published tag: `v0.1.36` … `v0.1.42` all
   carry the same **26,207** bytes, and every earlier one differs (`v0.1.35` was
-  **25,583** bytes, `v0.1.30` **24,120`). The tree's own is now **26,686**
-  bytes over **1,295** lines, and it has grown by **17** lines since 0.1.42:
+  **25,583** bytes, `v0.1.30` **24,120`). The next two releases carry the
+  tree's own: `v0.1.43` was MEASURED — the archive the registry serves holds
+  **26,686** bytes over **1,295** lines — and `v0.1.44` publishes the same file,
+  because no source file changed between them. It has grown by **17** lines
+  since 0.1.42:
   six public functions and a `SourceFile` field with its setter from the scope
   repair — `scope_of`, `is_dependency_file`, `unique_findings_exact`,
   `file_built_for_target`, `file_name_targets` and `parse_pkg_targets`, plus
@@ -3849,8 +3877,8 @@ The gate, and the result it produced for this version:
 | `node scripts/qa/package_envelope_falsify.mjs` | **25 passed, 0 failed** — the envelope check goes red on a package that carries more unpacked bytes than the registry has accepted, on one that carries a single file bigger than the registry has accepted, on a report that IS packed, on a report that is not tracked, and on a trace that is packed or untracked; it goes red on a package with no trace at all, so it cannot pass vacuously; the failure it reports NAMES the way out — which ignore rule matched the trace, and the command that stages it — and it says `git add` alone when no rule matches, so the advice is never the wrong one; that command is then taken from the check's OWN output and run against a replica of this tree, so the advice is **proved to work**, not merely printed; and it stays green on a control (on **copies**; the tracked files are never touched) |
 | `node scripts/qa/per_package.mjs` | **21 passed, 0 failed** — the per-package mode: every package the report names is a directory that holds a `moon.pkg`, the per-package traces hold every event exactly once and every event belongs to its own package, the report's package table adds up to the module, the report states the rule it followed, the two modes agree when no budget was reached, and with the **same one-step budget** the module-wide scan enters **1** function while the per-package scan enters one in **every** package — and, since the mode is the DEFAULT, that the **default** scan writes one trace per package, states the per-package rule and is identical to the explicit `--per-package` scan, while `--module-wide` writes one trace and no package table |
 | `node scripts/qa/per_package_falsify.mjs` | **12 passed, 0 failed** — the per-package check goes red when an event lands in the wrong package's trace, when a trace loses an event, when the report's package table does not add up, when the report states the module-wide rule, and when the **default** scan's metrics carry no packages line at all; and it stays green on a control (on **copies**; the tracked files are never touched) |
-| `node scripts/qa/published_items.mjs 0.1.42` | **14 passed, 0 failed** — the **published** artefact over the fixture corpus: the bounded tables, the lossless sidecar, D1, D2, and now the counterexample section — its table and its sidecar agree, and they are byte-identical to the local build's |
-| `node scripts/qa/published_items_falsify.mjs 0.1.42` | **6 passed, 0 failed** — the published-artefact check goes red when the local counterexamples differ by one byte, and when they are absent altogether (on a **copy** of the local artefacts) |
+| `node scripts/qa/published_items.mjs 0.1.43` | **18 passed, 0 failed** — the **published** artefact over the fixture corpus: the bounded tables, the lossless sidecar, D1, D2, and now the counterexample section — its table and its sidecar agree, and they are byte-identical to the local build's; and each count table's two scopes add up to its total |
+| `node scripts/qa/published_items_falsify.mjs 0.1.43` | **6 passed, 0 failed** — the published-artefact check goes red when the local counterexamples differ by one byte, and when they are absent altogether (on a **copy** of the local artefacts) |
 | `node scripts/qa/gherkin.mjs` | **7 passed, 0 failed** — the acceptance scenarios, and a tree where the CLI binary was never built is **UNKNOWN** (exit 2) rather than a failure: a check that cannot RUN says nothing about the tree, and reporting it as a failure accuses the tree of being broken |
 | `node scripts/qa/e2e.mjs` | **70 passed, 0 failed** — the fixture, the two validation modules and the full doubleML run, with the trace **found** in the output directory and **summed** over the packages, and the output directory emptied before the run so no earlier run's file can be read |
 | `node scripts/qa/fuzz.mjs` | **110 passed, 0 failed** |
@@ -4765,7 +4793,7 @@ published number was rewritten from the new artefacts. The first repair, on
 | `riantr/moonbit_doubleML` | 0.164.66 | **0.164.68** | statements 30,284 → 30,333; L2 3,326 → 3,356; findings 3,610 → 3,640 |
 | `riantr/moonbit_static_analysis` | 0.5.4 | **0.6.0** | files 263 → 270; statements 17,843 → 18,336; events 673,492 → 676,331; sinks 291 → 293; findings 513 → 517 |
 
-**AND THE REGISTRY MOVED AGAIN, AND THE SECOND REPAIR IS THIS RELEASE. MEASURED
+**AND THE REGISTRY MOVED AGAIN, AND THE SECOND REPAIR WAS 0.1.40. MEASURED
 2026-12-03: `@latest` resolved to doubleML **0.164.71** — three releases past
 0.164.68 — and static-analysis **0.6.1**, and the rehearsal printed what the
 README would have to publish:**
@@ -4784,13 +4812,34 @@ NOT DO: its version moved three times and not one number the report shows moved
 with it.** A corpus version is not a change in what the analyser sees, and the
 rehearsal says which of the two happened — that is the difference between a
 version bump and real drift. The static-analysis module is the other case: its
-version moved once and five counters moved with it, and that is what this
-release rewrote.
+version moved once and five counters moved with it, and that is what **0.1.40**
+rewrote.
+
+**AND THE CORPUS WAS REGENERATED A THIRD TIME, IN 0.1.43, AND NOT BECAUSE THE
+REGISTRY MOVED.** The rehearsal's second question — does the committed fixture
+artefact still reproduce? — is a question about the **ANALYSER**, and 0.1.43's
+three repairs (the pattern test, the remainder's bound and the borrow
+annotation) all changed what the analyser says. So the corpus was regenerated
+with the published recipe over the **same** corpora — doubleML **0.164.71** and
+static-analysis **0.6.1**, the versions it already named — and the numbers
+moved because the analyser moved: doubleML statements **30,333 → 30,160**,
+unmodelled **281 → 205**, L1 events **507,978 → 516,391**, L2 findings
+**3,429 → 3,430**; static_analysis statements **18,397 → 18,354**, unmodelled
+**776 → 725**, L1 events **677,003 → 675,959**, L2 findings **218 → 216**. **A
+corpus version that did not move still needed regenerating, because the
+artefact is what the analyser WROTE and not what the corpus contained.** The
+fixture corpus is the control that makes this readable: it is a directory in
+this repository, so it cannot move, and its counters did not move either — its
+trace is **byte-identical**, sha256 `bce2f61b6e4e5df…`.
 
 **REGENERATING `reports/` IS A RELEASE DECISION, NOT A QA ONE — it moves the
 artefacts' file names, and `verify.mjs` pins them by name — so it is never done
-by a QA pass. This release does it, because a corpus that names a version the
-registry no longer serves is not evidence.**
+by a QA pass. 0.1.40 did it because a corpus that names a version the registry
+no longer serves is not evidence, and 0.1.43 did it because an artefact that the
+shipped analyser no longer produces is not evidence either. 0.1.44 does
+neither: no file under `src/` changed since 0.1.43, so the analyser it
+publishes is the one 0.1.43 measured and the corpus it commits is the corpus
+0.1.43 measured.**
 
 **AND THE RECIPE WAS PROVED, NOT ASSUMED.** The recipe is RECONSTRUCTED from the
 artefact, so a difference could have been the recipe rather than the corpus.

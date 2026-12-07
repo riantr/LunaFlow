@@ -28,16 +28,25 @@
 //
 // TWO SHAPES OF EACH TABLE ARE READ, AND THE OLD ONE IS THE PUBLISHED ONE.
 //
-// The COMMITTED CORPUS is the artefact the registry served: `reports/` holds
-// the reports that **0.1.42** published, and their findings tables have no
-// SCOPE column. The corpus is not regenerated in the middle of a release --
-// it is regenerated with the PUBLISHED recipe, and a corpus regenerated with
-// a local build would no longer be evidence of what was published.
+// The COMMITTED CORPUS is the artefact the registry served, and it was
+// REGENERATED with the published recipe in 0.1.43 -- so it carries the
+// CURRENT shape: a findings table with a SCOPE column, and a count table that
+// splits each family by scope. The corpus is not regenerated in the middle of
+// a release -- it is regenerated with the PUBLISHED recipe, and a corpus
+// regenerated with a local build would no longer be evidence of what was
+// published.
 //
-// So the reader knows both shapes: the current one, and the one the
-// published corpus carries. The old shape is DROPPED the day the corpus is
-// regenerated -- and it says so here, because a reader that quietly
-// supports a shape forever is a reader nobody remembers to clean up.
+// But the corpus is not the only thing this reader reads. `published_items.mjs`
+// runs the PUBLISHED module -- any published version -- over a corpus and
+// reads ITS report, and every release before 0.1.43 published a report in the
+// OLD shape. So the reader knows both shapes: the current one, and the one the
+// older published releases carry.
+//
+// The old shape is DROPPED the day the OLDEST published release the harness
+// still checks is one that carries the current shape -- NOT the day the corpus
+// is regenerated, which was 0.1.43 and did not change that. It says so here,
+// because a reader that quietly supports a shape forever is a reader nobody
+// remembers to clean up.
 //
 // Dependency-free, like the rest of the harness.
 
@@ -46,8 +55,8 @@ export const FINDINGS_HEADER =
 export const COUNT_HEADER = '| Family | Project | Dependency | Total |';
 export const MATRIX_HEADING = '### 5.11 Which dimension found which rule';
 
-// The PUBLISHED 0.1.42 shapes: no SCOPE column, and a count table with one
-// number per family.
+// The shapes the releases before 0.1.43 published: no SCOPE column, and a
+// count table with one number per family.
 export const LEGACY_FINDINGS_HEADER =
   '| Rule | Severity | Verdict | Function | Location | Message | Method | Confidence |';
 export const LEGACY_COUNT_HEADER = '| Family | Findings |';
@@ -61,6 +70,8 @@ export const FINDINGS_CELLS = 9;
 
 // The columns of a count-table row: the family, the two scopes, the total.
 export const COUNT_CELLS = 4;
+export const COUNT_PROJECT = 1;
+export const COUNT_DEPENDENCY = 2;
 export const COUNT_TOTAL = 3;
 
 // The columns of a LEGACY count-table row: the family and the count.
@@ -87,7 +98,14 @@ export const FINDINGS_SHAPES = [
 
 /// The shape of a count table, by its header.
 export const COUNT_SHAPES = [
-  { header: COUNT_HEADER, cells: COUNT_CELLS, total: COUNT_TOTAL, legacy: false },
+  {
+    header: COUNT_HEADER,
+    cells: COUNT_CELLS,
+    project: COUNT_PROJECT,
+    dependency: COUNT_DEPENDENCY,
+    total: COUNT_TOTAL,
+    legacy: false,
+  },
   { header: LEGACY_COUNT_HEADER, cells: LEGACY_COUNT_CELLS, total: LEGACY_COUNT_TOTAL, legacy: true },
 ];
 

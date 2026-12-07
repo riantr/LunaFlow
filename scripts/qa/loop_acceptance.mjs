@@ -86,24 +86,26 @@ const fourCell = (l) =>
   /^\|\s*([^|]+?)\s*\|\s*([\d,]+)\s*\|\s*([\d,]+)\s*\|\s*([\d,]+)\s*\|$/.exec(l);
 
 ///|
-/// A row of the PUBLISHED 0.1.42 count table: "| family | count |".
+/// A row of a count table in the shape the releases before 0.1.43 published:
+/// "| family | count |".
 const legacyTwoCell = (l) => /^\|\s*([^|]+?)\s*\|\s*([\d,]+)\s*\|$/.exec(l);
 
 ///|
 /// The count tables of a report, each paired with the marker row of the
 /// findings table it describes.
 //
-// A count table is a "| Family | Findings |" header, a separator, and then
-/// one "| family | count |" row per family. The findings table follows it, and
+// A count table is a "| Family | Project | Dependency | Total |" header -- or
+// the older "| Family | Findings |" -- a separator, and then one row per
+// family. The findings table follows it, and
 /// -- when the table is bounded -- ends with the marker row that names the
 /// cap and the whole set.
 function countTables(lines) {
   const out = [];
   for (let i = 0; i < lines.length; i++) {
-    // BOTH shapes: the current one, and the PUBLISHED 0.1.42 one. The
-    // committed corpus is the artefact the registry served, and it carries
-    // the old shape; it is regenerated with the published recipe, not with a
-    // local build, so the reader has to know both.
+    // BOTH shapes: the current one, and the one the releases before 0.1.43
+    // published. The committed corpus was regenerated in 0.1.43 and carries
+    // the CURRENT shape; the older shape is still read because the
+    // published-artefact checks run against older published releases.
     const legacy = lines[i].trim() === LEGACY_COUNT_HEADER;
     if (lines[i].trim() !== COUNT_HEADER && !legacy) continue;
     let j = i + 1;

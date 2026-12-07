@@ -3,9 +3,9 @@
 //
 // MEASURED BUG (2026-11-28): the gate came back GREEN with `reports/` GONE
 // FROM DISK.  All 28 committed corpus files -- 194,178,849 bytes of
-// committed evidence -- had been deleted, and `git status` showed 28
-// deleted files.  The gate said "63 passed, 0 failed" because NOTHING IN IT
-// LOOKED AT THE WORKING TREE.
+// committed evidence, as the corpus stood that day -- had been deleted, and
+// `git status` showed 28 deleted files.  The gate said "63 passed, 0 failed"
+// because NOTHING IN IT LOOKED AT THE WORKING TREE.
 //
 // The cause was a check of this round's own making: the first version of
 // `default_output.mjs` CLEARED the directory it was told to expect

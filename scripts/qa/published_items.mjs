@@ -31,6 +31,9 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+// The count table's HEADER is the SHARED one (`report_matrix.mjs`): a second
+// copy of a string the tool owns is a second thing to forget to update.
+import { cellsOf, countShapeOf, parseTables } from './report_matrix.mjs';
 
 const root = resolve(process.cwd());
 const VERSION = process.argv[2] ?? '0.1.30';
@@ -91,35 +94,59 @@ function published(dir, out) {
 
 ///|
 /// The bounded tables of a report: the marker row, and the count table above
-/// it (a "| family | count |" table), which must sum to the whole set.
+/// it, which must sum to the whole set the marker names.
+///
+/// THE COUNT TABLE IS FOUND BY ITS HEADER, NOT BY ITS CELL COUNT.  The report
+/// used to print one number per family ("| Family | Findings |") and now prints
+/// the two scopes and their total ("| Family | Project | Dependency | Total
+/// |").  A reader that hard-codes the OLD shape reads the NEW table as no
+/// table at all -- and that is how this check went red against a published
+/// artefact that was perfectly good.  The shapes are the SHARED ones
+/// (`report_matrix.mjs`), so there is one string the tool owns.
 function boundedTables(lines) {
-  const twoCell = (l) => /^\|\s*([^|]+?)\s*\|\s*([\d,]+)\s*\|$/.exec(l);
+  const num = (s) => Number(s.replace(/,/g, ''));
   const out = [];
-  lines.forEach((l, i) => {
-    const m = /\(truncated at (\d+) of ([\d,]+) rows?\)/.exec(l);
-    if (!m || !l.trim().startsWith('|')) return;
-    let j = i - 1;
-    while (j >= 0) {
-      const t = lines[j].trim();
-      const cols = t.startsWith('|') ? t.split('|').length - 2 : 0;
-      if (t === '' || cols !== 2) {
-        j -= 1;
-        continue;
-      }
-      break;
-    }
+  const tables = parseTables(lines.join('\n'));
+  for (let i = 0; i < tables.length; i += 1) {
+    const t = tables[i];
+    const marker = t.rows.find((r) => /\(truncated at (\d+) of ([\d,]+) rows?\)/.test(r));
+    if (!marker) continue;
+    const m = /\(truncated at (\d+) of ([\d,]+) rows?\)/.exec(marker);
+    // The count table is the table right above the findings table.
+    const prev = i > 0 ? tables[i - 1] : null;
+    const shape = prev ? countShapeOf(prev.header.trim()) : null;
     const rows = [];
-    for (; j >= 0; j -= 1) {
-      const c = twoCell(lines[j]);
-      if (!c) break;
-      rows.push({ family: c[1].trim(), count: Number(c[2].replace(/,/g, '')) });
+    if (shape && prev) {
+      for (const r of prev.rows) {
+        const cells = cellsOf(r);
+        if (cells.length !== shape.cells) continue;
+        if (!/^[\d,]+$/.test(cells[shape.total])) continue;
+        rows.push({ family: cells[0], cells });
+      }
+    }
+    // No count table above the marker means there is nothing to sum, and the
+    // sum is 0 -- which is what makes the check go red instead of quietly
+    // passing a table it could not read.
+    const sum = shape ? rows.reduce((a, x) => a + num(x.cells[shape.total]), 0) : 0;
+    // The two scopes and their total: the scopes have to add up to the total,
+    // or the table is not counting what it says it counts.
+    let disagree = 0;
+    if (shape && !shape.legacy) {
+      for (const x of rows) {
+        const p = num(x.cells[shape.project]);
+        const d = num(x.cells[shape.dependency]);
+        if (p + d !== num(x.cells[shape.total])) disagree += 1;
+      }
     }
     out.push({
       cap: Number(m[1]),
       whole: Number(m[2].replace(/,/g, '')),
-      sum: rows.reduce((a, x) => a + x.count, 0),
+      sum,
+      rows: rows.length,
+      shape,
+      disagree,
     });
-  });
+  }
   return out;
 }
 
@@ -141,8 +168,17 @@ for (const t of tables) {
   check(
     `a published table is capped at ${t.cap} and its count table sums to the whole set it names`,
     t.cap > 0 && t.cap < t.whole && t.sum === t.whole,
-    `cap ${t.cap} of ${t.whole}, the count table sums to ${t.sum}`,
+    `cap ${t.cap} of ${t.whole}, the count table sums to ${t.sum} over ${t.rows} row(s)${
+      t.shape ? '' : ' -- and no count table was found above it'
+    }`,
   );
+  if (t.shape && !t.shape.legacy) {
+    check(
+      'the count table\'s two scopes add up to its total',
+      t.disagree === 0,
+      `${t.disagree} of ${t.rows} row(s) disagree`,
+    );
+  }
 }
 const shown = tables.reduce((a, t) => a + t.cap, 0);
 check(
