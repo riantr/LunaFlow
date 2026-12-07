@@ -4,7 +4,7 @@
 // measurement on a COPY -- never the tracked ones -- and requires the check
 // to go red AND to name the right thing, plus a control it must not notice.
 //
-// The ten breaks:
+// The eleven breaks:
 //
 //   1. a published number is changed;
 //   2. a row the document publishes is dropped from the measurement;
@@ -16,7 +16,9 @@
 //   8. the document's PROSE carries a number the measurement does not have;
 //   9. the README's PROSE carries a number the measurement does not have;
 //  10. a probe's recorded LINE is changed: the count is the same, the verdict
-//      moved, and a count-only comparison would not see it.
+//      moved, and a count-only comparison would not see it;
+//  11. the arrived project's claims are pushed OUT of the open item's set, so
+//      the two lists the record measured apart drift apart.
 //
 // and the control: an unmodified copy must stay GREEN.
 //
@@ -230,6 +232,28 @@ check('the control: an unmodified copy is green', control.code === 0, control.ou
   const r = run(dp, ap, rp)
   check('a moved probe verdict is caught', r.code !== 0, `exit=${r.code}`)
   check('the probe is named', r.out.includes('p2_while_guard'), 'p2_while_guard')
+}
+
+// --- 11. the arrived project's claims are pushed out of the open item's set ---
+//
+// The record lists the claims the project that arrived made, and separately
+// counts the claims the open item covers.  The two were measured apart, so
+// they can drift apart -- and the record would then say the arrived project
+// is outside the class it is described as being in.
+{
+  const claims = artefact.refutability.claims.map((c) => ({
+    ...c,
+    evidence: (c.evidence ?? '').replace(/length \[0,/, 'length [9,'),
+  }))
+  const broken = { ...artefact, refutability: { ...artefact.refutability, claims } }
+  fs.writeFileSync(dp, documentText, 'utf8')
+  fs.writeFileSync(ap, JSON.stringify(broken, null, 1), 'utf8')
+  const r = run(dp, ap, rp)
+  check('an arrived claim pushed out of the open item is caught', r.code !== 0, `exit=${r.code}`)
+  check(
+    'the cross-link is named',
+    r.out.includes("the project that arrived made is in the open item's set"),
+  )
 }
 
 console.log(`${checks - failures}/${checks} checked`)

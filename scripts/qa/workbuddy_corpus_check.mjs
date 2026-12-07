@@ -662,6 +662,29 @@ check(
     : 'the sweep has no INDEX-OOB row',
 );
 
+// Two lists of the record meet here: the claims the project that arrived made,
+// and the claims the open item is counted over.  They were measured apart --
+// one from the sweep's per-project sidecars, one from the open item's own
+// count -- and they have to agree, or the record says the arrived project is
+// outside the class it is described as being in.
+const arrivedIndexOob = (artefact.new_member_claims ?? []).filter(
+  (c) => c.rule === 'INDEX-OOB',
+);
+const refutableKeys = new Set(
+  committed
+    .filter((c) => classify(c.evidence) === 'refutable')
+    .map((c) => `${c.project}|${c.file}|${c.line}`),
+);
+check(
+  'every INDEX-OOB claim the project that arrived made is in the open item\'s set',
+  arrivedIndexOob.length > 0 &&
+    arrivedIndexOob.every((c) => refutableKeys.has(`${c.project}|${c.file}|${c.line}`)),
+  `${arrivedIndexOob.length} claim(s); ${arrivedIndexOob
+    .filter((c) => !refutableKeys.has(`${c.project}|${c.file}|${c.line}`))
+    .map((c) => `${c.file}:${c.line}`)
+    .join(', ')} of them are not in the set`,
+);
+
 // The prose is what a reader reads.  The table is checked above; the SENTENCE
 // that carries the number in the document and in the README is checked here,
 // because a record whose prose drifts from its table is a record that cannot
