@@ -4,14 +4,19 @@
 // measurement on a COPY -- never the tracked ones -- and requires the check
 // to go red AND to name the right thing, plus a control it must not notice.
 //
-// The six breaks:
+// The ten breaks:
 //
 //   1. a published number is changed;
 //   2. a row the document publishes is dropped from the measurement;
 //   3. the document publishes a row the measurement does not have;
 //   4. a claim is dropped from the document's list of the claims that changed;
 //   5. the document lists a claim the measurement does not have;
-//   6. a probe's recorded count is changed, so the re-measurement disagrees.
+//   6. a probe's recorded count is changed, so the re-measurement disagrees;
+//   7. a committed EVIDENCE is changed, so the open item no longer re-derives;
+//   8. the document's PROSE carries a number the measurement does not have;
+//   9. the README's PROSE carries a number the measurement does not have;
+//  10. a probe's recorded LINE is changed: the count is the same, the verdict
+//      moved, and a count-only comparison would not see it.
 //
 // and the control: an unmodified copy must stay GREEN.
 //
@@ -30,10 +35,11 @@ const REPO = path.resolve(
 const SCRATCH = path.join(REPO, '_build/qa/workbuddy_corpus_falsify')
 const DOCUMENT = path.join(REPO, 'docs/qa/WORKBUDDY_CORPUS_ADDENDUM.md')
 const ARTEFACT = path.join(REPO, 'docs/qa/WORKBUDDY_CORPUS_ADDENDUM.json')
+const README = path.join(REPO, 'README.md')
 const CHECK = path.join(REPO, 'scripts/qa/workbuddy_corpus_check.mjs')
 
-if (!fs.existsSync(DOCUMENT) || !fs.existsSync(ARTEFACT)) {
-  console.error('cannot falsify: the document or the measurement is missing')
+if (!fs.existsSync(DOCUMENT) || !fs.existsSync(ARTEFACT) || !fs.existsSync(README)) {
+  console.error('cannot falsify: the document, the measurement or the README is missing')
   process.exit(2)
 }
 fs.rmSync(SCRATCH, { recursive: true, force: true })
@@ -41,12 +47,13 @@ fs.mkdirSync(SCRATCH, { recursive: true })
 
 const documentText = fs.readFileSync(DOCUMENT, 'utf8')
 const artefactText = fs.readFileSync(ARTEFACT, 'utf8')
+const readmeText = fs.readFileSync(README, 'utf8')
 const artefact = JSON.parse(artefactText)
 
-function run(documentPath, artefactPath) {
+function run(documentPath, artefactPath, readmePath) {
   const r = spawnSync(
     process.execPath,
-    [CHECK, '--document', documentPath, '--out', artefactPath],
+    [CHECK, '--document', documentPath, '--out', artefactPath, '--readme', readmePath],
     { encoding: 'utf8', timeout: 600000 },
   )
   return { code: r.status ?? 1, out: (r.stdout ?? '') + (r.stderr ?? '') }
@@ -62,11 +69,13 @@ const check = (name, ok, detail = '') => {
 
 const dp = path.join(SCRATCH, 'document.md')
 const ap = path.join(SCRATCH, 'artefact.json')
+const rp = path.join(SCRATCH, 'README.md')
 
 // --- the control -------------------------------------------------------------
 fs.writeFileSync(dp, documentText, 'utf8')
 fs.writeFileSync(ap, artefactText, 'utf8')
-const control = run(dp, ap)
+fs.writeFileSync(rp, readmeText, 'utf8')
+const control = run(dp, ap, rp)
 check('the control: an unmodified copy is green', control.code === 0, control.out.split('\n').slice(-1)[0])
 
 // --- 1. a published number is changed ----------------------------------------
@@ -85,7 +94,7 @@ check('the control: an unmodified copy is green', control.code === 0, control.ou
     .join('\n')
   fs.writeFileSync(dp, broken, 'utf8')
   fs.writeFileSync(ap, artefactText, 'utf8')
-  const r = run(dp, ap)
+  const r = run(dp, ap, rp)
   check('a changed number is caught', r.code !== 0, `exit=${r.code}`)
   check('the change is named', r.out.includes(target.label), target.label)
 }
@@ -95,7 +104,7 @@ check('the control: an unmodified copy is green', control.code === 0, control.ou
   const broken = { ...artefact, rows: artefact.rows.slice(1) }
   fs.writeFileSync(dp, documentText, 'utf8')
   fs.writeFileSync(ap, JSON.stringify(broken, null, 1), 'utf8')
-  const r = run(dp, ap)
+  const r = run(dp, ap, rp)
   check('a dropped measurement row is caught', r.code !== 0, `exit=${r.code}`)
   check('the dropped row is named', r.out.includes(artefact.rows[0].label), artefact.rows[0].label)
 }
@@ -108,7 +117,7 @@ check('the control: an unmodified copy is green', control.code === 0, control.ou
   )
   fs.writeFileSync(dp, broken, 'utf8')
   fs.writeFileSync(ap, artefactText, 'utf8')
-  const r = run(dp, ap)
+  const r = run(dp, ap, rp)
   check('an unmeasured published row is caught', r.code !== 0, `exit=${r.code}`)
   check('the unmeasured row is named', r.out.includes('a number nobody measured'))
 }
@@ -123,7 +132,7 @@ check('the control: an unmodified copy is green', control.code === 0, control.ou
     .join('\n')
   fs.writeFileSync(dp, broken, 'utf8')
   fs.writeFileSync(ap, artefactText, 'utf8')
-  const r = run(dp, ap)
+  const r = run(dp, ap, rp)
   check('a dropped claim is caught', r.code !== 0, `exit=${r.code}`)
   check('the dropped claim is named', r.out.includes(key), key)
 }
@@ -136,7 +145,7 @@ check('the control: an unmodified copy is green', control.code === 0, control.ou
   )
   fs.writeFileSync(dp, broken, 'utf8')
   fs.writeFileSync(ap, artefactText, 'utf8')
-  const r = run(dp, ap)
+  const r = run(dp, ap, rp)
   check('an unmeasured claim in the list is caught', r.code !== 0, `exit=${r.code}`)
   check('the unmeasured claim is named', r.out.includes('moonbit_Nowhere/nowhere.mbt:1'))
 }
@@ -149,8 +158,77 @@ check('the control: an unmodified copy is green', control.code === 0, control.ou
   const broken = { ...artefact, probes }
   fs.writeFileSync(dp, documentText, 'utf8')
   fs.writeFileSync(ap, JSON.stringify(broken, null, 1), 'utf8')
-  const r = run(dp, ap)
+  const r = run(dp, ap, rp)
   check('a changed probe count is caught', r.code !== 0, `exit=${r.code}`)
+  check('the probe is named', r.out.includes('p2_while_guard'), 'p2_while_guard')
+}
+
+// --- 7. a committed EVIDENCE is changed ---------------------------------------
+//
+// The open item is re-derived from the committed evidence, so an evidence that
+// no longer says what it said makes the count disagree with the record.
+{
+  const claims = artefact.refutability.claims.map((c) => ({ ...c }))
+  const idx = claims.findIndex(
+    (c) => /length \[0,/.test(c.evidence ?? '') && !/index \[-/.test(c.evidence ?? ''),
+  )
+  if (idx < 0) {
+    check('a changed evidence is caught', false, 'no refutable evidence to change')
+  } else {
+    claims[idx] = {
+      ...claims[idx],
+      evidence: claims[idx].evidence.replace(/length \[0,/, 'length [7,'),
+    }
+    const broken = {
+      ...artefact,
+      refutability: { ...artefact.refutability, claims },
+    }
+    fs.writeFileSync(dp, documentText, 'utf8')
+    fs.writeFileSync(ap, JSON.stringify(broken, null, 1), 'utf8')
+    const r = run(dp, ap, rp)
+    check('a changed evidence is caught', r.code !== 0, `exit=${r.code}`)
+    check('the derivation is named', r.out.includes('re-derived from the committed evidence'))
+  }
+}
+
+// --- 8. the document's PROSE carries a number the measurement does not have ----
+{
+  const pair = `${artefact.refutability.buckets.refutable} of the ${artefact.refutability.after}`
+  const broken = documentText.split(pair).join('999 of the ' + artefact.refutability.after)
+  fs.writeFileSync(dp, broken, 'utf8')
+  fs.writeFileSync(ap, artefactText, 'utf8')
+  const r = run(dp, ap, rp)
+  check('a prose number the measurement does not have is caught', r.code !== 0, `exit=${r.code}`)
+  check('the prose check is named', r.out.includes('publishes the open item in prose'))
+}
+
+// --- 9. the README's PROSE carries a number the measurement does not have -----
+{
+  const pair = `${artefact.refutability.buckets.refutable} of the ${artefact.refutability.after}`
+  const broken = readmeText.split(pair).join('999 of the ' + artefact.refutability.after)
+  fs.writeFileSync(dp, documentText, 'utf8')
+  fs.writeFileSync(ap, artefactText, 'utf8')
+  fs.writeFileSync(rp, broken, 'utf8')
+  const r = run(dp, ap, rp)
+  check('a README prose number the measurement does not have is caught', r.code !== 0, `exit=${r.code}`)
+  check('the README check is named', r.out.includes('README publishes the open item in prose'))
+  fs.writeFileSync(rp, readmeText, 'utf8')
+}
+
+// --- 10. a probe's recorded LINE is changed -----------------------------------
+//
+// The count is the same and the verdict MOVED.  A count-only comparison cannot
+// see this, and the tree had exactly this: the recorded lines of
+// p2_while_guard were [11,12] while its committed source produces [12,13].
+{
+  const probes = artefact.probes.map((p) =>
+    p.name === 'p2_while_guard' ? { ...p, lines: p.lines.map((l) => l + 1) } : p,
+  )
+  const broken = { ...artefact, probes }
+  fs.writeFileSync(dp, documentText, 'utf8')
+  fs.writeFileSync(ap, JSON.stringify(broken, null, 1), 'utf8')
+  const r = run(dp, ap, rp)
+  check('a moved probe verdict is caught', r.code !== 0, `exit=${r.code}`)
   check('the probe is named', r.out.includes('p2_while_guard'), 'p2_while_guard')
 }
 

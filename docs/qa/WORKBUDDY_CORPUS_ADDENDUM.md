@@ -71,6 +71,7 @@ the repairs, and the one this tree builds now.
 | findings | 1342 | 1326 | -16 |
 | statements the frontend could not model | 4953 | 4928 | -25 |
 | families | 15 | 13 | -2 |
+| INDEX-OOB claims | 208 | 205 | -3 |
 
 These are the round's numbers with the project that arrived added to them:
 **+1,487 steps** and **+5 claims** on each side. The families are the round's
@@ -205,3 +206,39 @@ that is read is below it by construction. **THE REPAIR IS THE SAME ONE: the
 length's lower bound has to follow the guard.** And the number it would move
 is **119 of the 205** `INDEX-OOB` claims in the corpus -- the ones whose
 evidence says the length may be **0** while the index is not negative.
+
+## 8. THE OPEN ITEM
+
+**THE COUNT IS RE-DERIVED FROM COMMITTED EVIDENCE, NOT TRANSCRIBED.** The
+claims it is counted over are committed with their evidence in
+`docs/qa/WORKBUDDY_CORPUS_ADDENDUM.json`, under `refutability`, and
+`scripts/qa/workbuddy_corpus_check.mjs` re-counts them on every run. A count
+that cannot be re-derived from a committed measurement is a number nobody
+checked, and the round's own "58 of the 201" was one: it was counted by hand
+over a corpus that is not in this repository, and nothing can say today whether
+it still holds.
+
+| what | how many |
+| --- | --- |
+| INDEX-OOB claims the after run made | 205 |
+| claims a lower bound on the length would take back | 119 |
+| claims whose length's lower bound is already above 0 | 28 |
+| claims whose index may be negative | 58 |
+| claims whose evidence is of another shape | 0 |
+
+**AND EVERY CLAIM IS IN ONE OF THE FOUR BUCKETS.** **205 = 119 + 28 + 58 + 0.**
+The **119** are the ones the repair would take back: the evidence says the
+length may be **0** while the index may be **0**. The **28** are already
+bounded -- the length's lower bound is already above 0, so a lower bound on
+the length would not change them. The **58** are the ones where the index may
+be **negative**, and a lower bound on the length says nothing about them. The
+**0** are the claims whose evidence is of another shape, which means every
+`INDEX-OOB` claim the corpus carries was read by the same rule -- there is no
+tail of claims this measurement cannot account for.
+
+**THE PREDICATE IS WRITTEN DOWN, IN THE MEASUREMENT AND IN THE CHECK.** The
+evidence shape is `index [lo,hi] vs length [lo,hi]`; the verdict is "the
+length's lower bound is 0 and the index's lower bound is not negative". It is
+in `refutability.predicate` in the measurement, and it is
+`classify()` in the check -- the same function the recorder used, so the two
+cannot drift apart.

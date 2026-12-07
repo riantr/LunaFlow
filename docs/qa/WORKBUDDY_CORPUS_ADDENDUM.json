@@ -177,6 +177,1250 @@
    "evidence": "index [0,0] vs length [0,6]"
   }
  ],
+ "refutability": {
+  "rule": "INDEX-OOB",
+  "predicate": "the evidence says the length may be 0 and the index may be 0: index [lo,hi] vs length [lo,hi], length lower bound 0, index lower bound >= 0",
+  "before": 208,
+  "after": 205,
+  "buckets": {
+   "refutable": 119,
+   "lengthAlreadyBounded": 28,
+   "indexMayBeNegative": 58,
+   "anotherShape": 0
+  },
+  "claims": [
+   {
+    "project": "moonbit_Acunetix",
+    "file": "base/url.mbt",
+    "line": 253,
+    "evidence": "index [0,0] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_Acunetix",
+    "file": "base/url.mbt",
+    "line": 254,
+    "evidence": "index [0,0] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_Acunetix",
+    "file": "report/aggregate.mbt",
+    "line": 66,
+    "evidence": "index [0,0] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_Acunetix",
+    "file": "report/aggregate.mbt",
+    "line": 67,
+    "evidence": "index [0,0] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_AddressSanitizer",
+    "file": "leaks.mbt",
+    "line": 143,
+    "evidence": "index [0,0] vs length [0,64]"
+   },
+   {
+    "project": "moonbit_ASLR",
+    "file": "cmd/main/main.mbt",
+    "line": 24,
+    "evidence": "index [1,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_ASLR",
+    "file": "sim.mbt",
+    "line": 247,
+    "evidence": "index [0,2147483646] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_ASLR",
+    "file": "sim.mbt",
+    "line": 255,
+    "evidence": "index [0,2147483646] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_ASLR",
+    "file": "addr.mbt",
+    "line": 238,
+    "evidence": "index [0,1000000] vs length [6,6]"
+   },
+   {
+    "project": "moonbit_ASLR",
+    "file": "addr.mbt",
+    "line": 252,
+    "evidence": "index [0,1000000] vs length [6,6]"
+   },
+   {
+    "project": "moonbit_ASLR",
+    "file": "placer.mbt",
+    "line": 88,
+    "evidence": "index [1,2147483646] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_ASLR",
+    "file": "placer.mbt",
+    "line": 90,
+    "evidence": "index [0,2147483645] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_ASLR",
+    "file": "placer.mbt",
+    "line": 91,
+    "evidence": "index [0,2147483645] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_CFFExplorer",
+    "file": "pe/edit.mbt",
+    "line": 109,
+    "evidence": "index [0,2147483646] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_CFFExplorer",
+    "file": "pe/edit.mbt",
+    "line": 294,
+    "evidence": "index [0,2147483644] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_CFFExplorer",
+    "file": "pe/edit.mbt",
+    "line": 295,
+    "evidence": "index [1,2147483645] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_CFFExplorer",
+    "file": "pe/edit.mbt",
+    "line": 302,
+    "evidence": "index [-2147483648,2147483646] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_CFFExplorer",
+    "file": "pe/util.mbt",
+    "line": 26,
+    "evidence": "index [-2147483648,2147483647] vs length [16,16]"
+   },
+   {
+    "project": "moonbit_CFFExplorer",
+    "file": "pe/util.mbt",
+    "line": 67,
+    "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_CFFExplorer",
+    "file": "pe/report.mbt",
+    "line": 209,
+    "evidence": "index [0,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_CFFExplorer",
+    "file": "cmd/main/main.mbt",
+    "line": 319,
+    "evidence": "index [1,1] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_CheatEngine",
+    "file": "src/engine/engine.mbt",
+    "line": 96,
+    "evidence": "index [-2147483648,2147483646] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_checksec",
+    "file": "cmd/main/main.mbt",
+    "line": 70,
+    "evidence": "index [-1,-1] vs length [0,0]"
+   },
+   {
+    "project": "moonbit_checksec",
+    "file": "lib/elf/parse.mbt",
+    "line": 227,
+    "evidence": "index [0,0] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_checksec",
+    "file": "checksec_test.mbt",
+    "line": 214,
+    "evidence": "index [0,1000000] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_CIG",
+    "file": "src/dashboard.mbt",
+    "line": 387,
+    "evidence": "index [-5,5] vs length [6,6]"
+   },
+   {
+    "project": "moonbit_ControlFlowGuard",
+    "file": "cmd/main/main.mbt",
+    "line": 121,
+    "evidence": "index [0,0] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_ControlFlowGuard",
+    "file": "registry.mbt",
+    "line": 35,
+    "evidence": "index [0,1073741823] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_CrowdStrike",
+    "file": "stats/stats.mbt",
+    "line": 16,
+    "evidence": "index [0,1000000] vs length [0,0]"
+   },
+   {
+    "project": "moonbit_DEP",
+    "file": "memory.mbt",
+    "line": 100,
+    "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_DependencyWalker",
+    "file": "cmd/cli/cli.mbt",
+    "line": 160,
+    "evidence": "index [-2147483647,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_DependencyWalker",
+    "file": "cmd/cli/cli.mbt",
+    "line": 267,
+    "evidence": "index [1,2] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_DependencyWalker",
+    "file": "query.mbt",
+    "line": 68,
+    "evidence": "index [0,999999] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_DependencyWalker",
+    "file": "query.mbt",
+    "line": 76,
+    "evidence": "index [0,999999] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_DependencyWalker",
+    "file": "query.mbt",
+    "line": 78,
+    "evidence": "index [0,999999] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_DependencyWalker",
+    "file": "analyze.mbt",
+    "line": 285,
+    "evidence": "index [1,2147483645] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_DependencyWalker",
+    "file": "analyze.mbt",
+    "line": 291,
+    "evidence": "index [0,2147483645] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_DependencyWalker",
+    "file": "analyze.mbt",
+    "line": 661,
+    "evidence": "index [0,0] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_DependencyWalker",
+    "file": "parse_dw.mbt",
+    "line": 170,
+    "evidence": "index [-2147483648,2147483646] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_dmalloc",
+    "file": "heap.mbt",
+    "line": 529,
+    "evidence": "index [0,2147483646] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_dmalloc",
+    "file": "types.mbt",
+    "line": 143,
+    "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_dmalloc",
+    "file": "types.mbt",
+    "line": 144,
+    "evidence": "index [-2147483647,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_dmalloc",
+    "file": "types.mbt",
+    "line": 145,
+    "evidence": "index [-2147483646,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_dmalloc",
+    "file": "types.mbt",
+    "line": 146,
+    "evidence": "index [-2147483645,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_EDR",
+    "file": "cmd/edrctl/main.mbt",
+    "line": 32,
+    "evidence": "index [1,1] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_Ghidra",
+    "file": "src/arch/isa.mbt",
+    "line": 120,
+    "evidence": "index [-2147483648,7] vs length [8,8]"
+   },
+   {
+    "project": "moonbit_Ghidra",
+    "file": "src/arch/isa.mbt",
+    "line": 121,
+    "evidence": "index [-2147483648,7] vs length [8,8]"
+   },
+   {
+    "project": "moonbit_Ghidra",
+    "file": "src/arch/isa.mbt",
+    "line": 122,
+    "evidence": "index [-2147483648,7] vs length [8,8]"
+   },
+   {
+    "project": "moonbit_Ghidra",
+    "file": "src/arch/isa.mbt",
+    "line": 124,
+    "evidence": "index [-2147483648,7] vs length [8,8]"
+   },
+   {
+    "project": "moonbit_Ghidra",
+    "file": "src/arch/isa.mbt",
+    "line": 126,
+    "evidence": "index [-2147483648,3] vs length [8,8]"
+   },
+   {
+    "project": "moonbit_Ghidra",
+    "file": "src/arch/isa.mbt",
+    "line": 129,
+    "evidence": "index [0,2147483639] vs length [8,8]"
+   },
+   {
+    "project": "moonbit_Ghidra",
+    "file": "src/arch/isa.mbt",
+    "line": 130,
+    "evidence": "index [0,2147483639] vs length [8,8]"
+   },
+   {
+    "project": "moonbit_Ghidra",
+    "file": "src/arch/isa.mbt",
+    "line": 131,
+    "evidence": "index [0,2147483639] vs length [8,8]"
+   },
+   {
+    "project": "moonbit_Ghidra",
+    "file": "src/arch/isa.mbt",
+    "line": 132,
+    "evidence": "index [0,2147483639] vs length [8,8]"
+   },
+   {
+    "project": "moonbit_Ghidra",
+    "file": "src/analysis/cfg.mbt",
+    "line": 23,
+    "evidence": "index [1,1] vs length [1,2147483647]"
+   },
+   {
+    "project": "moonbit_Ghidra",
+    "file": "src/analysis/cfg.mbt",
+    "line": 42,
+    "evidence": "index [1,1] vs length [1,2147483647]"
+   },
+   {
+    "project": "moonbit_Ghidra",
+    "file": "src/analysis/cfg.mbt",
+    "line": 36,
+    "evidence": "index [0,1] vs length [1,2147483647]"
+   },
+   {
+    "project": "moonbit_Ghidra",
+    "file": "src/analysis/cfg.mbt",
+    "line": 44,
+    "evidence": "index [0,999999] vs length [1,2147483647]"
+   },
+   {
+    "project": "moonbit_Ghidra",
+    "file": "src/analysis/cfg.mbt",
+    "line": 33,
+    "evidence": "index [0,1000000] vs length [1,2147483647]"
+   },
+   {
+    "project": "moonbit_Ghidra",
+    "file": "src/analysis/cfg.mbt",
+    "line": 97,
+    "evidence": "index [-2147483648,2147483646] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_Ghidra",
+    "file": "src/analysis/dataflow.mbt",
+    "line": 53,
+    "evidence": "index [0,0] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_Ghidra",
+    "file": "src/analysis/dataflow.mbt",
+    "line": 57,
+    "evidence": "index [0,0] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_Ghidra",
+    "file": "src/analysis/dataflow.mbt",
+    "line": 58,
+    "evidence": "index [0,0] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_Ghidra",
+    "file": "src/analysis/dataflow.mbt",
+    "line": 59,
+    "evidence": "index [0,0] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_Ghidra",
+    "file": "src/analysis/dataflow.mbt",
+    "line": 67,
+    "evidence": "index [0,0] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_Ghidra",
+    "file": "src/analysis/dataflow.mbt",
+    "line": 68,
+    "evidence": "index [0,0] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_Ghidra",
+    "file": "src/analysis/functions.mbt",
+    "line": 94,
+    "evidence": "index [0,0] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_Ghidra",
+    "file": "src/analysis/functions.mbt",
+    "line": 95,
+    "evidence": "index [0,0] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_IDA",
+    "file": "disasm.mbt",
+    "line": 546,
+    "evidence": "index [-268435456,7] vs length [8,8]"
+   },
+   {
+    "project": "moonbit_IDA",
+    "file": "analysis.mbt",
+    "line": 248,
+    "evidence": "index [-1,2147483646] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "p0-spike/moonbit-grammar/pkg/scanner.mbt",
+    "line": 56,
+    "evidence": "index [1,1] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "p0-spike/moonbit-grammar/pkg/scanner.mbt",
+    "line": 337,
+    "evidence": "index [7,7] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "p0-spike/moonbit-grammar/pkg/scanner.mbt",
+    "line": 341,
+    "evidence": "index [5,5] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "p0-spike/moonbit-grammar/pkg/scanner.mbt",
+    "line": 353,
+    "evidence": "index [3,3] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "p0-spike/moonbit-grammar/pkg/scanner.mbt",
+    "line": 354,
+    "evidence": "index [4,4] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "p0-spike/moonbit-grammar/pkg/scanner.mbt",
+    "line": 356,
+    "evidence": "index [3,3] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "p0-spike/moonbit-grammar/pkg/scanner.mbt",
+    "line": 365,
+    "evidence": "index [4,4] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "p0-spike/moonbit-grammar/pkg/scanner.mbt",
+    "line": 378,
+    "evidence": "index [6,6] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "p0-spike/moonbit-grammar/pkg/scanner.mbt",
+    "line": 388,
+    "evidence": "index [2,2] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "p0-spike/moonbit-grammar/pkg/scanner.mbt",
+    "line": 399,
+    "evidence": "index [1,1] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "p0-spike/moonbit-grammar/pkg/scanner.mbt",
+    "line": 429,
+    "evidence": "index [0,0] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "p0-spike/moonbit-grammar/probe/main.mbt",
+    "line": 71,
+    "evidence": "index [0,0] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "sast-mbt/apps/scan/main.mbt",
+    "line": 78,
+    "evidence": "index [-2147483647,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "sast-mbt/apps/scan-daemon/main.mbt",
+    "line": 25,
+    "evidence": "index [-2147483647,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "sast-mbt/libs/dataflow/cfg.mbt",
+    "line": 58,
+    "evidence": "index [0,0] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "sast-mbt/libs/dataflow/cfg.mbt",
+    "line": 119,
+    "evidence": "index [0,0] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "sast-mbt/libs/source-file/discover.mbt",
+    "line": 264,
+    "evidence": "index [-2147483648,2147483646] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "sast-mbt/libs/source-file/discover.mbt",
+    "line": 265,
+    "evidence": "index [-2147483648,2147483646] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "sast-mbt/libs/source-file/discover.mbt",
+    "line": 268,
+    "evidence": "index [-2147483648,2147483646] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "sast-mbt/libs/source-file/discover.mbt",
+    "line": 273,
+    "evidence": "index [-2147483648,2147483646] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "sast-mbt/libs/source-file/discover.mbt",
+    "line": 277,
+    "evidence": "index [-2147483648,2147483646] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "sast-mbt/grammars/mcil/src/cil/cfg.mbt",
+    "line": 182,
+    "evidence": "index [0,2147483646] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "sast-mbt/grammars/mcil/src/cil/escape.mbt",
+    "line": 103,
+    "evidence": "index [7,7] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "sast-mbt/grammars/mcil/src/cil/dominators.mbt",
+    "line": 49,
+    "evidence": "index [0,0] vs length [0,0]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "sast-mbt/grammars/moonbit/scanner.mbt",
+    "line": 71,
+    "evidence": "index [1,1] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "sast-mbt/grammars/moonbit/scanner.mbt",
+    "line": 372,
+    "evidence": "index [7,7] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "sast-mbt/grammars/moonbit/scanner.mbt",
+    "line": 376,
+    "evidence": "index [5,5] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "sast-mbt/grammars/moonbit/scanner.mbt",
+    "line": 388,
+    "evidence": "index [3,3] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "sast-mbt/grammars/moonbit/scanner.mbt",
+    "line": 389,
+    "evidence": "index [4,4] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "sast-mbt/grammars/moonbit/scanner.mbt",
+    "line": 391,
+    "evidence": "index [3,3] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "sast-mbt/grammars/moonbit/scanner.mbt",
+    "line": 400,
+    "evidence": "index [4,4] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "sast-mbt/grammars/moonbit/scanner.mbt",
+    "line": 413,
+    "evidence": "index [6,6] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "sast-mbt/grammars/moonbit/scanner.mbt",
+    "line": 423,
+    "evidence": "index [2,2] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "sast-mbt/grammars/moonbit/scanner.mbt",
+    "line": 434,
+    "evidence": "index [1,1] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "sast-mbt/grammars/moonbit/scanner.mbt",
+    "line": 464,
+    "evidence": "index [0,0] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_MicrosoftDefender",
+    "file": "stats.mbt",
+    "line": 125,
+    "evidence": "index [0,1000000] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_MicrosoftPurviewInformationProtection",
+    "file": "engine/crypto.mbt",
+    "line": 236,
+    "evidence": "index [0,15] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_MicrosoftPurviewInformationProtection",
+    "file": "engine/crypto.mbt",
+    "line": 240,
+    "evidence": "index [0,15] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_MicrosoftPurviewInformationProtection",
+    "file": "engine/crypto.mbt",
+    "line": 266,
+    "evidence": "index [0,2147483631] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_MicrosoftPurviewInformationProtection",
+    "file": "engine/crypto.mbt",
+    "line": 282,
+    "evidence": "index [15,15] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_MicrosoftPurviewInformationProtection",
+    "file": "engine/crypto.mbt",
+    "line": 299,
+    "evidence": "index [0,15] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_MicrosoftPurviewInformationProtection",
+    "file": "engine/crypto.mbt",
+    "line": 307,
+    "evidence": "index [0,1000000] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_PE-bear",
+    "file": "cmd/main/main.mbt",
+    "line": 15,
+    "evidence": "index [0,0] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_PE-bear",
+    "file": "cmd/main/main.mbt",
+    "line": 16,
+    "evidence": "index [1,1] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_PE-bear",
+    "file": "report/text.mbt",
+    "line": 378,
+    "evidence": "index [0,0] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_PE-bear",
+    "file": "exports/exports.mbt",
+    "line": 131,
+    "evidence": "index [0,0] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_PE-bear",
+    "file": "exports/exports.mbt",
+    "line": 142,
+    "evidence": "index [0,0] vs length [0,64]"
+   },
+   {
+    "project": "moonbit_PE-bear",
+    "file": "hexview/hexview.mbt",
+    "line": 64,
+    "evidence": "index [0,0] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_PE-bear",
+    "file": "imports/imports.mbt",
+    "line": 305,
+    "evidence": "index [0,0] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_PE-bear",
+    "file": "imports/imports.mbt",
+    "line": 306,
+    "evidence": "index [1,1] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_PE-bear",
+    "file": "imports/imports.mbt",
+    "line": 307,
+    "evidence": "index [2,2] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_PE-bear",
+    "file": "imports/imports.mbt",
+    "line": 308,
+    "evidence": "index [3,3] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_PE-bear",
+    "file": "imports/imports.mbt",
+    "line": 309,
+    "evidence": "index [4,4] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_PE-bear",
+    "file": "imports/imports.mbt",
+    "line": 310,
+    "evidence": "index [5,5] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_PIE",
+    "file": "lexer.mbt",
+    "line": 12,
+    "evidence": "index [-2147483648,2147483646] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_PIE",
+    "file": "parser.mbt",
+    "line": 9,
+    "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_PIE",
+    "file": "parser.mbt",
+    "line": 18,
+    "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_PIE",
+    "file": "builtins.mbt",
+    "line": 36,
+    "evidence": "index [0,0] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_PIE",
+    "file": "builtins.mbt",
+    "line": 112,
+    "evidence": "index [0,0] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_PIE",
+    "file": "builtins.mbt",
+    "line": 245,
+    "evidence": "index [1,1] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_PIE",
+    "file": "builtins.mbt",
+    "line": 265,
+    "evidence": "index [0,0] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_ProcMon",
+    "file": "engine/command.mbt",
+    "line": 100,
+    "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_ProcMon",
+    "file": "engine/command.mbt",
+    "line": 110,
+    "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_pydbg",
+    "file": "src/breakpoint/condition.mbt",
+    "line": 100,
+    "evidence": "index [0,0] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_pydbg",
+    "file": "src/breakpoint/condition.mbt",
+    "line": 107,
+    "evidence": "index [1,1] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_pydbg",
+    "file": "src/breakpoint/condition.mbt",
+    "line": 108,
+    "evidence": "index [2,2] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_QiAnXin",
+    "file": "cmd/persist/main.mbt",
+    "line": 54,
+    "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_QiAnXin",
+    "file": "stats/stats.mbt",
+    "line": 118,
+    "evidence": "index [0,4] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_QiAnXin",
+    "file": "stats/stats.mbt",
+    "line": 119,
+    "evidence": "index [0,4] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_QiAnXin",
+    "file": "store/store.mbt",
+    "line": 89,
+    "evidence": "index [0,1073741823] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_QiAnXin",
+    "file": "store/store.mbt",
+    "line": 105,
+    "evidence": "index [0,1073741823] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_QiAnXin",
+    "file": "store/store.mbt",
+    "line": 121,
+    "evidence": "index [0,1073741823] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_QiAnXin",
+    "file": "store/store.mbt",
+    "line": 268,
+    "evidence": "index [0,2147483645] vs length [2,2147483647]"
+   },
+   {
+    "project": "moonbit_QiAnXin",
+    "file": "store/store.mbt",
+    "line": 269,
+    "evidence": "index [0,2147483645] vs length [2,2147483647]"
+   },
+   {
+    "project": "moonbit_Sandboxie",
+    "file": "sb_vfs/vfs.mbt",
+    "line": 69,
+    "evidence": "index [0,2147483646] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_SeccompBPF",
+    "file": "compiler.mbt",
+    "line": 447,
+    "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_SeccompBPF",
+    "file": "compiler.mbt",
+    "line": 466,
+    "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_SMAP",
+    "file": "smap.mbt",
+    "line": 334,
+    "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_TCPDump",
+    "file": "src/util/util.mbt",
+    "line": 626,
+    "evidence": "index [0,0] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_TCPDump",
+    "file": "src/util/util.mbt",
+    "line": 631,
+    "evidence": "index [0,1] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_TCPDump",
+    "file": "src/util/util.mbt",
+    "line": 653,
+    "evidence": "index [-8,1000000] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_TCPDump",
+    "file": "src/engine/demo.mbt",
+    "line": 70,
+    "evidence": "index [0,0] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_TCPDump",
+    "file": "src/platform/platform.mbt",
+    "line": 140,
+    "evidence": "index [0,999999] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_TCPDump",
+    "file": "src/platform/platform.mbt",
+    "line": 362,
+    "evidence": "index [0,1000000] vs length [0,64]"
+   },
+   {
+    "project": "moonbit_TCPViewer",
+    "file": "src/app.mbt",
+    "line": 70,
+    "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_TCPViewer",
+    "file": "src/collect.mbt",
+    "line": 23,
+    "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_Tetragon",
+    "file": "config/config.mbt",
+    "line": 284,
+    "evidence": "index [-2147483647,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_Themida",
+    "file": "cmd/demo/main.mbt",
+    "line": 30,
+    "evidence": "index [-2147483648,2147483647] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_Themida",
+    "file": "cmd/issuer/main.mbt",
+    "line": 32,
+    "evidence": "index [-2147483648,2147483647] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_Themida",
+    "file": "src/crypto/chacha20.mbt",
+    "line": 34,
+    "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_Themida",
+    "file": "src/crypto/chacha20.mbt",
+    "line": 35,
+    "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_Themida",
+    "file": "src/crypto/chacha20.mbt",
+    "line": 36,
+    "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_Themida",
+    "file": "src/crypto/chacha20.mbt",
+    "line": 37,
+    "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_Themida",
+    "file": "src/crypto/chacha20.mbt",
+    "line": 38,
+    "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_Themida",
+    "file": "src/crypto/chacha20.mbt",
+    "line": 39,
+    "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_Themida",
+    "file": "src/crypto/chacha20.mbt",
+    "line": 40,
+    "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_Themida",
+    "file": "src/crypto/chacha20.mbt",
+    "line": 41,
+    "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_Themida",
+    "file": "src/obfuscate/passes.mbt",
+    "line": 250,
+    "evidence": "index [0,1000000] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_Themida",
+    "file": "src/obfuscate/passes.mbt",
+    "line": 260,
+    "evidence": "index [0,1000000] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_Themida",
+    "file": "src/obfuscate/obfuscate_test.mbt",
+    "line": 11,
+    "evidence": "index [0,2147483646] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_Themida",
+    "file": "themida.mbt",
+    "line": 200,
+    "evidence": "index [0,4] vs length [2,6]"
+   },
+   {
+    "project": "moonbit_Themida",
+    "file": "themida.mbt",
+    "line": 201,
+    "evidence": "index [1,5] vs length [2,6]"
+   },
+   {
+    "project": "moonbit_Themida",
+    "file": "themida.mbt",
+    "line": 203,
+    "evidence": "index [0,4] vs length [2,6]"
+   },
+   {
+    "project": "moonbit_Themida",
+    "file": "themida.mbt",
+    "line": 204,
+    "evidence": "index [1,5] vs length [2,6]"
+   },
+   {
+    "project": "moonbit_Themida",
+    "file": "themida.mbt",
+    "line": 452,
+    "evidence": "index [0,0] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_ThreadSanitizer",
+    "file": "thread.mbt",
+    "line": 267,
+    "evidence": "index [0,0] vs length [0,64]"
+   },
+   {
+    "project": "moonbit_ThreadSanitizer",
+    "file": "thread.mbt",
+    "line": 270,
+    "evidence": "index [0,0] vs length [0,64]"
+   },
+   {
+    "project": "moonbit_Tracee",
+    "file": "collector.mbt",
+    "line": 37,
+    "evidence": "index [0,4] vs length [1,6]"
+   },
+   {
+    "project": "moonbit_VisualExpert",
+    "file": "cli/main.mbt",
+    "line": 8,
+    "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_VisualExpert",
+    "file": "index.mbt",
+    "line": 242,
+    "evidence": "index [0,2147483646] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_VisualExpert",
+    "file": "metrics.mbt",
+    "line": 23,
+    "evidence": "index [-2147483648,2147483646] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_VisualExpert",
+    "file": "scanner.mbt",
+    "line": 73,
+    "evidence": "index [-2147483648,2147483646] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_VisualExpert",
+    "file": "scanner.mbt",
+    "line": 211,
+    "evidence": "index [-2147483647,2147483646] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_VisualExpert",
+    "file": "scanner.mbt",
+    "line": 214,
+    "evidence": "index [-2147483647,2147483646] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_winappdbg",
+    "file": "codec.mbt",
+    "line": 15,
+    "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_winappdbg",
+    "file": "codec.mbt",
+    "line": 28,
+    "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_winappdbg",
+    "file": "codec.mbt",
+    "line": 40,
+    "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_winappdbg",
+    "file": "codec.mbt",
+    "line": 52,
+    "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_winappdbg",
+    "file": "codec.mbt",
+    "line": 113,
+    "evidence": "index [0,0] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_winappdbg",
+    "file": "context.mbt",
+    "line": 150,
+    "evidence": "index [0,2147483647] vs length [30,30]"
+   },
+   {
+    "project": "moonbit_WireShark",
+    "file": "src/model/strings.mbt",
+    "line": 189,
+    "evidence": "index [0,0] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_WireShark",
+    "file": "src/model/strings.mbt",
+    "line": 199,
+    "evidence": "index [0,0] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_WireShark",
+    "file": "src/store/store.mbt",
+    "line": 460,
+    "evidence": "index [0,0] vs length [0,64]"
+   },
+   {
+    "project": "moonbit_WireShark",
+    "file": "src/capture/feed.mbt",
+    "line": 30,
+    "evidence": "index [0,0] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_x64dbg",
+    "file": "disasm.mbt",
+    "line": 49,
+    "evidence": "index [0,2147483646] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_x64dbg",
+    "file": "disasm.mbt",
+    "line": 56,
+    "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_x64dbg",
+    "file": "disasm.mbt",
+    "line": 57,
+    "evidence": "index [-2147483647,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_x64dbg",
+    "file": "disasm.mbt",
+    "line": 58,
+    "evidence": "index [-2147483646,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_x64dbg",
+    "file": "disasm.mbt",
+    "line": 59,
+    "evidence": "index [-2147483645,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_x64dbg",
+    "file": "disasm.mbt",
+    "line": 76,
+    "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_ZeroPath",
+    "file": "cli/main.mbt",
+    "line": 9,
+    "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_ZeroPath",
+    "file": "taint.mbt",
+    "line": 69,
+    "evidence": "index [0,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_ZeroPath",
+    "file": "taint.mbt",
+    "line": 70,
+    "evidence": "index [0,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_ZeroPath",
+    "file": "taint.mbt",
+    "line": 101,
+    "evidence": "index [0,1] vs length [1,1]"
+   },
+   {
+    "project": "moonbit_ZeroPath",
+    "file": "payloads.mbt",
+    "line": 484,
+    "evidence": "index [0,2147483646] vs length [0,2147483647]"
+   }
+  ]
+ },
  "probes": [
   {
    "name": "p1_expr_guard",
@@ -198,8 +1442,8 @@
     "INDEX-OOB"
    ],
    "lines": [
-    11,
-    12
+    12,
+    13
    ]
   },
   {
@@ -346,6 +1590,15 @@
    ]
   },
   {
+   "section": "2. THE SWEEP",
+   "label": "INDEX-OOB claims",
+   "cells": [
+    "208",
+    "205",
+    "-3"
+   ]
+  },
+  {
    "section": "3. THE CLAIM-LEVEL DIFFERENCE",
    "label": "claims the repairs took back",
    "cells": [
@@ -455,6 +1708,41 @@
    "label": "p5_int32_operand: claims",
    "cells": [
     "5"
+   ]
+  },
+  {
+   "section": "8. THE OPEN ITEM",
+   "label": "INDEX-OOB claims the after run made",
+   "cells": [
+    "205"
+   ]
+  },
+  {
+   "section": "8. THE OPEN ITEM",
+   "label": "claims a lower bound on the length would take back",
+   "cells": [
+    "119"
+   ]
+  },
+  {
+   "section": "8. THE OPEN ITEM",
+   "label": "claims whose length's lower bound is already above 0",
+   "cells": [
+    "28"
+   ]
+  },
+  {
+   "section": "8. THE OPEN ITEM",
+   "label": "claims whose index may be negative",
+   "cells": [
+    "58"
+   ]
+  },
+  {
+   "section": "8. THE OPEN ITEM",
+   "label": "claims whose evidence is of another shape",
+   "cells": [
+    "0"
    ]
   }
  ]

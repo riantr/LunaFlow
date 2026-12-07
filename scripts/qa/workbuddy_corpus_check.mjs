@@ -26,6 +26,13 @@
 //       shapes, the check goes red and the RECORD is what has to be
 //       corrected.
 //
+//       It also RE-DERIVES the open item.  The record publishes a count of
+//       the claims a lower bound on the length would take back, and the
+//       claims it is counted over are committed WITH their evidence, so the
+//       count is computed from them here rather than transcribed from the
+//       document.  The same numbers are then required to appear in the
+//       document's table, in the document's prose and in the README's prose.
+//
 //   node scripts/qa/workbuddy_corpus_check.mjs --record \
 //       --measurement <the fresh measurement json> \
 //       --before <the before sweep's directory> \
@@ -59,6 +66,7 @@ const RECORDING = process.argv.includes('--record');
 const ROUND_ARTEFACT = resolve(argOf('--round-artefact', join(root, 'docs/qa/WORKBUDDY_MEASUREMENTS.json')));
 const OUT = resolve(argOf('--out', join(root, 'docs/qa/WORKBUDDY_CORPUS_ADDENDUM.json')));
 const DOCUMENT = resolve(argOf('--document', join(root, 'docs/qa/WORKBUDDY_CORPUS_ADDENDUM.md')));
+const README = resolve(argOf('--readme', join(root, 'README.md')));
 const SCRATCH = join(root, '_build', 'qa', 'length_guard_probes');
 
 /// The probes, in the order the record publishes them.
@@ -215,6 +223,31 @@ function claimsOf(rootDir) {
 const claimKey = (c) => `${c.project}|${c.rule}|${c.file}|${c.line}`;
 
 ///|
+/// The verdict of ONE `INDEX-OOB` claim, read out of its evidence.
+///
+/// The round's open item is that a `.length()` guard does not bound the index
+/// it guards.  A claim is refutable by such a guard when the LENGTH may be
+/// below the index: the evidence says the length's lower bound is 0 and the
+/// index's lower bound is not negative.  The evidence shape is
+/// `index [lo,hi] vs length [lo,hi]`.
+///
+/// THE VERDICT IS HERE, NOT IN THE DOCUMENT.  The record publishes a COUNT of
+/// the claims a repair would take back, and a count that cannot be re-derived
+/// from a committed measurement is a number nobody checked -- so the claims it
+/// is counted over are committed WITH their evidence, and this function
+/// re-counts them.  Every bucket below is a statement about the evidence, not
+/// a guess about the program.
+function classify(evidence) {
+  const m = /index \[(-?\d+),(-?\d+)\] vs length \[(-?\d+),(-?\d+)\]/.exec(evidence ?? '');
+  if (!m) return 'anotherShape';
+  const indexLow = Number(m[1]);
+  const lengthLow = Number(m[3]);
+  if (lengthLow === 0 && indexLow >= 0) return 'refutable';
+  if (lengthLow > 0) return 'lengthAlreadyBounded';
+  return 'indexMayBeNegative';
+}
+
+///|
 /// The claims one sweep has and the other does not.
 function claimDifference(beforeDir, afterDir) {
   const before = claimsOf(beforeDir);
@@ -297,6 +330,20 @@ if (RECORDING) {
 
   const diff = claimDifference(resolve(BEFORE), resolve(AFTER));
 
+  // The open item, counted over the claims the after sweep made: the ones a
+  // lower bound on the length would take back.  The claims are committed with
+  // their evidence, so the count is RE-DERIVED by the check and not
+  // transcribed into a document nobody can check.
+  const afterIndexOob = diff.afterClaims.filter((c) => c.rule === 'INDEX-OOB');
+  const beforeIndexOob = diff.beforeClaims.filter((c) => c.rule === 'INDEX-OOB');
+  const bucket = (v) => afterIndexOob.filter((c) => classify(c.evidence) === v).length;
+  const buckets = {
+    refutable: bucket('refutable'),
+    lengthAlreadyBounded: bucket('lengthAlreadyBounded'),
+    indexMayBeNegative: bucket('indexMayBeNegative'),
+    anotherShape: bucket('anotherShape'),
+  };
+
   const probes = measureProbes();
   const probeRows = [];
   for (const probe of PROBES) {
@@ -343,6 +390,11 @@ if (RECORDING) {
     familiesOf(fresh.after),
     familiesOf(fresh.after) - familiesOf(fresh.before),
   ]);
+  row('2. THE SWEEP', 'INDEX-OOB claims', [
+    beforeIndexOob.length,
+    afterIndexOob.length,
+    afterIndexOob.length - beforeIndexOob.length,
+  ]);
 
   row('3. THE CLAIM-LEVEL DIFFERENCE', 'claims the repairs took back', [diff.gone.length]);
   row('3. THE CLAIM-LEVEL DIFFERENCE', 'claims the repairs made', [diff.added.length]);
@@ -369,6 +421,14 @@ if (RECORDING) {
   for (const p of probeRows) {
     row('5. THE PROBES', `${p.name}: claims`, [p.claims]);
   }
+
+  row('8. THE OPEN ITEM', 'INDEX-OOB claims the after run made', [afterIndexOob.length]);
+  row('8. THE OPEN ITEM', 'claims a lower bound on the length would take back', [buckets.refutable]);
+  row("8. THE OPEN ITEM", "claims whose length's lower bound is already above 0", [
+    buckets.lengthAlreadyBounded,
+  ]);
+  row('8. THE OPEN ITEM', 'claims whose index may be negative', [buckets.indexMayBeNegative]);
+  row('8. THE OPEN ITEM', 'claims whose evidence is of another shape', [buckets.anotherShape]);
 
   const artefact = {
     corpus: fresh.corpus,
@@ -403,6 +463,20 @@ if (RECORDING) {
       line: c.line,
       evidence: c.evidence,
     })),
+    refutability: {
+      rule: 'INDEX-OOB',
+      predicate:
+        'the evidence says the length may be 0 and the index may be 0: index [lo,hi] vs length [lo,hi], length lower bound 0, index lower bound >= 0',
+      before: beforeIndexOob.length,
+      after: afterIndexOob.length,
+      buckets,
+      claims: afterIndexOob.map((c) => ({
+        project: c.project,
+        file: c.file,
+        line: c.line,
+        evidence: c.evidence,
+      })),
+    },
     probes: probeRows,
     rows,
   };
@@ -410,6 +484,9 @@ if (RECORDING) {
   console.log(`the addendum measurement: ${OUT}`);
   console.log(`  the corpus: ${fresh.census.projects} project(s), ${fresh.census.mbtFiles} .mbt file(s)`);
   console.log(`  the claim difference: ${diff.gone.length} gone, ${diff.added.length} added`);
+  console.log(
+    `  the open item: ${buckets.refutable} of ${afterIndexOob.length} INDEX-OOB claim(s) a length lower bound would take back`,
+  );
   for (const p of probeRows) console.log(`  the probe ${p.name}: ${p.claims} claim(s)`);
   process.exit(0);
 }
@@ -426,9 +503,14 @@ if (!existsSync(DOCUMENT)) {
   console.error(`cannot check: the document is not at ${DOCUMENT}`);
   process.exit(2);
 }
+if (!existsSync(README)) {
+  console.error(`cannot check: the README is not at ${README}`);
+  process.exit(2);
+}
 
 const artefact = JSON.parse(readFileSync(OUT, 'utf8'));
 const md = readFileSync(DOCUMENT, 'utf8');
+const readme = readFileSync(README, 'utf8');
 
 // The document's tables, by section: section -> label -> cells.  The rule is
 // the round check's rule, read the same way.
@@ -539,6 +621,63 @@ check(
   `"${artefact.claim_difference?.granularity}"`,
 );
 
+// --- the open item, re-derived -----------------------------------------------
+//
+// The record publishes a COUNT of the claims a lower bound on the length would
+// take back.  The claims it is counted over are committed WITH their
+// evidence, so the count is RE-DERIVED here instead of transcribed: a number
+// that cannot be re-derived from a committed measurement is a number nobody
+// checked.  This is the whole point of committing the evidence -- without it
+// the count would be one more number the record asks the reader to trust.
+const refutability = artefact.refutability ?? {};
+const committed = refutability.claims ?? [];
+const verdicts = committed.map((c) => classify(c.evidence));
+const derived = {
+  refutable: verdicts.filter((v) => v === 'refutable').length,
+  lengthAlreadyBounded: verdicts.filter((v) => v === 'lengthAlreadyBounded').length,
+  indexMayBeNegative: verdicts.filter((v) => v === 'indexMayBeNegative').length,
+  anotherShape: verdicts.filter((v) => v === 'anotherShape').length,
+};
+check(
+  'the record carries the evidence of every INDEX-OOB claim the after run made',
+  committed.length === refutability.after,
+  `${committed.length} claim(s), the record says ${refutability.after}`,
+);
+check(
+  'the open item is re-derived from the committed evidence, not transcribed',
+  derived.refutable === refutability.buckets?.refutable &&
+    derived.lengthAlreadyBounded === refutability.buckets?.lengthAlreadyBounded &&
+    derived.indexMayBeNegative === refutability.buckets?.indexMayBeNegative &&
+    derived.anotherShape === refutability.buckets?.anotherShape,
+  `the evidence yields ${JSON.stringify(derived)}, the record says ${JSON.stringify(refutability.buckets)}`,
+);
+const sweepIndexOob = rows.find(
+  (r) => r.section === '2. THE SWEEP' && r.label === 'INDEX-OOB claims',
+);
+check(
+  'the open item counts the same INDEX-OOB claims the sweep counts',
+  !!sweepIndexOob && Number(sweepIndexOob.cells[1]) === refutability.after,
+  sweepIndexOob
+    ? `the sweep counts ${sweepIndexOob.cells[1]}, the open item counts ${refutability.after}`
+    : 'the sweep has no INDEX-OOB row',
+);
+
+// The prose is what a reader reads.  The table is checked above; the SENTENCE
+// that carries the number in the document and in the README is checked here,
+// because a record whose prose drifts from its table is a record that cannot
+// be acted on.
+const openItem = `${refutability.buckets?.refutable} of the ${refutability.after}`;
+check(
+  'the document publishes the open item in prose, with the measured numbers',
+  md.includes(openItem),
+  `the document must say "${openItem}"`,
+);
+check(
+  'the README publishes the open item in prose, with the measured numbers',
+  readme.includes(openItem),
+  `the README must say "${openItem}"`,
+);
+
 // --- the claims that changed, listed ----------------------------------------
 //
 // The counts are checked above, in the rows the measurement carries.  The
@@ -586,11 +725,25 @@ check(
 const probes = measureProbes();
 for (const p of artefact.probes ?? []) {
   const claims = probes[p.name] ?? [];
-  const same = claims.length === p.claims;
+  // The COUNT is not enough.  A probe whose claims stay the same number but
+  // MOVE -- to another line, or under another rule -- is a probe whose
+  // verdict changed, and a count-only comparison cannot see it.  MEASURED on
+  // this tree: the recorded lines of p2_while_guard were [11,12] while the
+  // probe source in this file produces [12,13], and the count was 2 in both
+  // cases -- so the count-only check was green over a stale record.
+  const sorted = (xs) => [...xs].sort();
+  const sameCount = claims.length === p.claims;
+  const sameRules =
+    JSON.stringify(sorted(claims.map((c) => c.rule))) === JSON.stringify(sorted(p.rules ?? []));
+  const sameLines =
+    JSON.stringify(sorted(claims.map((c) => c.line))) === JSON.stringify(sorted(p.lines ?? []));
+  const same = sameCount && sameRules && sameLines;
   check(
     `the probe ${p.name} still makes the claims the record says it makes`,
     same,
-    same ? '' : `the record says ${p.claims}, the analyser made ${claims.length}`,
+    same
+      ? ''
+      : `the record says ${p.claims} claim(s) with rules [${(p.rules ?? []).join(', ')}] at lines [${(p.lines ?? []).join(', ')}], the analyser made ${claims.length} claim(s) with rules [${claims.map((c) => c.rule).join(', ')}] at lines [${claims.map((c) => c.line).join(', ')}]`,
   );
 }
 
