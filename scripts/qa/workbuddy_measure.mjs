@@ -51,7 +51,9 @@ const CLI_AFTER = resolve(argOf('--cli-after', ''))
 const OUT = resolve(argOf('--out', join(REPO, 'docs/qa/WORKBUDDY_MEASUREMENTS.json')))
 const SCRATCH = resolve(argOf('--scratch', join(REPO, '_build/qa')))
 
-if (!existsSync(CLI_BEFORE) || !existsSync(CLI_AFTER)) {
+// The census-only mode needs the CORPUS and nothing else: no binary, no
+// sweep.  So the binary check belongs to the sweep, not to the mode.
+if (!process.argv.includes('--census-only') && (!existsSync(CLI_BEFORE) || !existsSync(CLI_AFTER))) {
   console.error('cannot measure: the before or the after CLI is missing')
   process.exit(2)
 }
@@ -107,23 +109,48 @@ const projects = readdirSync(CORPUS)
   .filter((n) => statSync(join(CORPUS, n)).isDirectory())
   .sort()
 
-const censusRows = []
-let mbtFiles = 0
-let modules = 0
-for (const p of projects) {
-  const dir = join(CORPUS, p)
-  let ig = []
-  try {
-    ig = gitignoreDirs(readFileSync(join(dir, '.gitignore'), 'utf8'))
-  } catch {
-    ig = []
+// --- the CENSUS, ONCE --------------------------------------------------------
+//
+// The census on its own, without the sweep.  It is what the corpus drift
+// check needs: "has the corpus moved since the record was made" is a
+// question about the CENSUS, and answering it must not cost a sweep of
+// every project twice.
+//
+// THE CENSUS IS WRITTEN ONCE, HERE, AND BOTH PATHS CALL IT.  The census is
+// the driver's own walk -- the same walk, the same rules, the same code --
+// and a second copy of it is a second thing to forget to update.  The
+// census-only mode and the sweep's own census are the SAME function, so a
+// change to the walk changes both or neither.
+function censusOf(list) {
+  const rows = []
+  let files = 0
+  let mods = 0
+  for (const p of list) {
+    const dir = join(CORPUS, p)
+    let ig = []
+    try {
+      ig = gitignoreDirs(readFileSync(join(dir, '.gitignore'), 'utf8'))
+    } catch {
+      ig = []
+    }
+    const n = walk(dir, ig).length
+    const mod = existsSync(join(dir, 'moon.mod'))
+    files += n
+    if (mod) mods += 1
+    rows.push({ project: p, mbt: n, hasMoonMod: mod })
   }
-  const files = walk(dir, ig)
-  const mod = existsSync(join(dir, 'moon.mod'))
-  mbtFiles += files.length
-  if (mod) modules += 1
-  censusRows.push({ project: p, mbt: files.length, hasMoonMod: mod })
+  return { rows, files, mods }
 }
+
+if (process.argv.includes('--census-only')) {
+  const { rows, files, mods } = censusOf(projects)
+  writeFileSync(OUT, JSON.stringify({ corpus: CORPUS, census: { projects: projects.length, modules: mods, mbtFiles: files, rows } }, null, 1) + '\n')
+  console.log(`the census: ${projects.length} project(s), ${mods} module(s), ${files} .mbt file(s)`)
+  console.log(`written to ${OUT}`)
+  process.exit(0)
+}
+
+const { rows: censusRows, files: mbtFiles, mods: modules } = censusOf(projects)
 
 // --- the sweep: one binary over the whole corpus ----------------------------
 function sweep(cli, outRoot) {

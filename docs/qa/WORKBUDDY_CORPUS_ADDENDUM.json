@@ -10,14 +10,368 @@
  },
  "now": {
   "census": {
-   "projects": 68,
-   "modules": 66,
-   "mbtFiles": 1098
+   "projects": 69,
+   "modules": 67,
+   "mbtFiles": 1119,
+   "rows": [
+    {
+     "project": "moonbit_ACG",
+     "mbt": 8,
+     "hasMoonMod": false
+    },
+    {
+     "project": "moonbit_ASLR",
+     "mbt": 13,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_Acunetix",
+     "mbt": 25,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_AddressSanitizer",
+     "mbt": 13,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_AppContainer",
+     "mbt": 4,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_ApplicationVerifier",
+     "mbt": 14,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_BurpSuiteProfessional",
+     "mbt": 21,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_CFFExplorer",
+     "mbt": 10,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_CIG",
+     "mbt": 10,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_CallerCheck",
+     "mbt": 11,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_CheatEngine",
+     "mbt": 28,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_ControlFlowGuard",
+     "mbt": 8,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_CrowdStrike",
+     "mbt": 19,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_DEP",
+     "mbt": 7,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_DependencyWalker",
+     "mbt": 19,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_EDR",
+     "mbt": 10,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_EMET",
+     "mbt": 15,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_EvolvedValueAnalysis",
+     "mbt": 28,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_ExploitProtection",
+     "mbt": 23,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_Falco",
+     "mbt": 10,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_Ghidra",
+     "mbt": 30,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_IDA",
+     "mbt": 10,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_Intune",
+     "mbt": 19,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_JobObject",
+     "mbt": 5,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_KSPP",
+     "mbt": 8,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_KuiwanCodeSecurity",
+     "mbt": 124,
+     "hasMoonMod": false
+    },
+    {
+     "project": "moonbit_MicrosoftDefender",
+     "mbt": 23,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_MicrosoftPurviewInformationProtection",
+     "mbt": 20,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_PE-bear",
+     "mbt": 22,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_PIE",
+     "mbt": 8,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_PlatformIO",
+     "mbt": 16,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_ProcMon",
+     "mbt": 21,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_QiAnXin",
+     "mbt": 53,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_RASP",
+     "mbt": 10,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_RELRO",
+     "mbt": 8,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_SEHOP",
+     "mbt": 12,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_SMAP",
+     "mbt": 2,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_SMEP",
+     "mbt": 8,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_SafeStack",
+     "mbt": 6,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_Sandboxie",
+     "mbt": 12,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_Scudo",
+     "mbt": 14,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_ScyllaHide",
+     "mbt": 26,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_SeccompBPF",
+     "mbt": 6,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_Sentinel",
+     "mbt": 12,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_ShadowCallStack",
+     "mbt": 7,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_SimExec",
+     "mbt": 10,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_StackCanary",
+     "mbt": 6,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_SymantecDLP",
+     "mbt": 22,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_TCPDump",
+     "mbt": 15,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_TCPViewer",
+     "mbt": 15,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_Tetragon",
+     "mbt": 20,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_Themida",
+     "mbt": 36,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_ThreadSanitizer",
+     "mbt": 19,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_Topsec",
+     "mbt": 11,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_Tracee",
+     "mbt": 8,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_Valgrind",
+     "mbt": 6,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_VisualExpert",
+     "mbt": 13,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_WDAC",
+     "mbt": 12,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_WindowsSandbox",
+     "mbt": 14,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_WireShark",
+     "mbt": 27,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_WriteProcessMemory_DebugActiveProcess",
+     "mbt": 8,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_XFG",
+     "mbt": 8,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_ZeroPath",
+     "mbt": 16,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_checksec",
+     "mbt": 9,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_dmalloc",
+     "mbt": 8,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_pefile",
+     "mbt": 14,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_pydbg",
+     "mbt": 20,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_winappdbg",
+     "mbt": 14,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_x64dbg",
+     "mbt": 10,
+     "hasMoonMod": true
+    }
+   ]
   },
+  "measured_at": "2026-12-08T14:20:50Z",
+  "fingerprint": "c984951b0ce604b70824bdd9df770fdb079846367d8c321d526d8523ef855c95",
   "arrived": [
    {
     "project": "moonbit_Acunetix",
     "mbt": 25,
+    "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_BurpSuiteProfessional",
+    "mbt": 21,
     "hasMoonMod": true
    }
   ],
@@ -25,8 +379,8 @@
  },
  "claim_difference": {
   "granularity": "project, rule, file, line",
-  "before": 1342,
-  "after": 1326,
+  "before": 1353,
+  "after": 1337,
   "gone": [
    {
     "rule": "INDEX-OOB",
@@ -140,7 +494,7 @@
    }
   ]
  },
- "new_member_claims": [
+ "arrived_claims": [
   {
    "rule": "INTEGER-OVERFLOW",
    "project": "moonbit_Acunetix",
@@ -175,16 +529,101 @@
    "file": "report/aggregate.mbt",
    "line": 67,
    "evidence": "index [0,0] vs length [0,6]"
+  },
+  {
+   "rule": "UNREACHABLE",
+   "project": "moonbit_BurpSuiteProfessional",
+   "file": "cmd/burp/main.mbt",
+   "line": 210,
+   "evidence": "after-loop"
+  },
+  {
+   "rule": "INFINITE-LOOP",
+   "project": "moonbit_BurpSuiteProfessional",
+   "file": "cmd/burp/main.mbt",
+   "line": 210,
+   "evidence": "while true"
+  },
+  {
+   "rule": "INFINITE-LOOP",
+   "project": "moonbit_BurpSuiteProfessional",
+   "file": "cmd/burp/main.mbt",
+   "line": 210,
+   "evidence": "iterations=64"
+  },
+  {
+   "rule": "TAINT-INDEX",
+   "project": "moonbit_BurpSuiteProfessional",
+   "file": "cmd/burp/main.mbt",
+   "line": 65,
+   "evidence": "args[[0,2147483645]]"
+  },
+  {
+   "rule": "TAINT-INDEX",
+   "project": "moonbit_BurpSuiteProfessional",
+   "file": "cmd/burp/main.mbt",
+   "line": 66,
+   "evidence": "args[[1,2147483646]]"
+  },
+  {
+   "rule": "INFINITE-LOOP",
+   "project": "moonbit_BurpSuiteProfessional",
+   "file": "cmd/burp/main.mbt",
+   "line": 210,
+   "evidence": "true"
+  },
+  {
+   "rule": "INDEX-OOB",
+   "project": "moonbit_BurpSuiteProfessional",
+   "file": "cmd/burp/main.mbt",
+   "line": 65,
+   "evidence": "index [0,2147483645] vs length [2,2147483647]"
+  },
+  {
+   "rule": "INDEX-OOB",
+   "project": "moonbit_BurpSuiteProfessional",
+   "file": "cmd/burp/main.mbt",
+   "line": 66,
+   "evidence": "index [1,2147483646] vs length [2,2147483647]"
+  },
+  {
+   "rule": "INDEX-OOB",
+   "project": "moonbit_BurpSuiteProfessional",
+   "file": "message/url.mbt",
+   "line": 137,
+   "evidence": "index [0,5] vs length [0,6]"
+  },
+  {
+   "rule": "INDEX-OOB",
+   "project": "moonbit_BurpSuiteProfessional",
+   "file": "message/url.mbt",
+   "line": 180,
+   "evidence": "index [0,5] vs length [0,6]"
+  },
+  {
+   "rule": "INTEGER-OVERFLOW",
+   "project": "moonbit_BurpSuiteProfessional",
+   "file": "intruder/intruder.mbt",
+   "line": 44,
+   "evidence": "result [-2147483647,2147483648] vs type [-2147483648,2147483647]"
   }
  ],
  "refutability": {
   "rule": "INDEX-OOB",
   "predicate": "the evidence says the length may be 0 and the index may be 0: index [lo,hi] vs length [lo,hi], length lower bound 0, index lower bound >= 0",
-  "before": 208,
-  "after": 205,
+  "bucket_rules": {
+   "refutable": "the length may be 0 and the index may be 0: the length lower bound is 0 and the index lower bound is not negative -- the predicate, and the claims the repair would take back",
+   "derivedFromLength": "the index was DERIVED FROM the length and the length lower bound is already above 0: the index lower bound is not negative, the index upper bound is at least the length lower bound, and the length upper bound is 1 or 2 above the index upper bound -- the same defect in a shape the predicate cannot reach",
+   "lengthAlreadyBounded": "the length lower bound is already above 0 and the index did not come from the length: a lower bound on the length would not change the claim",
+   "indexMayBeNegative": "the index may be negative: the index lower bound is below 0, and a lower bound on the length says nothing about it",
+   "anotherShape": "the evidence is not of the shape `index [lo,hi] vs length [lo,hi]`"
+  },
+  "before": 212,
+  "after": 209,
   "buckets": {
-   "refutable": 119,
-   "lengthAlreadyBounded": 28,
+   "refutable": 121,
+   "derivedFromLength": 9,
+   "lengthAlreadyBounded": 21,
    "indexMayBeNegative": 58,
    "anotherShape": 0
   },
@@ -266,6 +705,30 @@
     "file": "placer.mbt",
     "line": 91,
     "evidence": "index [0,2147483645] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_BurpSuiteProfessional",
+    "file": "cmd/burp/main.mbt",
+    "line": 65,
+    "evidence": "index [0,2147483645] vs length [2,2147483647]"
+   },
+   {
+    "project": "moonbit_BurpSuiteProfessional",
+    "file": "cmd/burp/main.mbt",
+    "line": 66,
+    "evidence": "index [1,2147483646] vs length [2,2147483647]"
+   },
+   {
+    "project": "moonbit_BurpSuiteProfessional",
+    "file": "message/url.mbt",
+    "line": 137,
+    "evidence": "index [0,5] vs length [0,6]"
+   },
+   {
+    "project": "moonbit_BurpSuiteProfessional",
+    "file": "message/url.mbt",
+    "line": 180,
+    "evidence": "index [0,5] vs length [0,6]"
    },
    {
     "project": "moonbit_CFFExplorer",
@@ -1494,6 +1957,32 @@
     10,
     10
    ]
+  },
+  {
+   "name": "p6_guarded_length",
+   "shape": "a length whose lower bound is ALREADY above 0",
+   "claims": 2,
+   "rules": [
+    "TAINT-INDEX",
+    "INDEX-OOB"
+   ],
+   "lines": [
+    18,
+    18
+   ]
+  },
+  {
+   "name": "p7_control_guarded_length",
+   "shape": "the CONTROL: an index that really is out of bounds, with the length's lower bound above 0",
+   "claims": 2,
+   "rules": [
+    "TAINT-INDEX",
+    "INDEX-OOB"
+   ],
+   "lines": [
+    12,
+    12
+   ]
   }
  ],
  "rows": [
@@ -1501,21 +1990,21 @@
    "section": "1. THE CORPUS",
    "label": "projects in the corpus",
    "cells": [
-    "68"
+    "69"
    ]
   },
   {
    "section": "1. THE CORPUS",
    "label": "projects with a module manifest",
    "cells": [
-    "66"
+    "67"
    ]
   },
   {
    "section": "1. THE CORPUS",
    "label": ".mbt files the analyser reads",
    "cells": [
-    "1098"
+    "1119"
    ]
   },
   {
@@ -1529,7 +2018,7 @@
    "section": "1. THE CORPUS",
    "label": "projects that arrived since the round",
    "cells": [
-    "1"
+    "2"
    ]
   },
   {
@@ -1554,11 +2043,25 @@
    ]
   },
   {
+   "section": "1. THE CORPUS",
+   "label": "the project that arrived: moonbit_BurpSuiteProfessional .mbt files",
+   "cells": [
+    "21"
+   ]
+  },
+  {
+   "section": "1. THE CORPUS",
+   "label": "the project that arrived: moonbit_BurpSuiteProfessional has a module manifest",
+   "cells": [
+    "yes"
+   ]
+  },
+  {
    "section": "2. THE SWEEP",
    "label": "steps",
    "cells": [
-    "276752",
-    "276257",
+    "278909",
+    "278414",
     "-495"
    ]
   },
@@ -1566,8 +2069,8 @@
    "section": "2. THE SWEEP",
    "label": "findings",
    "cells": [
-    "1342",
-    "1326",
+    "1353",
+    "1337",
     "-16"
    ]
   },
@@ -1575,8 +2078,8 @@
    "section": "2. THE SWEEP",
    "label": "statements the frontend could not model",
    "cells": [
-    "4953",
-    "4928",
+    "5027",
+    "5002",
     "-25"
    ]
   },
@@ -1584,8 +2087,8 @@
    "section": "2. THE SWEEP",
    "label": "families",
    "cells": [
-    "15",
-    "13",
+    "16",
+    "14",
     "-2"
    ]
   },
@@ -1593,8 +2096,8 @@
    "section": "2. THE SWEEP",
    "label": "INDEX-OOB claims",
    "cells": [
-    "208",
-    "205",
+    "212",
+    "209",
     "-3"
    ]
   },
@@ -1616,61 +2119,131 @@
    "section": "3. THE CLAIM-LEVEL DIFFERENCE",
    "label": "claims the before run made",
    "cells": [
-    "1342"
+    "1353"
    ]
   },
   {
    "section": "3. THE CLAIM-LEVEL DIFFERENCE",
    "label": "claims the after run made",
    "cells": [
-    "1326"
+    "1337"
    ]
   },
   {
-   "section": "4. THE PROJECT THAT ARRIVED",
+   "section": "4. THE PROJECTS THAT ARRIVED",
    "label": "moonbit_Acunetix: .mbt files",
    "cells": [
     "25"
    ]
   },
   {
-   "section": "4. THE PROJECT THAT ARRIVED",
+   "section": "4. THE PROJECTS THAT ARRIVED",
    "label": "moonbit_Acunetix: statements",
    "cells": [
     "1171"
    ]
   },
   {
-   "section": "4. THE PROJECT THAT ARRIVED",
+   "section": "4. THE PROJECTS THAT ARRIVED",
    "label": "moonbit_Acunetix: steps",
    "cells": [
     "1479"
    ]
   },
   {
-   "section": "4. THE PROJECT THAT ARRIVED",
+   "section": "4. THE PROJECTS THAT ARRIVED",
    "label": "moonbit_Acunetix: claims the before run made",
    "cells": [
     "5"
    ]
   },
   {
-   "section": "4. THE PROJECT THAT ARRIVED",
+   "section": "4. THE PROJECTS THAT ARRIVED",
    "label": "moonbit_Acunetix: claims the after run made",
    "cells": [
     "5"
    ]
   },
   {
-   "section": "4. THE PROJECT THAT ARRIVED",
+   "section": "4. THE PROJECTS THAT ARRIVED",
    "label": "moonbit_Acunetix: INDEX-OOB claims",
    "cells": [
     "4"
    ]
   },
   {
-   "section": "4. THE PROJECT THAT ARRIVED",
+   "section": "4. THE PROJECTS THAT ARRIVED",
    "label": "moonbit_Acunetix: INTEGER-OVERFLOW claims",
+   "cells": [
+    "1"
+   ]
+  },
+  {
+   "section": "4. THE PROJECTS THAT ARRIVED",
+   "label": "moonbit_BurpSuiteProfessional: .mbt files",
+   "cells": [
+    "21"
+   ]
+  },
+  {
+   "section": "4. THE PROJECTS THAT ARRIVED",
+   "label": "moonbit_BurpSuiteProfessional: statements",
+   "cells": [
+    "792"
+   ]
+  },
+  {
+   "section": "4. THE PROJECTS THAT ARRIVED",
+   "label": "moonbit_BurpSuiteProfessional: steps",
+   "cells": [
+    "2157"
+   ]
+  },
+  {
+   "section": "4. THE PROJECTS THAT ARRIVED",
+   "label": "moonbit_BurpSuiteProfessional: claims the before run made",
+   "cells": [
+    "11"
+   ]
+  },
+  {
+   "section": "4. THE PROJECTS THAT ARRIVED",
+   "label": "moonbit_BurpSuiteProfessional: claims the after run made",
+   "cells": [
+    "11"
+   ]
+  },
+  {
+   "section": "4. THE PROJECTS THAT ARRIVED",
+   "label": "moonbit_BurpSuiteProfessional: INDEX-OOB claims",
+   "cells": [
+    "4"
+   ]
+  },
+  {
+   "section": "4. THE PROJECTS THAT ARRIVED",
+   "label": "moonbit_BurpSuiteProfessional: INFINITE-LOOP claims",
+   "cells": [
+    "3"
+   ]
+  },
+  {
+   "section": "4. THE PROJECTS THAT ARRIVED",
+   "label": "moonbit_BurpSuiteProfessional: TAINT-INDEX claims",
+   "cells": [
+    "2"
+   ]
+  },
+  {
+   "section": "4. THE PROJECTS THAT ARRIVED",
+   "label": "moonbit_BurpSuiteProfessional: UNREACHABLE claims",
+   "cells": [
+    "1"
+   ]
+  },
+  {
+   "section": "4. THE PROJECTS THAT ARRIVED",
+   "label": "moonbit_BurpSuiteProfessional: INTEGER-OVERFLOW claims",
    "cells": [
     "1"
    ]
@@ -1711,24 +2284,52 @@
    ]
   },
   {
+   "section": "5. THE PROBES",
+   "label": "p6_guarded_length: claims",
+   "cells": [
+    "2"
+   ]
+  },
+  {
+   "section": "5. THE PROBES",
+   "label": "p7_control_guarded_length: claims",
+   "cells": [
+    "2"
+   ]
+  },
+  {
    "section": "8. THE OPEN ITEM",
    "label": "INDEX-OOB claims the after run made",
    "cells": [
-    "205"
+    "209"
    ]
   },
   {
    "section": "8. THE OPEN ITEM",
    "label": "claims a lower bound on the length would take back",
    "cells": [
-    "119"
+    "121"
+   ]
+  },
+  {
+   "section": "8. THE OPEN ITEM",
+   "label": "claims whose index came from the length, and the predicate misses",
+   "cells": [
+    "9"
+   ]
+  },
+  {
+   "section": "8. THE OPEN ITEM",
+   "label": "claims the open item would take back, predicate and all",
+   "cells": [
+    "130"
    ]
   },
   {
    "section": "8. THE OPEN ITEM",
    "label": "claims whose length's lower bound is already above 0",
    "cells": [
-    "28"
+    "21"
    ]
   },
   {

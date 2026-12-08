@@ -14,7 +14,7 @@
 //   docs/qa/WORKBUDDY_CORPUS_ADDENDUM.json   the measurement
 //   docs/qa/WORKBUDDY_CORPUS_ADDENDUM.md     the document that publishes it
 //
-// Two modes:
+// Three modes:
 //
 //   node scripts/qa/workbuddy_corpus_check.mjs
 //       the CHECK.  It compares the document with the measurement, the same
@@ -33,6 +33,15 @@
 //       document.  The same numbers are then required to appear in the
 //       document's table, in the document's prose and in the README's prose.
 //
+//   node scripts/qa/workbuddy_corpus_check.mjs --corpus <the corpus's path>
+//       the DRIFT CHECK.  The corpus is not in this repository, so the census
+//       the record publishes can only be compared with a corpus that is
+//       PRESENT -- and the gate runs where it is not, and the CI runs where
+//       it is not.  So the comparison is a MODE and not a gate step.  It walks
+//       the corpus with the committed driver, compares the census with the
+//       one the record carries, and prints what arrived, what left and what
+//       changed when it does not match.
+//
 //   node scripts/qa/workbuddy_corpus_check.mjs --record \
 //       --measurement <the fresh measurement json> \
 //       --before <the before sweep's directory> \
@@ -46,11 +55,14 @@
 //       to update.
 //
 // Exit codes: 0 the record and the measurement agree, 1 they do not, 2 the
-// record could not be checked at all (the CLI was never built).
+// record could not be checked at all (the CLI was never built, or the corpus
+// the drift check was pointed at is not there -- both are UNKNOWN, and an
+// UNKNOWN is not a failure).
 //
 // Dependency-free, like the rest of the harness.
 
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { requireCli } from './cli_bin.mjs';
@@ -172,6 +184,50 @@ pub fn m(args : Array[Int], i : Int32) -> Int {
 }
 `,
   },
+  {
+    name: 'p6_guarded_length',
+    shape: 'a length whose lower bound is ALREADY above 0',
+    source: `// The shape the open item's PREDICATE misses.
+//
+// The predicate is "the length's lower bound is 0 and the index's lower bound
+// is not negative".  Here the length's lower bound is 2 -- the guard says so
+// -- so the predicate does not name this claim, and a repair written to the
+// predicate would leave it behind.
+//
+// The index is the loop counter and the loop is bounded by the length, so
+// \`i <= length - 2\` and \`arr[i]\` is inside the array.  The claim is false,
+// and the predicate cannot see that it is false.
+pub fn s(arr : Array[Int]) -> Int {
+  if arr.length() < 2 {
+    return 0
+  }
+  let count = arr.length() - 1
+  let mut sum = 0
+  for i in 0..<count {
+    sum = sum + arr[i]
+  }
+  sum
+}
+`,
+  },
+  {
+    name: 'p7_control_guarded_length',
+    shape: 'the CONTROL: an index that really is out of bounds, with the length\'s lower bound above 0',
+    source: `// The CONTROL for p6: the same length whose lower bound is above 0, and
+// an index that really is out of bounds.
+//
+// \`arr[arr.length()]\` is one past the last element, always.  The family is
+// not dead in this shape either: a repair that silenced the claims whose
+// length's lower bound is above 0 would silence this one too, and this is
+// what says so.
+pub fn t(arr : Array[Int]) -> Int {
+  if arr.length() < 2 {
+    return 0
+  }
+  arr[arr.length()]
+}
+`,
+  },
 ];
 
 // ---------------------------------------------------------------------------
@@ -223,6 +279,33 @@ function claimsOf(rootDir) {
 const claimKey = (c) => `${c.project}|${c.rule}|${c.file}|${c.line}`;
 
 ///|
+/// The FINGERPRINT of a census: one hash over every project's file count.
+///
+/// The corpus is not in this repository, so the census the record publishes is
+/// a SNAPSHOT of a directory on the machine the round ran on -- and that
+/// directory MOVES.  It moved twice in two days: `moonbit_Acunetix` arrived
+/// on 2026-12-06, and `moonbit_BurpSuiteProfessional` on 2026-12-08.  A
+/// snapshot that cannot be compared with anything is a claim nobody can
+/// check, so the snapshot carries a fingerprint: a reader who walks their own
+/// corpus computes the same hash over the same table and knows, in one
+/// comparison, whether the corpus under the record is still the corpus.
+///
+/// The hash is over `project:count` lines in the driver's own order, so the
+/// driver and the check cannot disagree about what a census is.
+function fingerprintOf(rows) {
+  const text = rows.map((r) => `${r.project}:${r.mbt}`).join('\n') + '\n';
+  return createHash('sha256').update(text, 'utf8').digest('hex');
+}
+
+///|
+/// The evidence of an `INDEX-OOB` claim, read apart.
+function parseEvidence(evidence) {
+  const m = /index \[(-?\d+),(-?\d+)\] vs length \[(-?\d+),(-?\d+)\]/.exec(evidence ?? '');
+  if (!m) return null;
+  return { il: Number(m[1]), ih: Number(m[2]), ll: Number(m[3]), lh: Number(m[4]) };
+}
+
+///|
 /// The verdict of ONE `INDEX-OOB` claim, read out of its evidence.
 ///
 /// The round's open item is that a `.length()` guard does not bound the index
@@ -237,13 +320,22 @@ const claimKey = (c) => `${c.project}|${c.rule}|${c.file}|${c.line}`;
 /// is counted over are committed WITH their evidence, and this function
 /// re-counts them.  Every bucket below is a statement about the evidence, not
 /// a guess about the program.
+///
+/// THE SECOND BUCKET IS THE ONE THE PREDICATE MISSES.  The analyser computes
+/// the index's range FROM the length (`for i in 0..<count`, `count =
+/// arr.length()`) and then compares the index's range against the length's
+/// range INDEPENDENTLY -- `il < 0 || ih >= lo_len` (`eva.mbt`).  The relation
+/// is lost, and a claim fires that the loop bound already disproved.  When
+/// the length's lower bound is 0, the first bucket names it; when it is
+/// already above 0, NOTHING names it, and that is what this bucket is for.
 function classify(evidence) {
-  const m = /index \[(-?\d+),(-?\d+)\] vs length \[(-?\d+),(-?\d+)\]/.exec(evidence ?? '');
-  if (!m) return 'anotherShape';
-  const indexLow = Number(m[1]);
-  const lengthLow = Number(m[3]);
-  if (lengthLow === 0 && indexLow >= 0) return 'refutable';
-  if (lengthLow > 0) return 'lengthAlreadyBounded';
+  const p = parseEvidence(evidence);
+  if (!p) return 'anotherShape';
+  if (p.ll === 0 && p.il >= 0) return 'refutable';
+  if (p.il >= 0 && p.ih >= p.ll && (p.lh - p.ih === 1 || p.lh - p.ih === 2)) {
+    return 'derivedFromLength';
+  }
+  if (p.ll > 0) return 'lengthAlreadyBounded';
   return 'indexMayBeNegative';
 }
 
@@ -339,6 +431,7 @@ if (RECORDING) {
   const bucket = (v) => afterIndexOob.filter((c) => classify(c.evidence) === v).length;
   const buckets = {
     refutable: bucket('refutable'),
+    derivedFromLength: bucket('derivedFromLength'),
     lengthAlreadyBounded: bucket('lengthAlreadyBounded'),
     indexMayBeNegative: bucket('indexMayBeNegative'),
     anotherShape: bucket('anotherShape'),
@@ -401,20 +494,26 @@ if (RECORDING) {
   row('3. THE CLAIM-LEVEL DIFFERENCE', 'claims the before run made', [diff.before]);
   row('3. THE CLAIM-LEVEL DIFFERENCE', 'claims the after run made', [diff.after]);
 
-  const member = arrived[0] ? arrived[0].project : null;
-  const memberClaims = member ? diff.afterClaims.filter((c) => c.project === member) : [];
-  const memberBefore = member ? diff.beforeClaims.filter((c) => c.project === member) : [];
-  if (member) {
+  // THE PROJECTS THAT ARRIVED.  It is a LIST and not a single project: the
+  // corpus moved TWICE under this record -- `moonbit_Acunetix` on 2026-12-06
+  // and `moonbit_BurpSuiteProfessional` on 2026-12-08 -- and a record that
+  // named one of them would be wrong about the other.
+  const arrivedNames = arrived.map((r) => r.project);
+  const arrivedClaims = diff.afterClaims.filter((c) => arrivedNames.includes(c.project));
+  const arrivedBefore = diff.beforeClaims.filter((c) => arrivedNames.includes(c.project));
+  for (const member of arrivedNames) {
+    const memberClaims = arrivedClaims.filter((c) => c.project === member);
+    const memberBefore = arrivedBefore.filter((c) => c.project === member);
     const freshRow = fresh.after.rows.find((r) => r.project === member);
-    row("4. THE PROJECT THAT ARRIVED", `${member}: .mbt files`, [freshRow ? freshRow.files : 0]);
-    row("4. THE PROJECT THAT ARRIVED", `${member}: statements`, [freshRow ? freshRow.statements : 0]);
-    row("4. THE PROJECT THAT ARRIVED", `${member}: steps`, [freshRow ? freshRow.steps : 0]);
-    row("4. THE PROJECT THAT ARRIVED", `${member}: claims the before run made`, [memberBefore.length]);
-    row("4. THE PROJECT THAT ARRIVED", `${member}: claims the after run made`, [memberClaims.length]);
+    row("4. THE PROJECTS THAT ARRIVED", `${member}: .mbt files`, [freshRow ? freshRow.files : 0]);
+    row("4. THE PROJECTS THAT ARRIVED", `${member}: statements`, [freshRow ? freshRow.statements : 0]);
+    row("4. THE PROJECTS THAT ARRIVED", `${member}: steps`, [freshRow ? freshRow.steps : 0]);
+    row("4. THE PROJECTS THAT ARRIVED", `${member}: claims the before run made`, [memberBefore.length]);
+    row("4. THE PROJECTS THAT ARRIVED", `${member}: claims the after run made`, [memberClaims.length]);
     const byRule = new Map();
     for (const c of memberClaims) byRule.set(c.rule, (byRule.get(c.rule) ?? 0) + 1);
     for (const [rule, n] of [...byRule].sort((a, b) => b[1] - a[1])) {
-      row("4. THE PROJECT THAT ARRIVED", `${member}: ${rule} claims`, [n]);
+      row("4. THE PROJECTS THAT ARRIVED", `${member}: ${rule} claims`, [n]);
     }
   }
 
@@ -424,6 +523,12 @@ if (RECORDING) {
 
   row('8. THE OPEN ITEM', 'INDEX-OOB claims the after run made', [afterIndexOob.length]);
   row('8. THE OPEN ITEM', 'claims a lower bound on the length would take back', [buckets.refutable]);
+  row('8. THE OPEN ITEM', 'claims whose index came from the length, and the predicate misses', [
+    buckets.derivedFromLength,
+  ]);
+  row('8. THE OPEN ITEM', 'claims the open item would take back, predicate and all', [
+    buckets.refutable + buckets.derivedFromLength,
+  ]);
   row("8. THE OPEN ITEM", "claims whose length's lower bound is already above 0", [
     buckets.lengthAlreadyBounded,
   ]);
@@ -445,7 +550,18 @@ if (RECORDING) {
         projects: fresh.census.projects,
         modules: fresh.census.modules,
         mbtFiles: fresh.census.mbtFiles,
+        // EVERY PROJECT'S FILE COUNT, so that the snapshot can be compared
+        // with a corpus rather than only asserted about.
+        rows: fresh.census.rows,
       },
+      // WHEN this census was taken.  A census of a directory that is not in
+      // this repository is a snapshot, and a snapshot without a date is a
+      // claim about the present tense.
+      measured_at: new Date().toISOString().replace(/\.\d+Z$/, 'Z'),
+      // WHAT this census is, as one hash: a reader who walks their own
+      // corpus computes the same hash and knows whether it is the same
+      // corpus.
+      fingerprint: fingerprintOf(fresh.census.rows),
       arrived,
       left,
     },
@@ -456,7 +572,7 @@ if (RECORDING) {
       gone: diff.gone.map((c) => ({ rule: c.rule, project: c.project, file: c.file, line: c.line })),
       added: diff.added.map((c) => ({ rule: c.rule, project: c.project, file: c.file, line: c.line })),
     },
-    new_member_claims: memberClaims.map((c) => ({
+    arrived_claims: arrivedClaims.map((c) => ({
       rule: c.rule,
       project: c.project,
       file: c.file,
@@ -467,6 +583,23 @@ if (RECORDING) {
       rule: 'INDEX-OOB',
       predicate:
         'the evidence says the length may be 0 and the index may be 0: index [lo,hi] vs length [lo,hi], length lower bound 0, index lower bound >= 0',
+      // EVERY BUCKET CARRIES ITS OWN RULE.  A count without the rule that
+      // produced it is a number nobody can check: the reader would have to
+      // open `classify()` in the check to learn what the nine of the second
+      // bucket MEAN.  So the rule travels with the count, in the artefact
+      // itself, and the check requires one for every bucket.
+      bucket_rules: {
+        refutable:
+          'the length may be 0 and the index may be 0: the length lower bound is 0 and the index lower bound is not negative -- the predicate, and the claims the repair would take back',
+        derivedFromLength:
+          'the index was DERIVED FROM the length and the length lower bound is already above 0: the index lower bound is not negative, the index upper bound is at least the length lower bound, and the length upper bound is 1 or 2 above the index upper bound -- the same defect in a shape the predicate cannot reach',
+        lengthAlreadyBounded:
+          'the length lower bound is already above 0 and the index did not come from the length: a lower bound on the length would not change the claim',
+        indexMayBeNegative:
+          'the index may be negative: the index lower bound is below 0, and a lower bound on the length says nothing about it',
+        anotherShape:
+          'the evidence is not of the shape `index [lo,hi] vs length [lo,hi]`',
+      },
       before: beforeIndexOob.length,
       after: afterIndexOob.length,
       buckets,
@@ -621,6 +754,51 @@ check(
   `"${artefact.claim_difference?.granularity}"`,
 );
 
+// --- the snapshot, and whether it is still the corpus ------------------------
+//
+// The corpus is not in this repository, so the census the record publishes is
+// a SNAPSHOT of a directory that MOVES -- it moved twice in two days.  A
+// snapshot that cannot be compared with anything is a claim nobody can check,
+// so the record carries the whole table, a date, and a FINGERPRINT: a reader
+// who walks their own corpus computes the same hash over the same table and
+// knows, in one comparison, whether the corpus under the record is still the
+// corpus.
+//
+// The fingerprint is re-derived here from the committed table, so a table and
+// a hash that disagree are caught without the corpus.
+const censusRows = census.rows ?? [];
+check(
+  'the record carries every project\'s file count, so the census can be compared',
+  censusRows.length === census.projects,
+  `${censusRows.length} row(s), the record says ${census.projects} project(s)`,
+);
+check(
+  'the census\'s fingerprint is the hash of the census the record carries',
+  typeof artefact.now?.fingerprint === 'string' &&
+    artefact.now.fingerprint === fingerprintOf(censusRows),
+  `"${artefact.now?.fingerprint}"`,
+);
+check(
+  'the census is dated, because it is a snapshot and not a present tense',
+  typeof artefact.now?.measured_at === 'string' && artefact.now.measured_at.length >= 19,
+  `"${artefact.now?.measured_at}"`,
+);
+check(
+  'the document publishes the date the census was taken',
+  md.includes(String(artefact.now?.measured_at ?? '')),
+  `the document must say "${artefact.now?.measured_at}"`,
+);
+check(
+  'the document publishes the census\'s fingerprint',
+  md.includes(String(artefact.now?.fingerprint ?? '')),
+  `the document must say "${artefact.now?.fingerprint}"`,
+);
+check(
+  'the README publishes the census\'s fingerprint',
+  readme.includes(String(artefact.now?.fingerprint ?? '')),
+  `the README must say "${artefact.now?.fingerprint}"`,
+);
+
 // --- the open item, re-derived -----------------------------------------------
 //
 // The record publishes a COUNT of the claims a lower bound on the length would
@@ -634,6 +812,7 @@ const committed = refutability.claims ?? [];
 const verdicts = committed.map((c) => classify(c.evidence));
 const derived = {
   refutable: verdicts.filter((v) => v === 'refutable').length,
+  derivedFromLength: verdicts.filter((v) => v === 'derivedFromLength').length,
   lengthAlreadyBounded: verdicts.filter((v) => v === 'lengthAlreadyBounded').length,
   indexMayBeNegative: verdicts.filter((v) => v === 'indexMayBeNegative').length,
   anotherShape: verdicts.filter((v) => v === 'anotherShape').length,
@@ -646,10 +825,38 @@ check(
 check(
   'the open item is re-derived from the committed evidence, not transcribed',
   derived.refutable === refutability.buckets?.refutable &&
+    derived.derivedFromLength === refutability.buckets?.derivedFromLength &&
     derived.lengthAlreadyBounded === refutability.buckets?.lengthAlreadyBounded &&
     derived.indexMayBeNegative === refutability.buckets?.indexMayBeNegative &&
     derived.anotherShape === refutability.buckets?.anotherShape,
   `the evidence yields ${JSON.stringify(derived)}, the record says ${JSON.stringify(refutability.buckets)}`,
+);
+// Every bucket has to say WHAT IT IS, in the artefact itself.  A count
+// without the rule that produced it is a number nobody can check: the reader
+// would have to open this file to learn what the nine of the second bucket
+// mean.  So the rules travel with the counts, and this says so.
+const bucketRules = refutability.bucket_rules ?? {};
+const bucketNames = Object.keys(refutability.buckets ?? {});
+const bucketsWithoutARule = bucketNames.filter(
+  (k) => typeof bucketRules[k] !== 'string' || bucketRules[k].trim().length < 20,
+);
+check(
+  'every bucket says what it is, so the count can be read without the check',
+  bucketNames.length > 0 &&
+    bucketsWithoutARule.length === 0 &&
+    Object.keys(bucketRules).length === bucketNames.length,
+  `${bucketNames.length} bucket(s), ${Object.keys(bucketRules).length} rule(s); without one: ${bucketsWithoutARule.join(', ')}`,
+);
+
+check(
+  'every INDEX-OOB claim the corpus carries is in exactly one bucket',
+  derived.refutable +
+    derived.derivedFromLength +
+    derived.lengthAlreadyBounded +
+    derived.indexMayBeNegative +
+    derived.anotherShape ===
+    committed.length,
+  `${Object.values(derived).reduce((a, b) => a + b, 0)} claim(s) over ${committed.length}`,
 );
 const sweepIndexOob = rows.find(
   (r) => r.section === '2. THE SWEEP' && r.label === 'INDEX-OOB claims',
@@ -662,27 +869,35 @@ check(
     : 'the sweep has no INDEX-OOB row',
 );
 
-// Two lists of the record meet here: the claims the project that arrived made,
-// and the claims the open item is counted over.  They were measured apart --
-// one from the sweep's per-project sidecars, one from the open item's own
-// count -- and they have to agree, or the record says the arrived project is
-// outside the class it is described as being in.
-const arrivedIndexOob = (artefact.new_member_claims ?? []).filter(
-  (c) => c.rule === 'INDEX-OOB',
-);
-const refutableKeys = new Set(
+// Two lists of the record meet here: the claims the projects that arrived
+// made, and the claims the open item is counted over.  They were measured
+// apart -- one from the sweep's per-project sidecars, one from the open item's
+// own count -- and they have to agree, or the record says an arrived project
+// is outside the class it is described as being in.
+//
+// THE CLASS IS BOTH BUCKETS NOW.  The predicate names the claims whose
+// length's lower bound is 0; the second bucket names the claims whose index
+// CAME FROM the length and whose length's lower bound is already above 0 --
+// the same defect, in a shape the predicate does not reach.  A record that
+// required only the first bucket would say that the arrived project's claims
+// were outside the class, and they are not.
+const arrivedIndexOob = (artefact.arrived_claims ?? []).filter((c) => c.rule === 'INDEX-OOB');
+const inTheClass = new Set(
   committed
-    .filter((c) => classify(c.evidence) === 'refutable')
+    .filter((c) => {
+      const v = classify(c.evidence);
+      return v === 'refutable' || v === 'derivedFromLength';
+    })
     .map((c) => `${c.project}|${c.file}|${c.line}`),
 );
 check(
-  'every INDEX-OOB claim the project that arrived made is in the open item\'s set',
+  'every INDEX-OOB claim the projects that arrived made is in the open item\'s class',
   arrivedIndexOob.length > 0 &&
-    arrivedIndexOob.every((c) => refutableKeys.has(`${c.project}|${c.file}|${c.line}`)),
+    arrivedIndexOob.every((c) => inTheClass.has(`${c.project}|${c.file}|${c.line}`)),
   `${arrivedIndexOob.length} claim(s); ${arrivedIndexOob
-    .filter((c) => !refutableKeys.has(`${c.project}|${c.file}|${c.line}`))
-    .map((c) => `${c.file}:${c.line}`)
-    .join(', ')} of them are not in the set`,
+    .filter((c) => !inTheClass.has(`${c.project}|${c.file}|${c.line}`))
+    .map((c) => `${c.project}/${c.file}:${c.line}`)
+    .join(', ')} of them are not in the class`,
 );
 
 // The prose is what a reader reads.  The table is checked above; the SENTENCE
@@ -780,6 +995,113 @@ check(
   control.some((c) => c.rule === 'INDEX-OOB'),
   `${control.length} claim(s): ${control.map((c) => `${c.rule} at line ${c.line}`).join(', ')}`,
 );
+
+// The CONTROL for the SECOND shape: the same length whose lower bound is
+// above 0, and an index that really is out of bounds.  A repair that silenced
+// the claims in that shape would silence this one too, and this is what says
+// so.
+const control2 = probes['p7_control_guarded_length'] ?? [];
+check(
+  'the CONTROL for the second shape still fires: an index that really is out of bounds, with the length\'s lower bound above 0',
+  control2.some((c) => c.rule === 'INDEX-OOB'),
+  `${control2.length} claim(s): ${control2.map((c) => `${c.rule} at line ${c.line}`).join(', ')}`,
+);
+
+// The SECOND SHAPE IS LIVE.  The open item's predicate names the claims whose
+// length's lower bound is 0; the shape the predicate MISSES is the one whose
+// length's lower bound is already above 0, and the analyser must still report
+// it -- otherwise there is nothing to repair.
+const secondShape = probes['p6_guarded_length'] ?? [];
+check(
+  'the shape the open item\'s predicate misses is live: the analyser still reports it',
+  secondShape.length > 0,
+  `${secondShape.length} claim(s): ${secondShape.map((c) => `${c.rule} at line ${c.line}`).join(', ')}`,
+);
+check(
+  'the shape the open item\'s predicate misses carries a length whose lower bound is already above 0',
+  secondShape.some((c) => c.rule === 'INDEX-OOB') &&
+    secondShape
+      .filter((c) => c.rule === 'INDEX-OOB')
+      .every((c) => {
+        const p = parseEvidence(c.evidence);
+        return p !== null && p.ll > 0 && classify(c.evidence) === 'derivedFromLength';
+      }),
+  secondShape
+    .filter((c) => c.rule === 'INDEX-OOB')
+    .map((c) => {
+      const p = parseEvidence(c.evidence);
+      return p === null ? c.evidence : `length [${p.ll},${p.lh}]`;
+    })
+    .join(', '),
+);
+
+// --- the corpus, compared ----------------------------------------------------
+//
+// THE DRIFT CHECK, and it is out of band ON PURPOSE.  The corpus is not in
+// this repository, so the census the record publishes can only be compared
+// with a corpus that is PRESENT -- and the gate runs where it is not, and the
+// CI runs where it is not.  So the comparison is a MODE of this check, not a
+// gate step: `node scripts/qa/workbuddy_corpus_check.mjs --corpus
+// D:/src/WorkBuddy`.
+//
+// THE THREE VERDICTS, as everywhere: the corpus is not there -> UNKNOWN (2);
+// the corpus is there and it has MOVED -> FAIL (1); the corpus is there and it
+// has not moved -> pass (0).
+const CORPUS_ARG = argOf('--corpus', '');
+if (CORPUS_ARG) {
+  const corpusDir = resolve(CORPUS_ARG);
+  if (!existsSync(corpusDir)) {
+    console.log('');
+    console.log(`UNKNOWN: the corpus is not at ${corpusDir}; the census cannot be compared.`);
+    console.log(`${checks - failures}/${checks} checked, and the corpus is UNKNOWN`);
+    process.exit(2);
+  }
+  const censusOut = join(root, '_build', 'qa', 'corpus_census_now.json');
+  const run = spawnSync(
+    process.execPath,
+    [
+      join(root, 'scripts', 'qa', 'workbuddy_measure.mjs'),
+      '--census-only',
+      '--corpus',
+      corpusDir,
+      '--out',
+      censusOut,
+    ],
+    { cwd: root, encoding: 'utf8', timeout: 600000, maxBuffer: 64 * 1024 * 1024 },
+  );
+  if (run.status !== 0) {
+    console.log('');
+    console.log(`UNKNOWN: the census could not be taken (exit ${run.status}); ${run.stderr ?? ''}`);
+    process.exit(2);
+  }
+  const live = JSON.parse(readFileSync(censusOut, 'utf8')).census;
+  const liveFingerprint = fingerprintOf(live.rows);
+  const same =
+    liveFingerprint === artefact.now?.fingerprint &&
+    live.projects === census.projects &&
+    live.modules === census.modules &&
+    live.mbtFiles === census.mbtFiles;
+  check(
+    'the corpus is still the corpus the record measured',
+    same,
+    same
+      ? `${live.projects} project(s), ${live.mbtFiles} .mbt file(s), fingerprint ${liveFingerprint}`
+      : `the corpus now holds ${live.projects} project(s) and ${live.mbtFiles} .mbt file(s) (fingerprint ${liveFingerprint}); the record says ${census.projects} and ${census.mbtFiles} (fingerprint ${artefact.now?.fingerprint})`,
+  );
+  if (!same) {
+    const was = new Map(censusRows.map((r) => [r.project, r.mbt]));
+    const now = new Map(live.rows.map((r) => [r.project, r.mbt]));
+    const added = [...now.keys()].filter((p) => !was.has(p));
+    const gone = [...was.keys()].filter((p) => !now.has(p));
+    const moved = [...now.keys()].filter((p) => was.has(p) && was.get(p) !== now.get(p));
+    if (added.length) console.log(`  arrived: ${added.join(', ')}`);
+    if (gone.length) console.log(`  left:    ${gone.join(', ')}`);
+    if (moved.length) {
+      console.log('  changed:');
+      for (const p of moved) console.log(`    ${p}: ${was.get(p)} -> ${now.get(p)} .mbt file(s)`);
+    }
+  }
+}
 
 console.log(`${checks - failures}/${checks} checked`);
 process.exit(failures === 0 ? 0 : 1);
