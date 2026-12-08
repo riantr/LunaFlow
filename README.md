@@ -3852,12 +3852,16 @@ these the hard way has been told a falsehood by omission:
 * **The gate table's per-check `N passed` cells are verified by MEASUREMENT,
   not by a check.** No step of the gate compares those cells with the runs;
   the comparison is made against the CI's own log, out of band. MEASURED
-  against the run of `b775cd3` (run `47867994238`): **17** of the **17** cells
-  the CI runs matched the log, **0** drift; the other **12** are gate-only
-  steps the CI does not run, and **27** of the rows publish no number at all.
-  The two cells this round changed — the corpus check (**82**) and its
-  falsifier (**37**) — are measured against **this** tree's own runs, and the
-  next CI run is what confirms them on Linux.
+  against the run of the commit that published those cells — `15a865d`, run
+  `48084506799` — **17** of the **17** cells the CI runs matched the log, **0**
+  drift; the other **12** are gate-only steps the CI does not run, and **27**
+  of the rows publish no number at all. The two cells this round changed —
+  the corpus check (**82**) and its falsifier (**37**) — are measured against
+  **this** tree's own runs, and the CI's run of `15a865d` is what confirmed
+  them on Linux. **The log the comparison is made against has to be the run of
+  the tree that published the cells**: a log from an earlier commit compares
+  against the cells that commit published, and the two cells this round
+  changed would read as drift.
 * **The CI's MoonBit is NOT pinned, and cannot be.** The CDN serves only
   `latest` — every versioned path answers **403** — so the CI installs
   whatever is newest (**0.1.20261207** on the last run) and compares it with
