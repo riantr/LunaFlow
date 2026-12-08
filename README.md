@@ -3843,6 +3843,15 @@ these the hard way has been told a falsehood by omission:
   changed projects when it has moved, and a pass when it has not. It is a
   **mode and not a gate step**, because the gate and the CI both run where the
   corpus is not.
+* **THE ADJUDICATION IS A JUDGEMENT AND NOT A MEASUREMENT.** The sixteen claims
+  the two arrived projects made were read against their source and judged, and
+  the verdicts are committed as data in
+  `docs/qa/WORKBUDDY_ARRIVED_VERDICTS.json` — but a verdict cannot be
+  re-derived by running something, only **re-counted** against the claims the
+  sweep made, which is what the check does. **A reader who wants to disagree
+  with a verdict has to read the source**: every entry names the project, the
+  file, the line and the reason, so the judgement can be checked against the
+  code it is about.
 * **`published_items.mjs` and `verify_published.mjs` are NOT in the gate and
   NOT in the CI.** They check the published items list and the published
   artefact against the registry, and the registry is a thing that moves on its
@@ -3856,7 +3865,7 @@ these the hard way has been told a falsehood by omission:
   `48084506799` — **17** of the **17** cells the CI runs matched the log, **0**
   drift; the other **12** are gate-only steps the CI does not run, and **27**
   of the rows publish no number at all. The two cells this round changed —
-  the corpus check (**82**) and its falsifier (**37**) — are measured against
+  the corpus check (**91**) and its falsifier (**45**) — are measured against
   **this** tree's own runs, and the CI's run of `15a865d` is what confirmed
   them on Linux. **The log the comparison is made against has to be the run of
   the tree that published the cells**: a log from an earlier commit compares
@@ -3915,8 +3924,8 @@ The gate, and the result it produced for this version:
 | `node scripts/qa/qoder_report_falsify.mjs` | **9 passed, 0 failed** — the report check goes red on a changed number, a dropped measurement row, a published row with no measurement and a dropped cell, and it names the right thing; an unmodified copy stays green |
 | `node scripts/qa/tree_intact.mjs` | **4 passed, 0 failed** — the tree is still the tree: every tracked file is still on disk, the committed corpus is byte-identical to the index, and no stray file was left under the corpus. Git's own three answers, and the step is **last** on purpose — a step that runs early cannot see what a later step did |
 | `node scripts/qa/tree_intact_falsify.mjs` | **8 passed, 0 failed** — the tree-intact check goes red on a tracked file **deleted**, on a corpus file **overwritten**, and on a **stray** file left under the corpus, and it says the right reason each time. Every case runs against a git repository of its own |
-| `node scripts/qa/workbuddy_corpus_check.mjs` | **82 passed, 0 failed** — the corpus the round measured, **after** the round: the document that publishes what the corpus holds now against the measurement the committed driver wrote over it, in both directions, and the list of the claims that changed against the measurement's own list; the **open item** is **re-derived** from the committed evidence rather than transcribed, and the same numbers are required in the document's table, the document's prose and the README's prose; the claims the **arrived** projects made are required to be **inside** the open item's **class** — both buckets, the predicate's and the one it misses — so the two lists the record measured apart cannot drift apart; the **census** is required to be **dated** and to carry a **fingerprint** that is **re-derived** from the committed table, so a snapshot that moved is a snapshot somebody can see moved, and every **bucket** is required to carry **the rule that produced it**, so a count can be read without opening the check; and the **probe** sources are written out and analysed **again**, so the record says what the analyser does today and not only what it did on the day it was written — by **count, rule and line**, because a verdict that moves without changing the count is a verdict that changed |
-| `node scripts/qa/workbuddy_corpus_falsify.mjs` | **37 passed, 0 failed** — the corpus check goes red on a published number that was changed, on a row the document publishes and the measurement does not have, on a row the measurement has and the document does not, on a claim dropped from the list, on a claim the list does not have, on a probe's recorded count that no longer matches, on a **committed evidence** that no longer re-derives the open item, on a **prose** number the measurement does not have in the document or in the README, on a probe's recorded **line** — the one a count-only comparison cannot see — and on the **arrived** project's claims being pushed **out** of the open item's class — and on a census whose **fingerprint** was changed, on a census **row** that no longer hashes to it, on a census that lost its **date**, on a **bucket count** the committed evidence does not yield, on a **bucket that lost its rule**, on the **second shape's** probe count, and on its **control** silenced in the record — and it stays green on a control (on **copies**; the tracked files are never touched) |
+| `node scripts/qa/workbuddy_corpus_check.mjs` | **91 passed, 0 failed** — the corpus the round measured, **after** the round: the document that publishes what the corpus holds now against the measurement the committed driver wrote over it, in both directions, and the list of the claims that changed against the measurement's own list; the **open item** is **re-derived** from the committed evidence rather than transcribed, and the same numbers are required in the document's table, in the document's prose and in the README's prose; the claims the **arrived** projects made are required to be **inside** the open item's **class** — both buckets, the predicate's and the one it misses — so the two lists the record measured apart cannot drift apart; the **adjudication** of the arrived claims is committed as **data** and re-**counted** against the claims the sweep made, so "eight of the sixteen are false positives" is a number somebody checked and not a number somebody typed; the **census** is required to be **dated** and to carry a **fingerprint** that is **re-derived** from the committed table, so a snapshot that moved is a snapshot somebody can see moved, and every **bucket** is required to carry **the rule that produced it**, so a count can be read without opening the check; and the **probe** sources are written out and analysed **again**, so the record says what the analyser does today and not only what it did on the day it was written — by **count, rule and line**, because a verdict that moves without changing the count is a verdict that changed |
+| `node scripts/qa/workbuddy_corpus_falsify.mjs` | **45 passed, 0 failed** — the corpus check goes red on a published number that was changed, on a row the document publishes and the measurement does not have, on a row the measurement has and the document does not, on a claim dropped from the list, on a claim the list does not have, on a probe's recorded count that no longer matches, on a **committed evidence** that no longer re-derives the open item, on a **prose** number the measurement does not have in the document or in the README, on a probe's recorded **line** — the one a count-only comparison cannot see — and on the **arrived** project's claims being pushed **out** of the open item's class — and on a census whose **fingerprint** was changed, on a census **row** that no longer hashes to it, on a census that lost its **date**, on a **bucket count** the committed evidence does not yield, on a **bucket that lost its rule**, on the **second shape's** probe count, and on its **control** silenced in the record — and on a **verdict** dropped, on a **verdict's count** changed, on a **judgement without a reason**, and on a **verdict for a claim the sweep never made** — and it stays green on a control (on **copies**; the tracked files are never touched) |
 | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\qa\gate.ps1` | **77 passed, 0 failed, 0 unknown** — the local gate, all of it: **77** steps on this release, and the last two are the tree checks. The runner reads the three verdicts apart — **0** is a pass, **1** is a failure, **2** is "could not be verified" — and an unexpected exit code is a failure, because the gate fails closed |
 | `node scripts/qa/gate_parity.mjs` | **every check agrees** — every check CI runs is also a step of the local gate (the one-way invariant that a CI-only check broke once: a local 55/55 sat beside a red CI for five commits). The comparison is per SCRIPT, not per argument string, because CI runs `readme_table.mjs --no-selfscan` and `moon test --enable-coverage` where the gate runs the stricter full forms — those are reported as argument differences, not drift. The harmless direction (a gate check CI does not run) is **noted**, not failed. Proved to go red on **copies**: a local step removed is reported, a CI check that vanished stops being reported, and the unmodified pair gives the same answer |
 | `node scripts/qa/selfscan_register.mjs` | **every check agrees** — the register of the analyser's claims about its own source against a live self-scan: every claim is registered with the count that was measured, every registered claim is still made, the headline is the measured count, the rows add up to it, every family it names is a family the analyser has, every site it names is still in the source, and every claim an execution produced is either reproduced by an input or **listed in the report as one no input reproduced** |
@@ -4836,7 +4845,7 @@ the measurement it was made from, `docs/qa/WORKBUDDY_CORPUS_ADDENDUM.json`, and
 `node scripts/qa/workbuddy_corpus_check.mjs` is what holds the two together.
 
 **THE CENSUS IS A SNAPSHOT, SO IT IS DATED AND IT CARRIES A FINGERPRINT.** It
-was taken at **2026-12-08T14:20:50Z** and its fingerprint is
+was taken at **2026-12-08T23:31:10Z** and its fingerprint is
 **c984951b0ce604b70824bdd9df770fdb079846367d8c321d526d8523ef855c95** — the
 SHA-256 over the committed table of `project:.mbt` rows. A reader who walks their
 own corpus computes the same hash over the same table and knows, in one
@@ -4856,12 +4865,16 @@ change nothing else.
 
 **AND BOTH PROJECTS THAT ARRIVED WERE ADJUDICATED, CLAIM BY CLAIM, AGAINST THE
 SOURCE.** `moonbit_Acunetix` makes **5** claims — **4** `INDEX-OOB` and **1**
-`INTEGER-OVERFLOW` — and **no new family, and no new repair**: every one of the
-five falls in a class the round's verdicts already judge.
+`INTEGER-OVERFLOW` — and **four of the five are false positives**, the shape
+the round's own open item names; no new family, and no new repair.
 `moonbit_BurpSuiteProfessional` makes **11** — **3** `INFINITE-LOOP`, **4**
 `INDEX-OOB`, **2** `TAINT-INDEX`, **1** `UNREACHABLE`, **1** `INTEGER-OVERFLOW`
-— and **4 of the 11 are false positives**, read against the source one by one.
-The `INFINITE-LOOP` family is **new to this corpus**: the 68-project census had
+— and **4 of the 11 are false positives**. **8 of the 16** claims the two
+projects made are false positives, and every one of the sixteen was read
+against its source and judged: **the adjudication is committed as data**, in
+`docs/qa/WORKBUDDY_ARRIVED_VERDICTS.json`, and the check re-counts it against
+the claims the sweep made, so those numbers are re-derived and not typed. The
+`INFINITE-LOOP` family is **new to this corpus**: the 68-project census had
 **13** families after the repairs, the 69-project census has **14**, and all
 **3** of its claims are in the project that arrived on 2026-12-08.
 

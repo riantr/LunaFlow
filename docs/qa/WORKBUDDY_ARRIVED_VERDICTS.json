@@ -1,0 +1,131 @@
+{
+  "note": "THE ADJUDICATION OF THE CLAIMS THE PROJECTS THAT ARRIVED MADE, CLAIM BY CLAIM, AGAINST THE SOURCE. Every claim the two projects that arrived after the round made is listed here with the verdict the round's own verdicts give it, and the reason that comes from reading the source. A verdict is a JUDGEMENT and not a measurement: it is the only part of the corpus record that cannot be re-derived by running something, so it is committed as DATA -- one entry per DISTINCT claim, with the number of claims that entry covers -- and the check re-counts it against the claims the sweep actually made. A count that cannot be re-counted is a number nobody checked.",
+  "verdicts": [
+    {
+      "project": "moonbit_Acunetix",
+      "rule": "INDEX-OOB",
+      "file": "base/url.mbt",
+      "line": 253,
+      "claims": 1,
+      "verdict": "false-positive",
+      "reason": "an insertion sort: `i = 1`, `while i < pairs.length()`, then `j = i - 1`, so `j` is at most `pairs.length() - 2` and `pairs[j]` is inside the array -- the program cannot reach an out-of-bounds read"
+    },
+    {
+      "project": "moonbit_Acunetix",
+      "rule": "INDEX-OOB",
+      "file": "base/url.mbt",
+      "line": 254,
+      "claims": 1,
+      "verdict": "false-positive",
+      "reason": "the same `j`, so `pairs[j + 1]` is at most `pairs.length() - 1` and is inside the array"
+    },
+    {
+      "project": "moonbit_Acunetix",
+      "rule": "INDEX-OOB",
+      "file": "report/aggregate.mbt",
+      "line": 66,
+      "claims": 1,
+      "verdict": "false-positive",
+      "reason": "the same insertion sort over `out`: `i = 1`, `while i < out.length()`, `j = i - 1`, so `out[j]` is inside the array"
+    },
+    {
+      "project": "moonbit_Acunetix",
+      "rule": "INDEX-OOB",
+      "file": "report/aggregate.mbt",
+      "line": 67,
+      "claims": 1,
+      "verdict": "false-positive",
+      "reason": "the same `j`, so `out[j + 1]` is inside the array"
+    },
+    {
+      "project": "moonbit_Acunetix",
+      "rule": "INTEGER-OVERFLOW",
+      "file": "cmd/scan/main.mbt",
+      "line": 93,
+      "claims": 1,
+      "verdict": "true",
+      "reason": "`i + 1` is computed on an `Int32` parameter that carries no range, so the sum can leave the type's range -- the shape the round's INTEGER-OVERFLOW verdict calls true"
+    },
+    {
+      "project": "moonbit_BurpSuiteProfessional",
+      "rule": "INFINITE-LOOP",
+      "file": "cmd/burp/main.mbt",
+      "line": 210,
+      "claims": 3,
+      "verdict": "true",
+      "reason": "`while true` whose body (lines 211 to 223) holds no `break` and no `return`, in a function that ends at 225: the loop never ends. Three claims name it (`while true`, `iterations=64`, `true`) and all three are right"
+    },
+    {
+      "project": "moonbit_BurpSuiteProfessional",
+      "rule": "UNREACHABLE",
+      "file": "cmd/burp/main.mbt",
+      "line": 210,
+      "claims": 1,
+      "verdict": "true",
+      "reason": "the code after the `while true` is unreachable, because the loop never ends"
+    },
+    {
+      "project": "moonbit_BurpSuiteProfessional",
+      "rule": "INDEX-OOB",
+      "file": "cmd/burp/main.mbt",
+      "line": 65,
+      "claims": 1,
+      "verdict": "false-positive",
+      "reason": "the flag reader: `if args.length() < 2 { return None }`, then `count = args.length() - 1`, then `for i in 0..<count`, so `args[i]` is inside the array"
+    },
+    {
+      "project": "moonbit_BurpSuiteProfessional",
+      "rule": "INDEX-OOB",
+      "file": "cmd/burp/main.mbt",
+      "line": 66,
+      "claims": 1,
+      "verdict": "false-positive",
+      "reason": "the same `count`, so `args[i + 1]` is inside the array"
+    },
+    {
+      "project": "moonbit_BurpSuiteProfessional",
+      "rule": "TAINT-INDEX",
+      "file": "cmd/burp/main.mbt",
+      "line": 65,
+      "claims": 1,
+      "verdict": "true",
+      "reason": "`args` is `cli_args()` -- the command line -- so the index is chosen by whoever runs the program, which is the shape the round's taint verdict calls true"
+    },
+    {
+      "project": "moonbit_BurpSuiteProfessional",
+      "rule": "TAINT-INDEX",
+      "file": "cmd/burp/main.mbt",
+      "line": 66,
+      "claims": 1,
+      "verdict": "true",
+      "reason": "the same command-line source"
+    },
+    {
+      "project": "moonbit_BurpSuiteProfessional",
+      "rule": "INDEX-OOB",
+      "file": "message/url.mbt",
+      "line": 137,
+      "claims": 1,
+      "verdict": "false-positive",
+      "reason": "`count = parts.length()` and `for i in 0..<count`, so `parts[i]` is inside the array"
+    },
+    {
+      "project": "moonbit_BurpSuiteProfessional",
+      "rule": "INDEX-OOB",
+      "file": "message/url.mbt",
+      "line": 180,
+      "claims": 1,
+      "verdict": "false-positive",
+      "reason": "the same `count` and the same loop, so `parts[i]` is inside the array"
+    },
+    {
+      "project": "moonbit_BurpSuiteProfessional",
+      "rule": "INTEGER-OVERFLOW",
+      "file": "intruder/intruder.mbt",
+      "line": 44,
+      "claims": 1,
+      "verdict": "true",
+      "reason": "`n = n + 1` on an `Int32` that carries no range, so the sum can leave the type's range -- the shape the round's INTEGER-OVERFLOW verdict calls true"
+    }
+  ]
+}

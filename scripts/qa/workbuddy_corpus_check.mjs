@@ -75,6 +75,11 @@ function argOf(name, fallback) {
 }
 
 const RECORDING = process.argv.includes('--record');
+// THE ADJUDICATION, committed as DATA.  A verdict is a judgement and not a
+// measurement -- it is the one thing about the corpus that cannot be
+// re-derived by running something -- so it lives in its own file, and the
+// recorder COPIES it into the measurement instead of inventing it here.
+const VERDICTS = resolve(argOf('--verdicts', join(root, 'docs/qa/WORKBUDDY_ARRIVED_VERDICTS.json')));
 const ROUND_ARTEFACT = resolve(argOf('--round-artefact', join(root, 'docs/qa/WORKBUDDY_MEASUREMENTS.json')));
 const OUT = resolve(argOf('--out', join(root, 'docs/qa/WORKBUDDY_CORPUS_ADDENDUM.json')));
 const DOCUMENT = resolve(argOf('--document', join(root, 'docs/qa/WORKBUDDY_CORPUS_ADDENDUM.md')));
@@ -415,6 +420,15 @@ if (RECORDING) {
   const round = JSON.parse(readFileSync(ROUND_ARTEFACT, 'utf8'));
   const fresh = JSON.parse(readFileSync(resolve(MEASUREMENT), 'utf8'));
 
+  // The adjudication of the arrived claims, read from the committed file.  It
+  // is a judgement and not a measurement, so the recorder COPIES it and never
+  // invents it: the check re-counts it against the claims the sweep made.
+  if (!existsSync(VERDICTS)) {
+    console.error(`cannot record: the adjudication is not at ${VERDICTS}`);
+    process.exit(2);
+  }
+  const verdicts = JSON.parse(readFileSync(VERDICTS, 'utf8'));
+
   const oldNames = new Set(round.census.rows.map((r) => r.project));
   const freshNames = new Set(fresh.census.rows.map((r) => r.project));
   const arrived = fresh.census.rows.filter((r) => !oldNames.has(r.project));
@@ -515,6 +529,20 @@ if (RECORDING) {
     for (const [rule, n] of [...byRule].sort((a, b) => b[1] - a[1])) {
       row("4. THE PROJECTS THAT ARRIVED", `${member}: ${rule} claims`, [n]);
     }
+    // AND WHAT THE VERDICTS SAID ABOUT THEM.  The adjudication is committed as
+    // data, so the count of the claims that are true and the count of the ones
+    // that are false positives are RE-COUNTED, not asserted in prose.
+    const memberVerdicts = verdicts.verdicts.filter((v) => v.project === member);
+    const memberTrue = memberVerdicts
+      .filter((v) => v.verdict === 'true')
+      .reduce((a, v) => a + v.claims, 0);
+    const memberFalse = memberVerdicts
+      .filter((v) => v.verdict === 'false-positive')
+      .reduce((a, v) => a + v.claims, 0);
+    row("4. THE PROJECTS THAT ARRIVED", `${member}: claims the verdict calls true`, [memberTrue]);
+    row("4. THE PROJECTS THAT ARRIVED", `${member}: claims the verdict calls a false positive`, [
+      memberFalse,
+    ]);
   }
 
   for (const p of probeRows) {
@@ -579,6 +607,29 @@ if (RECORDING) {
       line: c.line,
       evidence: c.evidence,
     })),
+    // THE ADJUDICATION, copied from the committed file: one entry per
+    // DISTINCT claim, with the number of claims it covers, the verdict, and
+    // the reason that came from reading the source.  The check re-counts it
+    // against the claims the sweep made, so the counts the document publishes
+    // are re-derived and not asserted.
+    arrived_verdicts: verdicts.verdicts.map((v) => ({
+      project: v.project,
+      rule: v.rule,
+      file: v.file,
+      line: v.line,
+      claims: v.claims,
+      verdict: v.verdict,
+      reason: v.reason,
+    })),
+    arrived_verdict_counts: {
+      claims: verdicts.verdicts.reduce((a, v) => a + v.claims, 0),
+      true: verdicts.verdicts
+        .filter((v) => v.verdict === 'true')
+        .reduce((a, v) => a + v.claims, 0),
+      false_positive: verdicts.verdicts
+        .filter((v) => v.verdict === 'false-positive')
+        .reduce((a, v) => a + v.claims, 0),
+    },
     refutability: {
       rule: 'INDEX-OOB',
       predicate:
@@ -898,6 +949,75 @@ check(
     .filter((c) => !inTheClass.has(`${c.project}|${c.file}|${c.line}`))
     .map((c) => `${c.project}/${c.file}:${c.line}`)
     .join(', ')} of them are not in the class`,
+);
+
+// The ADJUDICATION.  A verdict is a JUDGEMENT and not a measurement: it is
+// the one thing about the corpus that cannot be re-derived by running
+// something.  It can still be RE-COUNTED against the claims the sweep made,
+// and that is what makes the document's "four of the eleven are false
+// positives" a number somebody checked instead of a number somebody typed.
+//
+// The adjudication is committed as data -- one entry per DISTINCT claim, with
+// the number of claims it covers -- so the check can ask three questions of
+// it: does it cover every claim the arrived projects made, does it add up,
+// and does every judgement say why.
+const adjudication = artefact.arrived_verdicts ?? [];
+const arrivedClaimKeys = new Map();
+for (const c of artefact.arrived_claims ?? []) {
+  const k = `${c.project}|${c.rule}|${c.file}|${c.line}`;
+  arrivedClaimKeys.set(k, (arrivedClaimKeys.get(k) ?? 0) + 1);
+}
+const verdictKeys = new Map();
+for (const v of adjudication) {
+  const k = `${v.project}|${v.rule}|${v.file}|${v.line}`;
+  verdictKeys.set(k, (verdictKeys.get(k) ?? 0) + v.claims);
+}
+const uncovered = [...arrivedClaimKeys.keys()].filter((k) => !verdictKeys.has(k));
+const notMade = [...verdictKeys.keys()].filter((k) => !arrivedClaimKeys.has(k));
+const miscounted = [...verdictKeys.keys()].filter(
+  (k) => arrivedClaimKeys.has(k) && arrivedClaimKeys.get(k) !== verdictKeys.get(k),
+);
+check(
+  'the adjudication covers every claim the projects that arrived made, one for one',
+  adjudication.length > 0 && uncovered.length === 0 && notMade.length === 0 && miscounted.length === 0,
+  `${adjudication.length} verdict(s) over ${arrivedClaimKeys.size} distinct claim(s); not covered: ${uncovered.join(', ')}; not made: ${notMade.join(', ')}; miscounted: ${miscounted.join(', ')}`,
+);
+const verdictClaims = adjudication.reduce((a, v) => a + v.claims, 0);
+const verdictTrue = adjudication
+  .filter((v) => v.verdict === 'true')
+  .reduce((a, v) => a + v.claims, 0);
+const verdictFalse = adjudication
+  .filter((v) => v.verdict === 'false-positive')
+  .reduce((a, v) => a + v.claims, 0);
+check(
+  'the adjudication adds up, and every judgement says why',
+  verdictClaims === (artefact.arrived_claims ?? []).length &&
+    verdictTrue + verdictFalse === verdictClaims &&
+    adjudication.every(
+      (v) =>
+        (v.verdict === 'true' || v.verdict === 'false-positive') &&
+        typeof v.reason === 'string' &&
+        v.reason.trim().length >= 20,
+    ),
+  `${verdictClaims} claim(s) judged: ${verdictTrue} true, ${verdictFalse} false positive`,
+);
+check(
+  'the record\'s verdict counts are the ones the adjudication yields',
+  artefact.arrived_verdict_counts?.claims === verdictClaims &&
+    artefact.arrived_verdict_counts?.true === verdictTrue &&
+    artefact.arrived_verdict_counts?.false_positive === verdictFalse,
+  `the adjudication yields ${verdictClaims}/${verdictTrue}/${verdictFalse}, the record says ${JSON.stringify(artefact.arrived_verdict_counts)}`,
+);
+const verdictPair = `${verdictFalse} of the ${verdictClaims}`;
+check(
+  'the document publishes the adjudication in prose, with the measured numbers',
+  md.includes(verdictPair),
+  `the document must say "${verdictPair}"`,
+);
+check(
+  'the README publishes the adjudication in prose, with the measured numbers',
+  readme.includes(verdictPair),
+  `the README must say "${verdictPair}"`,
 );
 
 // The prose is what a reader reads.  The table is checked above; the SENTENCE

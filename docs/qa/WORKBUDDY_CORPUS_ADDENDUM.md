@@ -15,7 +15,7 @@ This document says what the corpus holds now, what was measured on it, and what
 the difference means.
 
 **THE CENSUS BELOW IS A SNAPSHOT, SO IT CARRIES A DATE AND A FINGERPRINT.** It
-was taken at **2026-12-08T14:20:50Z**, and its fingerprint is
+was taken at **2026-12-08T23:31:10Z**, and its fingerprint is
 **c984951b0ce604b70824bdd9df770fdb079846367d8c321d526d8523ef855c95** -- the
 SHA-256 over the committed table of `project:.mbt` rows. A reader who walks
 their own corpus computes the same hash over the same table and knows, in one
@@ -41,11 +41,15 @@ are the same ones, at the same places. The two projects that arrived add
 
 **AND BOTH PROJECTS THAT ARRIVED WERE ADJUDICATED, CLAIM BY CLAIM, AGAINST THE
 SOURCE.** `moonbit_Acunetix` makes **5** claims: **4** `INDEX-OOB` and **1**
-`INTEGER-OVERFLOW`, and no new family. `moonbit_BurpSuiteProfessional` makes
-**11**: **3** `INFINITE-LOOP`, **4** `INDEX-OOB`, **2** `TAINT-INDEX`, **1**
-`UNREACHABLE` and **1** `INTEGER-OVERFLOW` -- and **4** of the **11** are false
-positives. The one family the corpus has never had is `INFINITE-LOOP`, and all
-three of its claims are in the project that arrived on 2026-12-08.
+`INTEGER-OVERFLOW`. `moonbit_BurpSuiteProfessional` makes **11**: **3**
+`INFINITE-LOOP`, **4** `INDEX-OOB`, **2** `TAINT-INDEX`, **1** `UNREACHABLE`
+and **1** `INTEGER-OVERFLOW`. **8 of the 16** claims they made are false
+positives, and every one of the sixteen was read against its source and
+judged: the adjudication is committed as data, in
+`docs/qa/WORKBUDDY_ARRIVED_VERDICTS.json`, and the check re-counts it against
+the claims the sweep made, so the counts above are re-derived and not typed.
+The one family the corpus has never had is `INFINITE-LOOP`, and all three of
+its claims are in the project that arrived on 2026-12-08.
 
 **AND THE OPEN ITEM IS BIGGER THAN THE ROUND MEASURED, AND BIGGER THAN THE
 FIRST VERSION OF THIS DOCUMENT.** The round counted "**58 of the 201**
@@ -84,7 +88,7 @@ document is checked against was produced by that driver**, and the check
 
 **THE CENSUS IS A SNAPSHOT AND IT IS DATED, BECAUSE A SNAPSHOT WITHOUT A DATE
 IS A CLAIM ABOUT THE PRESENT TENSE.** The census was taken at
-**2026-12-08T14:20:50Z** and its fingerprint is
+**2026-12-08T23:31:10Z** and its fingerprint is
 **c984951b0ce604b70824bdd9df770fdb079846367d8c321d526d8523ef855c95**. The
 measurement carries the whole table -- one row per project, with its file count
 -- so a corpus can be compared with the census rather than only asserted about,
@@ -152,6 +156,8 @@ It has a module manifest, and it is **25** `.mbt` files.
 | moonbit_Acunetix: claims the after run made | 5 |
 | moonbit_Acunetix: INDEX-OOB claims | 4 |
 | moonbit_Acunetix: INTEGER-OVERFLOW claims | 1 |
+| moonbit_Acunetix: claims the verdict calls true | 1 |
+| moonbit_Acunetix: claims the verdict calls a false positive | 4 |
 
 **THE FIVE CLAIMS, AND WHAT THEY ARE.** The four `INDEX-OOB` claims are on
 `base/url.mbt:253`, `base/url.mbt:254`, `report/aggregate.mbt:66` and
@@ -165,6 +171,12 @@ and `j` is below `i`. The one `INTEGER-OVERFLOW` claim is
 that carries no range -- the shape the round's verdict calls true, and the
 one whose callers in this project all pass a loop index bounded by
 `args.length()`.
+
+**SO: FOUR OF THE FIVE ARE FALSE POSITIVES, AND THE ROUND'S VERDICTS HOLD.**
+The four `INDEX-OOB` claims are the shape the round's own open item names -- a
+`.length()` guard that does not bound the index it guards -- and the one
+`INTEGER-OVERFLOW` claim is the shape the round's verdict calls true. **No new
+family, and no new repair.**
 
 **`moonbit_BurpSuiteProfessional`.** An interception toolkit: a proxy with a rule set, a repeater, a scanner, an
 intruder that generates payloads, a report written as JSON, CSV and HTML, a
@@ -183,6 +195,8 @@ scope filter and a history store. It has a module manifest, and it is **21**
 | moonbit_BurpSuiteProfessional: TAINT-INDEX claims | 2 |
 | moonbit_BurpSuiteProfessional: UNREACHABLE claims | 1 |
 | moonbit_BurpSuiteProfessional: INTEGER-OVERFLOW claims | 1 |
+| moonbit_BurpSuiteProfessional: claims the verdict calls true | 7 |
+| moonbit_BurpSuiteProfessional: claims the verdict calls a false positive | 4 |
 
 **THE ELEVEN CLAIMS, AND WHAT THEY ARE.** They sit in four places.
 
@@ -217,6 +231,19 @@ scope filter and a history store. It has a module manifest, and it is **21**
 VERDICTS HOLD.** Every claim that is true falls in a class the round's verdicts
 already judge, and the four that are false are the shape the round's own open
 item names.
+
+**AND THE ADJUDICATION IS COMMITTED AS DATA, SO THE COUNTS ARE RE-DERIVED.**
+Every one of the sixteen claims is judged in
+`docs/qa/WORKBUDDY_ARRIVED_VERDICTS.json` -- one entry per distinct claim, with
+the number of claims it covers, the verdict, and the reason that came from
+reading the source. A verdict is a **judgement** and not a measurement, so it
+is the one thing about this corpus that cannot be re-derived by running
+something; but it can be **re-counted** against the claims the sweep actually
+made, and that is what makes the counts above numbers somebody checked instead
+of numbers somebody typed. The check requires that the adjudication covers
+every claim the arrived projects made, one for one; that it adds up; that
+every judgement says why; and that this document's table and the README's
+prose carry the same numbers.
 
 ## 5. THE PROBES
 

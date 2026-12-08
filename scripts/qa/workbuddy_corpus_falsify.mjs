@@ -4,7 +4,7 @@
 // measurement on a COPY -- never the tracked ones -- and requires the check
 // to go red AND to name the right thing, plus a control it must not notice.
 //
-// The eighteen breaks:
+// The twenty-two breaks:
 //
 //   1. a published number is changed;
 //   2. a row the document publishes is dropped from the measurement;
@@ -30,7 +30,13 @@
 //      says what the analyser does about the shape the predicate misses;
 //  17. the second shape's CONTROL is silenced in the record;
 //  18. a BUCKET loses its RULE, so the count cannot be read without the
-//      check.
+//      check;
+//  19. a VERDICT is dropped, so a claim nobody judged;
+//  20. a VERDICT's COUNT is changed, so the adjudication does not match the
+//      claims the sweep made;
+//  21. a JUDGEMENT loses its REASON, so it is an opinion and not an
+//      adjudication;
+//  22. a VERDICT for a claim the sweep never made.
 //
 // and the control: an unmodified copy must stay GREEN.
 //
@@ -410,6 +416,76 @@ check('the control: an unmodified copy is green', control.code === 0, control.ou
   const r = run(dp, ap, rp)
   check('a bucket without its rule is caught', r.code !== 0, `exit=${r.code}`)
   check('the bucket rule check is named', r.out.includes('every bucket says what it is'))
+}
+
+// --- 19. a VERDICT is dropped ------------------------------------------------
+//
+// The adjudication is committed as data, so a claim that nobody judged is a
+// gap the check can see.
+{
+  const broken = { ...artefact, arrived_verdicts: artefact.arrived_verdicts.slice(1) }
+  fs.writeFileSync(dp, documentText, 'utf8')
+  fs.writeFileSync(ap, JSON.stringify(broken, null, 1), 'utf8')
+  fs.writeFileSync(rp, readmeText, 'utf8')
+  const r = run(dp, ap, rp)
+  check('a dropped verdict is caught', r.code !== 0, `exit=${r.code}`)
+  check('the coverage check is named', r.out.includes('the adjudication covers every claim'))
+}
+
+// --- 20. a VERDICT's COUNT is changed ----------------------------------------
+//
+// One verdict covers several claims, so the count it carries is part of the
+// adjudication and has to match what the sweep made.
+{
+  const verdicts = artefact.arrived_verdicts.map((v, i) =>
+    i === 0 ? { ...v, claims: v.claims + 1 } : v,
+  )
+  const broken = { ...artefact, arrived_verdicts: verdicts }
+  fs.writeFileSync(dp, documentText, 'utf8')
+  fs.writeFileSync(ap, JSON.stringify(broken, null, 1), 'utf8')
+  fs.writeFileSync(rp, readmeText, 'utf8')
+  const r = run(dp, ap, rp)
+  check('a changed verdict count is caught', r.code !== 0, `exit=${r.code}`)
+  check('the coverage check is named', r.out.includes('the adjudication covers every claim'))
+}
+
+// --- 21. a JUDGEMENT loses its REASON ----------------------------------------
+//
+// A verdict without a reason is an opinion, not an adjudication.
+{
+  const verdicts = artefact.arrived_verdicts.map((v, i) =>
+    i === 0 ? { ...v, reason: '   ' } : v,
+  )
+  const broken = { ...artefact, arrived_verdicts: verdicts }
+  fs.writeFileSync(dp, documentText, 'utf8')
+  fs.writeFileSync(ap, JSON.stringify(broken, null, 1), 'utf8')
+  fs.writeFileSync(rp, readmeText, 'utf8')
+  const r = run(dp, ap, rp)
+  check('a judgement without a reason is caught', r.code !== 0, `exit=${r.code}`)
+  check('the adding-up check is named', r.out.includes('the adjudication adds up'))
+}
+
+// --- 22. a VERDICT for a claim that was NOT made ------------------------------
+{
+  const verdicts = [
+    ...artefact.arrived_verdicts,
+    {
+      project: 'moonbit_Nowhere',
+      rule: 'INDEX-OOB',
+      file: 'nowhere.mbt',
+      line: 1,
+      claims: 1,
+      verdict: 'true',
+      reason: 'a claim that the sweep never made',
+    },
+  ]
+  const broken = { ...artefact, arrived_verdicts: verdicts }
+  fs.writeFileSync(dp, documentText, 'utf8')
+  fs.writeFileSync(ap, JSON.stringify(broken, null, 1), 'utf8')
+  fs.writeFileSync(rp, readmeText, 'utf8')
+  const r = run(dp, ap, rp)
+  check('a verdict for a claim that was not made is caught', r.code !== 0, `exit=${r.code}`)
+  check('the coverage check is named', r.out.includes('the adjudication covers every claim'))
 }
 
 console.log(`${checks - failures}/${checks} checked`)
