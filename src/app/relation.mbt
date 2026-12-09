@@ -38,7 +38,51 @@
 const IDXLEN_PREFIX : String = "@idxlen:"
 
 ///|
-/// Record that `index_name` is below the length of the array `base`.
+/// The MARGIN of a length bound: how far below the array's length the value
+/// is at most.
+///
+/// The margin is the number of BARS in front of the array's name, and the
+/// array is what is left: `||xs` says "at most `len(xs) - 2`".  A bar cannot
+/// start a rendered expression -- a name, a parenthesis, a quote -- so the
+/// count is unambiguous, and the array's own name may hold bars of its own
+/// (a bitwise or renders as `|`).
+///
+/// MEASURED (2026-12-09): the margin is what makes the relation carry the
+/// WHOLE relation and not just its first case.  `n = xs.length()` says
+/// `n` is at most `len(xs)` -- margin zero -- and `for i in 0..<n` then says
+/// `i` is at most `len(xs) - 1`: the index is below the length, which is the
+/// relation the intervals cannot hold.
+fn bound_margin(entry : String) -> Int32 {
+  let mut n = 0
+  let mut rest = entry
+  while rest.has_prefix("|") {
+    n = n + 1
+    rest = rest[1:].to_owned()
+  }
+  n
+}
+
+///|
+/// The array a length bound speaks about.
+fn bound_array(entry : String) -> String {
+  entry[bound_margin(entry):].to_owned()
+}
+
+///|
+/// The entry of a length bound: the margin's bars and the array's name.
+fn bound_entry(margin : Int32, arr : String) -> String {
+  let mut out = ""
+  let mut n = 0
+  while n < margin {
+    out = out + "|"
+    n = n + 1
+  }
+  out + arr
+}
+
+///|
+/// Record that `index_name` is at most `margin` elements below the length of
+/// the array `base`.
 ///
 /// An index can be below SEVERAL lengths at once, and the relation keeps all
 /// of them: `for i in 0..<xs.length()` says the index is below `xs`'s
@@ -46,19 +90,39 @@ const IDXLEN_PREFIX : String = "@idxlen:"
 /// below `other`'s length too. Keeping only one of them made the other
 /// disappear -- and an index that is provably inside the array it indexes was
 /// then reported as an offset that untrusted input chose.
+///
+/// A margin of ONE is the relation the interval domain cannot hold -- "this
+/// index is below that array's length" -- and a larger margin is the same
+/// relation, tighter.  The TIGHTEST margin is the one that is kept: a value
+/// that is at most `len(xs) - 2` is also at most `len(xs) - 1`.
 fn record_length_bound(
   st : AbsState,
   index_name : String,
   base : String,
+  margin : Int32,
 ) -> Unit {
+  if margin < 0 {
+    return
+  }
   let key = IDXLEN_PREFIX + index_name
   let xs : Array[String] = []
+  // The TIGHTEST margin is the one that is kept: the margin this call
+  // states, or a bigger one that the entries already recorded for this
+  // array.  Starting from the margin and taking the bigger of the two is
+  // the same value as starting from none and taking the bigger of the
+  // three -- and it says so in one place.
+  let mut tightest = margin
   match st.env.get(key) {
     Some(cell) =>
       match cell.v {
         AStr(old) =>
           for x in old {
-            if x != base {
+            if bound_array(x) == base {
+              let m = bound_margin(x)
+              if m > tightest {
+                tightest = m
+              }
+            } else {
               xs.push(x)
             }
           }
@@ -66,7 +130,7 @@ fn record_length_bound(
       }
     None => ()
   }
-  xs.push(base)
+  xs.push(bound_entry(tightest, base))
   st.env[key] = AbsCell::new(AStr(xs), [])
 }
 
@@ -109,7 +173,7 @@ fn drop_length_bounds(st : AbsState, name : String) -> Unit {
             let kept : Array[String] = []
             let mut dropped = false
             for x in xs {
-              if x == name {
+              if bound_array(x) == name {
                 dropped = true
               } else {
                 kept.push(x)
@@ -169,8 +233,23 @@ fn prune_length_bounds(out : AbsState, a : AbsState, b : AbsState) -> Unit {
       }
       let kept : Array[String] = []
       for x in xs {
-        if ys.contains(x) && !kept.contains(x) {
-          kept.push(x)
+        // The bound that survives a join is the TIGHTER of the two: a value
+        // that is at most `len(arr) - 2` on one side and at most
+        // `len(arr) - 1` on the other is at most `len(arr) - 1` after the
+        // join, and not at most `len(arr) - 2` -- the join may have taken
+        // the looser side.
+        let arr = bound_array(x)
+        let mx = bound_margin(x)
+        for y in ys {
+          if bound_array(y) == arr {
+            let my = bound_margin(y)
+            let m = if mx < my { mx } else { my }
+            let entry = bound_entry(m, arr)
+            if !kept.contains(entry) {
+              kept.push(entry)
+            }
+            break
+          }
         }
       }
       // The side that does not carry the relation may still carry a value
@@ -181,13 +260,17 @@ fn prune_length_bounds(out : AbsState, a : AbsState, b : AbsState) -> Unit {
         let index = index_name_of_key(out, key)
         if index != "" {
           for x in xs {
-            if !kept.contains(x) && index_below_length(b, index, x) {
-              kept.push(x)
+            let arr = bound_array(x)
+            if !kept.contains(bound_entry(1, arr)) &&
+              index_below_length(b, index, arr) {
+              kept.push(bound_entry(1, arr))
             }
           }
           for y in ys {
-            if !kept.contains(y) && index_below_length(a, index, y) {
-              kept.push(y)
+            let arr = bound_array(y)
+            if !kept.contains(bound_entry(1, arr)) &&
+              index_below_length(a, index, arr) {
+              kept.push(bound_entry(1, arr))
             }
           }
         }
@@ -293,18 +376,62 @@ fn index_is_bounded_by(
 /// them is a bound below the other.
 fn index_below(st : AbsState, i : String, base : String) -> Bool {
   for b in length_bounds_of(st, i) {
-    if b == base {
+    // A margin of ZERO says the value is at most the length -- which is NOT
+    // below it: an index AT the length is out of bounds.
+    if bound_margin(b) < 1 {
+      continue
+    }
+    let arr = bound_array(b)
+    if arr == base {
       return true
     }
     // The array `b` and the array being indexed have the SAME LENGTH, so an
     // index below `b` is below the array being indexed too.
-    for p in length_eq_of(st, b) {
+    for p in length_eq_of(st, arr) {
       if p == base {
         return true
       }
     }
   }
   false
+}
+
+///|
+/// No bounds at all.
+///
+/// The empty array is a LITERAL in a place where the type cannot be read
+/// off the context -- the arm of a match whose other arms are expressions --
+/// and the toolchain reports the ambiguity at the PATTERN, which sends the
+/// reader looking for a missing constructor instead of at the empty list.
+/// A function that says what it returns has no such trouble.
+fn no_bounds() -> Array[String] {
+  []
+}
+
+///|
+/// The bounds of a value that is `k` elements SMALLER than the one it came
+/// from: the margin grows by `k`.
+fn rel_shifted(xs : Array[String], k : Int32) -> Array[String] {
+  let out : Array[String] = []
+  for x in xs {
+    out.push(bound_entry(bound_margin(x) + k, bound_array(x)))
+  }
+  out
+}
+
+///|
+/// The bounds of a value that is `k` elements LARGER than the one it came
+/// from: the margin shrinks by `k`, and a margin that would go below zero
+/// says nothing -- the value may be past the end.
+fn rel_unshifted(xs : Array[String], k : Int32) -> Array[String] {
+  let out : Array[String] = []
+  for x in xs {
+    let m = bound_margin(x)
+    if m >= k {
+      out.push(bound_entry(m - k, bound_array(x)))
+    }
+  }
+  out
 }
 
 ///|
@@ -470,25 +597,4 @@ fn prune_length_eq(out : AbsState, a : AbsState, b : AbsState) -> Unit {
       }
     }
   }
-}
-
-///|
-/// Carry a length bound from one name to another.
-///
-/// `at = j` gives `at` the value `j` has, so a bound below `j` is a bound
-/// below `at`. Without this the bound was lost at the assignment, and an
-/// index that is provably inside the array it indexes was reported as one
-/// that may be past the end.
-fn inherit_length_bound(st : AbsState, dst : String, src : String) -> Unit {
-  let srcs = length_bounds_of(st, src)
-  if srcs.length() == 0 {
-    return
-  }
-  let list : Array[String] = []
-  for x in srcs {
-    if !list.contains(x) {
-      list.push(x)
-    }
-  }
-  st.env[IDXLEN_PREFIX + dst] = AbsCell::new(AStr(list), [])
 }

@@ -24,7 +24,21 @@
 // .repos/, so this runs from a scratch directory of its own -- never from the
 // repository root, whose .repos/ holds the peer corpus.
 //
-// Usage: node scripts/qa/published_items.mjs [version] [scratch-dir]
+// THE VERSION IS THE REGISTRY'S, AND THE REGISTRY-ONLY MODE IS THE GATE'S.
+//
+// The version defaults to what the registry currently serves, NOT to this
+// tree's own version: the gate runs this check on every commit, and a version
+// this tree has not published yet is not what a consumer gets.
+//
+// `--registry-only` skips the two comparisons with the LOCAL build.  Those
+// hold only when the tree IS the published version: on any other commit the
+// published artefact is an OLDER analyser and the comparison would report a
+// difference that is not a defect but a version.  The mode is chosen on the
+// COMMAND LINE and not by the tree's state, so the number of checks a run
+// makes is the same on every commit -- a cell that changes shape with the
+// tree cannot be compared with a run.
+//
+// Usage: node scripts/qa/published_items.mjs [version] [scratch-dir] [--registry-only]
 //
 // Dependency-free, like the rest of the harness.
 
@@ -34,12 +48,44 @@ import { join, resolve } from 'node:path';
 // The count table's HEADER is the SHARED one (`report_matrix.mjs`): a second
 // copy of a string the tool owns is a second thing to forget to update.
 import { cellsOf, countShapeOf, parseTables } from './report_matrix.mjs';
+// The registry's current version: one implementation, shared with the other
+// check that asks the same question.
+import { latestVersion } from './registry.mjs';
 
 const root = resolve(process.cwd());
-const VERSION = process.argv[2] ?? '0.1.30';
-const SCRATCH = resolve(process.argv[3] ?? join(root, '_build', 'published_items'));
+
+// The arguments: two POSITIONAL ones (the version, the scratch directory)
+// and the flags.  A flag that takes a value takes it with it, so the value
+// can never be mistaken for a positional argument.
+const argv = process.argv.slice(2);
+const option = (name, fallback) => {
+  const i = argv.indexOf(name);
+  return i >= 0 && argv[i + 1] !== undefined ? argv[i + 1] : fallback;
+};
+const positional = [];
+for (let i = 0; i < argv.length; i += 1) {
+  const a = argv[i];
+  if (a === '--local-artefacts') {
+    i += 1;
+    continue;
+  }
+  if (a.startsWith('--')) continue;
+  positional.push(a);
+}
+const REGISTRY_ONLY = argv.includes('--registry-only');
+const SCRATCH = resolve(positional[1] ?? join(root, '_build', 'published_items'));
 const CORPUS = join(root, 'fixtures', 'vuln_demo');
 const CAP = '3';
+
+let VERSION = positional[0] ?? null;
+if (!VERSION) {
+  try {
+    VERSION = await latestVersion('riantr/LunaFlow');
+  } catch (e) {
+    console.error(`UNKNOWN  the registry could not be reached: ${e && e.message ? e.message : e}`);
+    process.exit(2);
+  }
+}
 
 let checks = 0;
 let failures = 0;
@@ -48,6 +94,8 @@ const check = (name, ok, detail = '') => {
   if (!ok) failures += 1;
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ' — ' + detail : ''}`);
 };
+// A note is not a check: it says what the run did NOT measure, and why.
+const note = (s) => console.log(`note  ${s}`);
 
 ///|
 /// Run the published module's CLI over a directory.
@@ -260,77 +308,103 @@ if (art.cx !== null) {
   // wearing the same version number.
   // The local side can be pointed at a COPY, so a falsifier can break it
   // without touching a tracked file.
-  const localArg = process.argv.indexOf('--local-artefacts');
-  const localGiven = localArg >= 0 && process.argv[localArg + 1];
-  const localOut = localGiven ? process.argv[localArg + 1] : join(SCRATCH, 'local');
-  if (!localGiven) {
-    rmSync(localOut, { recursive: true, force: true });
-    mkdirSync(localOut, { recursive: true });
+  //
+  // IN `--registry-only` MODE THIS IS NOT MEASURED, and the mode says so:
+  // the published version is not this tree on any commit but a release one,
+  // and comparing an OLDER published analyser with THIS tree would report a
+  // version difference as if it were a defect.
+  if (REGISTRY_ONLY) {
+    note(
+      'the local build is NOT compared with the published artefact: --registry-only, and the published version is not this tree',
+    );
+  } else {
+    const localGiven = option('--local-artefacts', null);
+    const localOut = localGiven ? resolve(localGiven) : join(SCRATCH, 'local');
+    if (!localGiven) {
+      rmSync(localOut, { recursive: true, force: true });
+      mkdirSync(localOut, { recursive: true });
+    }
+    const local = localGiven
+      ? { status: 0 }
+      : spawnSync(
+          'moon',
+          [
+            'run',
+            'src/cli',
+            '--target',
+            'native',
+            '--',
+            'analyze',
+            '--dir',
+            CORPUS,
+            '--out',
+            localOut,
+            '--funnel',
+            '--counterexamples',
+          ],
+          { cwd: root, encoding: 'utf8', timeout: 1800000, maxBuffer: 64 * 1024 * 1024, shell: true },
+        );
+    const localCxFile =
+      local.status === 0
+        ? readdirSync(localOut).find((f) => f.endsWith('_counterexamples.jsonl'))
+        : null;
+    const localCx = localCxFile ? readFileSync(join(localOut, localCxFile), 'utf8') : null;
+    check(
+      'the published counterexamples are byte-identical to the local build\'s',
+      localCx !== null && localCx === art.cx,
+      localCx === null
+        ? `the local run produced none (exit ${local.status})`
+        : `${localCx.length} B vs ${art.cx.length} B`,
+    );
   }
-  const local = localGiven
-    ? { status: 0 }
-    : spawnSync(
-        'moon',
-        [
-          'run',
-          'src/cli',
-          '--target',
-          'native',
-          '--',
-          'analyze',
-          '--dir',
-          CORPUS,
-          '--out',
-          localOut,
-          '--funnel',
-          '--counterexamples',
-        ],
-        { cwd: root, encoding: 'utf8', timeout: 1800000, maxBuffer: 64 * 1024 * 1024, shell: true },
-      );
-  const localCxFile =
-    local.status === 0
-      ? readdirSync(localOut).find((f) => f.endsWith('_counterexamples.jsonl'))
-      : null;
-  const localCx = localCxFile ? readFileSync(join(localOut, localCxFile), 'utf8') : null;
-  check(
-    'the published counterexamples are byte-identical to the local build\'s',
-    localCx !== null && localCx === art.cx,
-    localCx === null
-      ? `the local run produced none (exit ${local.status})`
-      : `${localCx.length} B vs ${art.cx.length} B`,
-  );
 }
 
 // --- the published report matches the local build ----------------------------
-const localDir = join(root, '_build', 'qa', 'loop_acceptance', 'fixture');
-let same = false;
-let localCount = null;
-if (existsSync(localDir)) {
-  const lf = readdirSync(localDir).find((f) => f.endsWith('_findings.jsonl'));
-  if (lf) {
-    const local = readFileSync(join(localDir, lf), 'utf8')
-      .split('\n')
-      .filter((l) => l.trim().length > 0)
-      .map((l) => JSON.parse(l));
-    localCount = local.length;
-    const localMix = new Map();
-    for (const o of local) {
-      const k = o.family ?? o.rule ?? 'unknown';
-      localMix.set(k, (localMix.get(k) ?? 0) + 1);
+//
+// Like the counterexamples above, this holds only when the published version
+// IS this tree: `--registry-only` does not measure it, and says so.
+if (REGISTRY_ONLY) {
+  note(
+    'the published report is NOT compared with the local build: --registry-only, and the published version is not this tree',
+  );
+} else {
+  const localDir = join(root, '_build', 'qa', 'loop_acceptance', 'fixture');
+  let same = false;
+  let localCount = null;
+  if (existsSync(localDir)) {
+    const lf = readdirSync(localDir).find((f) => f.endsWith('_findings.jsonl'));
+    if (lf) {
+      const local = readFileSync(join(localDir, lf), 'utf8')
+        .split('\n')
+        .filter((l) => l.trim().length > 0)
+        .map((l) => JSON.parse(l));
+      localCount = local.length;
+      const localMix = new Map();
+      for (const o of local) {
+        const k = o.family ?? o.rule ?? 'unknown';
+        localMix.set(k, (localMix.get(k) ?? 0) + 1);
+      }
+      same =
+        local.length === art.findings.length &&
+        [...localMix].every(([k, v]) => (art.mix.get(k) ?? 0) === v);
     }
-    same = local.length === art.findings.length && [...localMix].every(([k, v]) => (art.mix.get(k) ?? 0) === v);
   }
+  check(
+    'the published report matches the local build on the same corpus',
+    same,
+    localCount === null
+      ? 'no local reference run'
+      : `local ${localCount} findings vs published ${art.findings.length}`,
+  );
 }
-check(
-  'the published report matches the local build on the same corpus',
-  same,
-  localCount === null ? 'no local reference run' : `local ${localCount} findings vs published ${art.findings.length}`,
-);
 
 console.log('');
 console.log(
+  `RESULT: ${failures === 0 ? 'PASS' : 'FAIL'} (${checks - failures} passed, ${failures} failure(s))`,
+);
+console.log(
   failures === 0
-    ? `PUBLISHED ${VERSION}: all ${checks} checks pass -- the registry serves the items.`
+    ? `PUBLISHED ${VERSION}: the registry serves the items.`
     : `PUBLISHED ${VERSION}: ${failures} of ${checks} checks FAILED.`,
 );
 process.exit(failures === 0 ? 0 : 1);

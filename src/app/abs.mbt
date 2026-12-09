@@ -807,6 +807,20 @@ fn refine_into(st : AbsState, cond : Expr, truth : Bool) -> Unit {
           if n == m {
             ()
           } else {
+            // A COMPARISON WITH A BOUND THAT CAME FROM A LENGTH:
+            // `i < count`, where `count` holds `xs.length() - 1`.  The index
+            // is below that bound and the bound is below the length, so the
+            // index is below the length -- and the margin says how far.
+            //
+            // MEASURED (2026-12-09): the corpus's own shape -- a counter
+            // compared with a local that holds the length -- lost the
+            // relation here, and the claim fired on an index the comparison
+            // had already excluded.
+            if eff == OpLt {
+              for x in length_bounds_of(st, m) {
+                record_length_bound(st, n, bound_array(x), bound_margin(x) + 1)
+              }
+            }
             match (st.env.get(n), st.env.get(m)) {
               (Some(cn), Some(cm)) =>
                 match (cn.v, cm.v) {
@@ -870,9 +884,30 @@ fn refine_into(st : AbsState, cond : Expr, truth : Bool) -> Unit {
           // `eff` is `OpLt` for the comparison itself and for the FALSE side
           // of its opposite: `if i >= xs.length() { return }` leaves
           // `i < xs.length()` behind. `OpLe` is not enough -- an index AT
-          // the length is out of bounds.
-          if m == "length" && eff == OpLt {
-            record_length_bound(st, n, recv.render())
+          // the length is out of bounds -- so the relation says AT the
+          // length, which is margin ZERO: not below it, but what a range
+          // over that index needs to say the range is inside the array.
+          if m == "length" {
+            if eff == OpLt {
+              record_length_bound(st, n, recv.render(), 1)
+            } else if eff == OpLe {
+              record_length_bound(st, n, recv.render(), 0)
+            }
+          }
+        (EBin(OpAdd, l, r), EMethod(recv, m, _)) =>
+          // A COMPARISON WITH A LENGTH, of an index that is SHIFTED:
+          // `i + 1 < xs.length()`.  The index `i` is one below the bound,
+          // and the bound is below the length -- so the index is two below
+          // it, and the margin says so.
+          //
+          // MEASURED (2026-12-09): without the shift the relation was lost
+          // and the claim fired on an access the guard had already excluded.
+          match (l.kind, r.kind) {
+            (EName(n), EInt(k)) =>
+              if m == "length" && eff == OpLt {
+                record_length_bound(st, n, recv.render(), k + 1)
+              }
+            _ => ()
           }
         _ => ()
       }
@@ -957,6 +992,114 @@ fn index_is_length_relative(base : Expr, idx : Expr, lo_len : Int32) -> Bool {
   match length_bound_source(idx) {
     Some((src, c)) => src == base.render() && lo_len >= c
     None => false
+  }
+}
+
+///|
+/// Is this index PROVABLY below the length of the array it indexes, because
+/// its value was DERIVED from that length?
+///
+/// The comparison the layer makes is between two INDEPENDENT numbers -- the
+/// index's upper bound and the length's lower bound -- and it says the index
+/// may be past the end.  When the index's value came FROM that length, the
+/// two are not independent: the index is at most `len(array) - margin`, and a
+/// margin of ONE already puts it below the length.
+///
+/// The index must also not be negative: an index below zero is out of bounds
+/// on the other side, and a length of zero makes `len(array) - 1` negative.
+///
+/// MEASURED (2026-12-09): this is the shape the corpus carries, and the
+/// claim it removes is FALSE in every case -- `count = args.length() - 1` and
+/// `for i in 0..<count` say `args[i]` is inside the array, and the two
+/// intervals, compared on their own, say it may not be.
+fn index_is_below_length(
+  st : AbsState,
+  base : Expr,
+  idx : Expr,
+  index_lo : Int32,
+) -> Bool {
+  if index_lo < 0 {
+    return false
+  }
+  for x in rel_upper(st, idx) {
+    if bound_margin(x) >= 1 && bound_array(x) == base.render() {
+      return true
+    }
+  }
+  false
+}
+
+///|
+/// The lower bound of a name, and MINUS ONE when it is not known.
+///
+/// The difference matters: a name that is not in the state at all may be
+/// negative, and subtracting it may make the value BIGGER -- so the bound
+/// says nothing, and the relation has to stop there.
+fn lower_bound_of(st : AbsState, n : String) -> Int32 {
+  match st.env.get(n) {
+    Some(cell) =>
+      match cell.v {
+        AInt(lo, _) => lo
+        _ => -1
+      }
+    None => -1
+  }
+}
+
+///|
+/// The RELATIVE upper bounds of an expression.
+///
+/// The intervals cannot say "this index is below that array's length": the
+/// index's upper bound and the length's lower bound are two independent
+/// numbers.  The relation can, because it carries the MARGIN -- how far
+/// below the length the value is at most -- and the margin is carried along
+/// the chain that produces the value:
+///
+///  - `n = xs.length()`          -- `n` is at most `len(xs)`, margin 0;
+///  - `for i in 0..<n`           -- `i` is at most `len(xs) - 1`, margin 1;
+///  - `j = i - 1`                -- `j` is at most `len(xs) - 2`, margin 2.
+///
+/// MEASURED (2026-12-09): without the margin the relation was a yes or a no
+/// -- "below the length" -- and the chain above stopped at the first step:
+/// `n = xs.length()` said nothing, because `n` is not BELOW the length, it IS
+/// the length.  The claim the intervals then made was the one the code had
+/// already disproved.
+fn rel_upper(st : AbsState, e : Expr) -> Array[String] {
+  match e.kind {
+    EName(n) => length_bounds_of(st, n)
+    EMethod(recv, m, _) =>
+      if m == "length" {
+        [bound_entry(0, recv.render())]
+      } else {
+        no_bounds()
+      }
+    EBin(OpSub, lhs, rhs) =>
+      match rhs.kind {
+        // The value is SMALLER, so the margin GROWS.
+        EInt(k) => rel_shifted(rel_upper(st, lhs), k)
+        // A NAME that is not negative: the value is at most the left side's,
+        // because what is subtracted is not below zero.
+        //
+        // MEASURED (2026-12-09): the corpus's bubble sort reads its bound as
+        // `out.length() - 1 - i`, and the index `i` is a counter -- not
+        // negative.  Without this case the relation stopped at the first
+        // subtraction and the claim stayed.
+        EName(n) =>
+          if lower_bound_of(st, n) >= 0 {
+            rel_upper(st, lhs)
+          } else {
+            no_bounds()
+          }
+        _ => no_bounds()
+      }
+    EBin(OpAdd, lhs, rhs) =>
+      match rhs.kind {
+        // The value is LARGER, so the margin SHRINKS -- and a margin that
+        // would go below zero says nothing.
+        EInt(k) => rel_unshifted(rel_upper(st, lhs), k)
+        _ => no_bounds()
+      }
+    _ => no_bounds()
   }
 }
 
@@ -1216,7 +1359,7 @@ fn abs_eval(
       }
       match (cb.v, ci.v) {
         (AArr(lo_len, hi_len, _), AInt(il, ih)) =>
-          if !bounded && !index_is_length_relative(base, idx, lo_len) {
+          if !bounded && !index_is_below_length(st, base, idx, il) {
             eva_check_index_oob(ctx, il, ih, lo_len, hi_len, e.span.start_line)
           }
         _ => ()
@@ -1558,16 +1701,12 @@ fn abs_stmt(
       // The name may hold a different array now, and then its length is not
       // the length the relation said it was.
       drop_length_eq(out, n)
-      // A value that is BELOW a length is inside that array.
-      match length_bound_source(e) {
-        Some((src, _)) => record_length_bound(out, n, src)
-        None => ()
-      }
-      // The name takes the VALUE of another name, so a bound below that name
-      // is a bound below this one.
-      match e.kind {
-        EName(src) => inherit_length_bound(out, n, src)
-        _ => ()
+      // The value the name takes may be BELOW a length -- and how far below
+      // it is, is what the relation carries.  `n = xs.length()` puts `n` AT
+      // the length (margin zero), `n = xs.length() - 1` one below it, and
+      // `n = m` takes `m`'s own bound with it.
+      for x in rel_upper(st, e) {
+        record_length_bound(out, n, bound_array(x), bound_margin(x))
       }
       // The array may grow together with another one, and then the two have
       // the same length.
@@ -1593,16 +1732,10 @@ fn abs_stmt(
           // The name may hold a different array now, and then its length is
           // not the length the relation said it was.
           drop_length_eq(out, n)
-          // A value that is BELOW a length is inside that array.
-          match length_bound_source(e) {
-            Some((src, _)) => record_length_bound(out, n, src)
-            None => ()
-          }
-          // The name takes the VALUE of another name, so a bound below that
-          // name is a bound below this one.
-          match e.kind {
-            EName(src) => inherit_length_bound(out, n, src)
-            _ => ()
+          // The value the name takes may be BELOW a length -- and how far
+          // below it is, is what the relation carries.
+          for x in rel_upper(st, e) {
+            record_length_bound(out, n, bound_array(x), bound_margin(x))
           }
           // The array may grow together with another one, and then the two
           // have the same length.
@@ -1908,21 +2041,25 @@ fn abs_stmt(
             drop_length_bounds(entry, n)
             drop_length_bounds(cur, n)
           }
-          // The range's END is the length of an array: the binder is below
-          // that length, and the relation says so.
+          // The range's END bounds the binder from above, and the bound may
+          // itself have come from a length: `for i in 0..<xs.length()` says
+          // the binder is below that length, and `for i in 0..<n` says it is
+          // below `n` -- which holds `xs.length() - 1` -- so the binder is
+          // two below the length, and the relation carries the margin.
           //
-          // An INCLUSIVE range is not: its last value IS the length, and an
+          // An INCLUSIVE range is not: its last value IS the end, and an
           // index AT the length is out of bounds.
           if !inclusive {
-            match end_e.kind {
-              EMethod(recv, m, _) =>
-                if m == "length" {
-                  for n in names {
-                    record_length_bound(entry, n, recv.render())
-                    record_length_bound(cur, n, recv.render())
-                  }
-                }
-              _ => ()
+            for x in rel_upper(st, end_e) {
+              for n in names {
+                record_length_bound(
+                  entry,
+                  n,
+                  bound_array(x),
+                  bound_margin(x) + 1,
+                )
+                record_length_bound(cur, n, bound_array(x), bound_margin(x) + 1)
+              }
             }
           }
           // The loop may run MANY times, so the body is analysed once per

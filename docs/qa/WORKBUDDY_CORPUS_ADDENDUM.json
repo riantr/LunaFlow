@@ -1,5 +1,5 @@
 {
- "corpus": "D:\\src\\WorkBuddy",
+ "corpus": "C:\\Users\\31379\\AppData\\Local\\MoonBit\\LunaFlow\\qa-archive\\wb-round-2026-11\\corpus-snap-2026-12-09",
  "round": {
   "artefact": "/docs/qa/WORKBUDDY_MEASUREMENTS.json",
   "census": {
@@ -10,9 +10,9 @@
  },
  "now": {
   "census": {
-   "projects": 69,
-   "modules": 67,
-   "mbtFiles": 1119,
+   "projects": 70,
+   "modules": 68,
+   "mbtFiles": 1133,
    "rows": [
     {
      "project": "moonbit_ACG",
@@ -67,6 +67,11 @@
     {
      "project": "moonbit_CheatEngine",
      "mbt": 28,
+     "hasMoonMod": true
+    },
+    {
+     "project": "moonbit_Checkmarx",
+     "mbt": 14,
      "hasMoonMod": true
     },
     {
@@ -361,8 +366,8 @@
     }
    ]
   },
-  "measured_at": "2026-12-08T23:31:10Z",
-  "fingerprint": "c984951b0ce604b70824bdd9df770fdb079846367d8c321d526d8523ef855c95",
+  "measured_at": "2026-12-09T15:44:26Z",
+  "fingerprint": "7661ec52cf7d1c1be9ff98f1ed3b56b434fac8d617339037a76f55d36e6f32af",
   "arrived": [
    {
     "project": "moonbit_Acunetix",
@@ -373,128 +378,653 @@
     "project": "moonbit_BurpSuiteProfessional",
     "mbt": 21,
     "hasMoonMod": true
+   },
+   {
+    "project": "moonbit_Checkmarx",
+    "mbt": 14,
+    "hasMoonMod": true
    }
   ],
   "left": []
  },
  "claim_difference": {
   "granularity": "project, rule, file, line",
-  "before": 1353,
-  "after": 1337,
+  "before": 1363,
+  "after": 1309,
   "gone": [
    {
     "rule": "INDEX-OOB",
-    "project": "moonbit_ApplicationVerifier",
-    "file": "diagnostic.mbt",
-    "line": 72
-   },
-   {
-    "rule": "UNREACHABLE",
-    "project": "moonbit_dmalloc",
-    "file": "types.mbt",
-    "line": 123
-   },
-   {
-    "rule": "NONE-DEREF",
-    "project": "moonbit_TCPDump",
-    "file": "src/util/util.mbt",
-    "line": 240
-   },
-   {
-    "rule": "FFI-UNANNOTATED-OWNERSHIP",
-    "project": "moonbit_TCPDump",
-    "file": "src/platform/platform.mbt",
-    "line": 76
-   },
-   {
-    "rule": "FFI-UNANNOTATED-OWNERSHIP",
-    "project": "moonbit_TCPDump",
-    "file": "src/platform/platform.mbt",
-    "line": 96
-   },
-   {
-    "rule": "FFI-UNANNOTATED-OWNERSHIP",
-    "project": "moonbit_TCPDump",
-    "file": "src/platform/platform.mbt",
-    "line": 96
-   },
-   {
-    "rule": "FFI-UNANNOTATED-OWNERSHIP",
-    "project": "moonbit_TCPDump",
-    "file": "src/platform/platform.mbt",
-    "line": 111
+    "project": "moonbit_Acunetix",
+    "file": "base/url.mbt",
+    "line": 253,
+    "evidence": "index [0,0] vs length [0,6]"
    },
    {
     "rule": "INDEX-OOB",
-    "project": "moonbit_ThreadSanitizer",
-    "file": "model.mbt",
-    "line": 418
-   },
-   {
-    "rule": "FFI-UNANNOTATED-OWNERSHIP",
-    "project": "moonbit_winappdbg",
-    "file": "ffi.mbt",
-    "line": 59
-   },
-   {
-    "rule": "FFI-UNANNOTATED-OWNERSHIP",
-    "project": "moonbit_winappdbg",
-    "file": "ffi.mbt",
-    "line": 59
-   },
-   {
-    "rule": "FFI-UNANNOTATED-OWNERSHIP",
-    "project": "moonbit_winappdbg",
-    "file": "ffi.mbt",
-    "line": 59
-   },
-   {
-    "rule": "FFI-UNANNOTATED-OWNERSHIP",
-    "project": "moonbit_winappdbg",
-    "file": "ffi.mbt",
-    "line": 122
-   },
-   {
-    "rule": "FFI-UNANNOTATED-OWNERSHIP",
-    "project": "moonbit_winappdbg",
-    "file": "ffi.mbt",
-    "line": 133
-   },
-   {
-    "rule": "INTEGER-OVERFLOW",
-    "project": "moonbit_WireShark",
-    "file": "src/model/bytes.mbt",
-    "line": 72
-   },
-   {
-    "rule": "INTEGER-OVERFLOW",
-    "project": "moonbit_WireShark",
-    "file": "src/capture/demo.mbt",
-    "line": 59
+    "project": "moonbit_Acunetix",
+    "file": "base/url.mbt",
+    "line": 254,
+    "evidence": "index [0,0] vs length [0,6]"
    },
    {
     "rule": "INDEX-OOB",
-    "project": "moonbit_WireShark",
-    "file": "src/capture/demo.mbt",
-    "line": 60
+    "project": "moonbit_Acunetix",
+    "file": "report/aggregate.mbt",
+    "line": 66,
+    "evidence": "index [0,0] vs length [0,6]"
    },
    {
-    "rule": "FFI-UNANNOTATED-OWNERSHIP",
-    "project": "moonbit_WriteProcessMemory_DebugActiveProcess",
-    "file": "src/ffi.native.mbt",
-    "line": 17
-   }
-  ],
-  "added": [
+    "rule": "INDEX-OOB",
+    "project": "moonbit_Acunetix",
+    "file": "report/aggregate.mbt",
+    "line": 67,
+    "evidence": "index [0,0] vs length [0,6]"
+   },
    {
     "rule": "TAINT-INDEX",
-    "project": "moonbit_ThreadSanitizer",
-    "file": "thread.mbt",
-    "line": 175
+    "project": "moonbit_ASLR",
+    "file": "sim.mbt",
+    "line": 247,
+    "evidence": "hist[[0,2147483646]]"
+   },
+   {
+    "rule": "TAINT-INDEX",
+    "project": "moonbit_ASLR",
+    "file": "sim.mbt",
+    "line": 255,
+    "evidence": "hist[[0,2147483646]]"
+   },
+   {
+    "rule": "TAINT-INDEX",
+    "project": "moonbit_ASLR",
+    "file": "placer.mbt",
+    "line": 88,
+    "evidence": "arr[[1,2147483646]]"
+   },
+   {
+    "rule": "TAINT-INDEX",
+    "project": "moonbit_ASLR",
+    "file": "placer.mbt",
+    "line": 90,
+    "evidence": "arr[[0,2147483645]]"
+   },
+   {
+    "rule": "TAINT-INDEX",
+    "project": "moonbit_ASLR",
+    "file": "placer.mbt",
+    "line": 91,
+    "evidence": "arr[[0,2147483645]]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_ASLR",
+    "file": "cmd/main/main.mbt",
+    "line": 24,
+    "evidence": "index [1,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_ASLR",
+    "file": "sim.mbt",
+    "line": 247,
+    "evidence": "index [0,2147483646] vs length [0,2147483647]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_ASLR",
+    "file": "sim.mbt",
+    "line": 255,
+    "evidence": "index [0,2147483646] vs length [0,2147483647]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_ASLR",
+    "file": "placer.mbt",
+    "line": 88,
+    "evidence": "index [1,2147483646] vs length [0,2147483647]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_ASLR",
+    "file": "placer.mbt",
+    "line": 90,
+    "evidence": "index [0,2147483645] vs length [0,2147483647]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_ASLR",
+    "file": "placer.mbt",
+    "line": 91,
+    "evidence": "index [0,2147483645] vs length [0,2147483647]"
+   },
+   {
+    "rule": "TAINT-INDEX",
+    "project": "moonbit_BurpSuiteProfessional",
+    "file": "cmd/burp/main.mbt",
+    "line": 65,
+    "evidence": "args[[0,2147483645]]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_BurpSuiteProfessional",
+    "file": "cmd/burp/main.mbt",
+    "line": 65,
+    "evidence": "index [0,2147483645] vs length [2,2147483647]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_BurpSuiteProfessional",
+    "file": "cmd/burp/main.mbt",
+    "line": 66,
+    "evidence": "index [1,2147483646] vs length [2,2147483647]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_BurpSuiteProfessional",
+    "file": "message/url.mbt",
+    "line": 141,
+    "evidence": "index [0,5] vs length [0,6]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_BurpSuiteProfessional",
+    "file": "message/url.mbt",
+    "line": 188,
+    "evidence": "index [0,5] vs length [0,6]"
+   },
+   {
+    "rule": "TAINT-INDEX",
+    "project": "moonbit_CFFExplorer",
+    "file": "pe/edit.mbt",
+    "line": 109,
+    "evidence": "bytes[[0,2147483646]]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_CFFExplorer",
+    "file": "pe/edit.mbt",
+    "line": 109,
+    "evidence": "index [0,2147483646] vs length [0,2147483647]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_CFFExplorer",
+    "file": "cmd/main/main.mbt",
+    "line": 319,
+    "evidence": "index [1,1] vs length [0,2147483647]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_DependencyWalker",
+    "file": "cmd/cli/cli.mbt",
+    "line": 267,
+    "evidence": "index [1,2] vs length [0,2147483647]"
+   },
+   {
+    "rule": "TAINT-INDEX",
+    "project": "moonbit_dmalloc",
+    "file": "heap.mbt",
+    "line": 529,
+    "evidence": "xs[[0,2147483646]]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_dmalloc",
+    "file": "heap.mbt",
+    "line": 529,
+    "evidence": "index [0,2147483646] vs length [0,2147483647]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_EDR",
+    "file": "cmd/edrctl/main.mbt",
+    "line": 32,
+    "evidence": "index [1,1] vs length [0,2147483647]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_Ghidra",
+    "file": "src/analysis/cfg.mbt",
+    "line": 23,
+    "evidence": "index [1,1] vs length [1,2147483647]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_Ghidra",
+    "file": "src/analysis/cfg.mbt",
+    "line": 42,
+    "evidence": "index [1,1] vs length [1,2147483647]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_Ghidra",
+    "file": "src/analysis/cfg.mbt",
+    "line": 36,
+    "evidence": "index [0,1] vs length [1,2147483647]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_Ghidra",
+    "file": "src/analysis/cfg.mbt",
+    "line": 44,
+    "evidence": "index [0,999999] vs length [1,2147483647]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_Ghidra",
+    "file": "src/analysis/cfg.mbt",
+    "line": 33,
+    "evidence": "index [0,1000000] vs length [1,2147483647]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_Ghidra",
+    "file": "src/analysis/dataflow.mbt",
+    "line": 53,
+    "evidence": "index [0,0] vs length [0,2147483647]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_Ghidra",
+    "file": "src/analysis/functions.mbt",
+    "line": 94,
+    "evidence": "index [0,0] vs length [0,2147483647]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_Ghidra",
+    "file": "src/analysis/functions.mbt",
+    "line": 95,
+    "evidence": "index [0,0] vs length [0,2147483647]"
+   },
+   {
+    "rule": "TAINT-INDEX",
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "sast-mbt/grammars/mcil/src/cil/cfg.mbt",
+    "line": 182,
+    "evidence": "stmts[[0,2147483646]]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "sast-mbt/libs/dataflow/cfg.mbt",
+    "line": 119,
+    "evidence": "index [0,0] vs length [0,2147483647]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_KuiwanCodeSecurity",
+    "file": "sast-mbt/grammars/mcil/src/cil/cfg.mbt",
+    "line": 182,
+    "evidence": "index [0,2147483646] vs length [0,2147483647]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_PE-bear",
+    "file": "cmd/main/main.mbt",
+    "line": 15,
+    "evidence": "index [0,0] vs length [0,2147483647]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_PE-bear",
+    "file": "cmd/main/main.mbt",
+    "line": 16,
+    "evidence": "index [1,1] vs length [0,2147483647]"
+   },
+   {
+    "rule": "TAINT-INDEX",
+    "project": "moonbit_QiAnXin",
+    "file": "store/store.mbt",
+    "line": 268,
+    "evidence": "xs[[0,2147483645]]"
+   },
+   {
+    "rule": "TAINT-INDEX",
+    "project": "moonbit_QiAnXin",
+    "file": "store/store.mbt",
+    "line": 269,
+    "evidence": "xs[[0,2147483645]]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_QiAnXin",
+    "file": "stats/stats.mbt",
+    "line": 118,
+    "evidence": "index [0,4] vs length [0,6]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_QiAnXin",
+    "file": "stats/stats.mbt",
+    "line": 119,
+    "evidence": "index [0,4] vs length [0,6]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_QiAnXin",
+    "file": "store/store.mbt",
+    "line": 268,
+    "evidence": "index [0,2147483645] vs length [2,2147483647]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_QiAnXin",
+    "file": "store/store.mbt",
+    "line": 269,
+    "evidence": "index [0,2147483645] vs length [2,2147483647]"
+   },
+   {
+    "rule": "TAINT-INDEX",
+    "project": "moonbit_Sandboxie",
+    "file": "sb_vfs/vfs.mbt",
+    "line": 69,
+    "evidence": "parts[[0,2147483646]]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_Sandboxie",
+    "file": "sb_vfs/vfs.mbt",
+    "line": 69,
+    "evidence": "index [0,2147483646] vs length [0,2147483647]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_TCPDump",
+    "file": "src/engine/demo.mbt",
+    "line": 70,
+    "evidence": "index [0,0] vs length [0,2147483647]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_Themida",
+    "file": "themida.mbt",
+    "line": 200,
+    "evidence": "index [0,4] vs length [2,6]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_Themida",
+    "file": "themida.mbt",
+    "line": 201,
+    "evidence": "index [1,5] vs length [2,6]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_Themida",
+    "file": "themida.mbt",
+    "line": 203,
+    "evidence": "index [0,4] vs length [2,6]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_Themida",
+    "file": "themida.mbt",
+    "line": 204,
+    "evidence": "index [1,5] vs length [2,6]"
+   },
+   {
+    "rule": "INDEX-OOB",
+    "project": "moonbit_Tracee",
+    "file": "collector.mbt",
+    "line": 37,
+    "evidence": "index [0,4] vs length [1,6]"
    }
-  ]
+  ],
+  "added": []
+ },
+ "repair": {
+  "what": "the index is provably below the length: the relation carries the MARGIN -- how far below the length the value is at most -- so a guard that bounds the index puts the read inside the array",
+  "taken_back": 54,
+  "made": 0,
+  "by_rule": {
+   "INDEX-OOB": 42,
+   "TAINT-INDEX": 12
+  },
+  "by_bucket": {
+   "refutable": 28,
+   "derivedFromLength": 9,
+   "lengthAlreadyBounded": 5
+  },
+  "before_findings": 1363,
+  "after_findings": 1309,
+  "before_index_oob": 214,
+  "after_index_oob": 172
  },
  "arrived_claims": [
+  {
+   "rule": "INTEGER-OVERFLOW",
+   "project": "moonbit_Acunetix",
+   "file": "cmd/scan/main.mbt",
+   "line": 93,
+   "evidence": "result [-2147483647,2147483648] vs type [-2147483648,2147483647]"
+  },
+  {
+   "rule": "UNREACHABLE",
+   "project": "moonbit_BurpSuiteProfessional",
+   "file": "cmd/burp/main.mbt",
+   "line": 210,
+   "evidence": "after-loop"
+  },
+  {
+   "rule": "INFINITE-LOOP",
+   "project": "moonbit_BurpSuiteProfessional",
+   "file": "cmd/burp/main.mbt",
+   "line": 210,
+   "evidence": "while true"
+  },
+  {
+   "rule": "INFINITE-LOOP",
+   "project": "moonbit_BurpSuiteProfessional",
+   "file": "cmd/burp/main.mbt",
+   "line": 210,
+   "evidence": "iterations=64"
+  },
+  {
+   "rule": "TAINT-INDEX",
+   "project": "moonbit_BurpSuiteProfessional",
+   "file": "cmd/burp/main.mbt",
+   "line": 66,
+   "evidence": "args[[1,2147483646]]"
+  },
+  {
+   "rule": "INFINITE-LOOP",
+   "project": "moonbit_BurpSuiteProfessional",
+   "file": "cmd/burp/main.mbt",
+   "line": 210,
+   "evidence": "true"
+  },
+  {
+   "rule": "INTEGER-OVERFLOW",
+   "project": "moonbit_BurpSuiteProfessional",
+   "file": "intruder/intruder.mbt",
+   "line": 44,
+   "evidence": "result [-2147483647,2147483648] vs type [-2147483648,2147483647]"
+  },
+  {
+   "rule": "TAINT-INDEX",
+   "project": "moonbit_Checkmarx",
+   "file": "cli.mbt",
+   "line": 41,
+   "evidence": "args[index] = -1 (synthesized input; array length 0 as modelled)"
+  },
+  {
+   "rule": "TAINT-INDEX",
+   "project": "moonbit_Checkmarx",
+   "file": "interproc.mbt",
+   "line": 94,
+   "evidence": "lines[start] = -1 (synthesized input; array length 0 as modelled)"
+  },
+  {
+   "rule": "TAINT-INDEX",
+   "project": "moonbit_Checkmarx",
+   "file": "cli.mbt",
+   "line": 41,
+   "evidence": "args[[-2147483648,2147483647]]"
+  },
+  {
+   "rule": "TAINT-INDEX",
+   "project": "moonbit_Checkmarx",
+   "file": "interproc.mbt",
+   "line": 94,
+   "evidence": "lines[[-2147483648,2147483647]]"
+  },
+  {
+   "rule": "TAINT-INDEX",
+   "project": "moonbit_Checkmarx",
+   "file": "interproc.mbt",
+   "line": 97,
+   "evidence": "lines[[-2147483647,2147483647]]"
+  },
+  {
+   "rule": "TAINT-INDEX",
+   "project": "moonbit_Checkmarx",
+   "file": "interproc.mbt",
+   "line": 101,
+   "evidence": "lines[[-2147483647,2147483647]]"
+  },
+  {
+   "rule": "TAINT-INDEX",
+   "project": "moonbit_Checkmarx",
+   "file": "interproc.mbt",
+   "line": 112,
+   "evidence": "lines[[-2147483648,2147483647]]"
+  },
+  {
+   "rule": "RANGE-VIOLATION",
+   "project": "moonbit_Checkmarx",
+   "file": "taint_wbtest.mbt",
+   "line": 19,
+   "evidence": "assert may be false"
+  },
+  {
+   "rule": "RANGE-VIOLATION",
+   "project": "moonbit_Checkmarx",
+   "file": "taint_wbtest.mbt",
+   "line": 23,
+   "evidence": "assert may be false"
+  },
+  {
+   "rule": "RANGE-VIOLATION",
+   "project": "moonbit_Checkmarx",
+   "file": "taint_wbtest.mbt",
+   "line": 24,
+   "evidence": "assert may be false"
+  },
+  {
+   "rule": "RANGE-VIOLATION",
+   "project": "moonbit_Checkmarx",
+   "file": "taint_wbtest.mbt",
+   "line": 25,
+   "evidence": "assert may be false"
+  },
+  {
+   "rule": "RANGE-VIOLATION",
+   "project": "moonbit_Checkmarx",
+   "file": "injection_wbtest.mbt",
+   "line": 20,
+   "evidence": "assert may be false"
+  },
+  {
+   "rule": "RANGE-VIOLATION",
+   "project": "moonbit_Checkmarx",
+   "file": "injection_wbtest.mbt",
+   "line": 23,
+   "evidence": "assert may be false"
+  },
+  {
+   "rule": "RANGE-VIOLATION",
+   "project": "moonbit_Checkmarx",
+   "file": "injection_wbtest.mbt",
+   "line": 24,
+   "evidence": "assert may be false"
+  },
+  {
+   "rule": "RANGE-VIOLATION",
+   "project": "moonbit_Checkmarx",
+   "file": "injection_wbtest.mbt",
+   "line": 25,
+   "evidence": "assert may be false"
+  },
+  {
+   "rule": "RANGE-VIOLATION",
+   "project": "moonbit_Checkmarx",
+   "file": "injection_wbtest.mbt",
+   "line": 26,
+   "evidence": "assert may be false"
+  },
+  {
+   "rule": "INDEX-OOB",
+   "project": "moonbit_Checkmarx",
+   "file": "cli.mbt",
+   "line": 41,
+   "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+  },
+  {
+   "rule": "INDEX-OOB",
+   "project": "moonbit_Checkmarx",
+   "file": "interproc.mbt",
+   "line": 94,
+   "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+  },
+  {
+   "rule": "INTEGER-OVERFLOW",
+   "project": "moonbit_Checkmarx",
+   "file": "interproc.mbt",
+   "line": 95,
+   "evidence": "result [-2147483647,2147483648] vs type [-2147483648,2147483647]"
+  },
+  {
+   "rule": "INDEX-OOB",
+   "project": "moonbit_Checkmarx",
+   "file": "interproc.mbt",
+   "line": 97,
+   "evidence": "index [-2147483647,2147483647] vs length [0,2147483647]"
+  },
+  {
+   "rule": "INTEGER-OVERFLOW",
+   "project": "moonbit_Checkmarx",
+   "file": "interproc.mbt",
+   "line": 98,
+   "evidence": "result [-2147483646,2147483648] vs type [-2147483648,2147483647]"
+  },
+  {
+   "rule": "INDEX-OOB",
+   "project": "moonbit_Checkmarx",
+   "file": "interproc.mbt",
+   "line": 101,
+   "evidence": "index [-2147483647,2147483647] vs length [0,2147483647]"
+  },
+  {
+   "rule": "INTEGER-OVERFLOW",
+   "project": "moonbit_Checkmarx",
+   "file": "interproc.mbt",
+   "line": 104,
+   "evidence": "result [-2147483646,2147483648] vs type [-2147483648,2147483647]"
+  },
+  {
+   "rule": "INDEX-OOB",
+   "project": "moonbit_Checkmarx",
+   "file": "interproc.mbt",
+   "line": 112,
+   "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+  },
+  {
+   "rule": "INTEGER-OVERFLOW",
+   "project": "moonbit_Checkmarx",
+   "file": "interproc.mbt",
+   "line": 117,
+   "evidence": "result [-2147483647,2147483648] vs type [-2147483648,2147483647]"
+  },
+  {
+   "rule": "INTEGER-OVERFLOW",
+   "project": "moonbit_Checkmarx",
+   "file": "interproc.mbt",
+   "line": 119,
+   "evidence": "result [-2147483647,2147483648] vs type [-2147483648,2147483647]"
+  }
+ ],
+ "arrived_claims_before": [
   {
    "rule": "INTEGER-OVERFLOW",
    "project": "moonbit_Acunetix",
@@ -590,14 +1120,14 @@
    "rule": "INDEX-OOB",
    "project": "moonbit_BurpSuiteProfessional",
    "file": "message/url.mbt",
-   "line": 137,
+   "line": 141,
    "evidence": "index [0,5] vs length [0,6]"
   },
   {
    "rule": "INDEX-OOB",
    "project": "moonbit_BurpSuiteProfessional",
    "file": "message/url.mbt",
-   "line": 180,
+   "line": 188,
    "evidence": "index [0,5] vs length [0,6]"
   },
   {
@@ -606,45 +1136,191 @@
    "file": "intruder/intruder.mbt",
    "line": 44,
    "evidence": "result [-2147483647,2147483648] vs type [-2147483648,2147483647]"
+  },
+  {
+   "rule": "TAINT-INDEX",
+   "project": "moonbit_Checkmarx",
+   "file": "cli.mbt",
+   "line": 41,
+   "evidence": "args[index] = -1 (synthesized input; array length 0 as modelled)"
+  },
+  {
+   "rule": "TAINT-INDEX",
+   "project": "moonbit_Checkmarx",
+   "file": "interproc.mbt",
+   "line": 94,
+   "evidence": "lines[start] = -1 (synthesized input; array length 0 as modelled)"
+  },
+  {
+   "rule": "TAINT-INDEX",
+   "project": "moonbit_Checkmarx",
+   "file": "cli.mbt",
+   "line": 41,
+   "evidence": "args[[-2147483648,2147483647]]"
+  },
+  {
+   "rule": "TAINT-INDEX",
+   "project": "moonbit_Checkmarx",
+   "file": "interproc.mbt",
+   "line": 94,
+   "evidence": "lines[[-2147483648,2147483647]]"
+  },
+  {
+   "rule": "TAINT-INDEX",
+   "project": "moonbit_Checkmarx",
+   "file": "interproc.mbt",
+   "line": 97,
+   "evidence": "lines[[-2147483647,2147483647]]"
+  },
+  {
+   "rule": "TAINT-INDEX",
+   "project": "moonbit_Checkmarx",
+   "file": "interproc.mbt",
+   "line": 101,
+   "evidence": "lines[[-2147483647,2147483647]]"
+  },
+  {
+   "rule": "TAINT-INDEX",
+   "project": "moonbit_Checkmarx",
+   "file": "interproc.mbt",
+   "line": 112,
+   "evidence": "lines[[-2147483648,2147483647]]"
+  },
+  {
+   "rule": "RANGE-VIOLATION",
+   "project": "moonbit_Checkmarx",
+   "file": "taint_wbtest.mbt",
+   "line": 19,
+   "evidence": "assert may be false"
+  },
+  {
+   "rule": "RANGE-VIOLATION",
+   "project": "moonbit_Checkmarx",
+   "file": "taint_wbtest.mbt",
+   "line": 23,
+   "evidence": "assert may be false"
+  },
+  {
+   "rule": "RANGE-VIOLATION",
+   "project": "moonbit_Checkmarx",
+   "file": "taint_wbtest.mbt",
+   "line": 24,
+   "evidence": "assert may be false"
+  },
+  {
+   "rule": "RANGE-VIOLATION",
+   "project": "moonbit_Checkmarx",
+   "file": "taint_wbtest.mbt",
+   "line": 25,
+   "evidence": "assert may be false"
+  },
+  {
+   "rule": "RANGE-VIOLATION",
+   "project": "moonbit_Checkmarx",
+   "file": "injection_wbtest.mbt",
+   "line": 20,
+   "evidence": "assert may be false"
+  },
+  {
+   "rule": "RANGE-VIOLATION",
+   "project": "moonbit_Checkmarx",
+   "file": "injection_wbtest.mbt",
+   "line": 23,
+   "evidence": "assert may be false"
+  },
+  {
+   "rule": "RANGE-VIOLATION",
+   "project": "moonbit_Checkmarx",
+   "file": "injection_wbtest.mbt",
+   "line": 24,
+   "evidence": "assert may be false"
+  },
+  {
+   "rule": "RANGE-VIOLATION",
+   "project": "moonbit_Checkmarx",
+   "file": "injection_wbtest.mbt",
+   "line": 25,
+   "evidence": "assert may be false"
+  },
+  {
+   "rule": "RANGE-VIOLATION",
+   "project": "moonbit_Checkmarx",
+   "file": "injection_wbtest.mbt",
+   "line": 26,
+   "evidence": "assert may be false"
+  },
+  {
+   "rule": "INDEX-OOB",
+   "project": "moonbit_Checkmarx",
+   "file": "cli.mbt",
+   "line": 41,
+   "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+  },
+  {
+   "rule": "INDEX-OOB",
+   "project": "moonbit_Checkmarx",
+   "file": "interproc.mbt",
+   "line": 94,
+   "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+  },
+  {
+   "rule": "INTEGER-OVERFLOW",
+   "project": "moonbit_Checkmarx",
+   "file": "interproc.mbt",
+   "line": 95,
+   "evidence": "result [-2147483647,2147483648] vs type [-2147483648,2147483647]"
+  },
+  {
+   "rule": "INDEX-OOB",
+   "project": "moonbit_Checkmarx",
+   "file": "interproc.mbt",
+   "line": 97,
+   "evidence": "index [-2147483647,2147483647] vs length [0,2147483647]"
+  },
+  {
+   "rule": "INTEGER-OVERFLOW",
+   "project": "moonbit_Checkmarx",
+   "file": "interproc.mbt",
+   "line": 98,
+   "evidence": "result [-2147483646,2147483648] vs type [-2147483648,2147483647]"
+  },
+  {
+   "rule": "INDEX-OOB",
+   "project": "moonbit_Checkmarx",
+   "file": "interproc.mbt",
+   "line": 101,
+   "evidence": "index [-2147483647,2147483647] vs length [0,2147483647]"
+  },
+  {
+   "rule": "INTEGER-OVERFLOW",
+   "project": "moonbit_Checkmarx",
+   "file": "interproc.mbt",
+   "line": 104,
+   "evidence": "result [-2147483646,2147483648] vs type [-2147483648,2147483647]"
+  },
+  {
+   "rule": "INDEX-OOB",
+   "project": "moonbit_Checkmarx",
+   "file": "interproc.mbt",
+   "line": 112,
+   "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+  },
+  {
+   "rule": "INTEGER-OVERFLOW",
+   "project": "moonbit_Checkmarx",
+   "file": "interproc.mbt",
+   "line": 117,
+   "evidence": "result [-2147483647,2147483648] vs type [-2147483648,2147483647]"
+  },
+  {
+   "rule": "INTEGER-OVERFLOW",
+   "project": "moonbit_Checkmarx",
+   "file": "interproc.mbt",
+   "line": 119,
+   "evidence": "result [-2147483647,2147483648] vs type [-2147483648,2147483647]"
   }
  ],
  "arrived_verdicts": [
-  {
-   "project": "moonbit_Acunetix",
-   "rule": "INDEX-OOB",
-   "file": "base/url.mbt",
-   "line": 253,
-   "claims": 1,
-   "verdict": "false-positive",
-   "reason": "an insertion sort: `i = 1`, `while i < pairs.length()`, then `j = i - 1`, so `j` is at most `pairs.length() - 2` and `pairs[j]` is inside the array -- the program cannot reach an out-of-bounds read"
-  },
-  {
-   "project": "moonbit_Acunetix",
-   "rule": "INDEX-OOB",
-   "file": "base/url.mbt",
-   "line": 254,
-   "claims": 1,
-   "verdict": "false-positive",
-   "reason": "the same `j`, so `pairs[j + 1]` is at most `pairs.length() - 1` and is inside the array"
-  },
-  {
-   "project": "moonbit_Acunetix",
-   "rule": "INDEX-OOB",
-   "file": "report/aggregate.mbt",
-   "line": 66,
-   "claims": 1,
-   "verdict": "false-positive",
-   "reason": "the same insertion sort over `out`: `i = 1`, `while i < out.length()`, `j = i - 1`, so `out[j]` is inside the array"
-  },
-  {
-   "project": "moonbit_Acunetix",
-   "rule": "INDEX-OOB",
-   "file": "report/aggregate.mbt",
-   "line": 67,
-   "claims": 1,
-   "verdict": "false-positive",
-   "reason": "the same `j`, so `out[j + 1]` is inside the array"
-  },
   {
    "project": "moonbit_Acunetix",
    "rule": "INTEGER-OVERFLOW",
@@ -674,57 +1350,12 @@
   },
   {
    "project": "moonbit_BurpSuiteProfessional",
-   "rule": "INDEX-OOB",
-   "file": "cmd/burp/main.mbt",
-   "line": 65,
-   "claims": 1,
-   "verdict": "false-positive",
-   "reason": "the flag reader: `if args.length() < 2 { return None }`, then `count = args.length() - 1`, then `for i in 0..<count`, so `args[i]` is inside the array"
-  },
-  {
-   "project": "moonbit_BurpSuiteProfessional",
-   "rule": "INDEX-OOB",
-   "file": "cmd/burp/main.mbt",
-   "line": 66,
-   "claims": 1,
-   "verdict": "false-positive",
-   "reason": "the same `count`, so `args[i + 1]` is inside the array"
-  },
-  {
-   "project": "moonbit_BurpSuiteProfessional",
-   "rule": "TAINT-INDEX",
-   "file": "cmd/burp/main.mbt",
-   "line": 65,
-   "claims": 1,
-   "verdict": "true",
-   "reason": "`args` is `cli_args()` -- the command line -- so the index is chosen by whoever runs the program, which is the shape the round's taint verdict calls true"
-  },
-  {
-   "project": "moonbit_BurpSuiteProfessional",
    "rule": "TAINT-INDEX",
    "file": "cmd/burp/main.mbt",
    "line": 66,
    "claims": 1,
    "verdict": "true",
-   "reason": "the same command-line source"
-  },
-  {
-   "project": "moonbit_BurpSuiteProfessional",
-   "rule": "INDEX-OOB",
-   "file": "message/url.mbt",
-   "line": 137,
-   "claims": 1,
-   "verdict": "false-positive",
-   "reason": "`count = parts.length()` and `for i in 0..<count`, so `parts[i]` is inside the array"
-  },
-  {
-   "project": "moonbit_BurpSuiteProfessional",
-   "rule": "INDEX-OOB",
-   "file": "message/url.mbt",
-   "line": 180,
-   "claims": 1,
-   "verdict": "false-positive",
-   "reason": "the same `count` and the same loop, so `parts[i]` is inside the array"
+   "reason": "`args` is `cli_args()` -- the command line -- and the read at line 66 is `args[i + 1]`, so a tainted element of the command line is read at an offset the caller chose; the repair silenced the claim at line 65, where the offset is the loop counter, and this one is the read that follows it"
   },
   {
    "project": "moonbit_BurpSuiteProfessional",
@@ -734,80 +1365,254 @@
    "claims": 1,
    "verdict": "true",
    "reason": "`n = n + 1` on an `Int32` that carries no range, so the sum can leave the type's range -- the shape the round's INTEGER-OVERFLOW verdict calls true"
+  },
+  {
+   "project": "moonbit_Checkmarx",
+   "rule": "INDEX-OOB",
+   "file": "cli.mbt",
+   "line": 41,
+   "claims": 1,
+   "verdict": "true",
+   "reason": "`need_value(args, index, option)` reads `args[index]`, and `index` is an `Int32` PARAMETER that carries no lower bound: the guard `index < args.length()` bounds it from above only, so the read may be negative -- the program CAN reach an out-of-bounds read, and the claim is right"
+  },
+  {
+   "project": "moonbit_Checkmarx",
+   "rule": "TAINT-INDEX",
+   "file": "cli.mbt",
+   "line": 41,
+   "claims": 2,
+   "verdict": "true",
+   "reason": "the same read, and the index comes from the caller: the parameter `index` is chosen by whoever calls `need_value`, so a tainted value reaches the array subscript -- one claim names the synthesised input, the other names the parameter"
+  },
+  {
+   "project": "moonbit_Checkmarx",
+   "rule": "RANGE-VIOLATION",
+   "file": "injection_wbtest.mbt",
+   "line": 20,
+   "claims": 1,
+   "verdict": "true",
+   "reason": "`assert_true(keys.contains(key))` over the findings the scanner found: the assertion depends on the data the scan produced, so it MAY fail on some inputs -- the claim is a MAYBE about a test assertion, and it is right"
+  },
+  {
+   "project": "moonbit_Checkmarx",
+   "rule": "RANGE-VIOLATION",
+   "file": "injection_wbtest.mbt",
+   "line": 23,
+   "claims": 1,
+   "verdict": "true",
+   "reason": "`assert_true(!finding.fingerprint.is_empty())`: the fingerprint comes from the scan, so the assertion MAY fail on some inputs"
+  },
+  {
+   "project": "moonbit_Checkmarx",
+   "rule": "RANGE-VIOLATION",
+   "file": "injection_wbtest.mbt",
+   "line": 24,
+   "claims": 1,
+   "verdict": "true",
+   "reason": "`assert_true(!finding.recommendation.is_empty())`: the recommendation comes from the scan, so the assertion MAY fail on some inputs"
+  },
+  {
+   "project": "moonbit_Checkmarx",
+   "rule": "RANGE-VIOLATION",
+   "file": "injection_wbtest.mbt",
+   "line": 25,
+   "claims": 1,
+   "verdict": "true",
+   "reason": "`assert_true(finding.line >= 1)`: the line comes from the scan, so the assertion MAY fail on some inputs"
+  },
+  {
+   "project": "moonbit_Checkmarx",
+   "rule": "RANGE-VIOLATION",
+   "file": "injection_wbtest.mbt",
+   "line": 26,
+   "claims": 1,
+   "verdict": "true",
+   "reason": "`assert_true(finding.column >= 1)`: the column comes from the scan, so the assertion MAY fail on some inputs"
+  },
+  {
+   "project": "moonbit_Checkmarx",
+   "rule": "TAINT-INDEX",
+   "file": "interproc.mbt",
+   "line": 94,
+   "claims": 2,
+   "verdict": "false-positive",
+   "reason": "`lines[start]` is read with `start` the CALLER'S loop counter: `body_end` is private and its only call is `interproc.mbt:400`, where `i` runs from 0 while `i < lines.length()`. The index is the counter's, not one untrusted input chose, so the taint does not reach it -- the analyser cannot see the call, and the claim is a false positive"
+  },
+  {
+   "project": "moonbit_Checkmarx",
+   "rule": "INDEX-OOB",
+   "file": "interproc.mbt",
+   "line": 94,
+   "claims": 1,
+   "verdict": "false-positive",
+   "reason": "the same read, `lines[start]`: the only call of this private function passes the loop counter `i`, which is at most `lines.length() - 1`, so the read cannot leave the array -- a false positive"
+  },
+  {
+   "project": "moonbit_Checkmarx",
+   "rule": "TAINT-INDEX",
+   "file": "interproc.mbt",
+   "line": 97,
+   "claims": 1,
+   "verdict": "false-positive",
+   "reason": "`lines[end]` inside `while end < lines.length()`, where `end` is `start + 1` and `start` is the caller's counter: the index is the counter's, so no untrusted value reaches it -- a false positive"
+  },
+  {
+   "project": "moonbit_Checkmarx",
+   "rule": "TAINT-INDEX",
+   "file": "interproc.mbt",
+   "line": 101,
+   "claims": 1,
+   "verdict": "false-positive",
+   "reason": "the same read as line 97 -- `lines[end]`, with `end` the caller's counter plus one -- so the taint does not reach the index: a false positive"
+  },
+  {
+   "project": "moonbit_Checkmarx",
+   "rule": "TAINT-INDEX",
+   "file": "interproc.mbt",
+   "line": 112,
+   "claims": 1,
+   "verdict": "false-positive",
+   "reason": "`lines[end]` in the brace-counting block, where `end` is `start` itself: the caller's counter again, so the index is not one untrusted input chose -- a false positive"
+  },
+  {
+   "project": "moonbit_Checkmarx",
+   "rule": "INDEX-OOB",
+   "file": "interproc.mbt",
+   "line": 97,
+   "claims": 1,
+   "verdict": "false-positive",
+   "reason": "`lines[end]` is read under the loop's own guard `while end < lines.length()`, and `end` is `start + 1` with `start` the caller's counter in `[0, lines.length() - 1]`, so the read is inside the array -- a false positive"
+  },
+  {
+   "project": "moonbit_Checkmarx",
+   "rule": "INDEX-OOB",
+   "file": "interproc.mbt",
+   "line": 101,
+   "claims": 1,
+   "verdict": "false-positive",
+   "reason": "the same read as line 97 -- `lines[end]` under `while end < lines.length()`, with `end` the caller's counter plus one -- so it cannot leave the array: a false positive"
+  },
+  {
+   "project": "moonbit_Checkmarx",
+   "rule": "INDEX-OOB",
+   "file": "interproc.mbt",
+   "line": 112,
+   "claims": 1,
+   "verdict": "false-positive",
+   "reason": "`lines[end]` with `end = start`, and `start` is the caller's counter in `[0, lines.length() - 1]`: the read cannot leave the array -- a false positive"
+  },
+  {
+   "project": "moonbit_Checkmarx",
+   "rule": "INTEGER-OVERFLOW",
+   "file": "interproc.mbt",
+   "line": 95,
+   "claims": 1,
+   "verdict": "false-positive",
+   "reason": "`start + 1` with `start` the caller's loop counter: `start` is at most `lines.length() - 1`, and an array's length is at most `Int32`'s maximum, so the sum stays inside the type -- a false positive"
+  },
+  {
+   "project": "moonbit_Checkmarx",
+   "rule": "INTEGER-OVERFLOW",
+   "file": "interproc.mbt",
+   "line": 98,
+   "claims": 1,
+   "verdict": "false-positive",
+   "reason": "`end = end + 1` inside `while end < lines.length()`: the loop's bound keeps `end` at most the array's length minus one, so the sum stays inside `Int32` -- a false positive"
+  },
+  {
+   "project": "moonbit_Checkmarx",
+   "rule": "INTEGER-OVERFLOW",
+   "file": "interproc.mbt",
+   "line": 104,
+   "claims": 1,
+   "verdict": "false-positive",
+   "reason": "the same increment as line 98, on the counter the loop's bound keeps inside the array -- a false positive"
+  },
+  {
+   "project": "moonbit_Checkmarx",
+   "rule": "INTEGER-OVERFLOW",
+   "file": "interproc.mbt",
+   "line": 117,
+   "claims": 1,
+   "verdict": "false-positive",
+   "reason": "`end + 1` where `end` is the loop counter and `while end < lines.length()` keeps it at most the array's length minus one, so the sum stays inside `Int32` -- a false positive"
+  },
+  {
+   "project": "moonbit_Checkmarx",
+   "rule": "INTEGER-OVERFLOW",
+   "file": "interproc.mbt",
+   "line": 119,
+   "claims": 1,
+   "verdict": "false-positive",
+   "reason": "the same increment as line 117: the counter is bounded by the loop, so the sum stays inside `Int32` -- a false positive"
+  },
+  {
+   "project": "moonbit_Checkmarx",
+   "rule": "RANGE-VIOLATION",
+   "file": "taint_wbtest.mbt",
+   "line": 19,
+   "claims": 1,
+   "verdict": "true",
+   "reason": "`assert_true(keys.contains(key))` over the keys the scan produced: the assertion depends on the data the scan found, so it MAY fail on some inputs -- the claim is a MAYBE about a test assertion, and it is right"
+  },
+  {
+   "project": "moonbit_Checkmarx",
+   "rule": "RANGE-VIOLATION",
+   "file": "taint_wbtest.mbt",
+   "line": 23,
+   "claims": 1,
+   "verdict": "true",
+   "reason": "`assert_true(finding.matched_pattern.contains(\"tainted variable\"))`: the pattern comes from the scan, so the assertion MAY fail on some inputs"
+  },
+  {
+   "project": "moonbit_Checkmarx",
+   "rule": "RANGE-VIOLATION",
+   "file": "taint_wbtest.mbt",
+   "line": 24,
+   "claims": 1,
+   "verdict": "true",
+   "reason": "`assert_true(finding.line >= 1)`: the line comes from the scan, so the assertion MAY fail on some inputs"
+  },
+  {
+   "project": "moonbit_Checkmarx",
+   "rule": "RANGE-VIOLATION",
+   "file": "taint_wbtest.mbt",
+   "line": 25,
+   "claims": 1,
+   "verdict": "true",
+   "reason": "`assert_true(finding.column >= 1)`: the column comes from the scan, so the assertion MAY fail on some inputs"
   }
  ],
  "arrived_verdict_counts": {
-  "claims": 16,
-  "true": 8,
-  "false_positive": 8
+  "claims": 33,
+  "true": 19,
+  "false_positive": 14
  },
  "refutability": {
   "rule": "INDEX-OOB",
   "predicate": "the evidence says the length may be 0 and the index may be 0: index [lo,hi] vs length [lo,hi], length lower bound 0, index lower bound >= 0",
   "bucket_rules": {
-   "refutable": "the length may be 0 and the index may be 0: the length lower bound is 0 and the index lower bound is not negative -- the predicate, and the claims the repair would take back",
-   "derivedFromLength": "the index was DERIVED FROM the length and the length lower bound is already above 0: the index lower bound is not negative, the index upper bound is at least the length lower bound, and the length upper bound is 1 or 2 above the index upper bound -- the same defect in a shape the predicate cannot reach",
-   "lengthAlreadyBounded": "the length lower bound is already above 0 and the index did not come from the length: a lower bound on the length would not change the claim",
-   "indexMayBeNegative": "the index may be negative: the index lower bound is below 0, and a lower bound on the length says nothing about it",
+   "refutable": "the length may be 0 and the index may not be negative: the length lower bound is 0 and the index lower bound is >= 0 -- the class the open item named.  A claim still in it has NO guard that bounds the index, so the array really may be empty and the claim is not a false positive",
+   "derivedFromLength": "the index was DERIVED FROM the length and the length lower bound is already above 0: the index lower bound is >= 0, the index upper bound is at least the length lower bound, and the length upper bound is 1 or 2 above the index upper bound -- the same defect, in a shape the open item's predicate could not reach",
+   "lengthAlreadyBounded": "the length lower bound is already above 0 and the index did not come from the length.  The repair is NOT a rise in the length's lower bound -- it is the INDEX being provably below the length -- so this bucket is REACHABLE by the repair: a guard puts the index inside the array whether or not the length's lower bound moved",
+   "indexMayBeNegative": "the index may be negative: the index lower bound is below 0.  A bound on the length says nothing about the lower side, and the repair does not touch these -- the analyser's own rule refuses to silence a claim whose index may be negative",
    "anotherShape": "the evidence is not of the shape `index [lo,hi] vs length [lo,hi]`"
   },
-  "before": 212,
-  "after": 209,
+  "before": 214,
+  "after": 172,
   "buckets": {
-   "refutable": 121,
-   "derivedFromLength": 9,
-   "lengthAlreadyBounded": 21,
-   "indexMayBeNegative": 58,
+   "refutable": 93,
+   "derivedFromLength": 0,
+   "lengthAlreadyBounded": 16,
+   "indexMayBeNegative": 63,
    "anotherShape": 0
   },
   "claims": [
-   {
-    "project": "moonbit_Acunetix",
-    "file": "base/url.mbt",
-    "line": 253,
-    "evidence": "index [0,0] vs length [0,6]"
-   },
-   {
-    "project": "moonbit_Acunetix",
-    "file": "base/url.mbt",
-    "line": 254,
-    "evidence": "index [0,0] vs length [0,6]"
-   },
-   {
-    "project": "moonbit_Acunetix",
-    "file": "report/aggregate.mbt",
-    "line": 66,
-    "evidence": "index [0,0] vs length [0,6]"
-   },
-   {
-    "project": "moonbit_Acunetix",
-    "file": "report/aggregate.mbt",
-    "line": 67,
-    "evidence": "index [0,0] vs length [0,6]"
-   },
    {
     "project": "moonbit_AddressSanitizer",
     "file": "leaks.mbt",
     "line": 143,
     "evidence": "index [0,0] vs length [0,64]"
-   },
-   {
-    "project": "moonbit_ASLR",
-    "file": "cmd/main/main.mbt",
-    "line": 24,
-    "evidence": "index [1,2147483647] vs length [0,2147483647]"
-   },
-   {
-    "project": "moonbit_ASLR",
-    "file": "sim.mbt",
-    "line": 247,
-    "evidence": "index [0,2147483646] vs length [0,2147483647]"
-   },
-   {
-    "project": "moonbit_ASLR",
-    "file": "sim.mbt",
-    "line": 255,
-    "evidence": "index [0,2147483646] vs length [0,2147483647]"
    },
    {
     "project": "moonbit_ASLR",
@@ -820,54 +1625,6 @@
     "file": "addr.mbt",
     "line": 252,
     "evidence": "index [0,1000000] vs length [6,6]"
-   },
-   {
-    "project": "moonbit_ASLR",
-    "file": "placer.mbt",
-    "line": 88,
-    "evidence": "index [1,2147483646] vs length [0,2147483647]"
-   },
-   {
-    "project": "moonbit_ASLR",
-    "file": "placer.mbt",
-    "line": 90,
-    "evidence": "index [0,2147483645] vs length [0,2147483647]"
-   },
-   {
-    "project": "moonbit_ASLR",
-    "file": "placer.mbt",
-    "line": 91,
-    "evidence": "index [0,2147483645] vs length [0,2147483647]"
-   },
-   {
-    "project": "moonbit_BurpSuiteProfessional",
-    "file": "cmd/burp/main.mbt",
-    "line": 65,
-    "evidence": "index [0,2147483645] vs length [2,2147483647]"
-   },
-   {
-    "project": "moonbit_BurpSuiteProfessional",
-    "file": "cmd/burp/main.mbt",
-    "line": 66,
-    "evidence": "index [1,2147483646] vs length [2,2147483647]"
-   },
-   {
-    "project": "moonbit_BurpSuiteProfessional",
-    "file": "message/url.mbt",
-    "line": 137,
-    "evidence": "index [0,5] vs length [0,6]"
-   },
-   {
-    "project": "moonbit_BurpSuiteProfessional",
-    "file": "message/url.mbt",
-    "line": 180,
-    "evidence": "index [0,5] vs length [0,6]"
-   },
-   {
-    "project": "moonbit_CFFExplorer",
-    "file": "pe/edit.mbt",
-    "line": 109,
-    "evidence": "index [0,2147483646] vs length [0,2147483647]"
    },
    {
     "project": "moonbit_CFFExplorer",
@@ -906,16 +1663,40 @@
     "evidence": "index [0,2147483647] vs length [0,2147483647]"
    },
    {
-    "project": "moonbit_CFFExplorer",
-    "file": "cmd/main/main.mbt",
-    "line": 319,
-    "evidence": "index [1,1] vs length [0,2147483647]"
-   },
-   {
     "project": "moonbit_CheatEngine",
     "file": "src/engine/engine.mbt",
     "line": 96,
     "evidence": "index [-2147483648,2147483646] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_Checkmarx",
+    "file": "cli.mbt",
+    "line": 41,
+    "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_Checkmarx",
+    "file": "interproc.mbt",
+    "line": 94,
+    "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_Checkmarx",
+    "file": "interproc.mbt",
+    "line": 97,
+    "evidence": "index [-2147483647,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_Checkmarx",
+    "file": "interproc.mbt",
+    "line": 101,
+    "evidence": "index [-2147483647,2147483647] vs length [0,2147483647]"
+   },
+   {
+    "project": "moonbit_Checkmarx",
+    "file": "interproc.mbt",
+    "line": 112,
+    "evidence": "index [-2147483648,2147483647] vs length [0,2147483647]"
    },
    {
     "project": "moonbit_checksec",
@@ -973,12 +1754,6 @@
    },
    {
     "project": "moonbit_DependencyWalker",
-    "file": "cmd/cli/cli.mbt",
-    "line": 267,
-    "evidence": "index [1,2] vs length [0,2147483647]"
-   },
-   {
-    "project": "moonbit_DependencyWalker",
     "file": "query.mbt",
     "line": 68,
     "evidence": "index [0,999999] vs length [0,6]"
@@ -999,7 +1774,7 @@
     "project": "moonbit_DependencyWalker",
     "file": "analyze.mbt",
     "line": 285,
-    "evidence": "index [1,2147483645] vs length [0,2147483647]"
+    "evidence": "index [0,0] vs length [0,2147483647]"
    },
    {
     "project": "moonbit_DependencyWalker",
@@ -1018,12 +1793,6 @@
     "file": "parse_dw.mbt",
     "line": 170,
     "evidence": "index [-2147483648,2147483646] vs length [0,2147483647]"
-   },
-   {
-    "project": "moonbit_dmalloc",
-    "file": "heap.mbt",
-    "line": 529,
-    "evidence": "index [0,2147483646] vs length [0,2147483647]"
    },
    {
     "project": "moonbit_dmalloc",
@@ -1048,12 +1817,6 @@
     "file": "types.mbt",
     "line": 146,
     "evidence": "index [-2147483645,2147483647] vs length [0,2147483647]"
-   },
-   {
-    "project": "moonbit_EDR",
-    "file": "cmd/edrctl/main.mbt",
-    "line": 32,
-    "evidence": "index [1,1] vs length [0,2147483647]"
    },
    {
     "project": "moonbit_Ghidra",
@@ -1112,44 +1875,8 @@
    {
     "project": "moonbit_Ghidra",
     "file": "src/analysis/cfg.mbt",
-    "line": 23,
-    "evidence": "index [1,1] vs length [1,2147483647]"
-   },
-   {
-    "project": "moonbit_Ghidra",
-    "file": "src/analysis/cfg.mbt",
-    "line": 42,
-    "evidence": "index [1,1] vs length [1,2147483647]"
-   },
-   {
-    "project": "moonbit_Ghidra",
-    "file": "src/analysis/cfg.mbt",
-    "line": 36,
-    "evidence": "index [0,1] vs length [1,2147483647]"
-   },
-   {
-    "project": "moonbit_Ghidra",
-    "file": "src/analysis/cfg.mbt",
-    "line": 44,
-    "evidence": "index [0,999999] vs length [1,2147483647]"
-   },
-   {
-    "project": "moonbit_Ghidra",
-    "file": "src/analysis/cfg.mbt",
-    "line": 33,
-    "evidence": "index [0,1000000] vs length [1,2147483647]"
-   },
-   {
-    "project": "moonbit_Ghidra",
-    "file": "src/analysis/cfg.mbt",
     "line": 97,
     "evidence": "index [-2147483648,2147483646] vs length [0,2147483647]"
-   },
-   {
-    "project": "moonbit_Ghidra",
-    "file": "src/analysis/dataflow.mbt",
-    "line": 53,
-    "evidence": "index [0,0] vs length [0,2147483647]"
    },
    {
     "project": "moonbit_Ghidra",
@@ -1180,18 +1907,6 @@
     "file": "src/analysis/dataflow.mbt",
     "line": 68,
     "evidence": "index [0,0] vs length [0,6]"
-   },
-   {
-    "project": "moonbit_Ghidra",
-    "file": "src/analysis/functions.mbt",
-    "line": 94,
-    "evidence": "index [0,0] vs length [0,2147483647]"
-   },
-   {
-    "project": "moonbit_Ghidra",
-    "file": "src/analysis/functions.mbt",
-    "line": 95,
-    "evidence": "index [0,0] vs length [0,2147483647]"
    },
    {
     "project": "moonbit_IDA",
@@ -1297,12 +2012,6 @@
    },
    {
     "project": "moonbit_KuiwanCodeSecurity",
-    "file": "sast-mbt/libs/dataflow/cfg.mbt",
-    "line": 119,
-    "evidence": "index [0,0] vs length [0,2147483647]"
-   },
-   {
-    "project": "moonbit_KuiwanCodeSecurity",
     "file": "sast-mbt/libs/source-file/discover.mbt",
     "line": 264,
     "evidence": "index [-2147483648,2147483646] vs length [0,2147483647]"
@@ -1330,12 +2039,6 @@
     "file": "sast-mbt/libs/source-file/discover.mbt",
     "line": 277,
     "evidence": "index [-2147483648,2147483646] vs length [0,2147483647]"
-   },
-   {
-    "project": "moonbit_KuiwanCodeSecurity",
-    "file": "sast-mbt/grammars/mcil/src/cil/cfg.mbt",
-    "line": 182,
-    "evidence": "index [0,2147483646] vs length [0,2147483647]"
    },
    {
     "project": "moonbit_KuiwanCodeSecurity",
@@ -1456,18 +2159,6 @@
     "file": "engine/crypto.mbt",
     "line": 307,
     "evidence": "index [0,1000000] vs length [0,2147483647]"
-   },
-   {
-    "project": "moonbit_PE-bear",
-    "file": "cmd/main/main.mbt",
-    "line": 15,
-    "evidence": "index [0,0] vs length [0,2147483647]"
-   },
-   {
-    "project": "moonbit_PE-bear",
-    "file": "cmd/main/main.mbt",
-    "line": 16,
-    "evidence": "index [1,1] vs length [0,2147483647]"
    },
    {
     "project": "moonbit_PE-bear",
@@ -1609,18 +2300,6 @@
    },
    {
     "project": "moonbit_QiAnXin",
-    "file": "stats/stats.mbt",
-    "line": 118,
-    "evidence": "index [0,4] vs length [0,6]"
-   },
-   {
-    "project": "moonbit_QiAnXin",
-    "file": "stats/stats.mbt",
-    "line": 119,
-    "evidence": "index [0,4] vs length [0,6]"
-   },
-   {
-    "project": "moonbit_QiAnXin",
     "file": "store/store.mbt",
     "line": 89,
     "evidence": "index [0,1073741823] vs length [0,2147483647]"
@@ -1636,24 +2315,6 @@
     "file": "store/store.mbt",
     "line": 121,
     "evidence": "index [0,1073741823] vs length [0,2147483647]"
-   },
-   {
-    "project": "moonbit_QiAnXin",
-    "file": "store/store.mbt",
-    "line": 268,
-    "evidence": "index [0,2147483645] vs length [2,2147483647]"
-   },
-   {
-    "project": "moonbit_QiAnXin",
-    "file": "store/store.mbt",
-    "line": 269,
-    "evidence": "index [0,2147483645] vs length [2,2147483647]"
-   },
-   {
-    "project": "moonbit_Sandboxie",
-    "file": "sb_vfs/vfs.mbt",
-    "line": 69,
-    "evidence": "index [0,2147483646] vs length [0,2147483647]"
    },
    {
     "project": "moonbit_SeccompBPF",
@@ -1690,12 +2351,6 @@
     "file": "src/util/util.mbt",
     "line": 653,
     "evidence": "index [-8,1000000] vs length [0,6]"
-   },
-   {
-    "project": "moonbit_TCPDump",
-    "file": "src/engine/demo.mbt",
-    "line": 70,
-    "evidence": "index [0,0] vs length [0,2147483647]"
    },
    {
     "project": "moonbit_TCPDump",
@@ -1808,30 +2463,6 @@
    {
     "project": "moonbit_Themida",
     "file": "themida.mbt",
-    "line": 200,
-    "evidence": "index [0,4] vs length [2,6]"
-   },
-   {
-    "project": "moonbit_Themida",
-    "file": "themida.mbt",
-    "line": 201,
-    "evidence": "index [1,5] vs length [2,6]"
-   },
-   {
-    "project": "moonbit_Themida",
-    "file": "themida.mbt",
-    "line": 203,
-    "evidence": "index [0,4] vs length [2,6]"
-   },
-   {
-    "project": "moonbit_Themida",
-    "file": "themida.mbt",
-    "line": 204,
-    "evidence": "index [1,5] vs length [2,6]"
-   },
-   {
-    "project": "moonbit_Themida",
-    "file": "themida.mbt",
     "line": 452,
     "evidence": "index [0,0] vs length [0,2147483647]"
    },
@@ -1846,12 +2477,6 @@
     "file": "thread.mbt",
     "line": 270,
     "evidence": "index [0,0] vs length [0,64]"
-   },
-   {
-    "project": "moonbit_Tracee",
-    "file": "collector.mbt",
-    "line": 37,
-    "evidence": "index [0,4] vs length [1,6]"
    },
    {
     "project": "moonbit_VisualExpert",
@@ -2021,43 +2646,23 @@
   {
    "name": "p1_expr_guard",
    "shape": "an EXPRESSION compared with a length",
-   "claims": 1,
-   "rules": [
-    "INDEX-OOB"
-   ],
-   "lines": [
-    8
-   ]
+   "claims": 0,
+   "rules": [],
+   "lines": []
   },
   {
    "name": "p2_while_guard",
    "shape": "a WHILE guard over the length",
-   "claims": 2,
-   "rules": [
-    "INDEX-OOB",
-    "INDEX-OOB"
-   ],
-   "lines": [
-    12,
-    13
-   ]
+   "claims": 0,
+   "rules": [],
+   "lines": []
   },
   {
    "name": "p3_for_range",
    "shape": "a FOR over a range that ends at the length",
-   "claims": 4,
-   "rules": [
-    "TAINT-INDEX",
-    "TAINT-INDEX",
-    "INDEX-OOB",
-    "INDEX-OOB"
-   ],
-   "lines": [
-    9,
-    10,
-    9,
-    10
-   ]
+   "claims": 0,
+   "rules": [],
+   "lines": []
   },
   {
    "name": "p4_control_out_of_bounds",
@@ -2094,15 +2699,9 @@
   {
    "name": "p6_guarded_length",
    "shape": "a length whose lower bound is ALREADY above 0",
-   "claims": 2,
-   "rules": [
-    "TAINT-INDEX",
-    "INDEX-OOB"
-   ],
-   "lines": [
-    18,
-    18
-   ]
+   "claims": 0,
+   "rules": [],
+   "lines": []
   },
   {
    "name": "p7_control_guarded_length",
@@ -2123,21 +2722,21 @@
    "section": "1. THE CORPUS",
    "label": "projects in the corpus",
    "cells": [
-    "69"
+    "70"
    ]
   },
   {
    "section": "1. THE CORPUS",
    "label": "projects with a module manifest",
    "cells": [
-    "67"
+    "68"
    ]
   },
   {
    "section": "1. THE CORPUS",
    "label": ".mbt files the analyser reads",
    "cells": [
-    "1119"
+    "1133"
    ]
   },
   {
@@ -2151,7 +2750,7 @@
    "section": "1. THE CORPUS",
    "label": "projects that arrived since the round",
    "cells": [
-    "2"
+    "3"
    ]
   },
   {
@@ -2190,76 +2789,90 @@
    ]
   },
   {
+   "section": "1. THE CORPUS",
+   "label": "the project that arrived: moonbit_Checkmarx .mbt files",
+   "cells": [
+    "14"
+   ]
+  },
+  {
+   "section": "1. THE CORPUS",
+   "label": "the project that arrived: moonbit_Checkmarx has a module manifest",
+   "cells": [
+    "yes"
+   ]
+  },
+  {
    "section": "2. THE SWEEP",
    "label": "steps",
    "cells": [
-    "278909",
-    "278414",
-    "-495"
+    "280375",
+    "280375",
+    "0"
    ]
   },
   {
    "section": "2. THE SWEEP",
    "label": "findings",
    "cells": [
-    "1353",
-    "1337",
-    "-16"
+    "1363",
+    "1309",
+    "-54"
    ]
   },
   {
    "section": "2. THE SWEEP",
    "label": "statements the frontend could not model",
    "cells": [
-    "5027",
-    "5002",
-    "-25"
+    "5043",
+    "5043",
+    "0"
    ]
   },
   {
    "section": "2. THE SWEEP",
    "label": "families",
    "cells": [
-    "16",
     "14",
-    "-2"
+    "14",
+    "0"
    ]
   },
   {
    "section": "2. THE SWEEP",
    "label": "INDEX-OOB claims",
    "cells": [
-    "212",
-    "209",
-    "-3"
+    "214",
+    "172",
+    "-42"
    ]
   },
   {
    "section": "3. THE CLAIM-LEVEL DIFFERENCE",
    "label": "claims the repairs took back",
    "cells": [
-    "17"
+    "54"
    ]
   },
   {
    "section": "3. THE CLAIM-LEVEL DIFFERENCE",
    "label": "claims the repairs made",
    "cells": [
-    "1"
+    "0"
    ]
   },
   {
    "section": "3. THE CLAIM-LEVEL DIFFERENCE",
    "label": "claims the before run made",
    "cells": [
-    "1353"
+    "1363"
    ]
   },
   {
    "section": "3. THE CLAIM-LEVEL DIFFERENCE",
    "label": "claims the after run made",
    "cells": [
-    "1337"
+    "1309"
    ]
   },
   {
@@ -2294,14 +2907,7 @@
    "section": "4. THE PROJECTS THAT ARRIVED",
    "label": "moonbit_Acunetix: claims the after run made",
    "cells": [
-    "5"
-   ]
-  },
-  {
-   "section": "4. THE PROJECTS THAT ARRIVED",
-   "label": "moonbit_Acunetix: INDEX-OOB claims",
-   "cells": [
-    "4"
+    "1"
    ]
   },
   {
@@ -2322,7 +2928,7 @@
    "section": "4. THE PROJECTS THAT ARRIVED",
    "label": "moonbit_Acunetix: claims the verdict calls a false positive",
    "cells": [
-    "4"
+    "0"
    ]
   },
   {
@@ -2336,14 +2942,14 @@
    "section": "4. THE PROJECTS THAT ARRIVED",
    "label": "moonbit_BurpSuiteProfessional: statements",
    "cells": [
-    "792"
+    "801"
    ]
   },
   {
    "section": "4. THE PROJECTS THAT ARRIVED",
    "label": "moonbit_BurpSuiteProfessional: steps",
    "cells": [
-    "2157"
+    "2159"
    ]
   },
   {
@@ -2357,14 +2963,7 @@
    "section": "4. THE PROJECTS THAT ARRIVED",
    "label": "moonbit_BurpSuiteProfessional: claims the after run made",
    "cells": [
-    "11"
-   ]
-  },
-  {
-   "section": "4. THE PROJECTS THAT ARRIVED",
-   "label": "moonbit_BurpSuiteProfessional: INDEX-OOB claims",
-   "cells": [
-    "4"
+    "6"
    ]
   },
   {
@@ -2376,14 +2975,14 @@
   },
   {
    "section": "4. THE PROJECTS THAT ARRIVED",
-   "label": "moonbit_BurpSuiteProfessional: TAINT-INDEX claims",
+   "label": "moonbit_BurpSuiteProfessional: UNREACHABLE claims",
    "cells": [
-    "2"
+    "1"
    ]
   },
   {
    "section": "4. THE PROJECTS THAT ARRIVED",
-   "label": "moonbit_BurpSuiteProfessional: UNREACHABLE claims",
+   "label": "moonbit_BurpSuiteProfessional: TAINT-INDEX claims",
    "cells": [
     "1"
    ]
@@ -2399,35 +2998,112 @@
    "section": "4. THE PROJECTS THAT ARRIVED",
    "label": "moonbit_BurpSuiteProfessional: claims the verdict calls true",
    "cells": [
-    "7"
+    "6"
    ]
   },
   {
    "section": "4. THE PROJECTS THAT ARRIVED",
    "label": "moonbit_BurpSuiteProfessional: claims the verdict calls a false positive",
    "cells": [
-    "4"
+    "0"
+   ]
+  },
+  {
+   "section": "4. THE PROJECTS THAT ARRIVED",
+   "label": "moonbit_Checkmarx: .mbt files",
+   "cells": [
+    "14"
+   ]
+  },
+  {
+   "section": "4. THE PROJECTS THAT ARRIVED",
+   "label": "moonbit_Checkmarx: statements",
+   "cells": [
+    "777"
+   ]
+  },
+  {
+   "section": "4. THE PROJECTS THAT ARRIVED",
+   "label": "moonbit_Checkmarx: steps",
+   "cells": [
+    "1959"
+   ]
+  },
+  {
+   "section": "4. THE PROJECTS THAT ARRIVED",
+   "label": "moonbit_Checkmarx: claims the before run made",
+   "cells": [
+    "26"
+   ]
+  },
+  {
+   "section": "4. THE PROJECTS THAT ARRIVED",
+   "label": "moonbit_Checkmarx: claims the after run made",
+   "cells": [
+    "26"
+   ]
+  },
+  {
+   "section": "4. THE PROJECTS THAT ARRIVED",
+   "label": "moonbit_Checkmarx: RANGE-VIOLATION claims",
+   "cells": [
+    "9"
+   ]
+  },
+  {
+   "section": "4. THE PROJECTS THAT ARRIVED",
+   "label": "moonbit_Checkmarx: TAINT-INDEX claims",
+   "cells": [
+    "7"
+   ]
+  },
+  {
+   "section": "4. THE PROJECTS THAT ARRIVED",
+   "label": "moonbit_Checkmarx: INDEX-OOB claims",
+   "cells": [
+    "5"
+   ]
+  },
+  {
+   "section": "4. THE PROJECTS THAT ARRIVED",
+   "label": "moonbit_Checkmarx: INTEGER-OVERFLOW claims",
+   "cells": [
+    "5"
+   ]
+  },
+  {
+   "section": "4. THE PROJECTS THAT ARRIVED",
+   "label": "moonbit_Checkmarx: claims the verdict calls true",
+   "cells": [
+    "12"
+   ]
+  },
+  {
+   "section": "4. THE PROJECTS THAT ARRIVED",
+   "label": "moonbit_Checkmarx: claims the verdict calls a false positive",
+   "cells": [
+    "14"
    ]
   },
   {
    "section": "5. THE PROBES",
    "label": "p1_expr_guard: claims",
    "cells": [
-    "1"
+    "0"
    ]
   },
   {
    "section": "5. THE PROBES",
    "label": "p2_while_guard: claims",
    "cells": [
-    "2"
+    "0"
    ]
   },
   {
    "section": "5. THE PROBES",
    "label": "p3_for_range: claims",
    "cells": [
-    "4"
+    "0"
    ]
   },
   {
@@ -2448,7 +3124,7 @@
    "section": "5. THE PROBES",
    "label": "p6_guarded_length: claims",
    "cells": [
-    "2"
+    "0"
    ]
   },
   {
@@ -2459,52 +3135,122 @@
    ]
   },
   {
-   "section": "8. THE OPEN ITEM",
+   "section": "8. THE REPAIR",
+   "label": "claims the repair took back",
+   "cells": [
+    "54"
+   ]
+  },
+  {
+   "section": "8. THE REPAIR",
+   "label": "claims the repair made",
+   "cells": [
+    "0"
+   ]
+  },
+  {
+   "section": "8. THE REPAIR",
+   "label": "INDEX-OOB claims the repair took back",
+   "cells": [
+    "42"
+   ]
+  },
+  {
+   "section": "8. THE REPAIR",
+   "label": "TAINT-INDEX claims the repair took back",
+   "cells": [
+    "12"
+   ]
+  },
+  {
+   "section": "8. THE REPAIR",
+   "label": "INDEX-OOB claims the before run made",
+   "cells": [
+    "214"
+   ]
+  },
+  {
+   "section": "8. THE REPAIR",
    "label": "INDEX-OOB claims the after run made",
    "cells": [
-    "209"
+    "172"
    ]
   },
   {
-   "section": "8. THE OPEN ITEM",
-   "label": "claims a lower bound on the length would take back",
+   "section": "8. THE REPAIR",
+   "label": "INDEX-OOB claims the repair took back from the open item's class",
    "cells": [
-    "121"
+    "28"
    ]
   },
   {
-   "section": "8. THE OPEN ITEM",
-   "label": "claims whose index came from the length, and the predicate misses",
+   "section": "8. THE REPAIR",
+   "label": "INDEX-OOB claims the repair took back from the shape the predicate could not reach",
    "cells": [
     "9"
    ]
   },
   {
-   "section": "8. THE OPEN ITEM",
-   "label": "claims the open item would take back, predicate and all",
+   "section": "8. THE REPAIR",
+   "label": "INDEX-OOB claims the repair took back whose length lower bound was already above 0",
    "cells": [
-    "130"
+    "5"
    ]
   },
   {
-   "section": "8. THE OPEN ITEM",
-   "label": "claims whose length's lower bound is already above 0",
-   "cells": [
-    "21"
-   ]
-  },
-  {
-   "section": "8. THE OPEN ITEM",
-   "label": "claims whose index may be negative",
-   "cells": [
-    "58"
-   ]
-  },
-  {
-   "section": "8. THE OPEN ITEM",
-   "label": "claims whose evidence is of another shape",
+   "section": "8. THE REPAIR",
+   "label": "INDEX-OOB claims the repair took back whose index may be negative",
    "cells": [
     "0"
+   ]
+  },
+  {
+   "section": "8. THE REPAIR",
+   "label": "claims that remain a lower bound on the length would take back",
+   "cells": [
+    "93"
+   ]
+  },
+  {
+   "section": "8. THE REPAIR",
+   "label": "claims that remain whose index came from the length",
+   "cells": [
+    "0"
+   ]
+  },
+  {
+   "section": "8. THE REPAIR",
+   "label": "claims that remain whose length's lower bound is already above 0",
+   "cells": [
+    "16"
+   ]
+  },
+  {
+   "section": "8. THE REPAIR",
+   "label": "claims that remain whose index may be negative",
+   "cells": [
+    "63"
+   ]
+  },
+  {
+   "section": "8. THE REPAIR",
+   "label": "claims that remain whose evidence is of another shape",
+   "cells": [
+    "0"
+   ]
+  },
+  {
+   "section": "8. THE REPAIR",
+   "label": "steps the before run took",
+   "cells": [
+    "280375"
+   ]
+  },
+  {
+   "section": "8. THE REPAIR",
+   "label": "steps the after run took",
+   "cells": [
+    "280375"
    ]
   }
  ]

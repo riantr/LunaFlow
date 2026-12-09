@@ -549,19 +549,66 @@ if (RECORDING) {
     row('5. THE PROBES', `${p.name}: claims`, [p.claims]);
   }
 
-  row('8. THE OPEN ITEM', 'INDEX-OOB claims the after run made', [afterIndexOob.length]);
-  row('8. THE OPEN ITEM', 'claims a lower bound on the length would take back', [buckets.refutable]);
-  row('8. THE OPEN ITEM', 'claims whose index came from the length, and the predicate misses', [
+  // WHAT THE REPAIR TOOK BACK.  The two sweeps read the SAME corpus with the
+  // SAME walk, and the only thing that differs between them is the analyser:
+  // the binary at the commit before the repair and the binary with it.  So
+  // every difference in the numbers is the repair's doing and not the
+  // corpus's.
+  const goneIndexOob = diff.gone.filter((c) => c.rule === 'INDEX-OOB');
+  const goneTaintIndex = diff.gone.filter((c) => c.rule === 'TAINT-INDEX');
+  const goneByRule = new Map();
+  for (const c of diff.gone) goneByRule.set(c.rule, (goneByRule.get(c.rule) ?? 0) + 1);
+  // WHERE the claims the repair took back sat, in the buckets the record has
+  // always used.  This is the number that says the repair reached BEYOND the
+  // class the open item named -- and it is re-derived from the committed
+  // evidence by the check, so it cannot drift from it.
+  const goneBuckets = {};
+  for (const c of goneIndexOob) {
+    const v = classify(c.evidence);
+    goneBuckets[v] = (goneBuckets[v] ?? 0) + 1;
+  }
+
+  row('8. THE REPAIR', 'claims the repair took back', [diff.gone.length]);
+  row('8. THE REPAIR', 'claims the repair made', [diff.added.length]);
+  row('8. THE REPAIR', 'INDEX-OOB claims the repair took back', [goneIndexOob.length]);
+  row('8. THE REPAIR', 'TAINT-INDEX claims the repair took back', [goneTaintIndex.length]);
+  row('8. THE REPAIR', 'INDEX-OOB claims the before run made', [beforeIndexOob.length]);
+  row('8. THE REPAIR', 'INDEX-OOB claims the after run made', [afterIndexOob.length]);
+  // WHERE the INDEX-OOB claims the repair took back sat.  The repair reached
+  // further than the class the open item named -- it is the INDEX being
+  // provably below the length, not a rise in the length's lower bound -- and
+  // these are the numbers that say so.
+  row('8. THE REPAIR', "INDEX-OOB claims the repair took back from the open item's class", [
+    goneBuckets.refutable ?? 0,
+  ]);
+  row('8. THE REPAIR', 'INDEX-OOB claims the repair took back from the shape the predicate could not reach', [
+    goneBuckets.derivedFromLength ?? 0,
+  ]);
+  row('8. THE REPAIR', 'INDEX-OOB claims the repair took back whose length lower bound was already above 0', [
+    goneBuckets.lengthAlreadyBounded ?? 0,
+  ]);
+  row('8. THE REPAIR', 'INDEX-OOB claims the repair took back whose index may be negative', [
+    goneBuckets.indexMayBeNegative ?? 0,
+  ]);
+  // What REMAINS, in the buckets the record has always used.  The class the
+  // open item named is NOT empty -- the claims whose length may be 0 and
+  // whose index may not be negative are still there -- and that is not a
+  // failure of the repair: the repair follows a GUARD, and a claim with no
+  // guard is not a false positive, it is a claim about an array that really
+  // may be empty.  The bucket that says so is the one the record publishes.
+  row('8. THE REPAIR', 'claims that remain a lower bound on the length would take back', [
+    buckets.refutable,
+  ]);
+  row('8. THE REPAIR', 'claims that remain whose index came from the length', [
     buckets.derivedFromLength,
   ]);
-  row('8. THE OPEN ITEM', 'claims the open item would take back, predicate and all', [
-    buckets.refutable + buckets.derivedFromLength,
-  ]);
-  row("8. THE OPEN ITEM", "claims whose length's lower bound is already above 0", [
+  row("8. THE REPAIR", "claims that remain whose length's lower bound is already above 0", [
     buckets.lengthAlreadyBounded,
   ]);
-  row('8. THE OPEN ITEM', 'claims whose index may be negative', [buckets.indexMayBeNegative]);
-  row('8. THE OPEN ITEM', 'claims whose evidence is of another shape', [buckets.anotherShape]);
+  row('8. THE REPAIR', 'claims that remain whose index may be negative', [buckets.indexMayBeNegative]);
+  row('8. THE REPAIR', 'claims that remain whose evidence is of another shape', [buckets.anotherShape]);
+  row('8. THE REPAIR', 'steps the before run took', [fresh.before.steps]);
+  row('8. THE REPAIR', 'steps the after run took', [fresh.after.steps]);
 
   const artefact = {
     corpus: fresh.corpus,
@@ -597,10 +644,54 @@ if (RECORDING) {
       granularity: 'project, rule, file, line',
       before: diff.before,
       after: diff.after,
-      gone: diff.gone.map((c) => ({ rule: c.rule, project: c.project, file: c.file, line: c.line })),
-      added: diff.added.map((c) => ({ rule: c.rule, project: c.project, file: c.file, line: c.line })),
+      // WITH THE EVIDENCE, so the check can classify the claims the repair
+      // took back and hold the repair to its own invariant: it silences a
+      // claim only when the index cannot be negative.
+      gone: diff.gone.map((c) => ({
+        rule: c.rule,
+        project: c.project,
+        file: c.file,
+        line: c.line,
+        evidence: c.evidence,
+      })),
+      added: diff.added.map((c) => ({
+        rule: c.rule,
+        project: c.project,
+        file: c.file,
+        line: c.line,
+        evidence: c.evidence,
+      })),
+    },
+    // THE REPAIR, as a block of its own: what it is, what it took back, and
+    // what it made.  The counts are re-derived by the check from the
+    // committed claim list.
+    repair: {
+      what:
+        'the index is provably below the length: the relation carries the MARGIN -- how far below the length the value is at most -- so a guard that bounds the index puts the read inside the array',
+      taken_back: diff.gone.length,
+      made: diff.added.length,
+      by_rule: Object.fromEntries([...goneByRule].sort()),
+      // WHERE the INDEX-OOB claims it took back sat, in the buckets the
+      // record has always used.  The repair reached further than the class
+      // the open item named, and this is the number that says so.
+      by_bucket: goneBuckets,
+      before_findings: fresh.before.findings,
+      after_findings: fresh.after.findings,
+      before_index_oob: beforeIndexOob.length,
+      after_index_oob: afterIndexOob.length,
     },
     arrived_claims: arrivedClaims.map((c) => ({
+      rule: c.rule,
+      project: c.project,
+      file: c.file,
+      line: c.line,
+      evidence: c.evidence,
+    })),
+    // THE SAME CLAIMS AS THE BEFORE RUN MADE THEM.  The repair took some of
+    // them back -- and the ones it kept are the ones whose index may be
+    // negative -- so the check can hold both lists to that against the
+    // committed evidence.
+    arrived_claims_before: arrivedBefore.map((c) => ({
       rule: c.rule,
       project: c.project,
       file: c.file,
@@ -641,13 +732,13 @@ if (RECORDING) {
       // itself, and the check requires one for every bucket.
       bucket_rules: {
         refutable:
-          'the length may be 0 and the index may be 0: the length lower bound is 0 and the index lower bound is not negative -- the predicate, and the claims the repair would take back',
+          "the length may be 0 and the index may not be negative: the length lower bound is 0 and the index lower bound is >= 0 -- the class the open item named.  A claim still in it has NO guard that bounds the index, so the array really may be empty and the claim is not a false positive",
         derivedFromLength:
-          'the index was DERIVED FROM the length and the length lower bound is already above 0: the index lower bound is not negative, the index upper bound is at least the length lower bound, and the length upper bound is 1 or 2 above the index upper bound -- the same defect in a shape the predicate cannot reach',
+          "the index was DERIVED FROM the length and the length lower bound is already above 0: the index lower bound is >= 0, the index upper bound is at least the length lower bound, and the length upper bound is 1 or 2 above the index upper bound -- the same defect, in a shape the open item's predicate could not reach",
         lengthAlreadyBounded:
-          'the length lower bound is already above 0 and the index did not come from the length: a lower bound on the length would not change the claim',
+          "the length lower bound is already above 0 and the index did not come from the length.  The repair is NOT a rise in the length's lower bound -- it is the INDEX being provably below the length -- so this bucket is REACHABLE by the repair: a guard puts the index inside the array whether or not the length's lower bound moved",
         indexMayBeNegative:
-          'the index may be negative: the index lower bound is below 0, and a lower bound on the length says nothing about it',
+          "the index may be negative: the index lower bound is below 0.  A bound on the length says nothing about the lower side, and the repair does not touch these -- the analyser's own rule refuses to silence a claim whose index may be negative",
         anotherShape:
           'the evidence is not of the shape `index [lo,hi] vs length [lo,hi]`',
       },
@@ -669,7 +760,10 @@ if (RECORDING) {
   console.log(`  the corpus: ${fresh.census.projects} project(s), ${fresh.census.mbtFiles} .mbt file(s)`);
   console.log(`  the claim difference: ${diff.gone.length} gone, ${diff.added.length} added`);
   console.log(
-    `  the open item: ${buckets.refutable} of ${afterIndexOob.length} INDEX-OOB claim(s) a length lower bound would take back`,
+    `  the repair: ${diff.gone.length} claim(s) taken back (${goneIndexOob.length} INDEX-OOB, ${goneTaintIndex.length} TAINT-INDEX), ${diff.added.length} made`,
+  );
+  console.log(
+    `  what remains: ${afterIndexOob.length} INDEX-OOB claim(s), of which ${buckets.refutable} are in the class the open item named -- and the repair took back none of them`,
   );
   for (const p of probeRows) console.log(`  the probe ${p.name}: ${p.claims} claim(s)`);
   process.exit(0);
@@ -834,19 +928,25 @@ check(
   typeof artefact.now?.measured_at === 'string' && artefact.now.measured_at.length >= 19,
   `"${artefact.now?.measured_at}"`,
 );
+// THE PROSE IS WRAPPED, SO IT IS MATCHED WITH THE WHITESPACE FLATTENED.  A
+// sentence that carries a number is broken between two lines all the time,
+// and a check that cannot see that is a check somebody will loosen by hand
+// the first time a paragraph is rewrapped.  The flat form is what a reader
+// sees anyway: one sentence, one space between its words.
+const flatten = (t) => String(t ?? '').replace(/\s+/g, ' ');
 check(
   'the document publishes the date the census was taken',
-  md.includes(String(artefact.now?.measured_at ?? '')),
+  flatten(md).includes(flatten(artefact.now?.measured_at ?? '')),
   `the document must say "${artefact.now?.measured_at}"`,
 );
 check(
   'the document publishes the census\'s fingerprint',
-  md.includes(String(artefact.now?.fingerprint ?? '')),
+  flatten(md).includes(flatten(artefact.now?.fingerprint ?? '')),
   `the document must say "${artefact.now?.fingerprint}"`,
 );
 check(
   'the README publishes the census\'s fingerprint',
-  readme.includes(String(artefact.now?.fingerprint ?? '')),
+  flatten(readme).includes(flatten(artefact.now?.fingerprint ?? '')),
   `the README must say "${artefact.now?.fingerprint}"`,
 );
 
@@ -921,34 +1021,91 @@ check(
 );
 
 // Two lists of the record meet here: the claims the projects that arrived
-// made, and the claims the open item is counted over.  They were measured
-// apart -- one from the sweep's per-project sidecars, one from the open item's
-// own count -- and they have to agree, or the record says an arrived project
-// is outside the class it is described as being in.
+// made, and the claims the repair took back.  They were measured apart --
+// one from the sweep's per-project sidecars, one from the repair's own
+// difference -- and they have to agree, or the record says an arrived
+// project is outside the class it is described as being in.
 //
-// THE CLASS IS BOTH BUCKETS NOW.  The predicate names the claims whose
-// length's lower bound is 0; the second bucket names the claims whose index
-// CAME FROM the length and whose length's lower bound is already above 0 --
-// the same defect, in a shape the predicate does not reach.  A record that
-// required only the first bucket would say that the arrived project's claims
-// were outside the class, and they are not.
-const arrivedIndexOob = (artefact.arrived_claims ?? []).filter((c) => c.rule === 'INDEX-OOB');
-const inTheClass = new Set(
-  committed
-    .filter((c) => {
-      const v = classify(c.evidence);
-      return v === 'refutable' || v === 'derivedFromLength';
-    })
-    .map((c) => `${c.project}|${c.file}|${c.line}`),
+// THE CLASS IS NOT "THE CLASS THE REPAIR TOOK BACK" ANY MORE -- IT IS THE
+// CLASS THE OPEN ITEM NAMED, AND THE REPAIR REACHED FURTHER THAN IT.
+//
+// The repair is not "a lower bound on the length rises".  It is the INDEX
+// being provably below the length, because the relation carries the MARGIN --
+// how far below the length the value is at most -- and a margin of one already
+// puts the index inside the array.  So the repair takes back claims in three
+// buckets: the open item's own, the one its predicate could not reach, and the
+// one whose length's lower bound was already above 0.  What it takes back in
+// NO bucket is the claim whose index may be negative -- the analyser's own
+// rule refuses to silence that one, because a bound on the length says
+// nothing about the lower side of the index.
+//
+// So the invariant the check asserts is the analyser's own, RE-DERIVED from
+// the committed evidence: not one of the claims the repair took back was one
+// whose index may be negative.
+const goneClaims = artefact.claim_difference?.gone ?? [];
+const goneIndexOob = goneClaims.filter((c) => c.rule === 'INDEX-OOB');
+const claimKeyOf = (c) => `${c.project}|${c.file}|${c.line}`;
+// The index's lower bound, read out of the evidence.  An evidence of another
+// shape counts as "may be negative": a claim the check cannot read is a claim
+// it must not say the repair silenced.
+const indexMayBeNegative = (c) => {
+  const p = parseEvidence(c.evidence);
+  return p === null || p.il < 0;
+};
+check(
+  'not one claim the repair took back is one whose index may be negative',
+  goneIndexOob.length > 0 && goneIndexOob.every((c) => !indexMayBeNegative(c)),
+  `${goneIndexOob.length} claim(s) taken back; ${goneIndexOob.filter((c) => indexMayBeNegative(c)).length} of them have an index that may be negative`,
+);
+
+// AND THE TWO LISTS PARTITION THE ARRIVED CLAIMS.  Every INDEX-OOB claim the
+// projects that arrived made is either one the repair took back, or one whose
+// index may be negative -- the one the repair had to KEEP, because the read
+// really can be negative.  A claim that is neither would be a claim the two
+// lists the record measured apart do not account for.
+const goneIndexOobKeys = new Set(goneIndexOob.map((c) => claimKeyOf(c)));
+const arrivedIndexOob = (artefact.arrived_claims_before ?? []).filter((c) => c.rule === 'INDEX-OOB');
+const arrivedKept = arrivedIndexOob.filter((c) => !goneIndexOobKeys.has(claimKeyOf(c)));
+check(
+  'every INDEX-OOB claim the projects that arrived made is either one the repair took back, or one whose index may be negative',
+  arrivedIndexOob.length > 0 &&
+    arrivedIndexOob.every((c) => goneIndexOobKeys.has(claimKeyOf(c)) || indexMayBeNegative(c)),
+  `${arrivedIndexOob.length} claim(s): ${arrivedIndexOob.length - arrivedKept.length} taken back, ${arrivedKept.length} kept; the kept ones whose index may be negative: ${arrivedKept.filter((c) => indexMayBeNegative(c)).length}; neither: ${arrivedIndexOob
+    .filter((c) => !goneIndexOobKeys.has(claimKeyOf(c)) && !indexMayBeNegative(c))
+    .map((c) => `${c.project}/${c.file}:${c.line}`)
+    .join(', ')}`,
+);
+
+// AND THE RECORD'S OWN ACCOUNT OF THE REPAIR AGREES WITH THE CLAIM
+// DIFFERENCE IT WAS MEASURED FROM, and of where those claims sat.  A repair
+// block that says something else is a block nobody can check.
+const repairBlock = artefact.repair ?? {};
+const derivedGoneBuckets = {};
+for (const c of goneIndexOob) {
+  const v = classify(c.evidence);
+  derivedGoneBuckets[v] = (derivedGoneBuckets[v] ?? 0) + 1;
+}
+const sameCounters = (a, b) => {
+  const ka = Object.keys(a ?? {});
+  const kb = Object.keys(b ?? {});
+  return ka.length === kb.length && ka.every((k) => a[k] === b[k]);
+};
+const countByRule = (claims) => {
+  const out = {};
+  for (const c of claims) out[c.rule] = (out[c.rule] ?? 0) + 1;
+  return out;
+};
+check(
+  "the record's account of the repair agrees with the claim difference it was measured from",
+  repairBlock.taken_back === goneClaims.length &&
+    repairBlock.made === (artefact.claim_difference?.added ?? []).length &&
+    sameCounters(repairBlock.by_rule, countByRule(goneClaims)),
+  `the record says ${repairBlock.taken_back} taken back and ${repairBlock.made} made; the difference says ${goneClaims.length} and ${(artefact.claim_difference?.added ?? []).length}`,
 );
 check(
-  'every INDEX-OOB claim the projects that arrived made is in the open item\'s class',
-  arrivedIndexOob.length > 0 &&
-    arrivedIndexOob.every((c) => inTheClass.has(`${c.project}|${c.file}|${c.line}`)),
-  `${arrivedIndexOob.length} claim(s); ${arrivedIndexOob
-    .filter((c) => !inTheClass.has(`${c.project}|${c.file}|${c.line}`))
-    .map((c) => `${c.project}/${c.file}:${c.line}`)
-    .join(', ')} of them are not in the class`,
+  "the record's account of where the claims the repair took back sat is re-derived from the committed evidence",
+  sameCounters(repairBlock.by_bucket, derivedGoneBuckets),
+  `the record says ${JSON.stringify(repairBlock.by_bucket ?? {})}; the evidence yields ${JSON.stringify(derivedGoneBuckets)}`,
 );
 
 // The ADJUDICATION.  A verdict is a JUDGEMENT and not a measurement: it is
@@ -1011,12 +1168,12 @@ check(
 const verdictPair = `${verdictFalse} of the ${verdictClaims}`;
 check(
   'the document publishes the adjudication in prose, with the measured numbers',
-  md.includes(verdictPair),
+  flatten(md).includes(flatten(verdictPair)),
   `the document must say "${verdictPair}"`,
 );
 check(
   'the README publishes the adjudication in prose, with the measured numbers',
-  readme.includes(verdictPair),
+  flatten(readme).includes(flatten(verdictPair)),
   `the README must say "${verdictPair}"`,
 );
 
@@ -1024,17 +1181,55 @@ check(
 // that carries the number in the document and in the README is checked here,
 // because a record whose prose drifts from its table is a record that cannot
 // be acted on.
-const openItem = `${refutability.buckets?.refutable} of the ${refutability.after}`;
-check(
-  'the document publishes the open item in prose, with the measured numbers',
-  md.includes(openItem),
-  `the document must say "${openItem}"`,
-);
-check(
-  'the README publishes the open item in prose, with the measured numbers',
-  readme.includes(openItem),
-  `the README must say "${openItem}"`,
-);
+const repair = artefact.repair ?? {};
+const repairPair = `${repair.taken_back} of the ${repair.before_findings}`;
+const repairIndexOob = `${repair.by_rule?.['INDEX-OOB']} INDEX-OOB`;
+const repairTaintIndex = `${repair.by_rule?.['TAINT-INDEX']} TAINT-INDEX`;
+const repairBuckets = repair.by_bucket ?? {};
+const repairFrom = {
+  named: `${repairBuckets.refutable ?? 0} from the class the open item named`,
+  missed: `${repairBuckets.derivedFromLength ?? 0} from the shape the predicate could not reach`,
+  bounded: `${repairBuckets.lengthAlreadyBounded ?? 0} whose length lower bound was already above 0`,
+};
+for (const [where, text] of [
+  ['the document', md],
+  ['the README', readme],
+]) {
+  check(
+    `${where} publishes the repair in prose, with the measured numbers`,
+    flatten(text).includes(flatten(repairPair)),
+    `it must say "${repairPair}"`,
+  );
+  check(
+    `${where} publishes the repair's families, with the measured numbers`,
+    flatten(text).includes(flatten(repairIndexOob)) &&
+      flatten(text).includes(flatten(repairTaintIndex)),
+    `it must say "${repairIndexOob}" and "${repairTaintIndex}"`,
+  );
+  check(
+    `${where} publishes where the claims the repair took back sat, with the measured numbers`,
+    flatten(text).includes(flatten(repairFrom.named)) &&
+      flatten(text).includes(flatten(repairFrom.missed)) &&
+      flatten(text).includes(flatten(repairFrom.bounded)),
+    `it must say "${repairFrom.named}", "${repairFrom.missed}" and "${repairFrom.bounded}"`,
+  );
+}
+
+// AND THE OPEN ITEM'S COUNT IS IN THE PROSE OF BOTH DOCUMENTS TOO.  It is the
+// number a reader acts on -- the claims the corpus still carries that the open
+// item named -- so it is checked in the sentence that carries it, not only in
+// the table.
+const openItemPair = `${refutability.buckets?.refutable} of the ${refutability.after}`;
+for (const [where, text] of [
+  ['the document', md],
+  ['the README', readme],
+]) {
+  check(
+    `${where} publishes the open item in prose, with the measured numbers`,
+    flatten(text).includes(flatten(openItemPair)),
+    `it must say "${openItemPair}"`,
+  );
+}
 
 // --- the claims that changed, listed ----------------------------------------
 //
@@ -1131,30 +1326,26 @@ check(
 // length's lower bound is 0; the shape the predicate MISSES is the one whose
 // length's lower bound is already above 0, and the analyser must still report
 // it -- otherwise there is nothing to repair.
+// THE SHAPE THE PREDICATE MISSED IS SILENT NOW.  The open item's predicate
+// named the claims whose length's lower bound is 0; the shape the predicate
+// MISSED is the one whose length's lower bound is already above 0, and it was
+// the one a repair written to the predicate alone would have left behind.  The
+// repair followed the guard, so the analyser does not report it any more --
+// and the CONTROL above still fires, which is what says the family is not
+// dead.
 const secondShape = probes['p6_guarded_length'] ?? [];
 check(
-  'the shape the open item\'s predicate misses is live: the analyser still reports it',
-  secondShape.length > 0,
-  `${secondShape.length} claim(s): ${secondShape.map((c) => `${c.rule} at line ${c.line}`).join(', ')}`,
+  "the shape the open item's predicate missed is silent now: the repair took it back",
+  secondShape.length === 0,
+  secondShape.length === 0
+    ? 'the analyser makes no claim about it'
+    : `the analyser still makes ${secondShape.length} claim(s): ${secondShape.map((c) => `${c.rule} at line ${c.line}`).join(', ')}`,
 );
 check(
-  'the shape the open item\'s predicate misses carries a length whose lower bound is already above 0',
-  secondShape.some((c) => c.rule === 'INDEX-OOB') &&
-    secondShape
-      .filter((c) => c.rule === 'INDEX-OOB')
-      .every((c) => {
-        const p = parseEvidence(c.evidence);
-        return p !== null && p.ll > 0 && classify(c.evidence) === 'derivedFromLength';
-      }),
-  secondShape
-    .filter((c) => c.rule === 'INDEX-OOB')
-    .map((c) => {
-      const p = parseEvidence(c.evidence);
-      return p === null ? c.evidence : `length [${p.ll},${p.lh}]`;
-    })
-    .join(', '),
+  'the shape the open item\'s predicate missed is gone: nothing of it is left to check',
+  secondShape.length === 0,
+  secondShape.length === 0 ? '' : 'the shape still makes claims',
 );
-
 // --- the corpus, compared ----------------------------------------------------
 //
 // THE DRIFT CHECK, and it is out of band ON PURPOSE.  The corpus is not in

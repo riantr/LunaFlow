@@ -1,42 +1,6 @@
 {
-  "note": "THE ADJUDICATION OF THE CLAIMS THE PROJECTS THAT ARRIVED MADE, CLAIM BY CLAIM, AGAINST THE SOURCE. Every claim the two projects that arrived after the round made is listed here with the verdict the round's own verdicts give it, and the reason that comes from reading the source. A verdict is a JUDGEMENT and not a measurement: it is the only part of the corpus record that cannot be re-derived by running something, so it is committed as DATA -- one entry per DISTINCT claim, with the number of claims that entry covers -- and the check re-counts it against the claims the sweep actually made. A count that cannot be re-counted is a number nobody checked.",
+  "note": "THE ADJUDICATION OF THE CLAIMS THE PROJECTS THAT ARRIVED MADE, CLAIM BY CLAIM, AGAINST THE SOURCE. Every claim the projects that arrived after the round make is listed here with the verdict the round's own verdicts give it, and the reason that comes from reading the source. A verdict is a JUDGEMENT and not a measurement: it is the only part of the corpus record that cannot be re-derived by running something, so it is committed as DATA -- one entry per DISTINCT claim, with the number of claims that entry covers -- and the check re-counts it against the claims the sweep actually made. A count that cannot be re-counted is a number nobody checked. THE NINE CLAIMS THE LENGTH-GUARD REPAIR TOOK BACK ARE GONE FROM THIS FILE, and one of them was adjudicated TRUE: the TAINT-INDEX at `cmd/burp/main.mbt:65` was called true because the array holds the command line, but the INDEX there is the loop counter of `for i in 0..<count`, and the repair proved that counter is inside the array -- so the claim was a false positive and the adjudication was wrong. The repair corrected the analyser; this file follows it. THE CORPUS MOVED AGAIN, AND SO DID THE FILE: `moonbit_Checkmarx` grew from 11 `.mbt` files to 14, and the seventeen claims the new files make are adjudicated here. THIRTEEN OF THEM ARE FALSE POSITIVES, and they are the same shape: `body_end` in `interproc.mbt` is a PRIVATE function whose only call passes the loop counter, and the analyser cannot see that -- it seeds the parameter with the whole range of its type, and the whole range of `Int32` includes the indices the program never passes. The four assertions in `taint_wbtest.mbt` are TRUE: their truth depends on what the scan found.",
   "verdicts": [
-    {
-      "project": "moonbit_Acunetix",
-      "rule": "INDEX-OOB",
-      "file": "base/url.mbt",
-      "line": 253,
-      "claims": 1,
-      "verdict": "false-positive",
-      "reason": "an insertion sort: `i = 1`, `while i < pairs.length()`, then `j = i - 1`, so `j` is at most `pairs.length() - 2` and `pairs[j]` is inside the array -- the program cannot reach an out-of-bounds read"
-    },
-    {
-      "project": "moonbit_Acunetix",
-      "rule": "INDEX-OOB",
-      "file": "base/url.mbt",
-      "line": 254,
-      "claims": 1,
-      "verdict": "false-positive",
-      "reason": "the same `j`, so `pairs[j + 1]` is at most `pairs.length() - 1` and is inside the array"
-    },
-    {
-      "project": "moonbit_Acunetix",
-      "rule": "INDEX-OOB",
-      "file": "report/aggregate.mbt",
-      "line": 66,
-      "claims": 1,
-      "verdict": "false-positive",
-      "reason": "the same insertion sort over `out`: `i = 1`, `while i < out.length()`, `j = i - 1`, so `out[j]` is inside the array"
-    },
-    {
-      "project": "moonbit_Acunetix",
-      "rule": "INDEX-OOB",
-      "file": "report/aggregate.mbt",
-      "line": 67,
-      "claims": 1,
-      "verdict": "false-positive",
-      "reason": "the same `j`, so `out[j + 1]` is inside the array"
-    },
     {
       "project": "moonbit_Acunetix",
       "rule": "INTEGER-OVERFLOW",
@@ -66,57 +30,12 @@
     },
     {
       "project": "moonbit_BurpSuiteProfessional",
-      "rule": "INDEX-OOB",
-      "file": "cmd/burp/main.mbt",
-      "line": 65,
-      "claims": 1,
-      "verdict": "false-positive",
-      "reason": "the flag reader: `if args.length() < 2 { return None }`, then `count = args.length() - 1`, then `for i in 0..<count`, so `args[i]` is inside the array"
-    },
-    {
-      "project": "moonbit_BurpSuiteProfessional",
-      "rule": "INDEX-OOB",
-      "file": "cmd/burp/main.mbt",
-      "line": 66,
-      "claims": 1,
-      "verdict": "false-positive",
-      "reason": "the same `count`, so `args[i + 1]` is inside the array"
-    },
-    {
-      "project": "moonbit_BurpSuiteProfessional",
-      "rule": "TAINT-INDEX",
-      "file": "cmd/burp/main.mbt",
-      "line": 65,
-      "claims": 1,
-      "verdict": "true",
-      "reason": "`args` is `cli_args()` -- the command line -- so the index is chosen by whoever runs the program, which is the shape the round's taint verdict calls true"
-    },
-    {
-      "project": "moonbit_BurpSuiteProfessional",
       "rule": "TAINT-INDEX",
       "file": "cmd/burp/main.mbt",
       "line": 66,
       "claims": 1,
       "verdict": "true",
-      "reason": "the same command-line source"
-    },
-    {
-      "project": "moonbit_BurpSuiteProfessional",
-      "rule": "INDEX-OOB",
-      "file": "message/url.mbt",
-      "line": 137,
-      "claims": 1,
-      "verdict": "false-positive",
-      "reason": "`count = parts.length()` and `for i in 0..<count`, so `parts[i]` is inside the array"
-    },
-    {
-      "project": "moonbit_BurpSuiteProfessional",
-      "rule": "INDEX-OOB",
-      "file": "message/url.mbt",
-      "line": 180,
-      "claims": 1,
-      "verdict": "false-positive",
-      "reason": "the same `count` and the same loop, so `parts[i]` is inside the array"
+      "reason": "`args` is `cli_args()` -- the command line -- and the read at line 66 is `args[i + 1]`, so a tainted element of the command line is read at an offset the caller chose; the repair silenced the claim at line 65, where the offset is the loop counter, and this one is the read that follows it"
     },
     {
       "project": "moonbit_BurpSuiteProfessional",
@@ -126,6 +45,222 @@
       "claims": 1,
       "verdict": "true",
       "reason": "`n = n + 1` on an `Int32` that carries no range, so the sum can leave the type's range -- the shape the round's INTEGER-OVERFLOW verdict calls true"
+    },
+    {
+      "project": "moonbit_Checkmarx",
+      "rule": "INDEX-OOB",
+      "file": "cli.mbt",
+      "line": 41,
+      "claims": 1,
+      "verdict": "true",
+      "reason": "`need_value(args, index, option)` reads `args[index]`, and `index` is an `Int32` PARAMETER that carries no lower bound: the guard `index < args.length()` bounds it from above only, so the read may be negative -- the program CAN reach an out-of-bounds read, and the claim is right"
+    },
+    {
+      "project": "moonbit_Checkmarx",
+      "rule": "TAINT-INDEX",
+      "file": "cli.mbt",
+      "line": 41,
+      "claims": 2,
+      "verdict": "true",
+      "reason": "the same read, and the index comes from the caller: the parameter `index` is chosen by whoever calls `need_value`, so a tainted value reaches the array subscript -- one claim names the synthesised input, the other names the parameter"
+    },
+    {
+      "project": "moonbit_Checkmarx",
+      "rule": "RANGE-VIOLATION",
+      "file": "injection_wbtest.mbt",
+      "line": 20,
+      "claims": 1,
+      "verdict": "true",
+      "reason": "`assert_true(keys.contains(key))` over the findings the scanner found: the assertion depends on the data the scan produced, so it MAY fail on some inputs -- the claim is a MAYBE about a test assertion, and it is right"
+    },
+    {
+      "project": "moonbit_Checkmarx",
+      "rule": "RANGE-VIOLATION",
+      "file": "injection_wbtest.mbt",
+      "line": 23,
+      "claims": 1,
+      "verdict": "true",
+      "reason": "`assert_true(!finding.fingerprint.is_empty())`: the fingerprint comes from the scan, so the assertion MAY fail on some inputs"
+    },
+    {
+      "project": "moonbit_Checkmarx",
+      "rule": "RANGE-VIOLATION",
+      "file": "injection_wbtest.mbt",
+      "line": 24,
+      "claims": 1,
+      "verdict": "true",
+      "reason": "`assert_true(!finding.recommendation.is_empty())`: the recommendation comes from the scan, so the assertion MAY fail on some inputs"
+    },
+    {
+      "project": "moonbit_Checkmarx",
+      "rule": "RANGE-VIOLATION",
+      "file": "injection_wbtest.mbt",
+      "line": 25,
+      "claims": 1,
+      "verdict": "true",
+      "reason": "`assert_true(finding.line >= 1)`: the line comes from the scan, so the assertion MAY fail on some inputs"
+    },
+    {
+      "project": "moonbit_Checkmarx",
+      "rule": "RANGE-VIOLATION",
+      "file": "injection_wbtest.mbt",
+      "line": 26,
+      "claims": 1,
+      "verdict": "true",
+      "reason": "`assert_true(finding.column >= 1)`: the column comes from the scan, so the assertion MAY fail on some inputs"
+    },
+    {
+      "project": "moonbit_Checkmarx",
+      "rule": "TAINT-INDEX",
+      "file": "interproc.mbt",
+      "line": 94,
+      "claims": 2,
+      "verdict": "false-positive",
+      "reason": "`lines[start]` is read with `start` the CALLER'S loop counter: `body_end` is private and its only call is `interproc.mbt:400`, where `i` runs from 0 while `i < lines.length()`. The index is the counter's, not one untrusted input chose, so the taint does not reach it -- the analyser cannot see the call, and the claim is a false positive"
+    },
+    {
+      "project": "moonbit_Checkmarx",
+      "rule": "INDEX-OOB",
+      "file": "interproc.mbt",
+      "line": 94,
+      "claims": 1,
+      "verdict": "false-positive",
+      "reason": "the same read, `lines[start]`: the only call of this private function passes the loop counter `i`, which is at most `lines.length() - 1`, so the read cannot leave the array -- a false positive"
+    },
+    {
+      "project": "moonbit_Checkmarx",
+      "rule": "TAINT-INDEX",
+      "file": "interproc.mbt",
+      "line": 97,
+      "claims": 1,
+      "verdict": "false-positive",
+      "reason": "`lines[end]` inside `while end < lines.length()`, where `end` is `start + 1` and `start` is the caller's counter: the index is the counter's, so no untrusted value reaches it -- a false positive"
+    },
+    {
+      "project": "moonbit_Checkmarx",
+      "rule": "TAINT-INDEX",
+      "file": "interproc.mbt",
+      "line": 101,
+      "claims": 1,
+      "verdict": "false-positive",
+      "reason": "the same read as line 97 -- `lines[end]`, with `end` the caller's counter plus one -- so the taint does not reach the index: a false positive"
+    },
+    {
+      "project": "moonbit_Checkmarx",
+      "rule": "TAINT-INDEX",
+      "file": "interproc.mbt",
+      "line": 112,
+      "claims": 1,
+      "verdict": "false-positive",
+      "reason": "`lines[end]` in the brace-counting block, where `end` is `start` itself: the caller's counter again, so the index is not one untrusted input chose -- a false positive"
+    },
+    {
+      "project": "moonbit_Checkmarx",
+      "rule": "INDEX-OOB",
+      "file": "interproc.mbt",
+      "line": 97,
+      "claims": 1,
+      "verdict": "false-positive",
+      "reason": "`lines[end]` is read under the loop's own guard `while end < lines.length()`, and `end` is `start + 1` with `start` the caller's counter in `[0, lines.length() - 1]`, so the read is inside the array -- a false positive"
+    },
+    {
+      "project": "moonbit_Checkmarx",
+      "rule": "INDEX-OOB",
+      "file": "interproc.mbt",
+      "line": 101,
+      "claims": 1,
+      "verdict": "false-positive",
+      "reason": "the same read as line 97 -- `lines[end]` under `while end < lines.length()`, with `end` the caller's counter plus one -- so it cannot leave the array: a false positive"
+    },
+    {
+      "project": "moonbit_Checkmarx",
+      "rule": "INDEX-OOB",
+      "file": "interproc.mbt",
+      "line": 112,
+      "claims": 1,
+      "verdict": "false-positive",
+      "reason": "`lines[end]` with `end = start`, and `start` is the caller's counter in `[0, lines.length() - 1]`: the read cannot leave the array -- a false positive"
+    },
+    {
+      "project": "moonbit_Checkmarx",
+      "rule": "INTEGER-OVERFLOW",
+      "file": "interproc.mbt",
+      "line": 95,
+      "claims": 1,
+      "verdict": "false-positive",
+      "reason": "`start + 1` with `start` the caller's loop counter: `start` is at most `lines.length() - 1`, and an array's length is at most `Int32`'s maximum, so the sum stays inside the type -- a false positive"
+    },
+    {
+      "project": "moonbit_Checkmarx",
+      "rule": "INTEGER-OVERFLOW",
+      "file": "interproc.mbt",
+      "line": 98,
+      "claims": 1,
+      "verdict": "false-positive",
+      "reason": "`end = end + 1` inside `while end < lines.length()`: the loop's bound keeps `end` at most the array's length minus one, so the sum stays inside `Int32` -- a false positive"
+    },
+    {
+      "project": "moonbit_Checkmarx",
+      "rule": "INTEGER-OVERFLOW",
+      "file": "interproc.mbt",
+      "line": 104,
+      "claims": 1,
+      "verdict": "false-positive",
+      "reason": "the same increment as line 98, on the counter the loop's bound keeps inside the array -- a false positive"
+    },
+    {
+      "project": "moonbit_Checkmarx",
+      "rule": "INTEGER-OVERFLOW",
+      "file": "interproc.mbt",
+      "line": 117,
+      "claims": 1,
+      "verdict": "false-positive",
+      "reason": "`end + 1` where `end` is the loop counter and `while end < lines.length()` keeps it at most the array's length minus one, so the sum stays inside `Int32` -- a false positive"
+    },
+    {
+      "project": "moonbit_Checkmarx",
+      "rule": "INTEGER-OVERFLOW",
+      "file": "interproc.mbt",
+      "line": 119,
+      "claims": 1,
+      "verdict": "false-positive",
+      "reason": "the same increment as line 117: the counter is bounded by the loop, so the sum stays inside `Int32` -- a false positive"
+    },
+    {
+      "project": "moonbit_Checkmarx",
+      "rule": "RANGE-VIOLATION",
+      "file": "taint_wbtest.mbt",
+      "line": 19,
+      "claims": 1,
+      "verdict": "true",
+      "reason": "`assert_true(keys.contains(key))` over the keys the scan produced: the assertion depends on the data the scan found, so it MAY fail on some inputs -- the claim is a MAYBE about a test assertion, and it is right"
+    },
+    {
+      "project": "moonbit_Checkmarx",
+      "rule": "RANGE-VIOLATION",
+      "file": "taint_wbtest.mbt",
+      "line": 23,
+      "claims": 1,
+      "verdict": "true",
+      "reason": "`assert_true(finding.matched_pattern.contains(\"tainted variable\"))`: the pattern comes from the scan, so the assertion MAY fail on some inputs"
+    },
+    {
+      "project": "moonbit_Checkmarx",
+      "rule": "RANGE-VIOLATION",
+      "file": "taint_wbtest.mbt",
+      "line": 24,
+      "claims": 1,
+      "verdict": "true",
+      "reason": "`assert_true(finding.line >= 1)`: the line comes from the scan, so the assertion MAY fail on some inputs"
+    },
+    {
+      "project": "moonbit_Checkmarx",
+      "rule": "RANGE-VIOLATION",
+      "file": "taint_wbtest.mbt",
+      "line": 25,
+      "claims": 1,
+      "verdict": "true",
+      "reason": "`assert_true(finding.column >= 1)`: the column comes from the scan, so the assertion MAY fail on some inputs"
     }
   ]
 }

@@ -4,7 +4,7 @@
 // measurement on a COPY -- never the tracked ones -- and requires the check
 // to go red AND to name the right thing, plus a control it must not notice.
 //
-// The twenty-two breaks:
+// The twenty-seven breaks:
 //
 //   1. a published number is changed;
 //   2. a row the document publishes is dropped from the measurement;
@@ -17,8 +17,9 @@
 //   9. the README's PROSE carries a number the measurement does not have;
 //  10. a probe's recorded LINE is changed: the count is the same, the verdict
 //      moved, and a count-only comparison would not see it;
-//  11. the arrived project's claims are pushed OUT of the open item's set, so
-//      the two lists the record measured apart drift apart;
+//  11. an ARRIVED claim is neither one the repair took back nor one whose
+//      index may be negative, so the two lists the record measured apart do
+//      not account for it;
 //  12. the census's FINGERPRINT is changed, so it is not the hash of the
 //      committed table any more;
 //  13. a CENSUS ROW is changed, so the table no longer hashes to the
@@ -36,7 +37,16 @@
 //      claims the sweep made;
 //  21. a JUDGEMENT loses its REASON, so it is an opinion and not an
 //      adjudication;
-//  22. a VERDICT for a claim the sweep never made.
+//  22. a VERDICT for a claim the sweep never made;
+//  23. a claim the repair took back is given an index that MAY BE NEGATIVE,
+//      so the repair's own invariant -- it never silences a claim whose index
+//      may be negative -- is broken;
+//  24. the record's account of WHERE the repair's claims sat is changed, so
+//      the bucket breakdown no longer re-derives from the evidence;
+//  25. the record's account of the repair's COUNTS is changed, so it no
+//      longer agrees with the claim difference it was measured from;
+//  26. the document's PROSE loses where the repair's claims sat;
+//  27. the README's PROSE loses where the repair's claims sat.
 //
 // and the control: an unmodified copy must stay GREEN.
 //
@@ -87,6 +97,34 @@ const check = (name, ok, detail = '') => {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ' -- ' + detail : ''}`)
 }
 
+// A BREAK MUST GO RED FOR THE REASON IT CLAIMS.  A check that goes red for
+// some other reason is not a proof that THIS one can fail -- and the name
+// printed in a PASS line would satisfy a plain substring search, which is
+// how a break can look caught while the check it was aimed at never went
+// red.  So the name is looked for in a FAIL line and nowhere else.
+const failed = (out, name) =>
+  String(out ?? '')
+    .split('\n')
+    .some((l) => l.startsWith('FAIL') && l.includes(name));
+
+// A PHRASE IN A WRAPPED DOCUMENT MAY STRADDLE TWO LINES.  A break that looks
+// for the phrase as one string finds nothing in a document that wraps it,
+// and a break that finds nothing is a break that proves nothing -- so the
+// phrase is matched with its words separated by any run of spaces or
+// newlines.
+//
+// EVERY OCCURRENCE IS REPLACED, not the first one: a document that carries
+// the same number in two places has to lose it in both, or the check still
+// finds the phrase in the one that was left and the break proves nothing
+// while it looks like it worked.
+function breakPhrase(text, phrase, replacement) {
+  const escaped = phrase
+    .split(/\s+/)
+    .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .join('\\s+');
+  return text.replace(new RegExp(escaped, 'g'), replacement);
+}
+
 const dp = path.join(SCRATCH, 'document.md')
 const ap = path.join(SCRATCH, 'artefact.json')
 const rp = path.join(SCRATCH, 'README.md')
@@ -116,7 +154,7 @@ check('the control: an unmodified copy is green', control.code === 0, control.ou
   fs.writeFileSync(ap, artefactText, 'utf8')
   const r = run(dp, ap, rp)
   check('a changed number is caught', r.code !== 0, `exit=${r.code}`)
-  check('the change is named', r.out.includes(target.label), target.label)
+  check('the change is named', failed(r.out, target.label), target.label)
 }
 
 // --- 2. a row is dropped from the measurement ---------------------------------
@@ -126,7 +164,7 @@ check('the control: an unmodified copy is green', control.code === 0, control.ou
   fs.writeFileSync(ap, JSON.stringify(broken, null, 1), 'utf8')
   const r = run(dp, ap, rp)
   check('a dropped measurement row is caught', r.code !== 0, `exit=${r.code}`)
-  check('the dropped row is named', r.out.includes(artefact.rows[0].label), artefact.rows[0].label)
+  check('the dropped row is named', failed(r.out, artefact.rows[0].label), artefact.rows[0].label)
 }
 
 // --- 3. the document publishes a row the measurement does not have ------------
@@ -139,22 +177,30 @@ check('the control: an unmodified copy is green', control.code === 0, control.ou
   fs.writeFileSync(ap, artefactText, 'utf8')
   const r = run(dp, ap, rp)
   check('an unmeasured published row is caught', r.code !== 0, `exit=${r.code}`)
-  check('the unmeasured row is named', r.out.includes('a number nobody measured'))
+  check('the unmeasured row is named', failed(r.out, 'a number nobody measured'))
 }
 
 // --- 4. a claim is dropped from the document's list ---------------------------
+//
+// The row is found by its CELL -- the claim's key -- and not by the wording
+// of the second column: a break that looks for a phrase in the wording stops
+// working the day the wording changes, and a break that stops working proves
+// nothing while it still counts.
 {
   const gone = artefact.claim_difference.gone[0]
   const key = `${gone.rule} ${gone.project}/${gone.file}:${gone.line}`
   const broken = documentText
     .split(/\r?\n/)
-    .filter((l) => !(l.includes(gone.file) && l.includes(gone.rule) && l.includes('taken back')))
+    .filter((l) => {
+      const cell = l.trim().startsWith('|') ? l.split('|')[1]?.trim() : null
+      return cell !== key
+    })
     .join('\n')
   fs.writeFileSync(dp, broken, 'utf8')
   fs.writeFileSync(ap, artefactText, 'utf8')
   const r = run(dp, ap, rp)
   check('a dropped claim is caught', r.code !== 0, `exit=${r.code}`)
-  check('the dropped claim is named', r.out.includes(key), key)
+  check('the dropped claim is named', failed(r.out, key), key)
 }
 
 // --- 5. the document lists a claim the measurement does not have --------------
@@ -167,7 +213,7 @@ check('the control: an unmodified copy is green', control.code === 0, control.ou
   fs.writeFileSync(ap, artefactText, 'utf8')
   const r = run(dp, ap, rp)
   check('an unmeasured claim in the list is caught', r.code !== 0, `exit=${r.code}`)
-  check('the unmeasured claim is named', r.out.includes('moonbit_Nowhere/nowhere.mbt:1'))
+  check('the unmeasured claim is named', failed(r.out, 'moonbit_Nowhere/nowhere.mbt:1'))
 }
 
 // --- 6. a probe's recorded count is changed -----------------------------------
@@ -180,7 +226,7 @@ check('the control: an unmodified copy is green', control.code === 0, control.ou
   fs.writeFileSync(ap, JSON.stringify(broken, null, 1), 'utf8')
   const r = run(dp, ap, rp)
   check('a changed probe count is caught', r.code !== 0, `exit=${r.code}`)
-  check('the probe is named', r.out.includes('p2_while_guard'), 'p2_while_guard')
+  check('the probe is named', failed(r.out, 'p2_while_guard'), 'p2_while_guard')
 }
 
 // --- 7. a committed EVIDENCE is changed ---------------------------------------
@@ -207,31 +253,31 @@ check('the control: an unmodified copy is green', control.code === 0, control.ou
     fs.writeFileSync(ap, JSON.stringify(broken, null, 1), 'utf8')
     const r = run(dp, ap, rp)
     check('a changed evidence is caught', r.code !== 0, `exit=${r.code}`)
-    check('the derivation is named', r.out.includes('re-derived from the committed evidence'))
+    check('the derivation is named', failed(r.out, 're-derived from the committed evidence'))
   }
 }
 
 // --- 8. the document's PROSE carries a number the measurement does not have ----
 {
   const pair = `${artefact.refutability.buckets.refutable} of the ${artefact.refutability.after}`
-  const broken = documentText.split(pair).join('999 of the ' + artefact.refutability.after)
+  const broken = breakPhrase(documentText, pair, '999 of the ' + artefact.refutability.after)
   fs.writeFileSync(dp, broken, 'utf8')
   fs.writeFileSync(ap, artefactText, 'utf8')
   const r = run(dp, ap, rp)
   check('a prose number the measurement does not have is caught', r.code !== 0, `exit=${r.code}`)
-  check('the prose check is named', r.out.includes('publishes the open item in prose'))
+  check('the prose check is named', failed(r.out, 'publishes the open item in prose'))
 }
 
 // --- 9. the README's PROSE carries a number the measurement does not have -----
 {
   const pair = `${artefact.refutability.buckets.refutable} of the ${artefact.refutability.after}`
-  const broken = readmeText.split(pair).join('999 of the ' + artefact.refutability.after)
+  const broken = breakPhrase(readmeText, pair, '999 of the ' + artefact.refutability.after)
   fs.writeFileSync(dp, documentText, 'utf8')
   fs.writeFileSync(ap, artefactText, 'utf8')
   fs.writeFileSync(rp, broken, 'utf8')
   const r = run(dp, ap, rp)
   check('a README prose number the measurement does not have is caught', r.code !== 0, `exit=${r.code}`)
-  check('the README check is named', r.out.includes('README publishes the open item in prose'))
+  check('the README check is named', failed(r.out, 'README publishes the open item in prose'))
   fs.writeFileSync(rp, readmeText, 'utf8')
 }
 
@@ -239,38 +285,54 @@ check('the control: an unmodified copy is green', control.code === 0, control.ou
 //
 // The count is the same and the verdict MOVED.  A count-only comparison cannot
 // see this, and the tree had exactly this: the recorded lines of
-// p2_while_guard were [11,12] while its committed source produces [12,13].
+// p2_while_guard were [11,12] while its own committed source produces [12,13].
+//
+// THE PROBE IS CHOSEN BY ITS LINES, NOT BY ITS NAME.  A probe the repair
+// silenced records NO lines, and moving a line in a list of no lines changes
+// nothing -- a break that changes nothing proves nothing, and it would still
+// be counted as a case.  So the break picks the first probe that still makes
+// claims.
 {
-  const probes = artefact.probes.map((p) =>
-    p.name === 'p2_while_guard' ? { ...p, lines: p.lines.map((l) => l + 1) } : p,
-  )
-  const broken = { ...artefact, probes }
-  fs.writeFileSync(dp, documentText, 'utf8')
-  fs.writeFileSync(ap, JSON.stringify(broken, null, 1), 'utf8')
-  const r = run(dp, ap, rp)
-  check('a moved probe verdict is caught', r.code !== 0, `exit=${r.code}`)
-  check('the probe is named', r.out.includes('p2_while_guard'), 'p2_while_guard')
+  const withLines = artefact.probes.find((p) => (p.lines ?? []).length > 0)
+  if (!withLines) {
+    check('a moved probe verdict is caught', false, 'no probe records any line')
+  } else {
+    const probes = artefact.probes.map((p) =>
+      p.name === withLines.name ? { ...p, lines: p.lines.map((l) => l + 1) } : p,
+    )
+    const broken = { ...artefact, probes }
+    fs.writeFileSync(dp, documentText, 'utf8')
+    fs.writeFileSync(ap, JSON.stringify(broken, null, 1), 'utf8')
+    const r = run(dp, ap, rp)
+    check('a moved probe verdict is caught', r.code !== 0, `exit=${r.code}`)
+    check('the probe is named', failed(r.out, withLines.name), withLines.name)
+  }
 }
 
-// --- 11. the arrived project's claims are pushed out of the open item's set ---
+// --- 11. an ARRIVED claim is neither taken back nor negative ------------------
 //
-// The record lists the claims the project that arrived made, and separately
-// counts the claims the open item covers.  The two were measured apart, so
-// they can drift apart -- and the record would then say the arrived project
-// is outside the class it is described as being in.
+// The record lists the claims the projects that arrived made, and separately
+// the claims the repair took back.  The two were measured apart, so they can
+// drift apart -- and a claim that is in NEITHER list is a claim the record
+// does not account for: the repair did not take it back, and its index is not
+// one that may be negative, so nothing says why it is still there.
 {
-  const claims = artefact.refutability.claims.map((c) => ({
-    ...c,
-    evidence: (c.evidence ?? '').replace(/length \[0,/, 'length [9,'),
-  }))
-  const broken = { ...artefact, refutability: { ...artefact.refutability, claims } }
+  const claims = artefact.arrived_claims_before.map((c) =>
+    /index \[-\d/.test(c.evidence ?? '')
+      ? { ...c, evidence: c.evidence.replace(/index \[-?\d+/, 'index [0') }
+      : c,
+  )
+  const broken = { ...artefact, arrived_claims_before: claims }
   fs.writeFileSync(dp, documentText, 'utf8')
   fs.writeFileSync(ap, JSON.stringify(broken, null, 1), 'utf8')
+  fs.writeFileSync(rp, readmeText, 'utf8')
   const r = run(dp, ap, rp)
-  check('an arrived claim pushed out of the open item is caught', r.code !== 0, `exit=${r.code}`)
+  check('an arrived claim in neither list is caught', r.code !== 0, `exit=${r.code}`)
   check(
-    'the cross-link is named',
-    r.out.includes("the projects that arrived made is in the open item's class"),
+    'the partition is named',
+    failed(r.out, 
+      'every INDEX-OOB claim the projects that arrived made is either one the repair took back, or one whose index may be negative',
+    ),
   )
 }
 
@@ -293,7 +355,7 @@ check('the control: an unmodified copy is green', control.code === 0, control.ou
   check('a changed fingerprint is caught', r.code !== 0, `exit=${r.code}`)
   check(
     'the fingerprint check is named',
-    r.out.includes("the census's fingerprint is the hash of the census the record carries"),
+    failed(r.out, "the census's fingerprint is the hash of the census the record carries"),
   )
 }
 
@@ -316,7 +378,7 @@ check('the control: an unmodified copy is green', control.code === 0, control.ou
   check('a changed census row is caught', r.code !== 0, `exit=${r.code}`)
   check(
     'the census row is named',
-    r.out.includes("the census's fingerprint is the hash of the census the record carries"),
+    failed(r.out, "the census's fingerprint is the hash of the census the record carries"),
   )
 }
 
@@ -331,7 +393,7 @@ check('the control: an unmodified copy is green', control.code === 0, control.ou
   fs.writeFileSync(rp, readmeText, 'utf8')
   const r = run(dp, ap, rp)
   check('an undated census is caught', r.code !== 0, `exit=${r.code}`)
-  check('the date check is named', r.out.includes('the census is dated'))
+  check('the date check is named', failed(r.out, 'the census is dated'))
 }
 
 // --- 15. a BUCKET COUNT is changed --------------------------------------------
@@ -354,7 +416,7 @@ check('the control: an unmodified copy is green', control.code === 0, control.ou
   fs.writeFileSync(rp, readmeText, 'utf8')
   const r = run(dp, ap, rp)
   check('a changed bucket count is caught', r.code !== 0, `exit=${r.code}`)
-  check('the derivation is named', r.out.includes('re-derived from the committed evidence'))
+  check('the derivation is named', failed(r.out, 're-derived from the committed evidence'))
 }
 
 // --- 16. the SECOND SHAPE's probe count is changed ----------------------------
@@ -373,7 +435,7 @@ check('the control: an unmodified copy is green', control.code === 0, control.ou
   fs.writeFileSync(rp, readmeText, 'utf8')
   const r = run(dp, ap, rp)
   check('a changed second-shape probe count is caught', r.code !== 0, `exit=${r.code}`)
-  check('the second shape is named', r.out.includes('p6_guarded_length'), 'p6_guarded_length')
+  check('the second shape is named', failed(r.out, 'p6_guarded_length'), 'p6_guarded_length')
 }
 
 // --- 17. the second shape's CONTROL is silenced in the record -----------------
@@ -394,7 +456,7 @@ check('the control: an unmodified copy is green', control.code === 0, control.ou
   check('a silenced second-shape control is caught', r.code !== 0, `exit=${r.code}`)
   check(
     'the second control is named',
-    r.out.includes('the probe p7_control_guarded_length still makes the claims the record says it makes'),
+    failed(r.out, 'the probe p7_control_guarded_length still makes the claims the record says it makes'),
   )
 }
 
@@ -415,7 +477,7 @@ check('the control: an unmodified copy is green', control.code === 0, control.ou
   fs.writeFileSync(rp, readmeText, 'utf8')
   const r = run(dp, ap, rp)
   check('a bucket without its rule is caught', r.code !== 0, `exit=${r.code}`)
-  check('the bucket rule check is named', r.out.includes('every bucket says what it is'))
+  check('the bucket rule check is named', failed(r.out, 'every bucket says what it is'))
 }
 
 // --- 19. a VERDICT is dropped ------------------------------------------------
@@ -429,7 +491,7 @@ check('the control: an unmodified copy is green', control.code === 0, control.ou
   fs.writeFileSync(rp, readmeText, 'utf8')
   const r = run(dp, ap, rp)
   check('a dropped verdict is caught', r.code !== 0, `exit=${r.code}`)
-  check('the coverage check is named', r.out.includes('the adjudication covers every claim'))
+  check('the coverage check is named', failed(r.out, 'the adjudication covers every claim'))
 }
 
 // --- 20. a VERDICT's COUNT is changed ----------------------------------------
@@ -446,7 +508,7 @@ check('the control: an unmodified copy is green', control.code === 0, control.ou
   fs.writeFileSync(rp, readmeText, 'utf8')
   const r = run(dp, ap, rp)
   check('a changed verdict count is caught', r.code !== 0, `exit=${r.code}`)
-  check('the coverage check is named', r.out.includes('the adjudication covers every claim'))
+  check('the coverage check is named', failed(r.out, 'the adjudication covers every claim'))
 }
 
 // --- 21. a JUDGEMENT loses its REASON ----------------------------------------
@@ -462,7 +524,7 @@ check('the control: an unmodified copy is green', control.code === 0, control.ou
   fs.writeFileSync(rp, readmeText, 'utf8')
   const r = run(dp, ap, rp)
   check('a judgement without a reason is caught', r.code !== 0, `exit=${r.code}`)
-  check('the adding-up check is named', r.out.includes('the adjudication adds up'))
+  check('the adding-up check is named', failed(r.out, 'the adjudication adds up'))
 }
 
 // --- 22. a VERDICT for a claim that was NOT made ------------------------------
@@ -485,7 +547,112 @@ check('the control: an unmodified copy is green', control.code === 0, control.ou
   fs.writeFileSync(rp, readmeText, 'utf8')
   const r = run(dp, ap, rp)
   check('a verdict for a claim that was not made is caught', r.code !== 0, `exit=${r.code}`)
-  check('the coverage check is named', r.out.includes('the adjudication covers every claim'))
+  check('the coverage check is named', failed(r.out, 'the adjudication covers every claim'))
+}
+
+// --- 23. a claim the repair took back is given a NEGATIVE index ---------------
+//
+// The repair's own rule is that it never silences a claim whose index may be
+// negative: a bound on the length says nothing about the lower side of an
+// index.  So a claim the repair took back whose evidence says the index may
+// be negative is the analyser breaking its own rule, and the check re-derives
+// that from the committed evidence.
+{
+  const gone = artefact.claim_difference.gone.map((c, i) =>
+    i === 0 && c.rule === 'INDEX-OOB'
+      ? { ...c, evidence: c.evidence.replace(/index \[(-?\d+),/, 'index [-1,') }
+      : c,
+  )
+  const broken = {
+    ...artefact,
+    claim_difference: { ...artefact.claim_difference, gone },
+  }
+  fs.writeFileSync(dp, documentText, 'utf8')
+  fs.writeFileSync(ap, JSON.stringify(broken, null, 1), 'utf8')
+  fs.writeFileSync(rp, readmeText, 'utf8')
+  const r = run(dp, ap, rp)
+  check('a taken-back claim with a negative index is caught', r.code !== 0, `exit=${r.code}`)
+  check(
+    'the invariant is named',
+    failed(r.out, 'not one claim the repair took back is one whose index may be negative'),
+  )
+}
+
+// --- 24. the record's account of WHERE the repair's claims sat is changed ------
+//
+// The repair reached further than the class the open item named, and the
+// numbers that say so -- 28 from the class the open item named, 9 from the
+// shape the predicate could not reach, 5 whose length lower bound was already
+// above 0 -- are re-derived from the committed evidence, so a breakdown that
+// does not match it is caught.
+{
+  const byBucket = { ...artefact.repair.by_bucket, refutable: 999 }
+  const broken = { ...artefact, repair: { ...artefact.repair, by_bucket: byBucket } }
+  fs.writeFileSync(dp, documentText, 'utf8')
+  fs.writeFileSync(ap, JSON.stringify(broken, null, 1), 'utf8')
+  fs.writeFileSync(rp, readmeText, 'utf8')
+  const r = run(dp, ap, rp)
+  check('a changed bucket breakdown is caught', r.code !== 0, `exit=${r.code}`)
+  check(
+    'the breakdown is named',
+    failed(r.out, 
+      "the record's account of where the claims the repair took back sat is re-derived from the committed evidence",
+    ),
+  )
+}
+
+// --- 25. the record's account of the repair's COUNTS is changed ----------------
+{
+  const broken = { ...artefact, repair: { ...artefact.repair, taken_back: 999 } }
+  fs.writeFileSync(dp, documentText, 'utf8')
+  fs.writeFileSync(ap, JSON.stringify(broken, null, 1), 'utf8')
+  fs.writeFileSync(rp, readmeText, 'utf8')
+  const r = run(dp, ap, rp)
+  check('a changed repair count is caught', r.code !== 0, `exit=${r.code}`)
+  check(
+    'the repair account is named',
+    failed(r.out, 
+      "the record's account of the repair agrees with the claim difference it was measured from",
+    ),
+  )
+}
+
+// --- 26. the document's PROSE loses where the repair's claims sat -------------
+{
+  const phrase = `${artefact.repair.by_bucket.refutable} from the class the open item named`
+  const broken = breakPhrase(
+    documentText,
+    phrase,
+    '999 from the class the open item named',
+  )
+  fs.writeFileSync(dp, broken, 'utf8')
+  fs.writeFileSync(ap, artefactText, 'utf8')
+  fs.writeFileSync(rp, readmeText, 'utf8')
+  const r = run(dp, ap, rp)
+  check('a document without the bucket prose is caught', r.code !== 0, `exit=${r.code}`)
+  check(
+    'the bucket prose check is named',
+    failed(r.out, 'the document publishes where the claims the repair took back sat'),
+  )
+}
+
+// --- 27. the README's PROSE loses where the repair's claims sat ---------------
+{
+  const phrase = `${artefact.repair.by_bucket.refutable} from the class the open item named`
+  const broken = breakPhrase(
+    readmeText,
+    phrase,
+    '999 from the class the open item named',
+  )
+  fs.writeFileSync(dp, documentText, 'utf8')
+  fs.writeFileSync(ap, artefactText, 'utf8')
+  fs.writeFileSync(rp, broken, 'utf8')
+  const r = run(dp, ap, rp)
+  check('a README without the bucket prose is caught', r.code !== 0, `exit=${r.code}`)
+  check(
+    'the README bucket prose check is named',
+    failed(r.out, 'the README publishes where the claims the repair took back sat'),
+  )
 }
 
 console.log(`${checks - failures}/${checks} checked`)

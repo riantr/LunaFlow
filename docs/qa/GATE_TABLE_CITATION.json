@@ -1,0 +1,18 @@
+{
+ "commit": "13bbcea",
+ "run": "48190895089",
+ "measuredOn": "2026-12-09",
+ "table": {
+  "rows": 69,
+  "cellsWithNumber": 33,
+  "cellsTheCiRuns": 30,
+  "cellsTheGateRunsOnly": 3,
+  "rowsWithNoNumber": 36
+ },
+ "comparison": {
+  "matched": 22,
+  "drift": 0,
+  "notMeasured": 11,
+  "measured": 22
+ }
+}

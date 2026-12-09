@@ -2,13 +2,39 @@
 /// THE SELF-SCAN'S CLAIMS ABOUT THIS SOURCE, AND THE GUARDS THAT ANSWER
 /// THEM.
 ///
-/// MEASURED (2026-12-06), at level 3: the analyser over its own source
-/// reports 109 findings in `src/` and `src/command/` -- and every one of them
+/// MEASURED (2026-12-09), at level 3: the analyser over its own source
+/// reports 105 findings in `src/` and `src/command/` -- and every one of them
 /// is answered by something that is IN the source.  Most are MAY-claims
 /// about an index, a divisor or an arithmetic result, answered by a guard;
 /// the seven `BUDGET-EXCEEDED` rows are COVERAGE claims, and they say what
 /// they do not know: the step budget ran out, so no claim about the rest of
 /// that function was decided.  None of them is a defect.
+///
+/// AND THE COUNT MOVED FROM 109 TO 105 IN THE LENGTH-GUARD ROUND, AND THE FOUR
+/// THAT WENT ARE THE REPAIR'S OWN.  The repair lets the index be provably
+/// below the length -- the relation carries the MARGIN, how far below the
+/// length the value is at most -- so a claim whose index a guard already
+/// bounds is a claim the analyser no longer makes.  It did not make four
+/// claims about THIS source any more, and every one of the four was a claim
+/// whose guard was already in the source:
+///
+///   * `util.mbt read_line_at` read `lines[line - 1]` under the guard
+///     `line >= 1 && line <= lines.length()` -- the index is inside the
+///     array, and the repair says so;
+///   * `command.mbt arg_value` read `args[i + 1]` under the guard
+///     `i >= 0 && i + 1 < args.length()` -- the same shape;
+///   * `value.mbt synthesize` read `per_param[j]` and `per_param[k]` under
+///     `n = per_param.length()`, and read
+///     `candidates[idxs[j] % candidates.length()]` -- the index was DERIVED
+///     from the length, which is the shape the open item's predicate could
+///     not reach.  Two of its three claims went; the one that stayed is
+///     `idxs[k]`, whose array holds one entry per parameter and whose length
+///     the analyser cannot read off the loop that fills it.
+///
+/// THE TAINT ROWS NEXT TO THEM STAYED, AND THAT IS THE POINT: the repair
+/// silences a claim about the BOUNDS of an index, never a claim about who
+/// chose it.  `read_line_at` and `arg_value` still report a tainted index,
+/// because the index there is still the caller's.
 ///
 /// THE COUNT MOVED FROM 105 TO 108, AND THE THREE THAT CAME ARE THE ROUND'S
 /// OWN NEW SOURCE.  `lexer.mbt` gained two functions that take the suffix of
@@ -175,10 +201,14 @@
 ///                                                                     sets itself
 ///   util.mbt read_line_at                 TAINT-INDEX-RANGE     `line >= 1 &&`
 ///                                         TAINT-INDEX           `line <= length`
-///                                         INDEX-OOB             the same two ends
 ///   util.mbt format_double                2 x INVALID-CAST      the `d.abs() < 1.0e15`
 ///                                                                     guard bounds the cast
-///   value.mbt synthesize                  3 x INDEX-OOB         `j < n`, `k >= 0`
+///   value.mbt synthesize                  INDEX-OOB             `idxs` holds one
+///                                                                     entry per parameter,
+///                                                                     so `k` is inside it;
+///                                                                     the analyser cannot
+///                                                                     read that length off
+///                                                                     the loop that fills it
 ///   interp.mbt sort_values                4 x INDEX-OOB         `j + 1 < len - i`
 ///   interp.mbt numeric_result             INVALID-CAST          the cast
 ///                                                                     `Double::to_int`
@@ -199,7 +229,6 @@
 ///                                         5 x INTEGER-OVERFLOW  the same bound: the line
 ///                                                                     number is the index
 ///   command.mbt arg_value                 TAINT-INDEX           `i >= 0 &&`
-///                                         INDEX-OOB             `i + 1 < len`
 ///                                         2 x INTEGER-OVERFLOW  `i >= 0 &&`
 ///   ffi.mbt ffi_signature                 BUDGET-EXCEEDED       the interpreter's step budget
 ///   ffi.mbt ffi_check_signature_conflicts BUDGET-EXCEEDED      the interpreter's step budget

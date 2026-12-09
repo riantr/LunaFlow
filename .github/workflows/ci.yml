@@ -193,12 +193,22 @@ jobs:
       - name: Build the CLI
         run: moon build src/cli --target native
 
+      # The js target of the same executable.  The README's gate table
+      # publishes the build, so the build has to be RUN by something: a row
+      # that names a command no step runs is a measurement of a thing that
+      # does not happen, and `scripts/qa/gate_parity.mjs` says so.
+      - name: Build the CLI (js)
+        run: moon build src/cli --target js
+
       # The ROOT package is what `moonx <module>@latest` resolves, and the
       # registry publishes its artifact. A root package that is not an
       # executable, or that does not build for wasm, fails ONLY after a
       # release -- so it is checked before one.
       - name: Build the root package (wasm)
         run: moon build . --target wasm
+
+      - name: Build the root package (js)
+        run: moon build . --target js
 
       - name: Check the root package
         run: node scripts/qa/root_package.mjs
@@ -663,6 +673,38 @@ jobs:
       - name: Check that the workbuddy-corpus check can fail
         run: node scripts/qa/workbuddy_corpus_falsify.mjs
 
+      # THE PUBLISHED ARTEFACT, AS THE REGISTRY SERVES IT.  Every other step
+      # here measures the LOCAL build; the registry serves a DIFFERENT one --
+      # the wasm artefact, built by CI -- and that is the one a consumer
+      # actually runs.  So the published artefact is checked over the fixture
+      # corpus: its tables are bounded, its sidecar holds every finding the
+      # tables did not show, the allocation-size rule fires, the same finding
+      # in two files is two findings, and the counterexample section is there
+      # and agrees with the report.
+      #
+      # `--registry-only` because the published version is not this tree on
+      # any commit but a release one: comparing an OLDER published analyser
+      # with THIS tree would report a version difference as if it were a
+      # defect.
+      #
+      # It needs the registry.  If it cannot be reached, it exits 2 --
+      # "could not decide" -- rather than passing quietly.
+      - name: Check the published artefact the registry serves
+        run: node scripts/qa/published_items.mjs --registry-only
+
+      # THE PUBLISHED MODULE, FROM A CLEAN CONSUMER.  The check that matters
+      # for a release is not "the publish step succeeded" but "a consumer can
+      # install the published version and call it".  This does that in a
+      # scratch directory: `moon add` resolves the registry coordinate and the
+      # consumer calls the published library API.
+      #
+      # A `moon add` that cannot fetch the module is an UNKNOWN -- the
+      # registry did not answer -- and never a failure that accuses the
+      # published module of being broken.  A `moon run` that fails IS a
+      # failure: the module was fetched and a consumer could not build it.
+      - name: Check the published module from a consumer
+        run: node scripts/qa/verify_published.mjs
+
       # THE TREE IS STILL THE TREE -- THE LAST STEP OF THE RUN.
       #
       # MEASURED BUG (2026-11-28): the local gate came back GREEN with all
@@ -695,3 +737,60 @@ jobs:
       # is never the thing at risk.
       - name: Check that the tree-intact check can fail
         run: node scripts/qa/tree_intact_falsify.mjs
+
+  # THE README'S GATE TABLE, AGAINST THE RUN IT CITES.
+  #
+  # The README publishes a row per check, with the number of checks that
+  # passed, and it names the CI run those numbers were measured against.
+  # Nothing in the tree compared them: a cell could read "91 passed" while
+  # the check it names said 92, and the tree would not have said a word.
+  #
+  # This job closes that loop.  It downloads the log of the run the citation
+  # names and compares every cell with what that run MEASURED -- and the run
+  # has to BE the run of the commit that published the cells, which is what
+  # the citation says and what this job verifies.
+  #
+  # IT IS A SEPARATE JOB because the log of a run is only complete when the
+  # run is over, and a job cannot read its own run's log while it is still
+  # running.  It also needs the log of an EARLIER run -- the one the
+  # citation names -- which the first job's log does not hold.
+  gate-table:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The TAGS are needed, not only the tip: the citation names the
+          # commit that published the cells, and that commit has to be in this
+          # history for the comparison to mean anything.
+          fetch-depth: 0
+
+      - name: Read the citation
+        id: citation
+        run: |
+          commit="$(node -p "require('./docs/qa/GATE_TABLE_CITATION.json').commit")"
+          run_id="$(node -p "require('./docs/qa/GATE_TABLE_CITATION.json').run")"
+          echo "the citation names the commit $commit and its run $run_id"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "run=$run_id" >> "$GITHUB_OUTPUT"
+
+      - name: Download the log of the run the citation names
+        run: |
+          gh run view "${{ steps.citation.outputs.run }}" --log > ci.log
+          wc -l ci.log
+
+      - name: The run is the run of the cited commit
+        id: run
+        run: |
+          head_sha="$(gh run view "${{ steps.citation.outputs.run }}" --json headSha -q .headSha)"
+          echo "the run's head commit: $head_sha"
+          echo "sha=$head_sha" >> "$GITHUB_OUTPUT"
+
+      - name: Check the gate table against that run
+        run: node scripts/qa/gate_parity.mjs --ci-log ci.log --run-head-sha "${{ steps.run.outputs.sha }}"
+

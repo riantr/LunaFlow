@@ -11,6 +11,17 @@
 // have a green gate and still publish something a consumer cannot use, and
 // the only thing that catches that is installing it.
 //
+// IT IS IN THE GATE NOW, AND IT MEASURES THE REGISTRY'S OWN VERSION.  The
+// version defaults to what the registry currently serves, because the gate
+// runs this on every commit and a version this tree has not published yet is
+// not what a consumer gets.
+//
+// THREE VERDICTS.  `moon add` failing means the REGISTRY could not serve the
+// module: that is not a defect in the published module, it is a verdict that
+// could not be produced, so it is UNKNOWN (exit 2) and never a failure that
+// accuses the module of being broken.  `moon run` failing IS a failure: the
+// module was fetched and a consumer could not build it.
+//
 // The manifest is written with node because both PowerShell's
 // `Set-Content -Encoding UTF8` and the editor's `write` tool put a byte
 // order mark in front of the file on this machine, and the MoonBit manifest
@@ -21,11 +32,18 @@
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+// The registry's current version: one implementation, shared with the other
+// check that asks the same question.
+import { latestVersion } from './registry.mjs';
 
-const version = process.argv[2];
+let version = process.argv[2] ?? null;
 if (!version) {
-  console.error('usage: node scripts/qa/verify_published.mjs <version>');
-  process.exit(2);
+  try {
+    version = await latestVersion('riantr/LunaFlow');
+  } catch (e) {
+    console.error(`UNKNOWN  the registry could not be reached: ${e && e.message ? e.message : e}`);
+    process.exit(2);
+  }
 }
 
 const root = process.cwd();
@@ -61,8 +79,10 @@ fn main {
   'utf8',
 );
 
+let checks = 0;
 let failures = 0;
 function check(name, ok, detail = '') {
+  checks += 1;
   if (!ok) failures += 1;
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ' — ' + detail : ''}`);
 }
@@ -77,7 +97,20 @@ const add = spawnSync('moon', ['add', `riantr/LunaFlow@${version}`], {
   timeout: 300000,
   maxBuffer: 16 * 1024 * 1024,
 });
-check('moon add succeeds', add.status === 0, `exit=${add.status}`);
+
+// THE REGISTRY COULD NOT SERVE THE MODULE.  That is a verdict that could not
+// be produced -- the registry was unreachable, or the version it names is not
+// there -- and it is NOT a defect in the published module.  The gate reads
+// exit 2 as UNKNOWN: the tree is not known to be broken, and nobody knows.
+// A failure here would accuse the module of being broken when the truth is
+// that the registry did not answer.
+if (add.status !== 0) {
+  console.log(`UNKNOWN  moon add could not fetch riantr/LunaFlow@${version} — exit ${add.status}`);
+  const tail = ((add.stderr ?? '') + (add.stdout ?? '')).trim().split(/\r?\n/).slice(-6);
+  for (const line of tail) console.log(`        ${line}`);
+  process.exit(2);
+}
+check('moon add succeeds', true, `exit=${add.status}`);
 
 const manifest = readFileSync(join(dir, 'moon.mod'), 'utf8');
 check(
@@ -99,5 +132,7 @@ check(
   (run.stdout ?? '').trim().split('\n').slice(-2).join(' | '),
 );
 
-console.log(`\nRESULT: ${failures === 0 ? 'PASS' : 'FAIL'} (${failures} failure(s))`);
+console.log(
+  `\nRESULT: ${failures === 0 ? 'PASS' : 'FAIL'} (${checks - failures} passed, ${failures} failure(s))`,
+);
 process.exit(failures === 0 ? 0 : 1);

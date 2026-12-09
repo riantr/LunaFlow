@@ -5,7 +5,7 @@
 [![mooncakes](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmooncakes.io%2Fapi%2Fv0%2Fmodules%2Friantr%2FLunaFlow&query=%24.version&label=mooncakes&prefix=v)](https://mooncakes.io/docs/riantr/LunaFlow)
 [![release](https://img.shields.io/github/v/release/riantr/LunaFlow)](https://github.com/riantr/LunaFlow/releases)
 [![license](https://img.shields.io/github/license/riantr/LunaFlow)](LICENSE)
-[![tests](https://img.shields.io/badge/tests-438%2F438-brightgreen)](https://mooncakes.io/docs/riantr/LunaFlow)
+[![tests](https://img.shields.io/badge/tests-443%2F443-brightgreen)](https://mooncakes.io/docs/riantr/LunaFlow)
 
 Trace-driven, three-proof-strength control-flow, taint, value-range, slicing and
 contract analysis for MoonBit modules published on
@@ -3706,13 +3706,13 @@ with:**
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\qa\gate.ps1
 ```
 
-It runs the **77** steps in `scripts/qa/gate-steps.json` and prints one line per
+It runs the **81** steps in `scripts/qa/gate-steps.json` and prints one line per
 step — `ok`, `FAIL(n)` or `UNKNOWN(2)` — and then the totals. MEASURED on
 `moon 0.1.20261126` (ccd306a, 2026-11-26), native backend, Windows 11, warm
 `.repos` cache:
 
 ```text
-GATE: 77 passed, 0 failed, 0 unknown (could not be verified)
+GATE: 81 passed, 0 failed, 0 unknown (could not be verified)
 ```
 
 **AND THE THREE COMMANDS UNDER IT, ON THEIR OWN**, for a reader who wants to
@@ -3819,18 +3819,22 @@ these the hard way has been told a falsehood by omission:
   not a break**: no consumer's build breaks, and
   `scripts/qa/release_interface.mjs` still finds **0** breaks a consumer can
   see. What ends here is the *byte-identical* claim, not the compatibility one.
-* **The length-guard repair is NOT done, and what it would move is MEASURED
-  instead.** The round's §7.2 names the defect — a `.length()` guard does not
-  bound the index it guards — and the repair is to let the length's lower bound
-  follow the guard. MEASURED on the corpus as it stands, the claims it would
-  take back are **121 of the 209** `INDEX-OOB` claims, and **nine more** whose
-  index was derived from the length while the length's lower bound was already
-  above 0 — a class the round's own predicate cannot name, so a repair written
-  to that predicate alone would leave **9** false claims behind. The class is
-  **130**, the probes `p6_guarded_length` and `p7_control_guarded_length` are
-  re-measured on every run, and the repair itself is **release work**: it
-  changes what the analyser says, so it changes the published round's report
-  and measurement with it.
+* **The length-guard repair is DONE, and what it did NOT close is stated rather
+  than papered over.** The round's §7.2 named the defect — a `.length()` guard
+  does not bound the index it guards — and the repair is to let the index be
+  provably below the length: the relation carries the MARGIN, how far below
+  the length the value is at most, and a margin of one already puts the index
+  inside the array. MEASURED on the corpus as it stands, with the same driver,
+  the same walk, and two binaries that differ only in the analyser, **the
+  repair took back 54 of the 1363 claims the before run made** — **42
+  INDEX-OOB** and **12 TAINT-INDEX** — and made **none**; the steps are
+  **280375** on both sides. **WHAT IT DID NOT CLOSE IS THE CLAIM WITH NO
+  GUARD: 93 of the 172 `INDEX-OOB` claims the corpus still carries are in the
+  class the open item named, and they are NOT false positives** — they are
+  claims about an array that really may be empty. The repair silences a claim
+  when a guard proves the read is inside the array, and never on the strength
+  of a class of claims that looks alike: **not one claim it took back was one
+  whose index may be negative.**
 * **The WorkBuddy corpus is NOT in this repository, so comparing the record
   with a live corpus is out of band.** The census in
   `docs/qa/WORKBUDDY_CORPUS_ADDENDUM.md` is a **snapshot**, and a snapshot
@@ -3843,34 +3847,59 @@ these the hard way has been told a falsehood by omission:
   changed projects when it has moved, and a pass when it has not. It is a
   **mode and not a gate step**, because the gate and the CI both run where the
   corpus is not.
-* **THE ADJUDICATION IS A JUDGEMENT AND NOT A MEASUREMENT.** The sixteen claims
-  the two arrived projects made were read against their source and judged, and
-  the verdicts are committed as data in
+* **THE ADJUDICATION IS A JUDGEMENT AND NOT A MEASUREMENT.** The thirty-three
+  claims the three arrived projects now make were read against their source and
+  judged, and the verdicts are committed as data in
   `docs/qa/WORKBUDDY_ARRIVED_VERDICTS.json` — but a verdict cannot be
   re-derived by running something, only **re-counted** against the claims the
   sweep made, which is what the check does. **A reader who wants to disagree
   with a verdict has to read the source**: every entry names the project, the
   file, the line and the reason, so the judgement can be checked against the
   code it is about.
-* **`published_items.mjs` and `verify_published.mjs` are NOT in the gate and
-  NOT in the CI.** They check the published items list and the published
-  artefact against the registry, and the registry is a thing that moves on its
-  own schedule, so they are release-time checks. The consequence is stated
-  rather than hidden: a drift between the registry and the published items list
-  is caught at **release**, not by the gate.
-* **The gate table's per-check `N passed` cells are verified by MEASUREMENT,
-  not by a check.** No step of the gate compares those cells with the runs;
-  the comparison is made against the CI's own log, out of band. MEASURED
-  against the run of the commit that published those cells — `13bbcea`, run
-  `48190895089` — **17** of the **17** cells the CI runs matched the log, **0**
-  drift; the other **12** are gate-only steps the CI does not run, and **27**
-  of the rows publish no number at all. The two cells this round changed —
-  the corpus check (**91**) and its falsifier (**45**) — are measured against
-  **this** tree's own runs, and the CI's run of `13bbcea` is what confirmed
-  them on Linux. **The log the comparison is made against has to be the run of
-  the tree that published the cells**: a log from an earlier commit compares
-  against the cells that commit published, and the two cells this round
-  changed would read as drift.
+* **THE PUBLISHED CHECKS ARE IN THE GATE AND THE CI NOW, AND THE COMPARISON
+  WITH THE LOCAL BUILD IS NOT.** `published_items.mjs` and
+  `verify_published.mjs` measure the **registry's** artefact — the one a
+  consumer installs — and they run on every commit and on every CI run. What
+  they do **not** do is compare it with the local build: that comparison
+  holds only when the tree **is** the published version, so on every other
+  commit the gate step runs the published check in `--registry-only` mode and
+  says so in its own output. The full comparison, and the falsifier that
+  breaks it, are **release-time** checks: `published_items_falsify.mjs`
+  proves that the published check goes red when the local counterexamples
+  differ by one byte, and it can only start from a green baseline when the
+  tree **is** the published version — so it has no row in the gate table and
+  it is not a gate step. The version both checks use is the one the
+  **registry** serves, not the one this tree is about to publish: a check
+  that ran on every commit and asked the registry for a version that does not
+  exist yet would be UNKNOWN on every commit between the bump and the
+  release.
+* **THE GATE TABLE'S `N passed` CELLS ARE NOW CHECKED IN THE TREE, AGAINST
+  THE RUN THE README CITES.** `scripts/qa/gate_parity.mjs` reads the table
+  and the citation — `docs/qa/GATE_TABLE_CITATION.json` — and the CI's
+  **second job** downloads the log of the run the citation names and compares
+  every cell with what that run **measured**. MEASURED against the run of the
+  commit that published those cells — `13bbcea`, run `48190895089` —
+  **22** of the **22** cells the run measured matched the log, **0** drift;
+  the CI runs **30** of the **33** cells that publish a number, the other
+  **3** are gate-only steps the CI does not run, and **36** of the rows
+  publish no number at all. **The log the comparison is made against has to
+  be the run of the tree that published the cells**, and that is now a rule
+  the tree enforces rather than a habit: the second job verifies that the run
+  it downloaded **is** the run of the cited commit, every row of the table
+  must name a command the gate or the CI actually runs, and a cell that moved
+  since the citation was written reads as **drift**. The citation is **data**
+  and the README repeats its numbers, so a reader sees the claim where it is
+  made and a machine can compare it.
+  **AND THE CITATION IS REFRESHED BY A SECOND COMMIT, AND THAT IS THE RULE
+  RATHER THAN AN ACCIDENT.** The cells of a tree are measured by a run **of that
+  tree**, and a run cannot exist before the commit that publishes the cells
+  does — so the commit that changes the cells is followed by the commit that
+  names its run: `gate_parity.mjs --write-citation` writes that citation from
+  the measurement it just made, so it is re-derived and not typed. The first
+  commit's gate-table job therefore reports the **drift** between the cells it
+  publishes and the cells the cited run measured, and the second commit's job
+  is green. A red gate-table job on the commit that changed the cells is the
+  expected state, and a green one that never mentions the cells is not.
 * **The CI's MoonBit is NOT pinned, and cannot be.** The CDN serves only
   `latest` — every versioned path answers **403** — so the CI installs
   whatever is newest (**0.1.20261207** on the last run) and compares it with
@@ -3889,9 +3918,9 @@ The gate, and the result it produced for this version:
 | `moon check --target native` | exit 0, 88 warnings, 0 errors |
 | `moon check --target wasm` | exit 0, 88 warnings, 0 errors |
 | `moon check --target js` | exit 0, 100 warnings, 0 errors |
-| `moon test src/app --target native` | **438 passed, 0 failed** |
-| `moon test src/app --target wasm` | **438 passed, 0 failed** |
-| `moon test src/app --target js` | **438 passed, 0 failed** |
+| `moon test src/app --target native` | **443 passed, 0 failed** |
+| `moon test src/app --target wasm` | **443 passed, 0 failed** |
+| `moon test src/app --target js` | **443 passed, 0 failed** |
 | `node scripts/qa/coverage_route.mjs` | **2 passed, 0 failed** (no reserved identifier, no stale trace) — and it reads the **whole** tree: the string-stripper it uses understands MoonBit's multi-line string, which has **no terminator**, so nothing after one is invisible to it |
 | `node scripts/qa/coverage_route_falsify.mjs` | **11 passed, 0 failed** — the coverage-route check goes red on a reserved identifier planted **after a multi-line literal**, in a file with no literal and before any literal, and names the file; and it stays green on a control (on **copies** of the tree; the tracked sources are never touched) |
 | `moon coverage report -f simp_caret` | exit 0 — `simp_caret` is the format that reads the whole tree; the reporter's own default is `bisect` |
@@ -3924,10 +3953,10 @@ The gate, and the result it produced for this version:
 | `node scripts/qa/qoder_report_falsify.mjs` | **9 passed, 0 failed** — the report check goes red on a changed number, a dropped measurement row, a published row with no measurement and a dropped cell, and it names the right thing; an unmodified copy stays green |
 | `node scripts/qa/tree_intact.mjs` | **4 passed, 0 failed** — the tree is still the tree: every tracked file is still on disk, the committed corpus is byte-identical to the index, and no stray file was left under the corpus. Git's own three answers, and the step is **last** on purpose — a step that runs early cannot see what a later step did |
 | `node scripts/qa/tree_intact_falsify.mjs` | **8 passed, 0 failed** — the tree-intact check goes red on a tracked file **deleted**, on a corpus file **overwritten**, and on a **stray** file left under the corpus, and it says the right reason each time. Every case runs against a git repository of its own |
-| `node scripts/qa/workbuddy_corpus_check.mjs` | **91 passed, 0 failed** — the corpus the round measured, **after** the round: the document that publishes what the corpus holds now against the measurement the committed driver wrote over it, in both directions, and the list of the claims that changed against the measurement's own list; the **open item** is **re-derived** from the committed evidence rather than transcribed, and the same numbers are required in the document's table, in the document's prose and in the README's prose; the claims the **arrived** projects made are required to be **inside** the open item's **class** — both buckets, the predicate's and the one it misses — so the two lists the record measured apart cannot drift apart; the **adjudication** of the arrived claims is committed as **data** and re-**counted** against the claims the sweep made, so "eight of the sixteen are false positives" is a number somebody checked and not a number somebody typed; the **census** is required to be **dated** and to carry a **fingerprint** that is **re-derived** from the committed table, so a snapshot that moved is a snapshot somebody can see moved, and every **bucket** is required to carry **the rule that produced it**, so a count can be read without opening the check; and the **probe** sources are written out and analysed **again**, so the record says what the analyser does today and not only what it did on the day it was written — by **count, rule and line**, because a verdict that moves without changing the count is a verdict that changed |
-| `node scripts/qa/workbuddy_corpus_falsify.mjs` | **45 passed, 0 failed** — the corpus check goes red on a published number that was changed, on a row the document publishes and the measurement does not have, on a row the measurement has and the document does not, on a claim dropped from the list, on a claim the list does not have, on a probe's recorded count that no longer matches, on a **committed evidence** that no longer re-derives the open item, on a **prose** number the measurement does not have in the document or in the README, on a probe's recorded **line** — the one a count-only comparison cannot see — and on the **arrived** project's claims being pushed **out** of the open item's class — and on a census whose **fingerprint** was changed, on a census **row** that no longer hashes to it, on a census that lost its **date**, on a **bucket count** the committed evidence does not yield, on a **bucket that lost its rule**, on the **second shape's** probe count, and on its **control** silenced in the record — and on a **verdict** dropped, on a **verdict's count** changed, on a **judgement without a reason**, and on a **verdict for a claim the sweep never made** — and it stays green on a control (on **copies**; the tracked files are never touched) |
-| `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\qa\gate.ps1` | **77 passed, 0 failed, 0 unknown** — the local gate, all of it: **77** steps on this release, and the last two are the tree checks. The runner reads the three verdicts apart — **0** is a pass, **1** is a failure, **2** is "could not be verified" — and an unexpected exit code is a failure, because the gate fails closed |
-| `node scripts/qa/gate_parity.mjs` | **every check agrees** — every check CI runs is also a step of the local gate (the one-way invariant that a CI-only check broke once: a local 55/55 sat beside a red CI for five commits). The comparison is per SCRIPT, not per argument string, because CI runs `readme_table.mjs --no-selfscan` and `moon test --enable-coverage` where the gate runs the stricter full forms — those are reported as argument differences, not drift. The harmless direction (a gate check CI does not run) is **noted**, not failed. Proved to go red on **copies**: a local step removed is reported, a CI check that vanished stops being reported, and the unmodified pair gives the same answer |
+| `node scripts/qa/workbuddy_corpus_check.mjs` | **121 passed, 0 failed** — the corpus the round measured, **after** the round: the document that publishes what the corpus holds now against the measurement the committed driver wrote over it, in both directions, and the list of the claims that changed against the measurement's own list; the **open item** is **re-derived** from the committed evidence rather than transcribed, and the same numbers are required in the document's table, in the document's prose and in the README's prose; the **repair** is held to its own rule — **not one** of the claims it took back was one whose **index may be negative**, re-derived from the committed evidence — and every INDEX-OOB claim the **arrived** projects made is required to be **either** one the repair took back **or** one whose index may be negative, so the two lists the record measured apart cannot drift apart; the **adjudication** of the arrived claims is committed as **data** and re-**counted** against the claims the sweep made, so "fourteen of the thirty-three are false positives" is a number somebody checked and not a number somebody typed; the **census** is required to be **dated** and to carry a **fingerprint** that is **re-derived** from the committed table, so a snapshot that moved is a snapshot somebody can see moved, and every **bucket** is required to carry **the rule that produced it**, so a count can be read without opening the check; and the **probe** sources are written out and analysed **again**, so the record says what the analyser does today and not only what it did on the day it was written — by **count, rule and line**, because a verdict that moves without changing the count is a verdict that changed |
+| `node scripts/qa/workbuddy_corpus_falsify.mjs` | **55 passed, 0 failed** — the corpus check goes red on a published number that was changed, on a row the document publishes and the measurement does not have, on a row the measurement has and the document does not, on a claim dropped from the list, on a claim the list does not have, on a probe's recorded count that no longer matches, on a **committed evidence** that no longer re-derives the open item, on a **prose** number the measurement does not have in the document or in the README, on a probe's recorded **line** — the one a count-only comparison cannot see — and on an **arrived** claim that is neither one the repair took back nor one whose index may be negative — and on a census whose **fingerprint** was changed, on a census **row** that no longer hashes to it, on a census that lost its **date**, on a **bucket count** the committed evidence does not yield, on a **bucket that lost its rule**, on the **second shape's** probe count, and on its **control** silenced in the record — and on a **verdict** dropped, on a **verdict's count** changed, on a **judgement without a reason**, and on a **verdict for a claim the sweep never made** — and on a taken-back claim given a **negative index**, on a changed **bucket breakdown**, on a changed **repair count**, and on the document's and the README's prose losing **where the repair's claims sat** — and every "the name is named" test looks for a **FAIL** line, because a break that goes red for another reason is not a proof that this one can fail — and it stays green on a control (on **copies**; the tracked files are never touched) |
+| `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\qa\gate.ps1` | **81 passed, 0 failed, 0 unknown** — the local gate, all of it: **81** steps on this release, and the last two are the tree checks. The runner reads the three verdicts apart — **0** is a pass, **1** is a failure, **2** is "could not be verified" — and an unexpected exit code is a failure, because the gate fails closed |
+| `node scripts/qa/gate_parity.mjs` | **every check agrees** — every check CI runs is also a step of the local gate (the one-way invariant that a CI-only check broke once: a local 55/55 sat beside a red CI for five commits). The comparison is per SCRIPT, not per argument string, because CI runs `readme_table.mjs --no-selfscan` and `moon test --enable-coverage` where the gate runs the stricter full forms — those are reported as argument differences, not drift. The harmless direction (a gate check CI does not run) is **noted**, not failed. **AND THE TABLE'S OWN CELLS ARE CHECKED AGAINST THE RUN THE CITATION NAMES**: every row must name a command something runs, the citation is **data**, and with a log in hand every cell that publishes a number is compared with what the run **measured**. `--write-citation` rewrites that citation from the measurement just made, and it **refuses** without a log: a comparison that was not made cannot be recorded. Proved to go red on **copies**: a local step removed is reported, a CI check that vanished stops being reported, the unmodified pair gives the same answer, a table row that names no step is reported, a citation that miscounts the table is reported, and a log that measures a different number makes the cell comparison red while the same log with the published numbers stays green |
 | `node scripts/qa/selfscan_register.mjs` | **every check agrees** — the register of the analyser's claims about its own source against a live self-scan: every claim is registered with the count that was measured, every registered claim is still made, the headline is the measured count, the rows add up to it, every family it names is a family the analyser has, every site it names is still in the source, and every claim an execution produced is either reproduced by an input or **listed in the report as one no input reproduced** |
 | `node scripts/qa/selfscan_register_falsify.mjs` | **every check agrees** — the register check goes red on a dropped claim, a count that was not measured, a stale headline, a claim that is not made and a family that does not exist, and it stays green on a rewording it must not notice (on a **copy** of the register; the tracked source is never touched) |
 | `node scripts/qa/loop_taint_falsify.mjs` | **6 passed, 0 failed** — the falsifier of this release's loop-taint repair: it copies the tree into a scratch directory **outside** the repository, puts the old behaviour back in the **copy**, and requires the pin that polices it to go **red** — the blanket loop rule returning (2 pins), an array's length inheriting its contents' taint again (1), the FFI check comparing names again (2, while the pin that must stay green stays green) — with a **control**: the unmodified copy must be green, or "the pin went red" would say nothing. It runs on a copy because a gate step that cannot run while the tree is dirty is not a gate step |
@@ -3939,8 +3968,7 @@ The gate, and the result it produced for this version:
 | `node scripts/qa/package_envelope_falsify.mjs` | **25 passed, 0 failed** — the envelope check goes red on a package that carries more unpacked bytes than the registry has accepted, on one that carries a single file bigger than the registry has accepted, on a report that IS packed, on a report that is not tracked, and on a trace that is packed or untracked; it goes red on a package with no trace at all, so it cannot pass vacuously; the failure it reports NAMES the way out — which ignore rule matched the trace, and the command that stages it — and it says `git add` alone when no rule matches, so the advice is never the wrong one; that command is then taken from the check's OWN output and run against a replica of this tree, so the advice is **proved to work**, not merely printed; and it stays green on a control (on **copies**; the tracked files are never touched) |
 | `node scripts/qa/per_package.mjs` | **21 passed, 0 failed** — the per-package mode: every package the report names is a directory that holds a `moon.pkg`, the per-package traces hold every event exactly once and every event belongs to its own package, the report's package table adds up to the module, the report states the rule it followed, the two modes agree when no budget was reached, and with the **same one-step budget** the module-wide scan enters **1** function while the per-package scan enters one in **every** package — and, since the mode is the DEFAULT, that the **default** scan writes one trace per package, states the per-package rule and is identical to the explicit `--per-package` scan, while `--module-wide` writes one trace and no package table |
 | `node scripts/qa/per_package_falsify.mjs` | **12 passed, 0 failed** — the per-package check goes red when an event lands in the wrong package's trace, when a trace loses an event, when the report's package table does not add up, when the report states the module-wide rule, and when the **default** scan's metrics carry no packages line at all; and it stays green on a control (on **copies**; the tracked files are never touched) |
-| `node scripts/qa/published_items.mjs 0.1.43` | **18 passed, 0 failed** — the **published** artefact over the fixture corpus: the bounded tables, the lossless sidecar, D1, D2, and now the counterexample section — its table and its sidecar agree, and they are byte-identical to the local build's; and each count table's two scopes add up to its total |
-| `node scripts/qa/published_items_falsify.mjs 0.1.43` | **6 passed, 0 failed** — the published-artefact check goes red when the local counterexamples differ by one byte, and when they are absent altogether (on a **copy** of the local artefacts) |
+| `node scripts/qa/published_items.mjs --registry-only` | **16 passed, 0 failed** — the **published** artefact over the fixture corpus: the bounded tables, the lossless sidecar, D1, D2, and the counterexample section — its table and its sidecar agree — and each count table's two scopes add up to its total. The **local** build is NOT compared with it: the published version is not this tree on any commit but a release one, and comparing an older published analyser with this tree would report a version difference as if it were a defect. The version is the one the **registry** serves, not the one this tree is about to publish |
 | `node scripts/qa/gherkin.mjs` | **7 passed, 0 failed** — the acceptance scenarios, and a tree where the CLI binary was never built is **UNKNOWN** (exit 2) rather than a failure: a check that cannot RUN says nothing about the tree, and reporting it as a failure accuses the tree of being broken |
 | `node scripts/qa/e2e.mjs` | **70 passed, 0 failed** — the fixture, the two validation modules and the full doubleML run, with the trace **found** in the output directory and **summed** over the packages, and the output directory emptied before the run so no earlier run's file can be read |
 | `node scripts/qa/fuzz.mjs` | **110 passed, 0 failed** |
@@ -3954,7 +3982,7 @@ The gate, and the result it produced for this version:
 | `node scripts/qa/counterexamples_falsify.mjs` | **every check agrees** — the counterexample check goes red when an argument is not its candidate, when a counterexample names a finding the report does not show, when a row disagrees with the sidecar and when a prose count is unsupported (on **copies** of the artefacts; the tracked files are never touched), and it stays green on a rewording it must not notice |
 | `node scripts/qa/host_requirements.mjs` | **107 imports, 106/106 covered** (+1 WASI import served by the host runtime) |
 | `node scripts/qa/core_compat.mjs` | **15 library + 1 test-only declaration(s) identical in every core compared** |
-| `node scripts/qa/verify_published.mjs 0.1.42` | **4 passed, 0 failed** |
+| `node scripts/qa/verify_published.mjs` | **4 passed, 0 failed** — the published module from a **clean consumer**: `moon add` fetches the registry's current version, the consumer's build resolves the coordinate, and the consumer calls the published library API. A `moon add` that cannot fetch the module is an **UNKNOWN** (exit 2), not a failure that accuses the published module of being broken; a `moon run` that fails **is** a failure — the module was fetched and a consumer could not build it |
 `moon 0.1.20261126` (ccd306a, 2026-11-26), native backend, Windows 11, warm `.repos` cache.
 
 **The gate has THREE verdicts, not two.** A check can end in three ways, and
@@ -4206,7 +4234,7 @@ honest by re-running it against the newest one before every release.
 `moon 0.1.20261126` (ccd306a, 2026-11-26), the toolchain this release was
 verified on: `moon check` gave **88 / 88 / 100** warnings and **0** errors on
 native / wasm / js — the same three cells the gate table above publishes — and
-`moon test src/app` gave **438 passed, 0 failed** on each of the three. The measured
+`moon test src/app` gave **443 passed, 0 failed** on each of the three. The measured
 runs committed with the reports — the
 **Time** column is the `elapsed_ms` of the committed artefact itself, so every cell is
 traceable to a file in `reports/`:
@@ -4216,7 +4244,7 @@ traceable to a file in `reports/`:
 | `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,160 | 516,391 | 3,430 | 0 (no specs) | 0 | 78 | 13.3 s |
 | `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,354 | 675,959 | 216 | 0 (no specs) | 0 | 143 | 18.7 s |
 | `fixtures/vuln_demo` | 1 | 32 | 604 | 16 | 2 / 1 / 3 | 3 | 7 | 23 ms |
-| `LunaFlow` itself (`--dir .`) | 78 | 8,726 | 324,844 | 121 | 2 / 1 / 3 | 0 | 17 | 1,291 ms |
+| `LunaFlow` itself (`--dir .`) | 79 | 8,785 | 334,637 | 117 | 2 / 1 / 3 | 0 | 17 | 1,291 ms |
 
 The last row has no committed artefact — the self-scan is a run over this
 tree — so its time is the **minimum of five** runs, which is also how the deltas
@@ -4449,7 +4477,7 @@ arrays' lengths — and they are gone: the relation is in the value domain now,
 and a paired fixture says the layer can tell that shape from the same code with
 one of the two pushes removed. The number to read is the one in the table above.
 
-On this tree the row reads **78 files, 8,726 statements, 324,844 events, 121 L2
+On this tree the row reads **79 files, 8,785 statements, 334,637 events, 117 L2
 findings, 0 dead and 17 taint sinks**, and it moved for the four reasons this
 paragraph has been naming all along: the new checks are new source, and the
 analyzer is one of the modules it analyses. The **L2** column moved for a third
@@ -4832,21 +4860,31 @@ it was green on the machine that ran it.
 
 ### The corpus the round measured, after the round
 
-**THE CORPUS MOVED UNDER THE ROUND'S RECORD TWICE, AND THE RECORD NOW SAYS SO.**
+**THE CORPUS MOVED UNDER THE ROUND'S RECORD THREE TIMES, AND THE RECORD NOW SAYS SO.**
 The WorkBuddy corpus is not in this repository — it is a directory on the machine
 the round ran on — and `moonbit_Acunetix` was created in it on **2026-12-06
 22:46**, after the round's sweep and after 0.1.43 was published at **21:56**;
 `moonbit_BurpSuiteProfessional` was created in it on **2026-12-08 20:46**, two
-days later. The round's census — **67** projects, **1,073** `.mbt` files, **65**
-module manifests — is a census of the corpus **as it was**, and a reader who
-walks the corpus today gets **69**, **1,119** and **67**.
+days later; `moonbit_Checkmarx` arrived after that, and it is still growing —
+it had **10** `.mbt` files when the record was first measured against it,
+**11** when the last version of the record was measured, and **14** in the
+snapshot. The round's census — **67** projects, **1,073** `.mbt` files, **65**
+module manifests — is a census of the corpus **as it was**.
+**AND THE CENSUS THE RECORD PUBLISHES IS A SNAPSHOT'S, NOT TODAY'S**: the
+comparison was measured over a snapshot taken at one moment, because the corpus
+grew *while* the two runs were reading it and two runs that read different
+corpora measure different programs. The snapshot holds **70** projects,
+**1,133** `.mbt` files and **68** module manifests; the corpus on this machine
+holds **1,136** `.mbt` files today, and it will hold a different number
+tomorrow. **That is what a corpus that is not in the repository does**, and the
+fingerprint below is what tells a reader which corpus the record describes.
 **`docs/qa/WORKBUDDY_CORPUS_ADDENDUM.md` is the record of those moves**, beside
 the measurement it was made from, `docs/qa/WORKBUDDY_CORPUS_ADDENDUM.json`, and
 `node scripts/qa/workbuddy_corpus_check.mjs` is what holds the two together.
 
 **THE CENSUS IS A SNAPSHOT, SO IT IS DATED AND IT CARRIES A FINGERPRINT.** It
-was taken at **2026-12-08T23:31:10Z** and its fingerprint is
-**c984951b0ce604b70824bdd9df770fdb079846367d8c321d526d8523ef855c95** — the
+was taken at **2026-12-09T15:44:26Z** and its fingerprint is
+**7661ec52cf7d1c1be9ff98f1ed3b56b434fac8d617339037a76f55d36e6f32af** — the
 SHA-256 over the committed table of `project:.mbt` rows. A reader who walks their
 own corpus computes the same hash over the same table and knows, in one
 comparison, whether the corpus under the record is still the corpus. The check
@@ -4856,66 +4894,77 @@ corpus is not there → **UNKNOWN** (exit 2); the corpus is there and it has mov
 → **FAIL** (exit 1), listing what arrived, what left and what changed; the
 corpus is there and it has not moved → **pass** (exit 0).
 
-**AND THE ROUND'S CONCLUSION WAS RE-MEASURED ON THE CORPUS AS IT STANDS, WITH
-THE SAME DRIVER AND THE SAME TWO BINARIES — AND IT HOLDS, TO THE CLAIM.**
-**17** claims the repairs took back and **1** claim the repairs made, which are
-the round's own numbers, and the claims that changed are the same ones at the
-same places. The two projects that arrived add **16** claims on both sides and
-change nothing else.
+**AND THE LENGTH-GUARD REPAIR IS DONE, AND IT WAS MEASURED ON THE SAME CORPUS
+WITH THE SAME WALK AND TWO BINARIES.** The two runs read the **same** corpus —
+the driver walks the corpus itself and refuses to write the comparison unless
+the two runs read the same number of files in the same project — and the only
+thing that differs between them is the analyser: the binary at **24127f9**,
+before the repair, and the binary this tree builds now, with it. **The repair
+took back 54 of the 1363 claims the before run made** — **42 INDEX-OOB** and
+**12 TAINT-INDEX** — and made **none**. The steps are **280375** on both sides:
+the repair changes what the analyser SAYS about a program, not how many steps
+it takes to read one.
 
-**AND BOTH PROJECTS THAT ARRIVED WERE ADJUDICATED, CLAIM BY CLAIM, AGAINST THE
-SOURCE.** `moonbit_Acunetix` makes **5** claims — **4** `INDEX-OOB` and **1**
-`INTEGER-OVERFLOW` — and **four of the five are false positives**, the shape
-the round's own open item names; no new family, and no new repair.
-`moonbit_BurpSuiteProfessional` makes **11** — **3** `INFINITE-LOOP`, **4**
-`INDEX-OOB`, **2** `TAINT-INDEX`, **1** `UNREACHABLE`, **1** `INTEGER-OVERFLOW`
-— and **4 of the 11 are false positives**. **8 of the 16** claims the two
-projects made are false positives, and every one of the sixteen was read
-against its source and judged: **the adjudication is committed as data**, in
+**AND WHERE THOSE 42 INDEX-OOB CLAIMS SAT: 28 from the class the open item
+named, 9 from the shape the predicate could not reach, and 5 whose length lower
+bound was already above 0.** The repair is not a rise in the length's lower
+bound: it is the INDEX being provably below the length, because the relation
+carries the MARGIN — how far below the length the value is at most — and a
+margin of one already puts the index inside the array. So it reaches FURTHER
+than the class the open item named, and it reaches NOTHING whose index may be
+negative: **not one claim the repair took back was one whose index may be
+negative**, because a bound on the length says nothing about the lower side of
+an index. The one claim of the arrived projects the repair had to keep —
+`moonbit_Checkmarx`'s `INDEX-OOB` at `cli.mbt:41`, where the index is an
+`Int32` **parameter** with no lower bound and the guard bounds it from above
+only — is exactly that shape, and it is right to keep it.
+
+**AND ALL THREE PROJECTS THAT ARRIVED WERE ADJUDICATED, CLAIM BY CLAIM, AGAINST
+THE SOURCE.** The adjudication is committed as data, in
 `docs/qa/WORKBUDDY_ARRIVED_VERDICTS.json`, and the check re-counts it against
-the claims the sweep made, so those numbers are re-derived and not typed. The
-`INFINITE-LOOP` family is **new to this corpus**: the 68-project census had
-**13** families after the repairs, the 69-project census has **14**, and all
-**3** of its claims are in the project that arrived on 2026-12-08.
+the claims the sweep made, so the counts are re-derived and not typed. The
+projects that arrived now make **33** claims between them, and **14 of the 33**
+are false positives. **Nine of the fourteen are gone, because the repair took
+them back** — and the one claim the adjudication called TRUE that the repair
+also took back (`TAINT-INDEX` at `cmd/burp/main.mbt:65`) was adjudicated
+WRONG: the index there is the loop counter of `for i in 0..<count`, not something
+the caller chooses, so the claim was a false positive and the adjudication was
+wrong. The file follows the analyser. **The other five are the corpus's own
+growth**: `moonbit_Checkmarx` went from 11 `.mbt` files to 14, and the claims
+the new files make are adjudicated too — `body_end` in `interproc.mbt` is a
+PRIVATE function whose only call passes the loop counter, and the analyser
+cannot see that, so it seeds the parameter with the whole range of `Int32`.
 
-**AND THE OPEN ITEM IS BIGGER THAN THE ROUND MEASURED, AND BIGGER THAN THE
-FIRST VERSION OF THIS DOCUMENT.** The round counted "**58 of the 201**
-`INDEX-OOB` claims" for the one shape its example names; the first version of
-the corpus record counted "**119 of the 205**". MEASURED on the corpus as it
-stands, the claims a lower bound on the array's length would take back are
-**121 of the 209** — the ones whose evidence says the length may be **0** while
-the index is not negative. The two counts are not the same question: the round
-counted a **syntactic** shape, and this counts the claims that are
-**refutable**. **AND THERE ARE NINE MORE THAT THE PREDICATE CANNOT REACH:** the
-analyser derives the index's range from the length and then compares the two
-ranges **independently**, so the relation is lost and a claim fires that the loop
-bound already disproved — and when the length's lower bound is **already** above
-0, nothing in the predicate names it. **All nine were read against the source and
-all nine are false positives**, so the class the next round implements is
-**130**, not the **121**. **AND THE COUNT IS RE-DERIVED, NOT TRANSCRIBED**: the
-**209** claims are committed **with their evidence**, and
-`scripts/qa/workbuddy_corpus_check.mjs` re-counts them on every run — **121**
-refutable, **9** the predicate misses, **21** already bounded, **58** whose index
-may be negative, **0** of another shape, which accounts for all **209** — and the
-claims the **arrived** projects made are required to be **inside** that class,
-so the two lists the record measured apart cannot drift apart either. A count
-that cannot be re-derived from a committed measurement is a number nobody
-checked, and the round's "58 of the 201" was one.
+**AND THE OPEN ITEM IS NOT CLOSED, AND WHAT IS LEFT IN IT IS NOT A FALSE
+POSITIVE.** The round counted "**58 of the 201** `INDEX-OOB` claims" for the
+one shape its example names; the first version of the corpus record counted
+"**119 of the 205**"; the second counted "**121 of the 209**". MEASURED on the
+corpus as it stands, the class the open item named — the claims whose evidence
+says the length may be **0** while the index is not negative — holds **93 of
+the 172** `INDEX-OOB` claims the corpus still carries, and the repair took back
+**none** of them: a claim with no guard is not a claim about a program that
+cannot reach the read, it is a claim about an array that really may be empty.
+**16** are in the bucket whose length's lower bound is already above 0, and
+**59** are claims whose index may be negative. **AND THE COUNT IS RE-DERIVED,
+NOT TRANSCRIBED**: the claims are committed **with their evidence**, and
+`scripts/qa/workbuddy_corpus_check.mjs` re-counts them on every run — so a
+count that cannot be re-derived from a committed measurement is a number
+nobody checked, and the round's "58 of the 201" was one.
 
 **THE PROBE SOURCES ARE IN THE CHECK**, in
 `scripts/qa/workbuddy_corpus_check.mjs`, and the check writes them out and
-analyses them again: the analyser fires on all three **in-bounds** shapes and on
-the **CONTROL** that really is out of bounds, so the family is alive and those
-claims are false — and it fires on a **second shape the predicate cannot reach**
-(`p6_guarded_length`, whose length's lower bound is already **2**) and on **the
-CONTROL for that shape** (`p7_control_guarded_length`), so a repair that silenced
-the claims in that shape would silence the control too, and the check would say
-so. The probe comparison is by **count, rule and line**, not by count alone —
-**MEASURED on this tree**: the committed record carried the lines **[11, 12]**
-for `p2_while_guard` while its own committed source produces **[12, 13]**, and
-the count was **2** in both cases, so a count-only comparison was green over a
-stale record. The repair the round's §7.2 names is the repair this measures —
-**and the next round's implementation has to cover the 130, not the 121.**
+analyses them again. **The four derived shapes make NO claim, and the three
+controls still do**: `p1_expr_guard`, `p2_while_guard`, `p3_for_range` and
+`p6_guarded_length` — the last one the shape whose length's lower bound is
+already above 0 — are silent, while `p4_control_out_of_bounds` (an index that
+really is out of bounds), `p5_int32_operand` (the `INTEGER-OVERFLOW` shape) and
+`p7_control_guarded_length` (the control for that shape) still make **2**,
+**5** and **2**. The family is alive: a repair that silenced the family would
+silence the controls too. The probe comparison is by **count, rule and line**,
+not by count alone — **MEASURED on this tree**: the committed record carried the
+lines **[11, 12]** for `p2_while_guard` while its own committed source produces
+**[12, 13]**, and the count was **2** in both cases, so a count-only comparison
+was green over a stale record.
 
 ### The corpus is not in the package
 
@@ -5805,7 +5854,7 @@ VCs, which is what the report says as well.
   library.
 - `src/command` — the CLI implementation, shared by `src/cli` and the root
   package that `moonx` resolves.
-- `scripts/qa/` — **85** `.mjs` harnesses and tools, including the `cli_bin.mjs`
+- `scripts/qa/` — **86** `.mjs` harnesses and tools, including the `cli_bin.mjs`
   resolver they share, beside the `gate.ps1` + `gate-steps.json` runner. Most
   are dependency-free; **30** of them import that resolver to find and run the
   built binary, and **1** more — `release_rehearsal.mjs` — runs it without the
