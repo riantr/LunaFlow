@@ -1,7 +1,7 @@
 {
- "commit": "13bbcea",
- "run": "48190895089",
- "measuredOn": "2026-12-09",
+ "commit": "9dd80eb",
+ "run": "48351776594",
+ "measuredOn": "2026-12-09T16:45:04Z",
  "table": {
   "rows": 69,
   "cellsWithNumber": 33,
@@ -10,9 +10,9 @@
   "rowsWithNoNumber": 36
  },
  "comparison": {
-  "matched": 22,
+  "matched": 24,
   "drift": 0,
-  "notMeasured": 11,
-  "measured": 22
+  "notMeasured": 9,
+  "measured": 24
  }
 }
