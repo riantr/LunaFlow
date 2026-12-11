@@ -31,7 +31,7 @@ tells a reader whether the corpus they walk is the corpus this record
 describes.
 
 **THE CENSUS BELOW IS A SNAPSHOT, SO IT CARRIES A DATE AND A FINGERPRINT.** It
-was taken at **2026-12-09T15:44:26Z**, and its fingerprint is
+was taken at **2026-12-10T11:21:25Z**, and its fingerprint is
 **7661ec52cf7d1c1be9ff98f1ed3b56b434fac8d617339037a76f55d36e6f32af** -- the
 SHA-256 over the committed table of `project:.mbt` rows. A reader who walks
 their own corpus computes the same hash over the same table and knows, in one
@@ -119,7 +119,7 @@ document is checked against was produced by that driver**, and the check
 
 **THE CENSUS IS A SNAPSHOT AND IT IS DATED, BECAUSE A SNAPSHOT WITHOUT A DATE
 IS A CLAIM ABOUT THE PRESENT TENSE.** The census was taken at
-**2026-12-09T15:44:26Z** and its fingerprint is
+**2026-12-10T11:21:25Z** and its fingerprint is
 **7661ec52cf7d1c1be9ff98f1ed3b56b434fac8d617339037a76f55d36e6f32af**. The
 measurement carries the whole table -- one row per project, with its file count
 -- so a corpus can be compared with the census rather than only asserted about,

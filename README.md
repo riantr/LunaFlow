@@ -4883,7 +4883,7 @@ the measurement it was made from, `docs/qa/WORKBUDDY_CORPUS_ADDENDUM.json`, and
 `node scripts/qa/workbuddy_corpus_check.mjs` is what holds the two together.
 
 **THE CENSUS IS A SNAPSHOT, SO IT IS DATED AND IT CARRIES A FINGERPRINT.** It
-was taken at **2026-12-09T15:44:26Z** and its fingerprint is
+was taken at **2026-12-10T11:21:25Z** and its fingerprint is
 **7661ec52cf7d1c1be9ff98f1ed3b56b434fac8d617339037a76f55d36e6f32af** — the
 SHA-256 over the committed table of `project:.mbt` rows. A reader who walks their
 own corpus computes the same hash over the same table and knows, in one
