@@ -1362,7 +1362,37 @@ fn P::scan_match_arms(self : P, is_expression : Bool, match_at : Int32) -> Unit 
       }
     }
   }
-  // THE STREAM: the skip the parser has always done here.
+  // THE STREAM: the match is skipped, subject and block both, and the skip
+  // lands on the match's OWN block.  See `skip_match_block`.
+  self.skip_match_block(match_at)
+}
+
+///|
+/// SKIP A MATCH, AND SKIP THE MATCH'S OWN BLOCK.
+///
+/// The parser used to walk forward to the FIRST `{` after the `match` keyword
+/// and take it for the match's own block.  A brace inside the SUBJECT -- an
+/// `if` with blocks, a `catch` -- is not the match's block: MEASURED on the
+/// corpus (2026-12-12), **42** matches are written that way.  The parser then
+/// skipped the subject's block, carried on, and the match's ARMS became
+/// statements of their own -- garbage the analyser counted, and could report
+/// findings about.
+///
+/// The block is found from the `match` keyword with the brackets tracked, and
+/// the whole match -- subject and block -- is skipped.  The arms are STILL
+/// not modelled: they are simply not garbage any more.
+fn P::skip_match_block(self : P, match_at : Int32) -> Unit {
+  let open = self.match_block_at(match_at)
+  if open >= 0 {
+    let end = self.match_block_end(open)
+    // The stream has to be BEFORE the block's end for the jump to be a skip
+    // and not a rewind.
+    if end >= 0 && end >= self.i {
+      self.i = end + 1
+      return
+    }
+  }
+  // THE BLOCK WAS NOT FOUND: keep the skip the parser has always done.
   skip_balanced_braces(self)
 }
 

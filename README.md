@@ -5,7 +5,7 @@
 [![mooncakes](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmooncakes.io%2Fapi%2Fv0%2Fmodules%2Friantr%2FLunaFlow&query=%24.version&label=mooncakes&prefix=v)](https://mooncakes.io/docs/riantr/LunaFlow)
 [![release](https://img.shields.io/github/v/release/riantr/LunaFlow)](https://github.com/riantr/LunaFlow/releases)
 [![license](https://img.shields.io/github/license/riantr/LunaFlow)](LICENSE)
-[![tests](https://img.shields.io/badge/tests-452%2F452-brightgreen)](https://mooncakes.io/docs/riantr/LunaFlow)
+[![tests](https://img.shields.io/badge/tests-453%2F453-brightgreen)](https://mooncakes.io/docs/riantr/LunaFlow)
 
 Trace-driven, three-proof-strength control-flow, taint, value-range, slicing and
 contract analysis for MoonBit modules published on
@@ -3915,12 +3915,12 @@ The gate, and the result it produced for this version:
 | Command | Result |
 |---|---|
 | `moon fmt --check` | exit 0 |
-| `moon check --target native` | exit 0, 99 warnings, 0 errors |
-| `moon check --target wasm` | exit 0, 99 warnings, 0 errors |
-| `moon check --target js` | exit 0, 111 warnings, 0 errors |
-| `moon test src/app --target native` | **452 passed, 0 failed** |
-| `moon test src/app --target wasm` | **452 passed, 0 failed** |
-| `moon test src/app --target js` | **452 passed, 0 failed** |
+| `moon check --target native` | exit 0, 100 warnings, 0 errors |
+| `moon check --target wasm` | exit 0, 100 warnings, 0 errors |
+| `moon check --target js` | exit 0, 112 warnings, 0 errors |
+| `moon test src/app --target native` | **453 passed, 0 failed** |
+| `moon test src/app --target wasm` | **453 passed, 0 failed** |
+| `moon test src/app --target js` | **453 passed, 0 failed** |
 | `node scripts/qa/coverage_route.mjs` | **2 passed, 0 failed** (no reserved identifier, no stale trace) — and it reads the **whole** tree: the string-stripper it uses understands MoonBit's multi-line string, which has **no terminator**, so nothing after one is invisible to it |
 | `node scripts/qa/coverage_route_falsify.mjs` | **11 passed, 0 failed** — the coverage-route check goes red on a reserved identifier planted **after a multi-line literal**, in a file with no literal and before any literal, and names the file; and it stays green on a control (on **copies** of the tree; the tracked sources are never touched) |
 | `moon coverage report -f simp_caret` | exit 0 — `simp_caret` is the format that reads the whole tree; the reporter's own default is `bisect` |
@@ -4232,9 +4232,9 @@ the day it runs, so this row is a measurement of a moving target and is kept
 honest by re-running it against the newest one before every release.
 **AND THE NUMBERS DID NOT MOVE WITH THE TOOLCHAIN.** MEASURED on
 `moon 0.1.20261126` (ccd306a, 2026-11-26), the toolchain this release was
-verified on: `moon check` gave **99 / 99 / 111** warnings and **0** errors on
+verified on: `moon check` gave **100 / 100 / 112** warnings and **0** errors on
 native / wasm / js — the same three cells the gate table above publishes — and
-`moon test src/app` gave **452 passed, 0 failed** on each of the three. The measured
+`moon test src/app` gave **453 passed, 0 failed** on each of the three. The measured
 runs committed with the reports — the
 **Time** column is the `elapsed_ms` of the committed artefact itself, so every cell is
 traceable to a file in `reports/`:
@@ -4244,12 +4244,12 @@ traceable to a file in `reports/`:
 | `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,160 | 516,391 | 3,430 | 0 (no specs) | 0 | 78 | 13.3 s |
 | `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,354 | 675,959 | 216 | 0 (no specs) | 0 | 143 | 18.7 s |
 | `fixtures/vuln_demo` | 1 | 32 | 604 | 16 | 2 / 1 / 3 | 3 | 7 | 23 ms |
-| `LunaFlow` itself (`--dir .`) | 79 | 9,109 | 336,811 | 124 | 2 / 1 / 3 | 0 | 21 | 947 ms |
+| `LunaFlow` itself (`--dir .`) | 79 | 9,123 | 336,818 | 124 | 2 / 1 / 3 | 0 | 21 | 941 ms |
 
 The last row has no committed artefact — the self-scan is a run over this
 tree — so its time is the **minimum of five** runs, which is also how the deltas
 below are measured. The wall clock is the **one noisy cell** in that table: five
-runs over the tree this commit names read **947 ms** to **1,103 ms**, while every
+runs over the tree this commit names read **941 ms** to **1,070 ms**, while every
 count — files, statements, events, L2 findings, VCs, dead, sinks — came back
 **identical on every one of them**. The counts are the deterministic measure; the time is
 an observation of this machine under this load.
@@ -4477,7 +4477,7 @@ arrays' lengths — and they are gone: the relation is in the value domain now,
 and a paired fixture says the layer can tell that shape from the same code with
 one of the two pushes removed. The number to read is the one in the table above.
 
-On this tree the row reads **79 files, 9,109 statements, 336,811 events, 124 L2
+On this tree the row reads **79 files, 9,123 statements, 336,818 events, 124 L2
 findings, 0 dead and 21 taint sinks**, and it moved for the four reasons this
 paragraph has been naming all along: the new checks are new source, and the
 analyzer is one of the modules it analyses. The **L2** column moved for a third
@@ -5231,9 +5231,9 @@ by the tool with the walk's own rules, so the copy holds exactly the files the a
 
 **THE COUNT.** `summary.json` now carries `match_inventory`: the arms of every `match` the
 analyser reads, counted with the analyser's own tokens, **without the arms being modelled**.
-The arms are still invisible to the analysis — that has not changed, and nothing the
-**analysis** publishes over the corpus moved (the tree's own cells did, because the tree
-grew — the self-scan row above says so) — but the count of them is now a number the tool
+The arms are still invisible to the analysis — that has not changed, and the INVENTORY moved
+nothing by itself; what moved the numbers was the fix that came after it, and the amount is
+measured below. What the count buys is that the size of the arms is now a number the tool
 measured rather than a guess about how big the work is.
 
 MEASURED on `corpus-snap-2026-12-12` (70 projects, 1,138 `.mbt`):
@@ -5254,17 +5254,23 @@ inventory counted are **exactly** the matches the analyser refused (**4,824 = 4,
 the check that says the inventory is counting the same matches the analyser is refusing and
 not something else.
 
-**AND THE COUNT DID NOT MOVE ANYTHING.** The new binary over the round-2 snapshot reproduces
-that round's totals to the digit — files **1,133**, statements **66,843**, steps **280,375**,
-unsupported **5,043**, findings **1,309** — and over today's snapshot it reproduces today's:
-files **1,138**, statements **67,546**, steps **284,716**, unsupported **5,068**, findings
-**1,330**. A measurement that changes what it measures is not a measurement.
+**AND THE COUNT MOVED NOTHING — THE FIX THAT CAME AFTER IT MOVED SOMETHING, AND THE
+AMOUNT IS MEASURED.** The inventory itself changed no count. The round that added it
+compared the new binary with the last round's sweep **counter by counter, project by
+project** — not just the five totals but every counter in the summary, including the three
+maps the totals do not touch (`unsupported_shapes`, `unsupported_expression_shapes`,
+`unsupported_kinds`): **1,540** comparisons, **0** differences, on today's corpus **and** on
+the round-2 corpus, with no project on one side only.
 
-**AND THE COMPARISON IS NOT ONLY THE FIVE TOTALS.** Every counter of every one of the **70**
-projects is compared, not just the ones the totals are made of — including the three maps the
-totals do not touch (`unsupported_shapes`, `unsupported_expression_shapes`,
-`unsupported_kinds`). MEASURED: **1,540** comparisons, **0** differences, on today's corpus
-**and** on the round-2 corpus, with no project on one side only.
+**THE FIX THAT FOLLOWED IT MOVED THE NUMBERS, AND IT MOVED THEM THE SAME WAY ON BOTH
+CORPORA.** The parser now skips a match's **own** block, so a brace in the **subject**
+cannot take it (see below): **statements −80**, **steps −42**, **statements the frontend
+could not model −1**, **findings 0**. MEASURED on today's snapshot: files **1,138**,
+statements **67,466** (**67,546** before the fix), steps **284,674** (**284,716**),
+unsupported **5,067** (**5,068**), findings **1,330** — unchanged. The eighty statements
+were the arms the parser used to parse as statements of their own, because it had stopped
+at the subject's block; the findings did not move, because that garbage was counting
+statements, not producing claims.
 
 **AND IT FOUND A DEFECT THE COUNT WAS HIDING.** The parser walks forward to the first `{`
 after a `match` keyword and takes it for the match's own block — but a brace inside the
@@ -5272,10 +5278,10 @@ after a `match` keyword and takes it for the match's own block — but a brace i
 their subject (an `if` with blocks, a `catch`). The first version of the inventory counted the
 arms of the block the parser landed on, and so counted **16** statement matches with no arms
 at all — the inventory's own check against the refused count is what exposed them. The
-inventory now finds the match's block **from the `match` keyword**, and the arms are counted
-where they are. The parser's own skip is untouched, so the defect in the analysis is still
-there — **named, measured, and left for the round that models the arms** — while the count of
-the arms is right.
+inventory now finds the match's block **from the `match` keyword**, and **the parser's own
+skip does too**: the match is skipped whole, subject and block, so its arms are no longer
+parsed as statements of their own. The arms are still **not modelled** — they are simply not
+garbage any more.
 
 **AND THE ARMS ARE STILL OUT OF REACH.** Of the **6,236** `match` keywords in the corpus the
 analyser refuses **4,824** (77.4%): **1,273** of them sit inside another `match`'s arms, and

@@ -397,8 +397,9 @@ test "a match expression's arms are counted as an expression" {
 /// round-2 corpus has as statements are the ones whose arms the first version
 /// of the inventory could not see.
 ///
-/// The arms are counted where they are, and the numbers the analyser already
-/// publishes have not moved.
+/// The arms are counted where they are, and the match is refused ONCE.  The
+/// fragment the parser used to leave behind is gone: the skip now lands on
+/// the match's OWN block (see `skip_match_block`).
 test "a match whose subject holds a brace still counts its arms" {
   let src =
     #|///|
@@ -413,12 +414,45 @@ test "a match whose subject holds a brace still counts its arms" {
   inspect(f.inventory.arms, content="2")
   inspect(f.inventory.shapes.get_or_default("literal", 0), content="1")
   inspect(f.inventory.shapes.get_or_default("wildcard", 0), content="1")
-  // The match is refused ONCE, and the rest of the subject is left behind as
-  // a statement of its own: the parser stopped at the `if`'s brace, so what
-  // follows it is a fragment.  That is the defect this round MEASURED, not
-  // one it fixed -- the inventory counts the arms without touching it.
+  // The match is refused ONCE and NOTHING is left behind: the parser used to
+  // stop at the `if`'s brace and leave the rest of the subject as a fragment
+  // of its own, and the arms became statements.  The skip now lands on the
+  // match's own block, so there is no fragment to count.
   inspect(f.unsupported_shapes.get_or_default("match", 0), content="1")
-  inspect(f.unsupported_stmts, content="2")
+  inspect(f.unsupported_stmts, content="1")
+}
+
+///|
+/// THE ARMS OF A MATCH WHOSE SUBJECT HOLDS A BRACE ARE NOT STATEMENTS.
+///
+/// This is the defect the inventory MEASURED, fixed: the parser used to take
+/// the first `{` after the `match` keyword for the match's own block, so for
+/// the 42 matches that hold a brace in their subject it skipped the
+/// subject's block, carried on, and the match's ARMS became statements of
+/// their own.  Garbage the analyser counted, and could report findings about.
+///
+/// Now the block is found from the `match` keyword and the whole match is
+/// skipped -- and the parser resumes AFTER the match, not after the
+/// subject's block.
+test "a match whose subject holds a brace is skipped whole" {
+  let src =
+    #|///|
+    #|fn m(x : Int) -> Int {
+    #|  match pick(if x > 0 { 1 } else { 2 }) {
+    #|    1 => 10
+    #|    _ => 20
+    #|  }
+    #|  x
+    #|}
+  let f = parse_file("m.mbt", src)
+  // The match, and the `x` after it.  The arms are NOT statements, and the
+  // fragment the parser used to leave behind is gone.
+  inspect(f.parsed_stmts, content="2")
+  inspect(f.unsupported_stmts, content="1")
+  inspect(f.unsupported_shapes.get_or_default("match", 0), content="1")
+  // And the arms are still counted where they are.
+  inspect(f.inventory.statements, content="1")
+  inspect(f.inventory.arms, content="2")
 }
 
 ///|
