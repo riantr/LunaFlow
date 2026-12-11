@@ -867,6 +867,67 @@ fn json_counts(m : Map[String, Int32]) -> String {
 }
 
 ///|
+/// A COUNTED BREAKDOWN, AS A JSON OBJECT, NESTED AT A GIVEN DEPTH.
+///
+/// The same rule as `json_counts` -- the keys are SORTED, so the same
+/// measurement always produces the same bytes -- with the indentation the
+/// depth asks for.
+fn json_counts_at(m : Map[String, Int32], indent : String) -> String {
+  let out = StringBuilder()
+  out.write_string("{\n")
+  let keys = @app.sort_strings(m.keys().to_array())
+  for i in 0..<keys.length() {
+    if i > 0 {
+      out.write_string(",\n")
+    }
+    let k = keys[i]
+    out.write_string(
+      indent +
+      "  \"" +
+      @app.json_escape(k) +
+      "\": " +
+      m.get_or_default(k, 0).to_string(),
+    )
+  }
+  if keys.length() > 0 {
+    out.write_string("\n")
+  }
+  out.write_string(indent)
+  out.write_string("}")
+  out.to_string()
+}
+
+///|
+/// THE MATCH INVENTORY, AS A JSON OBJECT.
+///
+/// The arms of a `match` are still invisible to the analysis.  This says what
+/// they look like -- how many, what patterns, what bodies -- so that the work
+/// which has to MODEL them can be sized by a number the analyser measured,
+/// instead of by a guess about how big the problem is.
+fn json_inventory(inv : @app.MatchInventory) -> String {
+  let out = StringBuilder()
+  out.write_string("{\n")
+  out.write_string("    \"statements\": " + inv.statements.to_string() + ",\n")
+  out.write_string(
+    "    \"expressions\": " + inv.expressions.to_string() + ",\n",
+  )
+  out.write_string("    \"arms\": " + inv.arms.to_string() + ",\n")
+  out.write_string("    \"guards\": " + inv.guards.to_string() + ",\n")
+  out.write_string(
+    "    \"alternatives\": " + inv.alternatives.to_string() + ",\n",
+  )
+  out.write_string("    \"bindings\": " + inv.bindings.to_string() + ",\n")
+  out.write_string(
+    "    \"shapes\": " + json_counts_at(inv.shapes, "    ") + ",\n",
+  )
+  out.write_string(
+    "    \"bodies\": " + json_counts_at(inv.bodies, "    ") + "\n",
+  )
+  out.write_string("  }")
+  out.to_string()
+}
+
+///|
 fn summary_json(
   input : @app.ReportInput,
   report_path : String,
@@ -917,6 +978,15 @@ fn summary_json(
     "  \"unsupported_expression_shapes\": " +
     json_counts(input.unsupported_expression_shapes) +
     ",\n",
+  )
+  // WHAT THE MATCHES LOOK LIKE.
+  //
+  // The arms of a `match` are refused whole by the parser, so the statement
+  // count never sees them -- and one arm can hold a whole function body.
+  // This is the size of the work that has to be done before the analyser can
+  // see them: the arms, their patterns, their guards, their bindings.
+  out.write_string(
+    "  \"match_inventory\": " + json_inventory(input.inventory) + ",\n",
   )
   out.write_string(
     "  \"trace_events\": " + input.run.events.length().to_string() + ",\n",
@@ -1429,6 +1499,7 @@ async fn analyze(opts : Opts) -> Unit {
     unsupported_kinds: stats.unsupported_kinds,
     unsupported_expressions: stats.unsupported_expressions,
     unsupported_expression_shapes: stats.unsupported_expression_shapes,
+    inventory: stats.inventory,
     issues: stats.issues,
     cfgs,
     cfg_findings,

@@ -52,6 +52,10 @@ pub(all) struct ReportInput {
   /// the statement count never sees them.
   unsupported_expressions : Int32
   unsupported_expression_shapes : Map[String, Int32]
+  /// WHAT THE MATCHES LOOK LIKE: the arms, their patterns and their bodies.
+  /// The arms are still invisible to the analysis; this is the shape of the
+  /// work the next round has to do.
+  inventory : MatchInventory
   issues : Int32
   cfgs : Array[Cfg]
   cfg_findings : Array[Finding]

@@ -277,3 +277,177 @@ test "a type annotation ends at the = and does not swallow the initializer" {
     _ => fail("expected let")
   }
 }
+
+///|
+/// THE ARMS A `match` HOLDS, COUNTED BY THE PARSER THAT READS THEM.
+///
+/// The statement count cannot see them: the parser refuses the `match` whole,
+/// so a match with two arms is one refused statement and no arms at all.
+/// The inventory counts the arms without modelling them, which is what sizes
+/// the work that has to model them.
+test "the match inventory counts the arms the statement count cannot see" {
+  let src =
+    #|///|
+    #|fn m(x : Int) -> Int {
+    #|  match x {
+    #|    0 => 1
+    #|    _ => 2
+    #|  }
+    #|}
+  let f = parse_file("m.mbt", src)
+  inspect(f.inventory.statements, content="1")
+  inspect(f.inventory.expressions, content="0")
+  inspect(f.inventory.arms, content="2")
+  inspect(f.inventory.shapes.get_or_default("literal", 0), content="1")
+  inspect(f.inventory.shapes.get_or_default("wildcard", 0), content="1")
+  // The arms are still invisible to the ANALYSIS: the match is still refused,
+  // and the number the analyser already publishes has not moved.
+  inspect(f.unsupported_stmts, content="1")
+  inspect(f.unsupported_kinds, content="1")
+}
+
+///|
+/// THE SHAPES AND THE BODIES ADD UP TO THE ARMS THEY EXPLAIN.
+///
+/// The same rule the unsupported shapes follow: a breakdown that does not add
+/// up is two stories about one number, and the reader is left with neither.
+test "the arm shapes and the arm bodies add up to the arms" {
+  let src =
+    #|///|
+    #|fn m(x : Int) -> Int {
+    #|  match x {
+    #|    0 => 1
+    #|    _ => {
+    #|      2
+    #|    }
+    #|  }
+    #|}
+  let f = parse_file("m.mbt", src)
+  let mut shape_total = 0
+  for k in f.inventory.shapes.keys().to_array() {
+    shape_total = shape_total + f.inventory.shapes.get_or_default(k, 0)
+  }
+  inspect(shape_total, content="2")
+  let mut body_total = 0
+  for k in f.inventory.bodies.keys().to_array() {
+    body_total = body_total + f.inventory.bodies.get_or_default(k, 0)
+  }
+  inspect(body_total, content="2")
+  inspect(f.inventory.bodies.get_or_default("expression", 0), content="1")
+  inspect(f.inventory.bodies.get_or_default("block", 0), content="1")
+}
+
+///|
+/// A GUARD, AN ALTERNATIVE AND A BINDING ARE THREE DIFFERENT THINGS.
+///
+/// The modelling has to know which of them it is looking at: a guard is a
+/// condition the arm does not run under, an alternative is two patterns in one
+/// arm, and a binding is a name the arm has to define.
+test "a guard, an alternative and a binding are counted apart" {
+  let src =
+    #|///|
+    #|fn m(x : Option[Int]) -> Int {
+    #|  match x {
+    #|    Some(y) if y > 0 => y
+    #|    0 | 1 => 2
+    #|    _ => 3
+    #|  }
+    #|}
+  let f = parse_file("m.mbt", src)
+  inspect(f.inventory.arms, content="3")
+  inspect(f.inventory.guards, content="1")
+  inspect(f.inventory.alternatives, content="1")
+  // The wildcard binds nothing; `y` binds one name.
+  inspect(f.inventory.bindings, content="1")
+  inspect(f.inventory.shapes.get_or_default("constructor", 0), content="1")
+  inspect(f.inventory.shapes.get_or_default("literal", 0), content="1")
+  inspect(f.inventory.shapes.get_or_default("wildcard", 0), content="1")
+}
+
+///|
+/// A `match` USED AS A VALUE IS COUNTED AS AN EXPRESSION.
+///
+/// Its arms are skipped the same way and they are invisible the same way, so
+/// counting them as statements would be a second, wrong story about the same
+/// arms.
+test "a match expression's arms are counted as an expression" {
+  let src =
+    #|///|
+    #|fn m(x : Int) -> Int {
+    #|  let y = match x {
+    #|    0 => 1
+    #|    _ => 2
+    #|  }
+    #|  y
+    #|}
+  let f = parse_file("m.mbt", src)
+  inspect(f.inventory.expressions, content="1")
+  inspect(f.inventory.statements, content="0")
+  inspect(f.inventory.arms, content="2")
+  inspect(f.unsupported_expressions, content="1")
+}
+
+///|
+/// A MATCH WHOSE SUBJECT HOLDS A BRACE.
+///
+/// The parser walks forward to the first `{` after the `match` keyword, and
+/// that brace is not always the match's own: an `if` with blocks, or a
+/// `catch`, inside the subject takes it.  MEASURED on the corpus
+/// (2026-12-12): 42 matches are written that way, and the 16 of them the
+/// round-2 corpus has as statements are the ones whose arms the first version
+/// of the inventory could not see.
+///
+/// The arms are counted where they are, and the numbers the analyser already
+/// publishes have not moved.
+test "a match whose subject holds a brace still counts its arms" {
+  let src =
+    #|///|
+    #|fn m(x : Int) -> Int {
+    #|  match pick(if x > 0 { 1 } else { 2 }) {
+    #|    1 => 10
+    #|    _ => 20
+    #|  }
+    #|}
+  let f = parse_file("m.mbt", src)
+  inspect(f.inventory.statements, content="1")
+  inspect(f.inventory.arms, content="2")
+  inspect(f.inventory.shapes.get_or_default("literal", 0), content="1")
+  inspect(f.inventory.shapes.get_or_default("wildcard", 0), content="1")
+  // The match is refused ONCE, and the rest of the subject is left behind as
+  // a statement of its own: the parser stopped at the `if`'s brace, so what
+  // follows it is a fragment.  That is the defect this round MEASURED, not
+  // one it fixed -- the inventory counts the arms without touching it.
+  inspect(f.unsupported_shapes.get_or_default("match", 0), content="1")
+  inspect(f.unsupported_stmts, content="2")
+}
+
+///|
+/// TWO FILES' INVENTORIES ADD UP.
+///
+/// The corpus is many modules and the inventory is published per module, so
+/// the merge is where the corpus number comes from.  A merge that drops an
+/// arm would publish a smaller gap than the corpus has.
+test "the inventories of two files add up" {
+  let a =
+    #|///|
+    #|fn m(x : Int) -> Int {
+    #|  match x {
+    #|    0 => 1
+    #|    _ => 2
+    #|  }
+    #|}
+  let b =
+    #|///|
+    #|fn n(x : Int) -> Int {
+    #|  match x {
+    #|    1 => 1
+    #|  }
+    #|}
+  let total = MatchInventory::new()
+  total.merge(parse_file("a.mbt", a).inventory)
+  total.merge(parse_file("b.mbt", b).inventory)
+  inspect(total.statements, content="2")
+  inspect(total.arms, content="3")
+  inspect(total.shapes.get_or_default("literal", 0), content="2")
+  inspect(total.shapes.get_or_default("wildcard", 0), content="1")
+}

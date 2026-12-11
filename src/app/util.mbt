@@ -242,6 +242,18 @@ pub fn is_digit(c : Char) -> Bool {
 }
 
 ///|
+/// True when a name STARTS with an upper-case letter.
+///
+/// MoonBit writes a constructor with an upper-case first letter and a
+/// binding with a lower-case one, and the difference is what tells a
+/// pattern's shape: `Some(x)` binds `x`, `some` binds itself.
+pub fn is_upper_name(name : String) -> Bool {
+  let c = name.get_char(0).unwrap_or(' ')
+  let code = c.to_int()
+  code >= 65 && code <= 90
+}
+
+///|
 pub fn is_space(c : Char) -> Bool {
   c == ' ' || c == '\t' || c == '\r'
 }

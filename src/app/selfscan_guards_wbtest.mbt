@@ -2,13 +2,23 @@
 /// THE SELF-SCAN'S CLAIMS ABOUT THIS SOURCE, AND THE GUARDS THAT ANSWER
 /// THEM.
 ///
-/// MEASURED (2026-12-09), at level 3: the analyser over its own source
-/// reports 105 findings in `src/` and `src/command/` -- and every one of them
+/// MEASURED (2026-12-12), at level 3: the analyser over its own source
+/// reports 116 findings in `src/` and `src/command/` -- and every one of them
 /// is answered by something that is IN the source.  Most are MAY-claims
 /// about an index, a divisor or an arithmetic result, answered by a guard;
 /// the seven `BUDGET-EXCEEDED` rows are COVERAGE claims, and they say what
 /// they do not know: the step budget ran out, so no claim about the rest of
 /// that function was decided.  None of them is a defect.
+///
+/// AND THE COUNT MOVED FROM 105 TO 116 IN THE MATCH-ARM ROUND, AND THE ELEVEN
+/// THAT CAME ARE THE ROUND'S OWN NEW SOURCE.  The round added four functions
+/// to the parser that walk the token array -- the block a `match` opens, the
+/// block it closes, the arms between them, and the separator before an arm --
+/// and they claim what the parser has always claimed about an index it walks:
+/// the index is a counter into the token array, and the depth is a count of
+/// the brackets.  The analyser cannot carry that the count is small, so it
+/// makes the claim; the guard is the same one the lexer's offsets have
+/// answered since the lexer was written.
 ///
 /// AND THE COUNT MOVED FROM 109 TO 105 IN THE LENGTH-GUARD ROUND, AND THE FOUR
 /// THAT WENT ARE THE REPAIR'S OWN.  The repair lets the index be provably
@@ -255,6 +265,22 @@
 ///   parser.mbt skip_balanced_braces       BUDGET-EXCEEDED       the interpreter's step budget
 ///   parser.mbt parse_file                 BUDGET-EXCEEDED       the interpreter's step budget
 ///   parser.mbt parse_if                   BUDGET-EXCEEDED       the recursion depth budget
+///   parser.mbt P::match_block_at          TAINT-INDEX           the index is a counter into the
+///                                         2 x INTEGER-OVERFLOW  token array, and the loop is
+///                                                                     behind the bound on its
+///                                                                     length; the depth counts the
+///                                                                     brackets
+///   parser.mbt P::match_block_end         TAINT-INDEX           the same counter, in the scan for
+///                                         INTEGER-OVERFLOW      the brace that closes the block
+///   parser.mbt P::count_match_arms        TAINT-INDEX           the same counter, in the scan for
+///                                         INTEGER-OVERFLOW      the arms between two positions
+///                                         INDEX-OOB             the index is into the pattern's
+///                                                                     own token list, and the
+///                                                                     length it is compared with
+///                                                                     is that list's length
+///   parser.mbt P::arm_separator           TAINT-INDEX           the same counter, in the scan
+///                                         2 x INTEGER-OVERFLOW  backwards for the separator before
+///                                                                     an arm
 ///   pkgscope.mbt pkg_skip_newlines        2 x TAINT-INDEX       the index is a counter into the
 ///                                         INDEX-OOB             token array, and the guard is
 ///                                         INTEGER-OVERFLOW      `j < toks.length()`: the count

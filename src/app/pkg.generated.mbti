@@ -162,6 +162,8 @@ pub fn is_space(Char) -> Bool
 
 pub fn is_string_type(String) -> Bool
 
+pub fn is_upper_name(String) -> Bool
+
 pub fn json_escape(String) -> String
 
 pub fn lex(String) -> Array[Tok]
@@ -876,6 +878,19 @@ pub struct Manifest {
 }
 pub fn Manifest::empty() -> Self
 
+pub struct MatchInventory {
+  mut statements : Int32
+  mut expressions : Int32
+  mut arms : Int32
+  mut guards : Int32
+  mut alternatives : Int32
+  mut bindings : Int32
+  shapes : Map[String, Int32]
+  bodies : Map[String, Int32]
+}
+pub fn MatchInventory::merge(Self, Self) -> Unit
+pub fn MatchInventory::new() -> Self
+
 pub(all) struct MinimizeResult {
   counterexamples : Array[Counterexample]
   requested : Int32
@@ -982,6 +997,7 @@ pub(all) struct ReportInput {
   unsupported_kinds : Int32
   unsupported_expressions : Int32
   unsupported_expression_shapes : Map[String, Int32]
+  inventory : MatchInventory
   issues : Int32
   cfgs : Array[Cfg]
   cfg_findings : Array[Finding]
@@ -1039,6 +1055,7 @@ pub struct ScanStats {
   mut unsupported_kinds : Int32
   mut unsupported_expressions : Int32
   unsupported_expression_shapes : Map[String, Int32]
+  inventory : MatchInventory
   mut issues : Int32
   skipped_files : Array[String]
 }
@@ -1106,6 +1123,7 @@ pub struct SourceFile {
   mut unsupported_kinds : Int32
   mut unsupported_expressions : Int32
   mut unsupported_expression_shapes : Map[String, Int32]
+  mut inventory : MatchInventory
 }
 pub fn SourceFile::new(String, String) -> Self
 pub fn SourceFile::set_build_targets(Self, Array[String]) -> Unit

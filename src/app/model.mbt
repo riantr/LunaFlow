@@ -335,6 +335,76 @@ pub struct ParseIssue {
 }
 
 ///|
+/// WHAT A `match` LOOKS LIKE, counted by the parser that reads it.
+///
+/// The `match` statement is the analyser's biggest blind spot: the parser
+/// refuses it whole, so its arms are invisible to every layer that follows.
+/// The next round has to model them, and modelling means modelling the
+/// PATTERNS -- so the shapes the corpus actually uses have to be a number the
+/// analyser measured, not a number a probe guessed.
+///
+/// The arms are NOT modelled here.  This counts them; it does not read them.
+pub struct MatchInventory {
+  /// The `match` STATEMENTS the file holds.
+  mut statements : Int32
+  /// The `match` EXPRESSIONS the file holds: a match used as a value.  Their
+  /// arms are skipped the same way, and they are invisible the same way.
+  mut expressions : Int32
+  /// The arms, over both.
+  mut arms : Int32
+  /// The arms that carry an `if` guard.
+  mut guards : Int32
+  /// The arms whose pattern offers alternatives with `|`.
+  mut alternatives : Int32
+  /// The names the arms BIND.  A pattern that binds a name has to define it
+  /// in the arm's scope, or every use of it is a use of nothing.
+  mut bindings : Int32
+  /// The arms by the kind of pattern they are written with.
+  shapes : Map[String, Int32]
+  /// The arms by the shape of their body.
+  bodies : Map[String, Int32]
+}
+
+///|
+pub fn MatchInventory::new() -> MatchInventory {
+  {
+    statements: 0,
+    expressions: 0,
+    arms: 0,
+    guards: 0,
+    alternatives: 0,
+    bindings: 0,
+    shapes: Map([]),
+    bodies: Map([]),
+  }
+}
+
+///|
+/// Add another file's inventory to this one.
+///
+/// The counts add up; the maps add up.  A shape that appears in two files is
+/// counted once in the sum and once per file in the map, and the two agree.
+pub fn MatchInventory::merge(
+  self : MatchInventory,
+  other : MatchInventory,
+) -> Unit {
+  self.statements = self.statements + other.statements
+  self.expressions = self.expressions + other.expressions
+  self.arms = self.arms + other.arms
+  self.guards = self.guards + other.guards
+  self.alternatives = self.alternatives + other.alternatives
+  self.bindings = self.bindings + other.bindings
+  for k in other.shapes.keys().to_array() {
+    let n = other.shapes.get_or_default(k, 0)
+    self.shapes[k] = self.shapes.get_or_default(k, 0) + n
+  }
+  for k in other.bodies.keys().to_array() {
+    let n = other.bodies.get_or_default(k, 0)
+    self.bodies[k] = self.bodies.get_or_default(k, 0) + n
+  }
+}
+
+///|
 pub struct SourceFile {
   path : String
   /// The PACKAGE this file belongs to: the directory that holds the
@@ -379,6 +449,10 @@ pub struct SourceFile {
   /// statement count never sees them.
   mut unsupported_expressions : Int32
   mut unsupported_expression_shapes : Map[String, Int32]
+  /// WHAT THE MATCHES IN THIS FILE LOOK LIKE: the arms, their patterns and
+  /// their bodies.  Counted by the parser that reads them, so the next
+  /// round's plan is sized by the tool that has to carry it out.
+  mut inventory : MatchInventory
 }
 
 ///|
@@ -401,6 +475,7 @@ pub fn SourceFile::new(path : String, text : String) -> SourceFile {
     unsupported_kinds: 0,
     unsupported_expressions: 0,
     unsupported_expression_shapes: Map([]),
+    inventory: MatchInventory::new(),
   }
 }
 

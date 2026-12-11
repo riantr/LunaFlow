@@ -369,6 +369,7 @@ test "the report has the foreign address space section" {
     unsupported_kinds: 0,
     unsupported_expressions: 0,
     unsupported_expression_shapes: Map([]),
+    inventory: @app.MatchInventory::new(),
     issues: 0,
     cfgs: [],
     cfg_findings: [],

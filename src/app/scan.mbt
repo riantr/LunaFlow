@@ -319,6 +319,8 @@ pub struct ScanStats {
   /// entirely.
   mut unsupported_expressions : Int32
   unsupported_expression_shapes : Map[String, Int32]
+  /// WHAT THE MATCHES LOOK LIKE, over every file of the module.
+  inventory : MatchInventory
   mut issues : Int32
   skipped_files : Array[String]
 }
@@ -334,6 +336,7 @@ pub fn ScanStats::new() -> ScanStats {
     unsupported_kinds: 0,
     unsupported_expressions: 0,
     unsupported_expression_shapes: Map([]),
+    inventory: MatchInventory::new(),
     issues: 0,
     skipped_files: [],
   }
@@ -364,6 +367,7 @@ pub fn ScanStats::add_file(self : ScanStats, sf : SourceFile) -> Unit {
       ) +
       n
   }
+  self.inventory.merge(sf.inventory)
   self.issues = self.issues + sf.issues.length()
 }
 

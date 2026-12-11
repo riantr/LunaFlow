@@ -340,6 +340,7 @@ fn report_for(coord : String) -> String {
     unsupported_kinds: 0,
     unsupported_expressions: 0,
     unsupported_expression_shapes: Map([]),
+    inventory: @app.MatchInventory::new(),
     issues: 0,
     cfgs: [],
     cfg_findings: [],
