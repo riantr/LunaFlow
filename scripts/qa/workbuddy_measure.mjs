@@ -28,6 +28,7 @@
 // the same corpus, 2 an input is missing.
 import { spawnSync } from 'node:child_process'
 import {
+  cpSync,
   existsSync,
   mkdirSync,
   readFileSync,
@@ -35,7 +36,7 @@ import {
   statSync,
   writeFileSync,
 } from 'node:fs'
-import { join, resolve, dirname } from 'node:path'
+import { basename, join, resolve, dirname } from 'node:path'
 
 function argOf(name, fallback) {
   const i = process.argv.indexOf(name)
@@ -54,13 +55,19 @@ const SCRATCH = resolve(argOf('--scratch', join(REPO, '_build/qa')))
 // writes its own file and never the measurement artefact.
 const COVERAGE_OUT = resolve(argOf('--coverage-out', join(REPO, '_build', 'qa', 'corpus-coverage.json')))
 const COVERAGE_ONLY = process.argv.includes('--coverage-only')
+// The snapshot is a COPY of the corpus, taken with the walk's own rules, so
+// that the two runs of a sweep read the same tree by construction.
+const SNAPSHOT_OUT = resolve(argOf('--snapshot-out', join(REPO, '_build', 'qa', 'corpus-snapshot')))
+const SNAPSHOT_ONLY = process.argv.includes('--snapshot')
 
 // The census-only mode needs the CORPUS and nothing else: no binary, no
 // sweep.  So the binary check belongs to the sweep, not to the mode.  The
-// coverage mode is the same: it walks the corpus and needs no binary.
+// coverage and the snapshot are the same: they walk the corpus and need no
+// binary.
 if (
   !process.argv.includes('--census-only') &&
   !COVERAGE_ONLY &&
+  !SNAPSHOT_ONLY &&
   (!existsSync(CLI_BEFORE) || !existsSync(CLI_AFTER))
 ) {
   console.error('cannot measure: the before or the after CLI is missing')
@@ -181,12 +188,12 @@ const projects = readdirSync(CORPUS)
 // and a second copy of it is a second thing to forget to update.  The
 // census-only mode and the sweep's own census are the SAME function, so a
 // change to the walk changes both or neither.
-function censusOf(list) {
+function censusOf(list, root = CORPUS) {
   const rows = []
   let files = 0
   let mods = 0
   for (const p of list) {
-    const dir = join(CORPUS, p)
+    const dir = join(root, p)
     let ig = []
     try {
       ig = gitignoreDirs(readFileSync(join(dir, '.gitignore'), 'utf8'))
@@ -314,6 +321,92 @@ if (COVERAGE_ONLY) {
     )
   }
   console.log(`written to ${COVERAGE_OUT}`)
+  process.exit(0)
+}
+
+// --- the snapshot: a copy of the corpus, taken with the walk's rules -------
+//
+// THE CORPUS GROWS WHILE IT IS BEING READ, and two runs that read different
+// corpora measure different programs -- so a comparison is measured over a
+// SNAPSHOT of the corpus, taken at one moment.
+//
+// THE SNAPSHOT IS TAKEN WITH THE WALK'S OWN RULES, so the copy holds exactly
+// the files the analyser reads: the snapshot's census IS the live census, by
+// construction, and the mode CHECKS that rather than assuming it.  A snapshot
+// whose census differs from the corpus's is a snapshot of something else.
+//
+// The copy keeps the rest of each project's files -- `moon.mod`, the
+// `.gitignore` the walk reads -- because a project without them is not the
+// project.
+//
+// The target directory is NOT cleaned: the mode adds to it, and a directory
+// left over from an earlier round keeps its projects.  A fresh directory per
+// round is the clean way to take one.
+//
+// Usage:
+//   node scripts/qa/workbuddy_measure.mjs \
+//     --snapshot --corpus D:/src/WorkBuddy \
+//     --snapshot-out <directory>
+//
+// Exit codes: 0 the snapshot was taken and it matches the corpus, 1 the copy
+// does not match, 2 an input is missing.
+if (SNAPSHOT_ONLY) {
+  mkdirSync(SNAPSHOT_OUT, { recursive: true })
+  for (const p of projects) {
+    const dir = join(CORPUS, p)
+    let ig = []
+    try {
+      ig = gitignoreDirs(readFileSync(join(dir, '.gitignore'), 'utf8'))
+    } catch {
+      ig = []
+    }
+    const skip = new Set([...BUILTIN, ...ig])
+    cpSync(dir, join(SNAPSHOT_OUT, p), {
+      recursive: true,
+      force: true,
+      // THE LINKS ARE COPIED AS THE FILES THEY POINT AT.  A snapshot is a
+      // copy of the SOURCE, and a link is not source -- it is a way of
+      // naming a file that is already there.  The corpus has three of them
+      // (`README.md` pointing at `README.mbt.md`), and copying the content
+      // keeps the snapshot's census the corpus's census: a link the copy
+      // cannot create would take the file out of the copy, and the census
+      // would then count fewer files than the corpus has.
+      dereference: true,
+      filter: (src) => !skip.has(basename(src)),
+    })
+  }
+  const source = censusOf(projects, CORPUS)
+  const copy = censusOf(projects, SNAPSHOT_OUT)
+  const same =
+    source.files === copy.files &&
+    source.mods === copy.mods &&
+    JSON.stringify(source.rows) === JSON.stringify(copy.rows)
+  writeFileSync(
+    join(SNAPSHOT_OUT, 'census.json'),
+    JSON.stringify(
+      {
+        corpus: CORPUS,
+        snapshot: SNAPSHOT_OUT,
+        census: {
+          projects: projects.length,
+          modules: copy.mods,
+          mbtFiles: copy.files,
+          rows: copy.rows,
+        },
+      },
+      null,
+      1,
+    ) + '\n',
+  )
+  console.log(`the snapshot: ${projects.length} project(s), ${copy.files} .mbt file(s)`)
+  console.log(`written to ${SNAPSHOT_OUT}`)
+  if (!same) {
+    console.error('the snapshot does not match the corpus:')
+    console.error(`  the corpus counts ${source.files} .mbt file(s) in ${source.mods} module(s)`)
+    console.error(`  the snapshot counts ${copy.files} .mbt file(s) in ${copy.mods} module(s)`)
+    process.exit(1)
+  }
+  console.log('the snapshot counts what the corpus counts')
   process.exit(0)
 }
 
