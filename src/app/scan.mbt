@@ -305,6 +305,20 @@ pub struct ScanStats {
   mut funcs : Int32
   mut stmts : Int32
   mut unsupported : Int32
+  /// The unsupported count, broken down by shape.  The shapes add up to
+  /// `unsupported`, and they are what tells a reader WHICH improvement is
+  /// worth making.
+  unsupported_shapes : Map[String, Int32]
+  /// The number of STATEMENTS the parser refused, beside the number of
+  /// things it could not model.  The two differ, and the difference is the
+  /// size of the gap that is not about statements at all.
+  mut unsupported_kinds : Int32
+  /// The expressions the analyser replaced with "unknown", and the label it
+  /// gave each one.  These sit BESIDE the statement counts, not inside them:
+  /// the arms of a `match` expression are invisible to the statement count
+  /// entirely.
+  mut unsupported_expressions : Int32
+  unsupported_expression_shapes : Map[String, Int32]
   mut issues : Int32
   skipped_files : Array[String]
 }
@@ -316,6 +330,10 @@ pub fn ScanStats::new() -> ScanStats {
     funcs: 0,
     stmts: 0,
     unsupported: 0,
+    unsupported_shapes: Map([]),
+    unsupported_kinds: 0,
+    unsupported_expressions: 0,
+    unsupported_expression_shapes: Map([]),
     issues: 0,
     skipped_files: [],
   }
@@ -331,6 +349,21 @@ pub fn ScanStats::add_file(self : ScanStats, sf : SourceFile) -> Unit {
   self.funcs = self.funcs + sf.funcs.length()
   self.stmts = self.stmts + sf.parsed_stmts
   self.unsupported = self.unsupported + sf.unsupported_stmts
+  self.unsupported_kinds = self.unsupported_kinds + sf.unsupported_kinds
+  self.unsupported_expressions = self.unsupported_expressions +
+    sf.unsupported_expressions
+  for k in sf.unsupported_shapes.keys().to_array() {
+    let n = sf.unsupported_shapes.get_or_default(k, 0)
+    self.unsupported_shapes[k] = self.unsupported_shapes.get_or_default(k, 0) +
+      n
+  }
+  for k in sf.unsupported_expression_shapes.keys().to_array() {
+    let n = sf.unsupported_expression_shapes.get_or_default(k, 0)
+    self.unsupported_expression_shapes[k] = self.unsupported_expression_shapes.get_or_default(
+        k, 0,
+      ) +
+      n
+  }
   self.issues = self.issues + sf.issues.length()
 }
 

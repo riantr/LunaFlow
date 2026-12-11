@@ -838,6 +838,35 @@ fn count_kind(fs : Array[@app.Finding], kind : @app.FindingKind) -> Int32 {
 }
 
 ///|
+/// A COUNTED BREAKDOWN, AS A JSON OBJECT.
+///
+/// The keys are SORTED, so the same measurement always produces the same
+/// bytes -- an artefact that changes when the measurement did not is an
+/// artefact nobody can diff.
+fn json_counts(m : Map[String, Int32]) -> String {
+  let out = StringBuilder()
+  out.write_string("{")
+  let keys = @app.sort_strings(m.keys().to_array())
+  for i in 0..<keys.length() {
+    if i > 0 {
+      out.write_string(",")
+    }
+    let k = keys[i]
+    out.write_string(
+      "\n    \"" +
+      @app.json_escape(k) +
+      "\": " +
+      m.get_or_default(k, 0).to_string(),
+    )
+  }
+  if keys.length() > 0 {
+    out.write_string("\n  ")
+  }
+  out.write_string("}")
+  out.to_string()
+}
+
+///|
 fn summary_json(
   input : @app.ReportInput,
   report_path : String,
@@ -859,6 +888,35 @@ fn summary_json(
   out.write_string("  \"statements\": " + input.stmts.to_string() + ",\n")
   out.write_string(
     "  \"unsupported_statements\": " + input.unsupported.to_string() + ",\n",
+  )
+  // THE GAP, BY SHAPE.
+  //
+  // The total above says how many things the parser could not model; this
+  // says which ones, so a reader can see where the next improvement should go
+  // without having to guess -- and a guess that gets published as a fact is
+  // how a corpus ends up described by a number no tool measured.  The shapes
+  // ADD UP to the total.
+  //
+  // The EXPRESSION breakdown sits beside it, because the two count different
+  // events: the arms of a `match` EXPRESSION are an expression the analyser
+  // could not model, inside a statement it DID model, so the statement count
+  // never sees them.  Publishing only the statement side would leave the
+  // largest region of the blind spot unmeasured.
+  out.write_string(
+    "  \"unsupported_kinds\": " + input.unsupported_kinds.to_string() + ",\n",
+  )
+  out.write_string(
+    "  \"unsupported_shapes\": " + json_counts(input.unsupported_shapes) + ",\n",
+  )
+  out.write_string(
+    "  \"unsupported_expressions\": " +
+    input.unsupported_expressions.to_string() +
+    ",\n",
+  )
+  out.write_string(
+    "  \"unsupported_expression_shapes\": " +
+    json_counts(input.unsupported_expression_shapes) +
+    ",\n",
   )
   out.write_string(
     "  \"trace_events\": " + input.run.events.length().to_string() + ",\n",
@@ -1367,6 +1425,10 @@ async fn analyze(opts : Opts) -> Unit {
     funcs: stats.funcs,
     stmts: stats.stmts,
     unsupported: stats.unsupported,
+    unsupported_shapes: stats.unsupported_shapes,
+    unsupported_kinds: stats.unsupported_kinds,
+    unsupported_expressions: stats.unsupported_expressions,
+    unsupported_expression_shapes: stats.unsupported_expression_shapes,
     issues: stats.issues,
     cfgs,
     cfg_findings,

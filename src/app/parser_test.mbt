@@ -149,6 +149,80 @@ test "parser records unsupported match as gap" {
 }
 
 ///|
+/// THE BREAKDOWN MUST ADD UP TO THE TOTAL IT EXPLAINS.
+///
+/// The shapes are published beside the count, so a reader is told two
+/// stories about the same gap unless the two agree.  This is the check that
+/// they do: the shapes are counted, not typed, so the sum is re-derived.
+test "the unsupported shapes add up to the unsupported count" {
+  let src =
+    #|///|
+    #|fn m(x : Int) -> Int {
+    #|  match x {
+    #|    0 => 1
+    #|    _ => 2
+    #|  }
+    #|}
+  let f = parse_file("m.mbt", src)
+  let mut total = 0
+  for k in f.unsupported_shapes.keys().to_array() {
+    total = total + f.unsupported_shapes.get_or_default(k, 0)
+  }
+  inspect(total, content="1")
+  inspect(f.unsupported_stmts, content="1")
+  inspect(f.unsupported_shapes.get_or_default("match", 0), content="1")
+  inspect(f.unsupported_kinds, content="1")
+}
+
+///|
+/// A REFUSED STATEMENT THAT THE COUNTER DOES NOT COUNT.
+///
+/// Two paths in the parser produce a statement it refused without going
+/// through the counter, so the count of things it could not model and the
+/// count of statements it refused are different numbers.  Publishing both is
+/// what makes the difference visible instead of silent.
+test "the refused statements and the unsupported count are separate numbers" {
+  let src =
+    #|///|
+    #|fn m() -> Int {
+    #|  let (a, b)
+    #|  0
+    #|}
+  let f = parse_file("m.mbt", src)
+  inspect(f.unsupported_kinds, content="1")
+  inspect(f.unsupported_stmts, content="0")
+}
+
+///|
+/// A `match` EXPRESSION IS A REGION THE ANALYSER CANNOT SEE, AND IT IS NOT
+/// A STATEMENT.
+///
+/// Its arms are skipped, and the statement that holds it is modelled, so the
+/// statement count never sees it -- and a reader told only the statement
+/// count would not know the arms were there.  The expression counter sees
+/// it, and the two counters are published side by side so the difference
+/// between them is readable.
+test "a match expression is counted as an expression, not as a statement" {
+  let src =
+    #|///|
+    #|fn m(x : Int) -> Int {
+    #|  let y = match x {
+    #|    0 => 1
+    #|    _ => 2
+    #|  }
+    #|  y
+    #|}
+  let f = parse_file("m.mbt", src)
+  inspect(f.unsupported_stmts, content="0")
+  inspect(f.unsupported_kinds, content="0")
+  inspect(f.unsupported_expressions, content="1")
+  inspect(
+    f.unsupported_expression_shapes.get_or_default("match-expression", 0),
+    content="1",
+  )
+}
+
+///|
 test "parser handles methods and indexing expressions" {
   let src =
     #|///|

@@ -5,7 +5,7 @@
 [![mooncakes](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmooncakes.io%2Fapi%2Fv0%2Fmodules%2Friantr%2FLunaFlow&query=%24.version&label=mooncakes&prefix=v)](https://mooncakes.io/docs/riantr/LunaFlow)
 [![release](https://img.shields.io/github/v/release/riantr/LunaFlow)](https://github.com/riantr/LunaFlow/releases)
 [![license](https://img.shields.io/github/license/riantr/LunaFlow)](LICENSE)
-[![tests](https://img.shields.io/badge/tests-443%2F443-brightgreen)](https://mooncakes.io/docs/riantr/LunaFlow)
+[![tests](https://img.shields.io/badge/tests-446%2F446-brightgreen)](https://mooncakes.io/docs/riantr/LunaFlow)
 
 Trace-driven, three-proof-strength control-flow, taint, value-range, slicing and
 contract analysis for MoonBit modules published on
@@ -3915,12 +3915,12 @@ The gate, and the result it produced for this version:
 | Command | Result |
 |---|---|
 | `moon fmt --check` | exit 0 |
-| `moon check --target native` | exit 0, 88 warnings, 0 errors |
-| `moon check --target wasm` | exit 0, 88 warnings, 0 errors |
-| `moon check --target js` | exit 0, 100 warnings, 0 errors |
-| `moon test src/app --target native` | **443 passed, 0 failed** |
-| `moon test src/app --target wasm` | **443 passed, 0 failed** |
-| `moon test src/app --target js` | **443 passed, 0 failed** |
+| `moon check --target native` | exit 0, 91 warnings, 0 errors |
+| `moon check --target wasm` | exit 0, 91 warnings, 0 errors |
+| `moon check --target js` | exit 0, 103 warnings, 0 errors |
+| `moon test src/app --target native` | **446 passed, 0 failed** |
+| `moon test src/app --target wasm` | **446 passed, 0 failed** |
+| `moon test src/app --target js` | **446 passed, 0 failed** |
 | `node scripts/qa/coverage_route.mjs` | **2 passed, 0 failed** (no reserved identifier, no stale trace) — and it reads the **whole** tree: the string-stripper it uses understands MoonBit's multi-line string, which has **no terminator**, so nothing after one is invisible to it |
 | `node scripts/qa/coverage_route_falsify.mjs` | **11 passed, 0 failed** — the coverage-route check goes red on a reserved identifier planted **after a multi-line literal**, in a file with no literal and before any literal, and names the file; and it stays green on a control (on **copies** of the tree; the tracked sources are never touched) |
 | `moon coverage report -f simp_caret` | exit 0 — `simp_caret` is the format that reads the whole tree; the reporter's own default is `bisect` |
@@ -4232,9 +4232,9 @@ the day it runs, so this row is a measurement of a moving target and is kept
 honest by re-running it against the newest one before every release.
 **AND THE NUMBERS DID NOT MOVE WITH THE TOOLCHAIN.** MEASURED on
 `moon 0.1.20261126` (ccd306a, 2026-11-26), the toolchain this release was
-verified on: `moon check` gave **88 / 88 / 100** warnings and **0** errors on
+verified on: `moon check` gave **91 / 91 / 103** warnings and **0** errors on
 native / wasm / js — the same three cells the gate table above publishes — and
-`moon test src/app` gave **443 passed, 0 failed** on each of the three. The measured
+`moon test src/app` gave **446 passed, 0 failed** on each of the three. The measured
 runs committed with the reports — the
 **Time** column is the `elapsed_ms` of the committed artefact itself, so every cell is
 traceable to a file in `reports/`:
@@ -4244,7 +4244,7 @@ traceable to a file in `reports/`:
 | `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,160 | 516,391 | 3,430 | 0 (no specs) | 0 | 78 | 13.3 s |
 | `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,354 | 675,959 | 216 | 0 (no specs) | 0 | 143 | 18.7 s |
 | `fixtures/vuln_demo` | 1 | 32 | 604 | 16 | 2 / 1 / 3 | 3 | 7 | 23 ms |
-| `LunaFlow` itself (`--dir .`) | 79 | 8,785 | 334,637 | 117 | 2 / 1 / 3 | 0 | 17 | 1,291 ms |
+| `LunaFlow` itself (`--dir .`) | 79 | 8,851 | 335,101 | 117 | 2 / 1 / 3 | 0 | 17 | 1,291 ms |
 
 The last row has no committed artefact — the self-scan is a run over this
 tree — so its time is the **minimum of five** runs, which is also how the deltas
@@ -4477,7 +4477,7 @@ arrays' lengths — and they are gone: the relation is in the value domain now,
 and a paired fixture says the layer can tell that shape from the same code with
 one of the two pushes removed. The number to read is the one in the table above.
 
-On this tree the row reads **79 files, 8,785 statements, 334,637 events, 117 L2
+On this tree the row reads **79 files, 8,851 statements, 335,101 events, 117 L2
 findings, 0 dead and 17 taint sinks**, and it moved for the four reasons this
 paragraph has been naming all along: the new checks are new source, and the
 analyzer is one of the modules it analyses. The **L2** column moved for a third
@@ -5129,6 +5129,93 @@ moving is not the fault of the commit that happens to be pushed, and a job that 
 every push for a reason the pusher cannot fix is a job people learn to ignore. The
 event this exists for is a **release**, so it is run before one — which is also the
 reason it is not one of the local gate's steps.
+### The QA round of 2026-12-12 — the gap, by shape
+
+One question, asked of the analyser itself: **where is it blind, and how much of the blindness is `match`?**
+
+#### The count was published without what it counted
+
+`summary.json` carried `unsupported_statements` — how many things the parser could not model —
+and nothing that said **which**. A reader who wanted to know where the next improvement should
+go had to guess, and a guess published as a fact is how a corpus ends up described by a number
+no tool measured. The summary now carries the breakdown beside the count it explains:
+
+| the field | what it is |
+| --- | --- |
+| `unsupported_shapes` | the count, broken down by the shape that caused each one |
+| `unsupported_kinds` | the number of **statements** the parser refused, beside the number of **things** it could not model |
+| `unsupported_expressions` | the **expressions** the analyser replaced with "unknown" |
+| `unsupported_expression_shapes` | those expressions, with the label the analyser gave each |
+
+**THE SHAPES ADD UP TO THE COUNT THEY EXPLAIN.** One increment, one shape: the breakdown *is*
+the total, counted by cause, so the two cannot drift apart. The keys are sorted, so the same
+measurement always produces the same bytes.
+
+**THE EXPRESSION SIDE IS NOT THE STATEMENT SIDE, AND THAT IS THE POINT.** A statement whose
+*expression* is not understood is still a modelled statement, so it counts in
+`unsupported_statements` without counting in `unsupported_kinds`. And the arms of a `match`
+**expression** are an expression the analyser could not model inside a statement it *did*
+model — so the statement count never saw them at all. Publishing only the statement side would
+have left the largest region of the blind spot unmeasured.
+
+#### MEASURED, ON THE CORPUS THE LAST ROUND MEASURED
+
+The corpus is a directory on the machine and it **moves**, so the measurement is over the
+round-2 snapshot (`corpus-snap-2026-12-09`: 70 projects, **1,133** `.mbt`) — the corpus the
+last round's published numbers describe. **The new binary over that corpus reproduces the last
+round's totals to the digit**: files **1,133**, statements **66,843**, steps **280,375**,
+unsupported **5,043**, findings **1,309**. A measurement-only change has to do exactly that,
+and this is the first time a **full 70-project sweep has been run over a snapshot** at all.
+
+**THE STATEMENT SIDE — 5,043 in all:**
+
+| shape | count | share |
+| --- | --- | --- |
+| `match` | **3,600** | 71.4% |
+| `unmodelled expression` | **1,435** | 28.5% |
+| `let-destructure` | **4** | 0.1% |
+| `for-header` | **3** | 0.1% |
+| `struct` | **1** | 0.0% |
+
+**THE EXPRESSION SIDE — 3,803 in all:** `unmodelled expression` **1,435** (the tails of
+statements that were counted), `match-expression` **1,200**, `if-expression` **999**, `arrow
+lambda` **169**. Of those, **2,368** are in **no statement count at all** — the arms of a
+`match` expression, the blocks of an `if` used as an expression, the body of an arrow lambda:
+regions the analyser cannot see, inside statements it did model.
+
+**SO THE GAP IS 7,411 COUNTED GAPS, NOT 5,043.** 5,043 statements, plus the 2,368 expressions no statement
+count can see. And **`match` is 4,800 of them** — 3,600 statements plus 1,200 expressions —
+which is **64.8%** of the whole gap. That is the size of the next round's work, measured by
+the tool that has to do it. **AND A COUNT OF GAPS IS NOT A COUNT OF STATEMENTS**: one `match`
+hides a whole body, so those 4,800 are 4,800 bodies the analyser never looks at — the number is
+how many regions it skips, not how many lines they hold.
+
+**AND A CLAIM THAT WAS NEVER ESTABLISHED IS RETIRED.** An exploration in the round's archive
+claimed the `match` statements were "97%" of the gap. It was never published, and it could not
+have been: the corpus-side number was a **regex over the source** and the analyser-side number
+was the analyser's own total — two different things — and per project they agreed exactly in
+**2 of 70**, with the aggregate agreement (**103.7%**) a coincidence of two errors pointing
+opposite ways. The decomposition now comes from the analyser itself, so the question has an
+answer that needs no guess: **71.4% of the statements, 64.8% of the whole gap.**
+
+**AND THE COUNT AND THE KINDS DIFFER, BY TWO.** **3,610** statements were refused; **5,043**
+things were not modelled; the difference is 1,433 statement-level unmodelled expressions, and
+**two** refused statements the counter never counted — the `let (a, b)` and `let [a, b]`
+declarations with no initializer, the only two paths in the parser that produce a refused
+statement without incrementing. Publishing both numbers is what makes that visible instead of
+silent.
+
+#### THE CORPUS IS NOW MEASURED TWICE OVER, AND BOTH TIMES BY THE TREE'S OWN TOOLS
+
+**THE COVERAGE.** The analyser reads **1,138** of the **9,546** `.mbt` files on disk —
+**11.9%** — and the arithmetic **closes**: read + skipped = on disk, with **0** modules
+outside the corpus (`scripts/qa/workbuddy_measure.mjs --coverage-only`).
+
+**THE SNAPSHOT.** `corpus-snap-2026-12-12` is **byte-identical to the corpus file by file**
+(1,138 `.mbt` on each side, 0 files on one side only, 0 content differences), and it is taken
+by the tool with the walk's own rules, so the copy holds exactly the files the analyser reads
+(`--snapshot`).
+
 ### The QA round of 2026-11-25
 
 Two questions, asked of the tree that 0.1.37 shipped: **is every finding family pinned by a test**, and **what happens when the interpreter runs out of depth**.

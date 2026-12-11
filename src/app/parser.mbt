@@ -8,6 +8,32 @@ struct P {
   issues : Array[ParseIssue]
   mut parsed : Int32
   mut unsupported : Int32
+  /// The SHAPE of every unsupported statement, counted beside the total.
+  ///
+  /// The total says HOW MANY things the parser could not model.  On its own
+  /// it does not say WHICH ones, and a reader who wants to know where the
+  /// next improvement should go has to guess -- and a guess that gets
+  /// published as a fact is how a corpus ends up described by a number no
+  /// tool measured.  So every increment carries its shape, and the shapes are
+  /// published beside the total they add up to.
+  unsupported_shapes : Map[String, Int32]
+  /// The number of STATEMENTS the parser refused to model, as opposed to the
+  /// number of things it could not model.  The two are not the same count:
+  /// a statement whose EXPRESSION is not understood is still a modelled
+  /// statement, and it counts in `unsupported` without counting here.  The
+  /// difference is the size of the two kinds of gap, and it is only visible
+  /// if both numbers are published.
+  mut unsupported_kinds : Int32
+  /// The EXPRESSIONS the analyser replaced with "unknown", counted beside the
+  /// statements.  A statement the parser refused is counted; an expression it
+  /// could not model is a different event, and the largest ones -- the arms
+  /// of a `match` EXPRESSION -- sit inside a statement the analyser DID
+  /// model, so the statement count does not see them at all.
+  mut unsupported_expressions : Int32
+  /// The label the analyser gave each of those expressions, counted.  The
+  /// label is the analyser's own, so a reader can find the code that
+  /// produced it.
+  unsupported_expression_shapes : Map[String, Int32]
   mut depth : Int32
   /// The FUNCTION LITERALS seen while parsing this file. A closure is a
   /// task body when it is handed to a spawn call, so the concurrency model
@@ -33,9 +59,39 @@ fn P::new(file : String, toks : Array[Tok]) -> P {
     issues: [],
     parsed: 0,
     unsupported: 0,
+    unsupported_shapes: Map([]),
+    unsupported_kinds: 0,
+    unsupported_expressions: 0,
+    unsupported_expression_shapes: Map([]),
     depth: 0,
     closures: [],
   }
+}
+
+///|
+/// COUNT THE SHAPE, NOT ONLY THE TOTAL.
+///
+/// One increment, one shape: the breakdown cannot drift away from the total,
+/// because the breakdown IS the total, counted by cause.  The shape names are
+/// the parser's own -- the same strings the `SUnsupported` kinds carry -- so
+/// a reader can find the code that produced a shape by its name.
+fn P::note_unsupported(self : P, shape : String) -> Unit {
+  self.unsupported = self.unsupported + 1
+  let n = self.unsupported_shapes.get_or_default(shape, 0) + 1
+  self.unsupported_shapes[shape] = n
+}
+
+///|
+/// COUNT THE EXPRESSION, WITH THE LABEL THE ANALYSER GAVE IT.
+///
+/// The statement counter and the expression counter are different events, and
+/// the difference matters: a `match` EXPRESSION is an expression the
+/// analyser could not model, inside a statement it DID model, so the
+/// statement count never sees it.  This counter sees it.
+fn P::note_unsupported_expression(self : P, shape : String) -> Unit {
+  self.unsupported_expressions = self.unsupported_expressions + 1
+  let n = self.unsupported_expression_shapes.get_or_default(shape, 0) + 1
+  self.unsupported_expression_shapes[shape] = n
 }
 
 ///|
@@ -46,7 +102,7 @@ fn P::note_depth_limit(self : P) -> Unit {
     line: t.line,
     message: "nesting deeper than \{MAX_PARSE_DEPTH}; the rest of the construct is skipped and counted as a gap",
   })
-  self.unsupported = self.unsupported + 1
+  self.note_unsupported("depth-limit")
 }
 
 ///|
@@ -81,6 +137,7 @@ fn P::too_deep_expr(self : P) -> Expr {
   let t = self.peek()
   self.note_depth_limit()
   self.skip_rest_of_construct()
+  self.note_unsupported_expression("nesting-limit")
   Expr::unknown(span_from(t, t, self.file), "nesting-limit")
 }
 
@@ -701,7 +758,7 @@ fn parse_postfix(p : P) -> Expr {
         // An operator in a position the language does not allow. Drop it
         // instead of leaving it to become a statement of its own, and say so
         // in the unsupported count rather than pretending it was understood.
-        p.unsupported = p.unsupported + 1
+        p.note_unsupported("stray operator")
       }
     } else if is_op(t, "=>") {
       // An ARROW LAMBDA: `x => body`.  The body is an expression, and the
@@ -715,6 +772,7 @@ fn parse_postfix(p : P) -> Expr {
       p.skip_all_newlines()
       let body = parse_expr(p, 0)
       ignore(body)
+      p.note_unsupported_expression("arrow lambda")
       e = Expr::unknown(span_from(t, p.last_tok(), p.file), "arrow lambda")
     } else if t.text == "?" {
       ignore(p.bump())
@@ -891,6 +949,7 @@ fn parse_primary(p : P) -> Expr {
             ignore(else_body)
           }
         }
+        p.note_unsupported_expression("if-expression")
         Expr::unknown(span_from(t, p.last_tok(), p.file), "if-expression")
       } else if t.text == "fn" ||
         (t.text == "async" && p.peek_at(1).text == "fn") {
@@ -977,6 +1036,7 @@ fn parse_primary(p : P) -> Expr {
         ignore(parse_expr(p, 0))
         p.skip_all_newlines()
         skip_balanced_braces(p)
+        p.note_unsupported_expression("match-expression")
         Expr::unknown(span_from(t, p.last_tok(), p.file), "match-expression")
       } else {
         ignore(p.bump())
@@ -1371,7 +1431,8 @@ fn parse_stmt(p : P) -> Stmt? {
     } else {
       let x = parse_expr(p, 0)
       if p.swallow_expr_tail(false) {
-        p.unsupported = p.unsupported + 1
+        p.note_unsupported("unmodelled expression")
+        p.note_unsupported_expression("unmodelled expression")
         Some(Expr::unknown(x.span, "unmodelled expression"))
       } else {
         Some(x)
@@ -1392,7 +1453,7 @@ fn parse_stmt(p : P) -> Stmt? {
       ignore(p.bump())
     }
     skip_balanced_braces(p)
-    p.unsupported = p.unsupported + 1
+    p.note_unsupported("match")
     SUnsupported("match")
   } else if t.text == "try" {
     ignore(p.bump())
@@ -1410,7 +1471,7 @@ fn parse_stmt(p : P) -> Stmt? {
     t.text == "impl" ||
     t.text == "trait" {
     skip_balanced_braces(p)
-    p.unsupported = p.unsupported + 1
+    p.note_unsupported(t.text)
     SUnsupported(t.text)
   } else {
     let lhs = parse_expr(p, 0)
@@ -1419,7 +1480,8 @@ fn parse_stmt(p : P) -> Stmt? {
       p.skip_all_newlines()
       let rhs = parse_expr(p, 0)
       if p.swallow_expr_tail(false) {
-        p.unsupported = p.unsupported + 1
+        p.note_unsupported("unmodelled expression")
+        p.note_unsupported_expression("unmodelled expression")
         SAssign(lhs, Expr::unknown(rhs.span, "unmodelled expression"))
       } else {
         SAssign(lhs, rhs)
@@ -1444,13 +1506,15 @@ fn parse_stmt(p : P) -> Stmt? {
       p.skip_all_newlines()
       let rhs = parse_expr(p, 0)
       if p.swallow_expr_tail(false) {
-        p.unsupported = p.unsupported + 1
+        p.note_unsupported("unmodelled expression")
+        p.note_unsupported_expression("unmodelled expression")
         SAssignOp(op, lhs, Expr::unknown(rhs.span, "unmodelled expression"))
       } else {
         SAssignOp(op, lhs, rhs)
       }
     } else if p.swallow_expr_tail(false) {
-      p.unsupported = p.unsupported + 1
+      p.note_unsupported("unmodelled expression")
+      p.note_unsupported_expression("unmodelled expression")
       SExpr(Expr::unknown(lhs.span, "unmodelled expression"))
     } else {
       SExpr(lhs)
@@ -1460,8 +1524,12 @@ fn parse_stmt(p : P) -> Stmt? {
   let span = span_from(start, stop, p.file)
   let text = render_tokens(p.toks, start_i, p.i)
   p.parsed = p.parsed + 1
+  // THE STATEMENTS THE PARSER REFUSED, counted beside the things it could not
+  // model.  This used to be a no-op (`p.unsupported = p.unsupported + 0`),
+  // which is why the two numbers were never published together and the
+  // difference between them was invisible.
   if kind is SUnsupported(_) {
-    p.unsupported = p.unsupported + 0
+    p.unsupported_kinds = p.unsupported_kinds + 1
   }
   Some(Stmt::new(p.next_stmt_id(), span, kind, text))
 }
@@ -1478,7 +1546,7 @@ fn parse_let(p : P) -> StmtKind {
       ignore(p.bump())
       let e = parse_expr(p, 0)
       if p.swallow_expr_tail(false) {
-        p.unsupported = p.unsupported + 1
+        p.note_unsupported("let-destructure")
         return SUnsupported("let-destructure")
       }
       SLet("_destructured", "", e)
@@ -1491,7 +1559,7 @@ fn parse_let(p : P) -> StmtKind {
       ignore(p.bump())
       let e = parse_expr(p, 0)
       if p.swallow_expr_tail(false) {
-        p.unsupported = p.unsupported + 1
+        p.note_unsupported("let-destructure")
         return SUnsupported("let-destructure")
       }
       SLet("_destructured", "", e)
@@ -1510,7 +1578,8 @@ fn parse_let(p : P) -> StmtKind {
       p.skip_all_newlines()
       let e = parse_expr(p, 0)
       if p.swallow_expr_tail(false) {
-        p.unsupported = p.unsupported + 1
+        p.note_unsupported("unmodelled expression")
+        p.note_unsupported_expression("unmodelled expression")
         SLet(name.text, ty, Expr::unknown(e.span, "unmodelled expression"))
       } else {
         SLet(name.text, ty, e)
@@ -1521,7 +1590,8 @@ fn parse_let(p : P) -> StmtKind {
       p.skip_all_newlines()
       let e = parse_expr(p, 0)
       if p.swallow_expr_tail(false) {
-        p.unsupported = p.unsupported + 1
+        p.note_unsupported("unmodelled expression")
+        p.note_unsupported_expression("unmodelled expression")
         SLet(name.text, ty, Expr::unknown(e.span, "unmodelled expression"))
       } else {
         SLet(name.text, ty, e)
@@ -1552,7 +1622,7 @@ fn parse_guard(p : P) -> StmtKind {
   p.skip_all_newlines()
   if !p.at("else") {
     p.skip_to_line_end()
-    p.unsupported = p.unsupported + 1
+    p.note_unsupported("guard")
     return SUnsupported("guard")
   }
   ignore(p.bump())
@@ -1711,7 +1781,7 @@ fn parse_for(p : P) -> StmtKind {
       let body = parse_block(p)
       SForIn(names, iter, body)
     } else {
-      p.unsupported = p.unsupported + 1
+      p.note_unsupported("for-pattern")
       skip_balanced_braces(p)
       SUnsupported("for-pattern")
     }
@@ -1745,7 +1815,7 @@ fn parse_for(p : P) -> StmtKind {
       let body = parse_block(p)
       SForIn(names, iter, body)
     } else {
-      p.unsupported = p.unsupported + 1
+      p.note_unsupported("for-pattern")
       skip_balanced_braces(p)
       SUnsupported("for-pattern")
     }
@@ -1756,11 +1826,11 @@ fn parse_for(p : P) -> StmtKind {
     if p.at_op(",") {
       p.skip_all_newlines()
       skip_balanced_braces(p)
-      p.unsupported = p.unsupported + 1
+      p.note_unsupported("functional-for")
       return SUnsupported("functional-for")
     }
     if !p.at_op(";") {
-      p.unsupported = p.unsupported + 1
+      p.note_unsupported("for-header")
       skip_balanced_braces(p)
       return SUnsupported("for-header")
     }
@@ -1780,7 +1850,7 @@ fn parse_for(p : P) -> StmtKind {
     let body = parse_block(p)
     SFor(first.text, init, cond, step, body)
   } else {
-    p.unsupported = p.unsupported + 1
+    p.note_unsupported("for")
     skip_balanced_braces(p)
     SUnsupported("for")
   }
@@ -2331,7 +2401,8 @@ fn parse_global(p : P) -> Global? {
     p.skip_all_newlines()
     let e = parse_expr(p, 0)
     if p.swallow_expr_tail(false) {
-      p.unsupported = p.unsupported + 1
+      p.note_unsupported("unmodelled expression")
+      p.note_unsupported_expression("unmodelled expression")
       init = Expr::unknown(e.span, "unmodelled expression")
     } else {
       init = e
@@ -2485,6 +2556,10 @@ pub fn parse_file(path : String, text : String) -> SourceFile {
   let issues = p.issues.copy()
   let parsed = p.parsed
   let unsupported = p.unsupported
+  let unsupported_shapes = p.unsupported_shapes
+  let unsupported_kinds = p.unsupported_kinds
+  let unsupported_expressions = p.unsupported_expressions
+  let unsupported_expression_shapes = p.unsupported_expression_shapes
   let f = SourceFile::new(path, text)
   f.funcs.clear()
   for fn_name in funcs {
@@ -2510,6 +2585,10 @@ pub fn parse_file(path : String, text : String) -> SourceFile {
   }
   f.parsed_stmts = parsed
   f.unsupported_stmts = unsupported
+  f.unsupported_shapes = unsupported_shapes
+  f.unsupported_kinds = unsupported_kinds
+  f.unsupported_expressions = unsupported_expressions
+  f.unsupported_expression_shapes = unsupported_expression_shapes
   f
 }
 

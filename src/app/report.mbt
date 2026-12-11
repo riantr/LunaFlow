@@ -37,6 +37,21 @@ pub(all) struct ReportInput {
   funcs : Int32
   stmts : Int32
   unsupported : Int32
+  /// The unsupported count, broken down by the shape that caused each one.
+  /// The shapes add up to `unsupported`, and they are published so that the
+  /// next improvement can be chosen from a measurement rather than a guess.
+  unsupported_shapes : Map[String, Int32]
+  /// The number of STATEMENTS the parser refused to model, beside the
+  /// number of things it could not model.  A statement whose expression is
+  /// not understood is still a modelled statement, so the two numbers differ;
+  /// publishing both is what makes the difference visible.
+  unsupported_kinds : Int32
+  /// The EXPRESSIONS the analyser replaced with "unknown", and the label it
+  /// gave each one.  They sit beside the statement counts: the arms of a
+  /// `match` expression are inside a statement the analyser DID model, so
+  /// the statement count never sees them.
+  unsupported_expressions : Int32
+  unsupported_expression_shapes : Map[String, Int32]
   issues : Int32
   cfgs : Array[Cfg]
   cfg_findings : Array[Finding]

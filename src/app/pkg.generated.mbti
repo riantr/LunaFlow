@@ -978,6 +978,10 @@ pub(all) struct ReportInput {
   funcs : Int32
   stmts : Int32
   unsupported : Int32
+  unsupported_shapes : Map[String, Int32]
+  unsupported_kinds : Int32
+  unsupported_expressions : Int32
+  unsupported_expression_shapes : Map[String, Int32]
   issues : Int32
   cfgs : Array[Cfg]
   cfg_findings : Array[Finding]
@@ -1031,6 +1035,10 @@ pub struct ScanStats {
   mut funcs : Int32
   mut stmts : Int32
   mut unsupported : Int32
+  unsupported_shapes : Map[String, Int32]
+  mut unsupported_kinds : Int32
+  mut unsupported_expressions : Int32
+  unsupported_expression_shapes : Map[String, Int32]
   mut issues : Int32
   skipped_files : Array[String]
 }
@@ -1094,6 +1102,10 @@ pub struct SourceFile {
   closures : Array[Func]
   mut parsed_stmts : Int32
   mut unsupported_stmts : Int32
+  mut unsupported_shapes : Map[String, Int32]
+  mut unsupported_kinds : Int32
+  mut unsupported_expressions : Int32
+  mut unsupported_expression_shapes : Map[String, Int32]
 }
 pub fn SourceFile::new(String, String) -> Self
 pub fn SourceFile::set_build_targets(Self, Array[String]) -> Unit

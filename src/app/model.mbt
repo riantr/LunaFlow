@@ -364,6 +364,21 @@ pub struct SourceFile {
   closures : Array[Func]
   mut parsed_stmts : Int32
   mut unsupported_stmts : Int32
+  /// The SHAPE of every unsupported statement in this file, counted beside
+  /// the total.  The shapes add up to `unsupported_stmts`, and they are
+  /// published so that the gap can be read instead of guessed at.
+  mut unsupported_shapes : Map[String, Int32]
+  /// The number of STATEMENTS this file's parser refused to model, as
+  /// opposed to the number of things it could not model.  A statement whose
+  /// expression is not understood is still a modelled statement, so the two
+  /// numbers differ; both are published so the difference is visible.
+  mut unsupported_kinds : Int32
+  /// The EXPRESSIONS the analyser replaced with "unknown", and the label it
+  /// gave each one.  The largest of them -- the arms of a `match`
+  /// EXPRESSION -- sit inside a statement the analyser DID model, so the
+  /// statement count never sees them.
+  mut unsupported_expressions : Int32
+  mut unsupported_expression_shapes : Map[String, Int32]
 }
 
 ///|
@@ -382,6 +397,10 @@ pub fn SourceFile::new(path : String, text : String) -> SourceFile {
     closures: [],
     parsed_stmts: 0,
     unsupported_stmts: 0,
+    unsupported_shapes: Map([]),
+    unsupported_kinds: 0,
+    unsupported_expressions: 0,
+    unsupported_expression_shapes: Map([]),
   }
 }
 
