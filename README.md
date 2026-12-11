@@ -5181,7 +5181,9 @@ and this is the first time a **full 70-project sweep has been run over a snapsho
 statements that were counted), `match-expression` **1,200**, `if-expression` **999**, `arrow
 lambda` **169**. Of those, **2,368** are in **no statement count at all** — the arms of a
 `match` expression, the blocks of an `if` used as an expression, the body of an arrow lambda:
-regions the analyser cannot see, inside statements it did model.
+The arms of a `match` expression are not even **parsed**; the other two are parsed and then
+**discarded**. All three sit inside statements the analyser *did* model, which is exactly why
+the statement count never saw them.
 
 **SO THE GAP IS 7,411 COUNTED GAPS, NOT 5,043.** 5,043 statements, plus the 2,368 expressions no statement
 count can see. And **`match` is 4,800 of them** — 3,600 statements plus 1,200 expressions —
@@ -5197,6 +5199,15 @@ was the analyser's own total — two different things — and per project they a
 **2 of 70**, with the aggregate agreement (**103.7%**) a coincidence of two errors pointing
 opposite ways. The decomposition now comes from the analyser itself, so the question has an
 answer that needs no guess: **71.4% of the statements, 64.8% of the whole gap.**
+
+**AND THE SAME BREAKDOWN, MEASURED ON THE CORPUS AS IT STANDS TODAY.** The corpus has grown
+since the round-2 snapshot — **1,138** `.mbt` now, and the snapshot of it has been swept in full
+for the first time — and the breakdown moves with it and stays the same shape: **5,068**
+unsupported statements (`match` **3,625**, 71.5%; `unmodelled expression` **1,435**, 28.3%;
+`let-destructure` **4**; `for-header` **3**; `struct` **1**) and **3,810** expressions, of which
+**2,375** are in no statement count (`match-expression` **1,199**; `if-expression` **1,007**;
+`arrow lambda` **169**). Both breakdowns still add up to their counts, project by project.
+A breakdown that moves with the corpus is a measurement; one that did not would be a constant.
 
 **AND THE COUNT AND THE KINDS DIFFER, BY TWO.** **3,610** statements were refused; **5,043**
 things were not modelled; the difference is 1,433 statement-level unmodelled expressions, and
