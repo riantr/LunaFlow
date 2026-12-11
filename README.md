@@ -4244,12 +4244,12 @@ traceable to a file in `reports/`:
 | `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,160 | 516,391 | 3,430 | 0 (no specs) | 0 | 78 | 13.3 s |
 | `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,354 | 675,959 | 216 | 0 (no specs) | 0 | 143 | 18.7 s |
 | `fixtures/vuln_demo` | 1 | 32 | 604 | 16 | 2 / 1 / 3 | 3 | 7 | 23 ms |
-| `LunaFlow` itself (`--dir .`) | 79 | 9,109 | 336,811 | 124 | 2 / 1 / 3 | 0 | 21 | 978 ms |
+| `LunaFlow` itself (`--dir .`) | 79 | 9,109 | 336,811 | 124 | 2 / 1 / 3 | 0 | 21 | 947 ms |
 
 The last row has no committed artefact — the self-scan is a run over this
 tree — so its time is the **minimum of five** runs, which is also how the deltas
 below are measured. The wall clock is the **one noisy cell** in that table: five
-runs over the tree this commit names read **978 ms** to **1,003 ms**, while every
+runs over the tree this commit names read **947 ms** to **1,103 ms**, while every
 count — files, statements, events, L2 findings, VCs, dead, sinks — came back
 **identical on every one of them**. The counts are the deterministic measure; the time is
 an observation of this machine under this load.
@@ -5283,12 +5283,16 @@ analyser refuses **4,824** (77.4%): **1,273** of them sit inside another `match`
 for the same reason the arms are, and all of them **measured here** by the scanner below, so
 the next round knows the size of what it is not seeing.
 
-**AND AN INDEPENDENT SCANNER AGREES.** A probe that counts the arms from the **text**, with
-its own masking of the strings, the comments and MoonBit's block strings, agrees with the
-analyser **project by project, exactly, on 54 of the 70 projects**; where the two differ, the
-probe reaches matches the analyser cannot (it does not refuse a `catch` block or a
-declaration block), and the **arms per match** come out the same on both sides — **3.049** from
-the analyser, **3.050** from the probe.
+**AND A SCANNER THAT COUNTS FROM THE TEXT AGREES — AND SAYS WHERE IT DOES NOT.** A
+probe that counts the arms from the **text**, with its own masking of the strings, the comments
+and MoonBit's block strings, agrees with the analyser **project by project, exactly, on 54 of
+the 70 projects**. Where the two differ, **the probe sees more**: **4,939** top-level matches
+against the analyser's **4,824** — **115** of them the analyser never reaches as matches at
+all, the largest being **62** in `moonbit_KuiwanCodeSecurity`. **The probe's rules about what
+the analyser cannot reach were read off the analyser**, so this agreement is
+**CORROBORATION, not a second, independent measurement**; the claim that stands on its own is
+the ratio — the arms per match come out the same on both sides, **3.049** from the analyser,
+**3.050** from the probe.
 
 ### The QA round of 2026-11-25
 
