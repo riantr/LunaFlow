@@ -490,11 +490,44 @@ fn norm_name(s : String) -> String {
 }
 
 ///|
-/// Find the foreign declaration a call names, if any.
+/// True when a call to this declaration crosses the C boundary.
+///
+/// TWO shapes reach the C side, and the model already names them:
+///
+///   - an `extern "C"` declaration -- `is_c`;
+///   - a BUILTIN binding -- `fn f() = "%runtime_symbol"`, whose symbol is a C
+///     runtime symbol (`link` is `"builtin"`).
+///
+/// The other two shapes do NOT, and the C-address model does not describe
+/// them: a MODULE IMPORT (`fn f() = "pkg" "path"`) lives in the same value
+/// space as the MoonBit code, so nothing crosses a boundary at that call,
+/// and an INLINE WASM binding (`fn f() = "(func ...)"`) is a boundary of a
+/// different kind -- the model reasons about C symbols, C regions and C
+/// frees, and none of those exist on the other side.
+///
+/// A declaration with an ABI that is NOT "C" -- `extern "js"`, `extern
+/// "wasm"` -- is a boundary of a third kind, and it is not this one either.
+///
+/// `ffi_lookup` -- the model's own map lookup -- has always answered for the
+/// C boundary alone; the analysis pass did not.
+///
+/// MEASURED 2026-12-12 on `riantr/moonbit_openssl@0.1.0`: the standard
+/// library's `bigint_js.mbt` declares
+/// `pub extern "js" fn BigInt::from_int(x : Int32) -> BigInt = #|(x) => BigInt(x)`,
+/// so every call to `BigInt::from_int` in the project was a CALL INTO A
+/// FOREIGN SYMBOL named `(x) => BigInt(x)` -- a JavaScript lambda named as a
+/// C symbol. Nine findings said so, and the address table listed it next to
+/// the C runtime's own symbols.
+pub fn FfiDecl::binds_c_symbol(self : FfiDecl) -> Bool {
+  self.is_c || self.link == "builtin"
+}
+
+///|
+/// Find the C-BOUNDARY declaration a call names, if any.
 fn find_decl(decls : Array[FfiDecl], name : String) -> FfiDecl? {
   let n = norm_name(name)
   for d in decls {
-    if norm_name(d.name) == n {
+    if d.binds_c_symbol() && norm_name(d.name) == n {
       return Some(d)
     }
   }

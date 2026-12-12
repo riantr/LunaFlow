@@ -92,6 +92,67 @@ test "a module import is not a C call" {
 }
 
 ///|
+test "a declaration that is not the C boundary is not a C call" {
+  // The model says this twice already: a MODULE IMPORT lives in the same
+  // value space as the MoonBit code, and `ffi_lookup` -- the model's own map
+  // lookup -- answers only for the C boundary. The ANALYSIS PASS did not say
+  // it, and the standard library gave it something to get wrong: the
+  // `bigint` package's `bigint_js.mbt` declares
+  // `pub extern "js" fn BigInt::from_int(x : Int32) -> BigInt = #|(x) => BigInt(x)`,
+  // so every call to `BigInt::from_int` was a call into a foreign symbol
+  // NAMED AFTER A JAVASCRIPT LAMBDA.
+  //
+  // MEASURED 2026-12-12 on `riantr/moonbit_openssl@0.1.0`: nine findings
+  // said so -- five of them named the lambda `(x) => BigInt(x)` as the C
+  // symbol whose slot could not be named.
+  let src =
+    #|extern "js" fn from_int(n : Int32) -> Int32 =
+    #|  #|(x) => x + 1
+    #|
+    #|pub fn f(n : Int32) -> Int32 {
+    #|  from_int(0)
+    #|  from_int(n)
+    #|}
+  inspect(ffi_count(src, @app.FFfiAddressUnknown), content="0")
+  // A MODULE IMPORT is not one either: it lives in the same value space.
+  let imp =
+    #|fn from_module(n : Int32) -> Int32 = "moonbitlang/async" "fs/dir_entry_length"
+    #|
+    #|pub fn f(n : Int32) -> Int32 {
+    #|  from_module(0)
+    #|  from_module(n)
+    #|}
+  inspect(ffi_count(imp, @app.FFfiAddressUnknown), content="0")
+  // And the C boundary itself still answers.
+  let c_src =
+    #|extern "C" fn poke(base : UInt64, value : UInt32) -> Unit = "poke"
+    #|
+    #|pub fn f(base : UInt64) -> Unit {
+    #|  poke(1073741824, 7)
+    #|  poke(base, 7)
+    #|}
+  inspect(ffi_count(c_src, @app.FFfiAddressUnknown), content="1")
+}
+
+///|
+test "a BUILTIN binding is a C call: its symbol is a C runtime symbol" {
+  // The standard library's own `FixedArray::make` is declared
+  // `pub fn[T] FixedArray::make(len : Int32, init : T) -> FixedArray[T] = "%fixedarray.make"`
+  // -- no ABI, a C runtime symbol -- and the C side really does get the
+  // values. The filter has to KEEP it: dropping it would silence the
+  // standard library's own boundary, and it is the shape the corpus has
+  // most of.
+  let src =
+    #|pub fn FixedArray::make(len : Int32, init : Int32) -> FixedArray[Int32] = "%fixedarray.make"
+    #|
+    #|pub fn f(base : Int32) -> Unit {
+    #|  FixedArray::make(4, 0)
+    #|  FixedArray::make(base, 0)
+    #|}
+  inspect(ffi_count(src, @app.FFfiAddressUnknown), content="1")
+}
+
+///|
 test "the ownership annotation belongs to the parameter it names" {
   let src =
     #|#owned(buffer)

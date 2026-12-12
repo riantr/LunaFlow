@@ -649,6 +649,7 @@ pub struct FfiDecl {
   line : Int32
   cfg : String
 }
+pub fn FfiDecl::binds_c_symbol(Self) -> Bool
 
 pub struct FfiModel {
   decls : Array[FfiDecl]
