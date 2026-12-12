@@ -369,11 +369,15 @@ if (!skipModules) {
       // run reads four times the steps it used to. MEASURED, same binary and
       // corpus, at the new ceiling:
       //   69,004 ms standalone (idle)         -> 5.22x headroom at 360 s
-      // and the same 2.49x the old run showed under the gate's own load puts
-      // it at 171,820 ms there, so the check still survives the load it runs
-      // inside. 360 s keeps the old ratio of the ceiling to the idle
-      // observation -- 180 s was 4.93x of 36,490 ms -- and still catches a
-      // gross regression at 5x the idle time.
+      // and the harness's own wall clock over the SAME run -- which also runs
+      // the fixture twice and the two module runs before it -- read 75,152 ms
+      // (4.79x headroom). The old run showed 2.49x between the idle time and
+      // the time under the gate's own load (36,490 ms and 90,709 ms), so a
+      // load like that one would put this run at 171,820 ms BY THAT
+      // DERIVATION -- a projection, not a measurement -- and that is still
+      // under the ceiling. 360 s keeps the old ratio of the ceiling to the
+      // idle observation (180 s was 4.93x of 36,490 ms) and still catches a
+      // gross regression at 4.79x the harness's own idle wall clock.
       check('doubleML full A11: wall time <= 360 s', ms <= 360000, `${Math.round(ms)} ms`);
       // The REPORT grew too, for the same reason the trace grew: the count
       // tables carry one row per family, and the module is now read four

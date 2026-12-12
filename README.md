@@ -4497,7 +4497,12 @@ The **dead-code** column is **0** and stays **0**, and it did not stay there by
 luck: modelling the arms alone put **18** dead-code and **66** infinite-loop
 claims on the corpus, because a `break` inside an arm was read as a name and
 the loop it sits in looked like it could never end. Reading an arm body that
-is a control statement as a statement took **116** claims back.
+is a control statement as a statement took **116** claims back: `DEAD-CODE`
+**18 → 0**, `UNREACHABLE` **55 → 37** and `INFINITE-LOOP` **74 → 8** are
+**102** claims withdrawn, `BUDGET-EXCEEDED` **254 → 236** is **18** more, and
+**4** came **back** — `INTEGER-OVERFLOW` **582 → 585** and `TAINT-INDEX`
+**472 → 473** — because the repair reads code the false claim had stopped the
+analysis at. **THE CORPUS CARRIES 116 FEWER CLAIMS IN ALL.**
 
 **AND FOR A SEVENTH, THE PACKAGE'S OWN STEP CEILING WAS RAISED, AND THE COST OF
 THAT IS MEASURED TOO.** The events column grew by **75%** — **485,116 →
@@ -4509,8 +4514,10 @@ its own source are budget claims — **the analyser says what it did not finish
 instead of pretending.** The corpus does not move for the budget, and that was
 measured on both sides; see [the round](#and-now-the-arms-are-modelled-and-the-price-is-measured).
 
-**AND THE EVENTS COLUMN MOVED BY 25,708 IN THIS ROUND, AND THE REASON WAS
-MEASURED RATHER THAN GUESSED.** The count did not move because the analyser
+**AND THE EVENTS COLUMN MOVED BY 25,708 IN THE FIRST PART OF THIS ROUND, AND THE
+REASON WAS MEASURED RATHER THAN GUESSED.** (The column's later movement, from
+**485,116** to **846,600**, is the step ceiling's, and it is measured in the
+paragraph above.) The count did not move because the analyser
 changed — the OLD binary, the tree at `65dd955` built in a worktree, reads
 **290,259** events on THIS tree, and the new one reads **290,226** — it moved
 because **this tree's own source moved**: the round's regression file was
@@ -5373,8 +5380,12 @@ CLAIMS.** Modelling the arms alone put **18** `DEAD-CODE` claims and **66**
 the analyser's own: a `break`, `continue` or `return` in an arm body was read
 as an **expression** — a NAME — so the loop the arm sits in looked like it
 could never end, and everything after it looked unreachable. MEASURED on the
-corpus: `DEAD-CODE` **18 → 0**, `UNREACHABLE` **55 → 37**, `INFINITE-LOOP`
-**74 → 8**, **116** claims withdrawn in all. The repair reads an arm body that
+corpus: `DEAD-CODE` **18 → 0**, `UNREACHABLE` **55 → 37** and `INFINITE-LOOP`
+**74 → 8** are **102** claims withdrawn, `BUDGET-EXCEEDED` **254 → 236** is
+**18** more, and **4** came **back** — `INTEGER-OVERFLOW` **582 → 585** and
+`TAINT-INDEX` **472 → 473** — because the repair reads code the false claim
+had stopped the analysis at. **THE CORPUS CARRIES 116 FEWER CLAIMS IN ALL.**
+The repair reads an arm body that
 is a control statement **as a statement**, and a test pins it
 (`src/app/cfg_test.mbt`: *a break in a match arm breaks the loop it sits in*).
 
