@@ -884,6 +884,18 @@ fn eval_call(
       clean(VUnknown)
     }
     if size.tainted {
+      // The size is the ANALYSER'S OWN value. A size that untrusted input
+      // controls is never a literal the source states -- a literal is never
+      // tainted -- so the number printed here is what the analyser computed
+      // on its synthesized inputs.
+      //
+      // The index family says exactly that in its own evidence
+      // ("synthesized input"), and this one has to say it too: without the
+      // marker, a reader takes "[0,64]" for a number the program wrote, and
+      // the finding reads as a claim about the SOURCE rather than about the
+      // analyser. MEASURED 2026-12-12 on `riantr/moonbit_openssl@0.1.0`: the
+      // 116 TAINT-ALLOC findings carried the bare value, and NOT ONE of them
+      // said where the value came from, while the index family's 273 all did.
       p.findings.push(
         Finding::new(
           FTaintAlloc,
@@ -893,7 +905,7 @@ fn eval_call(
           "tainted value controls an allocation size",
           "dynamic+symbolic",
           0.8,
-          name + "(" + size.v.repr() + ", ...)",
+          name + "(" + size.v.repr() + ", ...) (synthesized input)",
         ),
       )
       p.events.push(

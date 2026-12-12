@@ -373,7 +373,12 @@ test "phase3: the claim's evidence carries the sum of the two counts" {
     #|
   let found = plus_alloc_findings(src)
   assert_eq(found.length(), 1)
-  assert_eq(found[0].evidence, "Array.make([1,65])")
+  // The evidence carries the SUM of the two counts -- [1,65] -- and it says
+  // where that number comes from: the layer computed it on its synthesized
+  // inputs, and the marker says so. The assertion stays an EQUALITY on the
+  // whole string: the number and the marker are both part of what the
+  // evidence says.
+  assert_eq(found[0].evidence, "Array.make([1,65]) (synthesized input)")
 }
 
 ///|

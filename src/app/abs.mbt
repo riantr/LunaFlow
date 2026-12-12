@@ -1454,6 +1454,16 @@ fn abs_eval(
             _ => false
           }
           if srcs_tainted(size.srcs) && !constant_size {
+            // The size is the LAYER'S OWN value, and it says so. A size that
+            // untrusted input controls is never a literal the source states
+            // -- a literal is not tainted, and a provably constant size is
+            // guarded out above -- so the interval printed here is what the
+            // layer computed on its synthesized inputs.
+            //
+            // The interpreter layer says the same thing in its own evidence
+            // ("synthesized input"), and the two layers' findings are read
+            // side by side, so the marker has to be in both. Without it,
+            // "Array.make([0,64])" reads as a number the program wrote.
             add_finding(
               ctx,
               FTaintAlloc,
@@ -1462,7 +1472,7 @@ fn abs_eval(
               srcs_label(size.srcs) +
               " may control an allocation size",
               0.6,
-              f + "(" + size.v.code() + ")",
+              f + "(" + size.v.code() + ") (synthesized input)",
             )
           }
           match size.v {

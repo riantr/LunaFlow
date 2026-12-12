@@ -71,6 +71,36 @@ fn abs_messages(src : String, kind : FindingKind) -> Array[String] {
 }
 
 ///|
+fn abs_evidence(src : String, kind : FindingKind) -> Array[String] {
+  let ast = abs_ast(src)
+  let abs = run_abstract(ast, 10, 1000)
+  let out : Array[String] = []
+  for f in abs.findings {
+    if f.kind == kind {
+      out.push(f.evidence)
+    }
+  }
+  out
+}
+
+///|
+test "the allocation size in the evidence is marked as a synthesized input" {
+  // The size a tainted parameter controls is the ANALYSER's own value -- a
+  // literal is never tainted -- so the evidence has to say where the number
+  // came from. The index family says it in its own evidence ("synthesized
+  // input") and the two families are read side by side, so the allocation
+  // family says it too. Without the marker, "[0,64]" reads as a number the
+  // program wrote.
+  let src =
+    #|pub fn make_window(n : Int) -> Array[Int] {
+    #|  Array::make(n, 0)
+    #|}
+  let ev = abs_evidence(src, FTaintAlloc)
+  inspect(ev.length(), content="1")
+  inspect(ev[0].contains("(synthesized input)"), content="true")
+}
+
+///|
 test "a size that is provably constant is not an allocation size untrusted input chose" {
   // The array holds ONE element, so its length is 1 whatever that element is.
   // The layer's own value domain knows it: the size's interval is [1,1]. The
