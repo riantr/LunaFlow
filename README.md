@@ -3915,12 +3915,12 @@ The gate, and the result it produced for this version:
 | Command | Result |
 |---|---|
 | `moon fmt --check` | exit 0 |
-| `moon check --target native` | exit 0, 102 warnings, 0 errors |
-| `moon check --target wasm` | exit 0, 102 warnings, 0 errors |
-| `moon check --target js` | exit 0, 114 warnings, 0 errors |
-| `moon test src/app --target native` | **455 passed, 0 failed** |
-| `moon test src/app --target wasm` | **455 passed, 0 failed** |
-| `moon test src/app --target js` | **455 passed, 0 failed** |
+| `moon check --target native` | exit 0, 104 warnings, 0 errors |
+| `moon check --target wasm` | exit 0, 104 warnings, 0 errors |
+| `moon check --target js` | exit 0, 116 warnings, 0 errors |
+| `moon test src/app --target native` | **457 passed, 0 failed** |
+| `moon test src/app --target wasm` | **457 passed, 0 failed** |
+| `moon test src/app --target js` | **457 passed, 0 failed** |
 | `node scripts/qa/coverage_route.mjs` | **2 passed, 0 failed** (no reserved identifier, no stale trace) — and it reads the **whole** tree: the string-stripper it uses understands MoonBit's multi-line string, which has **no terminator**, so nothing after one is invisible to it |
 | `node scripts/qa/coverage_route_falsify.mjs` | **11 passed, 0 failed** — the coverage-route check goes red on a reserved identifier planted **after a multi-line literal**, in a file with no literal and before any literal, and names the file; and it stays green on a control (on **copies** of the tree; the tracked sources are never touched) |
 | `moon coverage report -f simp_caret` | exit 0 — `simp_caret` is the format that reads the whole tree; the reporter's own default is `bisect` |
@@ -4244,12 +4244,12 @@ traceable to a file in `reports/`:
 | `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,160 | 516,391 | 3,430 | 0 (no specs) | 0 | 78 | 13.3 s |
 | `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,354 | 675,959 | 216 | 0 (no specs) | 0 | 143 | 18.7 s |
 | `fixtures/vuln_demo` | 1 | 32 | 604 | 16 | 2 / 1 / 3 | 3 | 7 | 23 ms |
-| `LunaFlow` itself (`--dir .`) | 79 | 11,179 | 846,600 | 128 | 2 / 1 / 3 | 0 | 27 | 1,642 ms |
+| `LunaFlow` itself (`--dir .`) | 79 | 11,196 | 849,613 | 128 | 2 / 1 / 3 | 0 | 27 | 1,720 ms |
 
 The last row has no committed artefact — the self-scan is a run over this
 tree — so its time is the **minimum of five** runs, which is also how the deltas
-below are measured. The wall clock is the **one noisy cell** in that table: five
-runs over the tree this commit names read **1,642 ms** to **1,762 ms**, while every
+below are measured. The wall clock is the **one noisy cell** in that table: the
+five runs that produced this row read **1,720 ms** to **1,753 ms**, while every
 count — files, statements, events, L2 findings, VCs, dead, sinks — came back
 **identical on every one of them**. The counts are the deterministic measure; the time is
 an observation of this machine under this load.
@@ -4477,7 +4477,7 @@ arrays' lengths — and they are gone: the relation is in the value domain now,
 and a paired fixture says the layer can tell that shape from the same code with
 one of the two pushes removed. The number to read is the one in the table above.
 
-On this tree the row reads **79 files, 11,179 statements, 846,600 events, 128 L2
+On this tree the row reads **79 files, 11,196 statements, 849,613 events, 128 L2
 findings, 0 dead and 27 taint sinks**, and it moved for the reasons this
 paragraph has been naming all along: the new checks are new source, and the
 analyzer is one of the modules it analyses. The **L2** column moved for a third
@@ -5461,6 +5461,156 @@ analyser's own blind spot: of the **343** new claims on the corpus, **52** sit
 in a file that holds a `raise`, where the guard the `raise` sits behind cannot
 narrow. And the **patterns** are not interpreted, so `26..<52 => index - 26`
 is still a may-claim the pattern would discharge.
+
+#### AND THE LAST RESIDUE OF `match` IS NAMED: A `catch` CLAUSE IN THE SUBJECT
+
+**THE LAST ROUND NAMED A GAP IT DID NOT CHASE — 23 `match` STATEMENTS THAT STILL
+FELL BACK — AND THIS ROUND CHASED IT.** They are not a rare corner: **22 of the
+23** sit in ONE project (`moonbit_MicrosoftPurviewInformationProtection`) and
+**1** in another. A gap that is concentrated like that is ONE SHAPE repeated,
+not 23 accidents, and it is where a real defect hides — the same way the arms
+round found that a `break` inside an arm was being read as a name.
+
+**THE SHAPE WAS FOUND BY MEASUREMENT, NOT BY READING.** Three candidate
+spellings were written as a probe and analysed:
+
+| the probe's statement | unmodelled statements | match statements modelled |
+| --- | ---: | ---: |
+| `match` whose subject contains `catch { e => … }` | **1** | **0** |
+| `match` with a newline between the keyword and the subject | **0** | **1** |
+| plain `match` | **0** | **1** |
+
+**THE NEWLINE WAS A CANDIDATE AND IT IS NOT THE CAUSE.** The cause is the
+`catch`: `swallow_expr_tail` broke on the keyword the way it breaks on `else`,
+so the clause was left standing in front of the block, and a `match` whose
+subject ends that way never reaches its own `{`. In a `let` or an `if` the same
+leftover clause became statements no source line contains — the shredding this
+project has fought before, wearing a different construct.
+
+**AND THE LAW IS ONE SENTENCE: A `catch` CLAUSE BELONGS TO THE EXPRESSION IN
+FRONT OF IT.** The clause is now consumed where the expression is understood —
+in the grouped expression (`(f() catch {…})`), in a `match`'s subject, and in
+the expression tail — and it is pre-consumed at the statement VALUE sites
+(`let` ×2, an `if`/`while` condition, a `return`, an assignment's right-hand
+side) so that a value the analyser cannot know does not also mark the
+STATEMENT as refused. **The handler's body is still not read**, and it is
+**counted by name**: `catch handler` is a new entry in the expression-shape map,
+**19** on this tree and **590** on the corpus. **A gap that is counted is a gap;
+a gap that is skipped is a lie.**
+
+**THE CORPUS, BEFORE AND AFTER.** One corpus snapshot, one toolchain, and ONE
+thing changed: the analyser. The "before" is the tree at `29bfdeb`, the "after"
+is the tree of this round, and both read `corpus-snap-2026-12-12`. **The before
+column was MEASURED TWICE — once in the previous round and once again for this
+round, from the tree at `29bfdeb` — and the two readings agree on ALL SEVENTY
+PROJECTS**: every counter of every project is the same number, which is what
+makes the table a one-variable comparison rather than a story about two moving
+things.
+
+| the corpus | before | after |
+| --- | ---: | ---: |
+| `match` statements the frontend could not model | 23 | **0** |
+| `catch` clauses the analyser counted by name | 0 | **590** |
+| statements | 77,584 | **77,004** |
+| statements the frontend could not model | 1,691 | **1,113** |
+| trace events | 3,440,724 | **3,446,274** |
+| findings | 1,648 | **1,644** |
+
+**THE STATEMENT COUNT WENT DOWN BY 580, AND THAT IS THE SHREDDING BEING PAID
+BACK, NOT CODE BEING LOST.** The identity inside a sweep is `statements =
+modelled + unmodelled`: the total fell by **580** and the unmodelled count fell
+by **578**, so only **2** statements that used to be modelled are gone — the
+rest of the fall is the fragments themselves, the debris a clause left behind
+in front of the block that belonged to it. Those fragments were never code:
+nothing in the source is on their line. **The check that no REAL statement was
+lost is a scope proof, not an aggregate:** the projects whose counters moved
+are **43**, and the set of those projects is **exactly** the set of projects
+the analyser counted a `catch` clause in — **43** projects, no more and no
+less — while **0** of the projects without a clause moved at all. The affected
+set is covered and its complement is empty.
+
+**AND THE CLAIMS MOVED IN BOTH DIRECTIONS, WHICH IS WHY THEY WERE ADJUDICATED
+ONE ROW AT A TIME.** The family totals barely move — `INDEX-OOB` **206 → 206**,
+`TAINT-INDEX` **473 → 473**, `TAINT-ALLOC` **42 → 42** — and that stillness is
+not an absence of change: the row-level diff of the corpus shows **26 rows left
+and 21 came**, and those **47 rows are NOT 47 changes**. **11 claims account
+for 22 of them** — the same `BUDGET-EXCEEDED` claim at a new position inside
+its own function, because the function ran out of step budget at a different
+line — **19 rows** are `BUDGET-EXCEEDED` rows that came or went because a
+function's budget ran out at a different place (**9** left, **10** came), and
+the remaining **6 rows** are the `UNREACHABLE` claims described next.
+`BUDGET-EXCEEDED` therefore reads **236 → 238**, and the corpus carries
+**1,644** claims where it carried **1,648**.
+
+**AND THE REPAIR EXPOSED A THIRD DEFECT, AND IT WAS INVENTING CLAIMS IN SIX
+PLACES.** `abs.mbt` modelled **`.to_string()` as the literal `<string>`** — a
+placeholder meant to say "a string, contents unknown" — and `length` on a
+string literal returns the literal's length, so **every `.to_string()` in the
+corpus had length 8**. Any `x.length() == 0` behind one was therefore judged
+IMPOSSIBLE, and the branch it guarded was reported `UNREACHABLE`. **Those six
+claims were ALREADY in the corpus before this round** — measured: the "before"
+sidecar carries all six and `UNREACHABLE` reads **37** there — and the round
+took them away. (Inside the round they behaved like a ghost: the FIRST version
+of the repair, which replaced the value of `e catch {…}` with an unknown, HID
+them; the repair that keeps the value of `e` surfaced all six again **and
+BIRTHED A SEVENTH** — at `runall.mbt:228`, where `rest = (t[colon + 1:] catch
+{ _ => "" }).trim().to_string()` became a real expression for the first time
+and the phantom 8 declared `rest.length() == 0` impossible, so the family read
+**38**; only the `.to_string()` repair took all seven away, leaving **31**.)
+**SIX claims across four projects were withdrawn, and they were adjudicated
+against their source ONE BY ONE, because a family that falls is not
+automatically good news:**
+
+| site | what the analyser called impossible | is the claim true? | what the source says |
+| --- | --- | --- | --- |
+| `runall.mbt:133` `parse_int_opt` | the then-branch, on `t.length() == 0` | **false** | `parse_int_opt("")` returns `None` — that branch is the normal path |
+| `runall.mbt:202` `parse_test_def_like_runall` | the then-branch, on `t.length() == 0` | **false** | an empty test definition is what its own message names |
+| `runall.mbt:216` `parse_test_def_like_runall` | the then-branch, on `name.length() == 0` | **TRUE** | `name = t.trim()` and `t` is ALREADY trimmed, so `name == t`, and `t` is non-empty past line 202 — the branch cannot be taken |
+| `WireShark/src/filter/expr.mbt:405` `parse_filter` | the then-branch, on `trimmed.length() == 0` | **false** | the comment above the function says an empty expression is equivalent to `true` |
+| `SymantecDLP/audit.mbt:20` `hex8` | the else-branch, because `text.length() >= 8` was held to be ALWAYS true | **false** | `value = 1` gives `"1"`, length 1 — the padding branch is the common one |
+| `DependencyWalker/version.mbt:106` `split_constraint` | the else-branch, because `b.to_string().length() > 0` was held to be ALWAYS true | **false** | a `StringBuilder` no character reached stays empty, so the condition is false |
+
+`UNREACHABLE` on the corpus therefore reads **37 → 31**, a fall of **six**, and
+**a family that falls is not automatically good news: FIVE of the six were
+FALSE claims leaving, and ONE WAS TRUE.** The true one is `runall.mbt:216`, and
+it is named here rather than buried in the number: the repair withdrew a claim
+the analyser had got RIGHT, because the analyser no longer knows the length of
+a `.to_string()` and **an analyser that does not know cannot claim**. A true
+claim leaving is a LOSS, and it is the price of a repair that stopped inventing
+five. The other five are named above with the source line that refutes each
+one, and the seventh — the one the catch repair invented itself, and the only
+false claim of the seven that the round had to kill on its own account — died
+with them.
+
+**AND ON THIS TREE THE REFUSED STATEMENTS FELL FROM 23 TO 4.** All **19** that
+left were `unmodelled expression`, and this source holds **19** `catch` clauses
+— the two counts are the same **19**. This tree had **no** `match` fallback to
+begin with (its `match` shape map was already empty), so what the repair
+changed here is the CLAUSE ACCOUNTING: a `let` whose value carries a `catch` is
+a modelled `let` with its own value again, instead of a refused statement. The
+**19** clauses in this source are counted by name as `catch handler`. The
+**four** that remain are all `unmodelled expression` — `unsupported_kinds` reads
+**0**, so there is no `let-destructure` left to name — and the tree's own
+statement count rose by **17**, from **11,179** to **11,196**, because the
+clauses are statements again instead of debris.
+
+**AND THE ROUND FOUND A SECOND DEFECT, AND IT NAMES ITSELF IN THE REGISTER.**
+`is_op` is a TWO-LINE predicate — `tok.kind == TOp && tok.text == text` — and
+the self-scan reported **`BUDGET-EXCEEDED` on it**: *"this function's own step
+budget was exhausted"*. That sentence cannot be true of two lines. The reason
+is in `src/app/interp.mbt`: `p.steps` is the **TRIAL's** counter, and the check
+that reports the claim runs inside **whichever function is executing**, so the
+claim names the innermost CALLEE and not the budget's owner. **THE PROOF IS
+THAT THE CLAIM MOVED WITHOUT ITS FUNCTION CHANGING, AND IT MOVED TWICE IN ONE
+ROUND**: it sat on `skip_balanced_braces`, moved to `is_op` when the clause
+repair changed where a trial runs out, and moved again to
+`P::swallow_expr_tail` when the `.to_string()` repair did the same — while none
+of those three functions changed. A claim that moves like that is a claim about
+the trial. **It is recorded in the register as exactly that** — a coverage claim
+whose wording is weaker than it sounds — and the repair (report the budget
+against the ENTRY function, and say "the trial") is the NEXT round's target,
+because moving it rewrites the identity of the corpus's largest family
+(**238** claims) and that has to be one attributable round, not a side effect.
 
 ### The QA round of 2026-11-25
 

@@ -385,7 +385,24 @@
 ///   model.mbt Coverage::add               TAINT-INDEX           the index is the caller's
 ///   parser.mbt P::peek                    TAINT-INDEX           `i >= 0 && i < toks.len`
 ///   parser.mbt P::peek_at                 TAINT-INDEX           `j >= 0 && j < toks.len`
-///   parser.mbt skip_balanced_braces       BUDGET-EXCEEDED       the interpreter's step budget
+///   parser.mbt P::swallow_expr_tail       BUDGET-EXCEEDED       a coverage claim, and its wording
+///                                                               is weaker than it sounds: `p.steps`
+///                                                               is the *trial's* counter, and the
+///                                                               check that reports it runs inside
+///                                                               whichever function is executing, so
+///                                                               the claim names the innermost callee
+///                                                               and not the budget's owner.  Measured
+///                                                               three times in one round: this claim
+///                                                               sat on `skip_balanced_braces`, then
+///                                                               on `is_op` -- a two-line predicate --
+///                                                               and then here, while none of those
+///                                                               three functions changed.  One
+///                                                               claim that moves without its
+///                                                               function changing is about the
+///                                                               *trial*, not about the function it
+///                                                               names.  It says the trial did not
+///                                                               finish; it does not say this function
+///                                                               is hard.
 ///   parser.mbt parse_file                 BUDGET-EXCEEDED       the interpreter's step budget
 ///   parser.mbt parse_if                   BUDGET-EXCEEDED       the recursion depth budget
 ///   parser.mbt P::match_block_at          TAINT-INDEX           the index is a counter into the

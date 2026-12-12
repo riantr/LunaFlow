@@ -207,6 +207,99 @@ test "the match arm binds the names its pattern binds" {
 }
 
 ///|
+/// A `catch` CLAUSE BELONGS TO THE EXPRESSION IN FRONT OF IT.
+///
+/// `match (f() catch { e => Err(e) }) { ... }` is a match, and the clause in
+/// front of its subject is part of the subject, not the end of the statement.
+/// The parser used to STOP at the keyword, so the block that followed it was
+/// not where the parser stood, and the whole match fell back -- MEASURED on
+/// the corpus (2026-12-12): 22 match statements, every one of them written
+/// this way, every one of them refused whole.
+///
+/// The handler is not read, and the test says so: the clause is COUNTED as an
+/// unmodelled expression, so the gap is named rather than silently skipped,
+/// and the expression it hangs from KEEPS ITS OWN VALUE -- the value of
+/// `e catch {h}` is the value of `e`, because the analyser does not model
+/// exceptions at all, so the path that continues is the one where nothing was
+/// raised.
+test "a catch clause in a match subject does not make the match unmodelled" {
+  let src =
+    #|///|
+    #|pub fn pf(x : Int) -> Int {
+    #|  x
+    #|}
+    #|pub fn m(x : Int) -> Unit {
+    #|  match (pf(x) catch { e => -1 }) {
+    #|    0 => ()
+    #|    _ => ()
+    #|  }
+    #|}
+    #|pub fn unparenthesised(x : Int) -> Unit {
+    #|  match pf(x) catch { e => -1 } {
+    #|    0 => ()
+    #|    _ => ()
+    #|  }
+    #|}
+  let f = parse_file("m.mbt", src)
+  // THE WHOLE FILE PARSES: no statement is refused, and both matches are
+  // matches.  The refusal used to be one statement per match.
+  inspect(f.unsupported_stmts, content="0")
+  inspect(f.inventory.statements, content="2")
+  inspect(f.inventory.arms, content="4")
+  // THE HANDLER IS COUNTED, BY NAME.  Two matches, two clauses, two notes.
+  inspect(f.unsupported_expressions, content="2")
+  inspect(
+    f.unsupported_expression_shapes.get_or_default("catch handler", 0),
+    content="2",
+  )
+  // AND EACH ONE IS STILL A MATCH: the subject keeps the value of the
+  // expression the clause hangs from, and the arms around it are modelled.
+  match f.funcs[1].body[0].kind {
+    SMatch(_, arms) => inspect(arms.length(), content="2")
+    _ => fail("expected a match")
+  }
+}
+
+///|
+/// THE EXPRESSION AFTER THE CLAUSE SURVIVES, AND SO DOES THE CLAUSE.
+///
+/// `if (f() catch {..}) > 0 { .. }` is one statement with a clause inside its
+/// CONDITION, and a `let` whose value carries one is one statement too.  The
+/// clause used to be left behind: the block that follows the condition was
+/// not where the parser stood, and the leftover became statements no source
+/// line contains.  MEASURED before the repair: `let y = f() catch {..}`
+/// followed by `if y > 0 { () }` produced 6 statements where the source has
+/// 4.
+test "a catch clause does not shred the statement around it" {
+  let src =
+    #|///|
+    #|pub fn pf(x : Int) -> Int {
+    #|  x
+    #|}
+    #|pub fn ifc(x : Int) -> Unit {
+    #|  if (pf(x) catch { e => 0 }) > 0 {
+    #|    ()
+    #|  }
+    #|}
+    #|pub fn letc(x : Int) -> Unit {
+    #|  let y = pf(x) catch { e => 0 }
+    #|  if y > 0 {
+    #|    ()
+    #|  }
+    #|}
+  let f = parse_file("m.mbt", src)
+  inspect(f.unsupported_stmts, content="0")
+  // ONE STATEMENT PER LINE THAT IS ONE STATEMENT: `if`, and `let` + `if`.
+  inspect(f.funcs[1].body.length(), content="1")
+  inspect(f.funcs[2].body.length(), content="2")
+  // THE `let` IS STILL A LET WITH ITS NAME, not a value that lost the name.
+  match f.funcs[2].body[0].kind {
+    SLet(name, _, _) => inspect(name, content="y")
+    _ => fail("expected a let")
+  }
+}
+
+///|
 /// THE BREAKDOWN MUST ADD UP TO THE TOTAL IT EXPLAINS.
 ///
 /// The shapes are published beside the count, so a reader is told two

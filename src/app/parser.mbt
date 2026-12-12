@@ -1054,6 +1054,11 @@ fn parse_primary(p : P) -> Expr {
         p.paren = p.paren + 1
         p.skip_all_newlines()
         let first = parse_expr(p, 0)
+        // `(e catch { n => h })`: the clause is part of the GROUPED
+        // expression, and it is consumed HERE so the group's own `)` closes
+        // normally.  Leaving it to the statement level left the `)` and the
+        // clause behind as tokens of their own.
+        ignore(p.catch_clauses())
         let items : Array[Expr] = [first]
         p.skip_all_newlines()
         while p.at_op(",") {
@@ -1254,9 +1259,27 @@ fn P::swallow_expr_tail(self : P, stop_at_brace : Bool) -> Bool {
       if t.kind == TNewline ||
         is_op(t, ";") ||
         is_op(t, "}") ||
-        t.text == "else" ||
-        t.text == "catch" {
+        t.text == "else" {
         break
+      }
+      if t.text == "catch" {
+        // A `catch` CLAUSE BELONGS TO THE EXPRESSION IN FRONT OF IT, not to
+        // the statement around it.  This used to be a BREAK like `else`, and
+        // the clause was left behind as tokens of its own -- which the
+        // statement loop then read as statements, and which made a `match`
+        // whose subject has one fall back WHOLE.
+        //
+        // AND CONSUMING IT IS NOT "THE EXPRESSION WAS NOT UNDERSTOOD".  The
+        // caller reads this function's return value as "there was more after
+        // the expression", and replaces the value with an unknown when it is
+        // true.  Marking a consumed clause that way is what cost four true
+        // claims on the corpus: MEASURED, `@string.parse_int(args[i]) catch
+        // {..}` became `unmodelled expression`, the taint of `args[i]` went
+        // with it, and three `TAINT-INDEX` rows and one `INDEX-OOB` row about
+        // real code disappeared.  The clause's body is counted, the
+        // expression's value is its own, and `swallowed` is left alone.
+        ignore(self.catch_clauses())
+        continue
       }
       if is_op(t, ")") || is_op(t, "]") {
         if depth == 0 {
@@ -1322,6 +1345,46 @@ fn P::swallow_expr_tail(self : P, stop_at_brace : Bool) -> Bool {
     return true
   }
   false
+}
+
+///|
+/// The `catch` clauses that follow an expression, consumed and named.
+///
+/// `e catch { name => handler }` is ONE expression, and the clause binds to
+/// the expression in front of it.  The parser used to stop at the keyword and
+/// hand the rest of the statement back, which left the clause behind as
+/// tokens of its own: MEASURED on the corpus (2026-12-12), **22** `match`
+/// statements are written with a `catch` in their subject and every one of
+/// them fell back WHOLE -- and a `let` whose value carries one gained six
+/// statements that no source line contains.
+///
+/// THE HANDLER IS NOT READ, AND THE VALUE IS THE EXPRESSION'S OWN.  The body
+/// of the handler is skipped whole and the shape is counted as an unmodelled
+/// expression, so the gap is NAMED instead of being silently dropped.  What
+/// the clause does to the VALUE is left to the analyser's existing model: it
+/// does not model exceptions at all (`raise` is an open blind spot), so the
+/// value of `e catch {..}` is the value of `e` -- the path that continues is
+/// the one where nothing was raised.
+///
+/// MEASURED WHY THAT MATTERS: replacing the whole expression with an UNKNOWN
+/// value is sound-looking and costs real claims.  With the value unknown the
+/// taint of `e` is gone too, and three claims about `args[i]` and one about an
+/// allocation size disappeared from the corpus -- all of them true.  A clause
+/// the analyser cannot read must not be allowed to make it SEE LESS.
+fn P::catch_clauses(self : P) -> Bool {
+  let mut found = false
+  while self.at("catch") {
+    found = true
+    ignore(self.bump())
+    self.skip_all_newlines()
+    self.note_unsupported_expression("catch handler")
+    if self.at_op("{") {
+      skip_balanced_braces(self)
+    } else {
+      ignore(parse_expr(self, 0))
+    }
+  }
+  found
 }
 
 ///|
@@ -1408,6 +1471,12 @@ fn P::skip_match_block(self : P, match_at : Int32) -> Unit {
 /// arms are counted as they are read -- so the two cannot drift apart.
 fn parse_match_stmt(p : P, match_at : Int32) -> StmtKind {
   let subject = parse_expr(p, 0)
+  // A `catch` CLAUSE IN THE SUBJECT BELONGS TO THE SUBJECT.  MEASURED on the
+  // corpus (2026-12-12): 22 match statements are written
+  // `match (f() catch { e => Err(e) }) { ... }`, and every one of them fell
+  // back whole because the subject parser stopped at the keyword and the
+  // block that follows the keyword is not the match's own.
+  ignore(p.catch_clauses())
   if p.swallow_expr_tail(true) {
     p.note_unsupported_expression("unmodelled expression")
   }
@@ -2010,6 +2079,7 @@ fn parse_stmt(p : P) -> Stmt? {
       None
     } else {
       let x = parse_expr(p, 0)
+      ignore(p.catch_clauses())
       if p.swallow_expr_tail(false) {
         p.note_unsupported("unmodelled expression")
         p.note_unsupported_expression("unmodelled expression")
@@ -2055,13 +2125,14 @@ fn parse_stmt(p : P) -> Stmt? {
     if p.at_op("=") {
       ignore(p.bump())
       p.skip_all_newlines()
-      let rhs = parse_expr(p, 0)
+      let parsed = parse_expr(p, 0)
+      ignore(p.catch_clauses())
       if p.swallow_expr_tail(false) {
         p.note_unsupported("unmodelled expression")
         p.note_unsupported_expression("unmodelled expression")
-        SAssign(lhs, Expr::unknown(rhs.span, "unmodelled expression"))
+        SAssign(lhs, Expr::unknown(parsed.span, "unmodelled expression"))
       } else {
-        SAssign(lhs, rhs)
+        SAssign(lhs, parsed)
       }
     } else if p.at_op("+=") ||
       p.at_op("-=") ||
@@ -2081,13 +2152,14 @@ fn parse_stmt(p : P) -> Stmt? {
         OpMod
       }
       p.skip_all_newlines()
-      let rhs = parse_expr(p, 0)
+      let parsed = parse_expr(p, 0)
+      ignore(p.catch_clauses())
       if p.swallow_expr_tail(false) {
         p.note_unsupported("unmodelled expression")
         p.note_unsupported_expression("unmodelled expression")
-        SAssignOp(op, lhs, Expr::unknown(rhs.span, "unmodelled expression"))
+        SAssignOp(op, lhs, Expr::unknown(parsed.span, "unmodelled expression"))
       } else {
-        SAssignOp(op, lhs, rhs)
+        SAssignOp(op, lhs, parsed)
       }
     } else if p.swallow_expr_tail(false) {
       p.note_unsupported("unmodelled expression")
@@ -2154,6 +2226,7 @@ fn parse_let(p : P) -> StmtKind {
       ignore(p.bump())
       p.skip_all_newlines()
       let e = parse_expr(p, 0)
+      ignore(p.catch_clauses())
       if p.swallow_expr_tail(false) {
         p.note_unsupported("unmodelled expression")
         p.note_unsupported_expression("unmodelled expression")
@@ -2166,6 +2239,7 @@ fn parse_let(p : P) -> StmtKind {
     } else {
       p.skip_all_newlines()
       let e = parse_expr(p, 0)
+      ignore(p.catch_clauses())
       if p.swallow_expr_tail(false) {
         p.note_unsupported("unmodelled expression")
         p.note_unsupported_expression("unmodelled expression")
@@ -2240,6 +2314,10 @@ fn guard_body_returns(body : Array[Stmt]) -> Array[Stmt] {
 fn parse_if(p : P) -> StmtKind {
   ignore(p.bump())
   let cond = parse_expr(p, 0)
+  // A `catch` in the CONDITION binds to the condition: consumed here so the
+  // block that follows the `if` is where the parser stands, and the condition
+  // is unknown rather than silently the part in front of the clause.
+  ignore(p.catch_clauses())
   ignore(p.swallow_expr_tail(true))
   p.skip_all_newlines()
   let then_body = parse_block(p)
@@ -2272,6 +2350,7 @@ fn parse_if(p : P) -> StmtKind {
 fn parse_while(p : P) -> StmtKind {
   ignore(p.bump())
   let cond = parse_expr(p, 0)
+  ignore(p.catch_clauses())
   ignore(p.swallow_expr_tail(true))
   p.skip_all_newlines()
   let body = parse_block(p)

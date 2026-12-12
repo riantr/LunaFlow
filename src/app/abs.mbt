@@ -1624,7 +1624,16 @@ fn abs_eval(
           }
           AbsCell::new(ATop, t)
         } else if m == "to_string" {
-          AbsCell::new(AStr(["<string>"]), t)
+          // A `to_string` RESULT'S CONTENT IS NOT KNOWN, AND ITS LENGTH IS NOT
+          // A NUMBER THE ANALYSER MAY USE.  This used to return the literal
+          // `<string>`, so `.length()` on it read **8** -- a concrete length
+          // for every `to_string` in the corpus, invented by the placeholder
+          // that was meant to say "a string, contents unknown".  MEASURED on
+          // the corpus (2026-12-12): `(t[i:] catch {..}).trim().to_string()`
+          // then `if rest.length() == 0` was reported UNREACHABLE, because 8
+          // can never be 0 -- and the branch it named is reachable (a source
+          // of `"name:"` leaves `rest` empty).  The taint is still carried.
+          AbsCell::new(ATop, t)
         } else {
           AbsCell::new(ATop, t)
         }
