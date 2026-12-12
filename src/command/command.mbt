@@ -605,15 +605,34 @@ async fn write_package_traces(
 ) -> Array[String] {
   let names = @app.module_packages(ast)
   let map = @app.package_of_files(ast)
-  let builders : Map[String, StringBuilder] = Map([])
+  // THE EVENTS ARE GROUPED FIRST, AND THE TEXT IS BUILT ONE PACKAGE AT A
+  // TIME.
+  //
+  // The old shape made a builder per package and filled ALL of them before
+  // it wrote a single file, so the memory was the size of EVERY package's
+  // trace at once -- and then it copied each builder out of it, so the
+  // memory was that plus a copy of the largest one.
+  //
+  // MEASURED on riantr/moonbit_openssh@0.2.4: the traces of that tree are
+  // 964 MB in 103 files, and the largest one is 132 MB, so the old shape
+  // held about a gigabyte before it wrote the first file -- and the wasm
+  // module ran out of memory in the middle of the copy.  The symptom was
+  // `RuntimeError: unreachable`, with the report written and 14 of the 103
+  // traces written.
+  //
+  // The new shape keeps the EVENTS of each package together -- the events
+  // are already in memory, and a reference to one costs a pointer -- and
+  // builds the text of one package at a time.  The memory is then the size
+  // of the LARGEST package's trace, not the size of all of them.
+  let groups : Map[String, Array[@app.TraceEvent]] = Map([])
   for n in names {
-    builders[n] = StringBuilder()
+    groups[n] = []
   }
   for e in events {
     match map.get(e.file) {
       Some(p) =>
-        match builders.get(p) {
-          Some(b) => b.write_string(event_json(e))
+        match groups.get(p) {
+          Some(g) => g.push(e)
           None => ()
         }
       None => ()
@@ -630,8 +649,12 @@ async fn write_package_traces(
       out,
       stem + "_" + package_stem(n) + "_trace.jsonl",
     )
-    match builders.get(n) {
-      Some(b) => {
+    match groups.get(n) {
+      Some(g) => {
+        let b = StringBuilder()
+        for ev in g {
+          b.write_string(event_json(ev))
+        }
         let _ = write_text(path, b.to_string()) catch { _ => false }
       }
       None => ()

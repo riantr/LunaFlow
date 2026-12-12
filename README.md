@@ -272,7 +272,7 @@ artefact: counters a CI gate can read without parsing prose.
 ## Install
 
 ```sh
-moon add riantr/LunaFlow@0.1.44
+moon add riantr/LunaFlow@0.1.45
 ```
 
 That is a **module** dependency, and it belongs in the consumer's `moon.mod`.
@@ -280,7 +280,7 @@ That is a **module** dependency, and it belongs in the consumer's `moon.mod`.
 
 ```toml
 import {
-  "riantr/LunaFlow@0.1.44",
+  "riantr/LunaFlow@0.1.45",
 }
 ```
 
@@ -331,7 +331,7 @@ declaration here. Move this declaration to `moon.pkg`."*
 
 `src/cli` is the executable in the same module — the command line over the same
 library. Registry entry:
-[mooncakes.io/docs/riantr/LunaFlow@0.1.44](https://mooncakes.io/docs/riantr/LunaFlow@0.1.44).
+[mooncakes.io/docs/riantr/LunaFlow@0.1.45](https://mooncakes.io/docs/riantr/LunaFlow@0.1.45).
 
 From a checkout of the module directory, the same executable runs directly:
 
@@ -674,6 +674,20 @@ every package that uses it says so in
 `options("allow-experimental-packages": ...)`. And the minimum host toolchain
 moved up with the swap, because the artifact now asks the host for more symbols
 than the standalone module provided.
+
+### What changed in 0.1.45
+
+**THE TRACES WERE ALL HELD IN MEMORY AT ONCE, AND THE PUBLISHED ARTIFACT RAN OUT OF MEMORY WRITING THEM. 0.1.45 IS THE RELEASE THAT WRITES ONE PACKAGE'S TRACE AT A TIME — and 0.1.43 and 0.1.44 are the first releases whose published artifact cannot analyse a large module at all.**
+
+**THE SYMPTOM.** `moonx riantr/LunaFlow@0.1.44 --dir <riantr/moonbit_openssh@0.2.4> --metrics --per-function --max-cfg-functions 100000 --counterexamples` exits **1** with `RuntimeError: unreachable`, and the artefacts it did manage to write say where it died: the **report** is there, **14 of the 103** trace files are there, and the findings sidecar, the summary and the counterexamples are **not**. The write order is report, traces, sidecars — so the abort is inside the trace writing.
+
+**THE CAUSE.** The trace writer made a builder per package and filled **all of them** before it wrote a single file, so the memory was the size of **every** package's trace at once, and then it copied each builder out of it, so the memory was that **plus a copy of the largest one**. MEASURED on `riantr/moonbit_openssh@0.2.4` with the flags above: the traces of that tree are **964 MB** in **103** files, and the largest one is **132 MB** — so the writer held about a gigabyte before it wrote the first file, and the wasm module ran out of memory in the middle of the copy.
+
+**THE REPAIR.** The events are now grouped by package first — a reference to an event, not its text — and the text of **one** package is built and written at a time. The memory is the size of the **largest** package's trace, not the size of all of them.
+
+**AND IT IS MEASURED, NOT ASSERTED.** The same command, against the same tree, with the same flags: before the repair it aborted after **14** of **103** traces; after it, **exit 0**, **103** of **103** traces, the sidecar and the summary written. **AND THE OUTPUT IS THE SAME OUTPUT**: the repaired wasm writes **1,010,777,119 bytes** in **103** files, and the native build of the same source writes **1,010,777,119 bytes** in **103** files — the same bytes — and the two finding sets are **470** rows each with a **symmetric difference of 0**. A repair that changed the analysis would have moved those numbers, and it did not.
+
+**THE PUBLISHED INTERFACE CHANGES, AND THIS RELEASE'S NOTES DECLARE IT.** `StmtKind` gains the variant `SMatch(Expr, Array[MatchArm])`, because a `match` statement is now modelled as a statement with arms instead of being skipped whole; and `ReportInput` gains five public members — `unsupported_shapes`, `unsupported_kinds`, `unsupported_expressions`, `unsupported_expression_shapes` and `inventory` — because the report now carries the inventory of what the analyser could not model. A consumer that matches `StmtKind` exhaustively has to name the new arm, and a consumer that builds a `ReportInput` has to fill the new fields, so `scripts/qa/release_interface.mjs` finds **2** breaks a consumer can see and **2** of them named here.
 
 ### What changed in 0.1.44
 
@@ -3918,9 +3932,9 @@ The gate, and the result it produced for this version:
 | `moon check --target native` | exit 0, 104 warnings, 0 errors |
 | `moon check --target wasm` | exit 0, 104 warnings, 0 errors |
 | `moon check --target js` | exit 0, 116 warnings, 0 errors |
-| `moon test src/app --target native` | **457 passed, 0 failed** |
-| `moon test src/app --target wasm` | **457 passed, 0 failed** |
-| `moon test src/app --target js` | **457 passed, 0 failed** |
+| `moon test src/app --target native` | **460 passed, 0 failed** |
+| `moon test src/app --target wasm` | **460 passed, 0 failed** |
+| `moon test src/app --target js` | **460 passed, 0 failed** |
 | `node scripts/qa/coverage_route.mjs` | **2 passed, 0 failed** (no reserved identifier, no stale trace) — and it reads the **whole** tree: the string-stripper it uses understands MoonBit's multi-line string, which has **no terminator**, so nothing after one is invisible to it |
 | `node scripts/qa/coverage_route_falsify.mjs` | **11 passed, 0 failed** — the coverage-route check goes red on a reserved identifier planted **after a multi-line literal**, in a file with no literal and before any literal, and names the file; and it stays green on a control (on **copies** of the tree; the tracked sources are never touched) |
 | `moon coverage report -f simp_caret` | exit 0 — `simp_caret` is the format that reads the whole tree; the reporter's own default is `bisect` |
