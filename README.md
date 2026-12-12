@@ -3878,7 +3878,7 @@ these the hard way has been told a falsehood by omission:
   and the citation — `docs/qa/GATE_TABLE_CITATION.json` — and the CI's
   **second job** downloads the log of the run the citation names and compares
   every cell with what that run **measured**. MEASURED against the run of the
-  commit that published those cells — `388f9be`, run `48904102086` —
+  commit that published those cells — `6bec532`, run `48931396608` —
   **24** of the **24** cells the run measured matched the log, **0** drift;
   the CI runs **30** of the **33** cells that publish a number, the other
   **3** are gate-only steps the CI does not run, and **36** of the rows
