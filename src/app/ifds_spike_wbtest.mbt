@@ -439,6 +439,10 @@ fn spike_index_stmts(stmts : Array[Stmt], out : Map[Int32, Stmt]) -> Unit {
         spike_index_stmts(a, out)
         spike_index_stmts(b, out)
       }
+      SMatch(_, arms) =>
+        for arm in arms {
+          spike_index_stmts(arm.body, out)
+        }
       SWhile(_, body) => spike_index_stmts(body, out)
       SFor(_, _, _, _, body) => spike_index_stmts(body, out)
       SForIn(_, _, body) => spike_index_stmts(body, out)
@@ -867,6 +871,18 @@ fn spike_transfer(
           spike_scan_expr(st, cond, file, fn_name, sinks, mode_name)
           out = st
         }
+        SMatch(subject, arms) => {
+          // THE SUBJECT and the guards are the match's own expressions; the
+          // arm bodies are statements of their own, and the CFG carries them.
+          spike_scan_expr(st, subject, file, fn_name, sinks, mode_name)
+          for arm in arms {
+            match arm.guard_cond {
+              Some(g) => spike_scan_expr(st, g, file, fn_name, sinks, mode_name)
+              None => ()
+            }
+          }
+          out = st
+        }
         SWhile(cond, _) => {
           spike_scan_expr(st, cond, file, fn_name, sinks, mode_name)
           out = st
@@ -1072,6 +1088,7 @@ fn spike_count_kinds(stmts : Array[Stmt], kinds : Map[String, Int32]) -> Unit {
       SExpr(_) => "expr"
       SBlock(_) => "block"
       STry(_) => "try"
+      SMatch(_, _) => "match"
       SUnsupported(_) => "unsupported"
     }
     kinds[k] = kinds.get_or_default(k, 0) + 1
@@ -1080,6 +1097,10 @@ fn spike_count_kinds(stmts : Array[Stmt], kinds : Map[String, Int32]) -> Unit {
         spike_count_kinds(a, kinds)
         spike_count_kinds(b, kinds)
       }
+      SMatch(_, arms) =>
+        for arm in arms {
+          spike_count_kinds(arm.body, kinds)
+        }
       SWhile(_, body) => spike_count_kinds(body, kinds)
       SFor(_, _, _, _, body) => spike_count_kinds(body, kinds)
       SForIn(_, _, body) => spike_count_kinds(body, kinds)
@@ -1097,6 +1118,10 @@ fn spike_count_gaps(stmts : Array[Stmt]) -> Int32 {
     match s.kind {
       SUnsupported(_) => n = n + 1
       SIf(_, a, b) => n = n + spike_count_gaps(a) + spike_count_gaps(b)
+      SMatch(_, arms) =>
+        for arm in arms {
+          n = n + spike_count_gaps(arm.body)
+        }
       SWhile(_, body) => n = n + spike_count_gaps(body)
       SFor(_, _, _, _, body) => n = n + spike_count_gaps(body)
       SForIn(_, _, body) => n = n + spike_count_gaps(body)

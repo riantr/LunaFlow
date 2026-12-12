@@ -649,6 +649,13 @@ fn assigned_names(stmts : Array[Stmt], out : Array[String]) -> Unit {
         assigned_names(a, out)
         assigned_names(b, out)
       }
+      SMatch(_, arms) =>
+        // THE NAMES AN ARM'S BODY ASSIGNS are the names the match assigns:
+        // the arm's own scope ends with the arm, but an assignment to a name
+        // of the enclosing scope is visible after the match.
+        for arm in arms {
+          assigned_names(arm.body, out)
+        }
       SWhile(_, body)
       | SForIn(_, _, body)
       | SFor(_, _, _, _, body)
@@ -864,6 +871,30 @@ fn exec_contract_stmts(
         exec_contract_stmts(b, sb, facts, fn_name, file, vcs, ensures)
         havoc(state, names)
       }
+      SMatch(subject, arms) => {
+        collect_expr_vcs(
+          subject,
+          state,
+          facts,
+          fn_name,
+          file,
+          s.span.start_line,
+          vcs,
+        )
+        // THE ARMS ARE ALTERNATIVES, and each one is run from a COPY of the
+        // state -- the rule an `if` follows, and the reason it follows it:
+        // the arm that runs is not known, so the state that comes out of the
+        // match is the havoc of the names the arms assign.
+        let names : Array[String] = []
+        for arm in arms {
+          assigned_names(arm.body, names)
+        }
+        for arm in arms {
+          let sa = state.copy()
+          exec_contract_stmts(arm.body, sa, facts, fn_name, file, vcs, ensures)
+        }
+        havoc(state, names)
+      }
       SWhile(cond, body) => {
         collect_expr_vcs(
           cond,
@@ -948,6 +979,10 @@ fn assigned_names_of_stmt(s : Stmt) -> Array[String] {
       match lhs.kind {
         EName(n) => out.push(n)
         _ => ()
+      }
+    SMatch(_, arms) =>
+      for arm in arms {
+        assigned_names(arm.body, out)
       }
     _ => ()
   }

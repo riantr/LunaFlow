@@ -217,6 +217,10 @@ fn scan_assigns(
         scan_assigns(a, table, out)
         scan_assigns(b, table, out)
       }
+      SMatch(_, arms) =>
+        for arm in arms {
+          scan_assigns(arm.body, table, out)
+        }
       SWhile(_, body) => scan_assigns(body, table, out)
       SFor(_, _, _, _, body) => scan_assigns(body, table, out)
       SForIn(_, _, body) => scan_assigns(body, table, out)
@@ -607,6 +611,10 @@ fn walk_alloc_stmt(
       walk_alloc_stmts(fn_name, file, then_stmts, scope, params, out)
       walk_alloc_stmts(fn_name, file, else_stmts, scope, params, out)
     }
+    SMatch(_, arms) =>
+      for arm in arms {
+        walk_alloc_stmts(fn_name, file, arm.body, scope, params, out)
+      }
     SWhile(_, body) => walk_alloc_stmts(fn_name, file, body, scope, params, out)
     SFor(_, _, _, _, body) =>
       walk_alloc_stmts(fn_name, file, body, scope, params, out)
@@ -1036,6 +1044,14 @@ fn growth_stmt(s : Stmt, unbounded : Bool, out : GrowthOps) -> Unit {
       }
       for x in else_body {
         growth_stmt(x, unbounded, out)
+      }
+    }
+    SMatch(subject, arms) => {
+      growth_expr(subject, unbounded, out)
+      for arm in arms {
+        for x in arm.body {
+          growth_stmt(x, unbounded, out)
+        }
       }
     }
     SWhile(cond, body) => {

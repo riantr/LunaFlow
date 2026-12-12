@@ -316,6 +316,10 @@ fn index_stmts(
         index_stmts(m, fn_name, a)
         index_stmts(m, fn_name, b)
       }
+      SMatch(_, arms) =>
+        for arm in arms {
+          index_stmts(m, fn_name, arm.body)
+        }
       SWhile(_, body)
       | SForIn(_, _, body)
       | SFor(_, _, _, _, body)
@@ -496,6 +500,12 @@ fn count_calls_in(stmts : Array[Stmt], r : Ref[Int32]) -> Unit {
         count_calls_in(body, r)
       }
       SBlock(body) | STry(body) => count_calls_in(body, r)
+      SMatch(subject, arms) => {
+        count_expr_calls(subject, r)
+        for arm in arms {
+          count_calls_in(arm.body, r)
+        }
+      }
       _ => ()
     }
   }

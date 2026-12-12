@@ -607,6 +607,23 @@ fn stmt_reads(s : Stmt, name : String) -> Bool {
       }
       false
     }
+    SMatch(subject, arms) => {
+      if expr_mentions(subject, name) {
+        return true
+      }
+      for arm in arms {
+        match arm.guard_cond {
+          Some(g) => if expr_mentions(g, name) { return true }
+          None => ()
+        }
+        for x in arm.body {
+          if stmt_reads(x, name) {
+            return true
+          }
+        }
+      }
+      false
+    }
     SWhile(cond, body) => {
       if expr_mentions(cond, name) {
         return true
@@ -1369,6 +1386,15 @@ fn ffi_binding_of(stmts : Array[Stmt], name : String) -> Expr? {
               None => ()
             }
         }
+      SMatch(_, arms) =>
+        // THE ARMS ARE ALTERNATIVES, and the first binding in one of them is
+        // the binding in scope there.
+        for arm in arms {
+          match ffi_binding_of(arm.body, name) {
+            Some(e) => return Some(e)
+            None => ()
+          }
+        }
       SWhile(_, body) =>
         match ffi_binding_of(body, name) {
           Some(e) => return Some(e)
@@ -1899,6 +1925,14 @@ fn ffi_visit_stmt(
         )
       }
     }
+    SMatch(_, arms) =>
+      for arm in arms {
+        for x in arm.body {
+          ffi_visit_stmt(
+            f, x, decls, external_types, types, calls, findings, moved, freed, producers,
+          )
+        }
+      }
     SWhile(_, body) =>
       for x in body {
         ffi_visit_stmt(
@@ -2129,6 +2163,15 @@ fn ffi_stmt_calls(
     SAssign(_, rhs) => expr_ffi_calls(rhs, decls, out)
     SAssignOp(_, _, rhs) => expr_ffi_calls(rhs, decls, out)
     SIf(cond, _, _) => expr_ffi_calls(cond, decls, out)
+    SMatch(subject, arms) => {
+      expr_ffi_calls(subject, decls, out)
+      for arm in arms {
+        match arm.guard_cond {
+          Some(g) => expr_ffi_calls(g, decls, out)
+          None => ()
+        }
+      }
+    }
     SWhile(cond, _) => expr_ffi_calls(cond, decls, out)
     SFor(_, from, to, step, _) => {
       expr_ffi_calls(from, decls, out)
@@ -2391,6 +2434,12 @@ fn ffi_scan_stmt(
         ffi_scan_stmt(f, x, decls, external_types, types, scan, escaped)
       }
     }
+    SMatch(_, arms) =>
+      for arm in arms {
+        for x in arm.body {
+          ffi_scan_stmt(f, x, decls, external_types, types, scan, escaped)
+        }
+      }
     SWhile(_, body) =>
       for x in body {
         ffi_scan_stmt(f, x, decls, external_types, types, scan, escaped)
@@ -2710,6 +2759,12 @@ fn ffi_collect_escaped_stmt(s : Stmt, out : Array[String]) -> Unit {
         ffi_collect_escaped_stmt(x, out)
       }
     }
+    SMatch(_, arms) =>
+      for arm in arms {
+        for x in arm.body {
+          ffi_collect_escaped_stmt(x, out)
+        }
+      }
     SWhile(_, body) =>
       for x in body {
         ffi_collect_escaped_stmt(x, out)

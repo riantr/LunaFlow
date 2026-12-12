@@ -38,19 +38,32 @@ pub fn RunOptions::default() -> RunOptions {
 ///
 /// ITS SIZE IS MEASURED, IN BOTH DIRECTIONS:
 ///
-///   * it has to COVER a module. This tree's 850 functions cost 24,297
-///     steps, so the default covers every one of them with 4x headroom. A
-///     module of about 3,500 functions costs about 100,000 steps at the same
-///     density -- which is the size of the module that asked for this.
+///   * it has to COVER a module. This tree's `src/app` package -- 855
+///     functions -- costs 169,078 steps now, so the default covers every one
+///     of them with 2.4x headroom. A module of about 2,000 functions costs
+///     about 400,000 steps at the same density -- which is the size of the
+///     module that asked for this.
 ///   * it has to FIT the artefact budget. The events a step produces are
 ///     stable across corpora (4.5 to 5.6 events per step) and an event is
-///     about 158 bytes, so 100,000 steps is about 77 MB of trace at the
-///     documented `--trials 4` recipe, and about 139 MB at the default
+///     about 158 bytes, so 400,000 steps is about 310 MB of trace at the
+///     documented `--trials 4` recipe, and about 560 MB at the default
 ///     `--trials 8`. The trace ceiling (A12) follows the coverage.
 ///
 /// The budget is checked BEFORE each function is entered, so the scan
 /// overshoots it by at most one function's own budget (2,000 steps).
-pub const DEFAULT_MAX_TOTAL_STEPS : Int32 = 100000
+///
+/// WHY IT WAS RAISED FROM 100,000, AND WHAT THAT COST. Modelling a `match`
+/// statement made every function dearer to analyse: the arms are walked on
+/// every invocation of the function that holds them, and the tree's own
+/// package went from 45,953 steps to 170,405. At 100,000 the default scan
+/// entered 547 of that package's 855 functions and LOST 37 findings, and
+/// the corpus's `moonbit_KuiwanCodeSecurity` -- 170,234 steps -- was cut in
+/// the same place. The bound is calibrated to the tree this analyser
+/// ships: it was 100,000 against a cost of 45,953 (2.2x), and it is
+/// 400,000 against a cost of 169,078 (2.4x). The cost of the raise is
+/// published where it is paid: a big module is now scanned further before
+/// the bound stops it, and its evidence is bigger.
+pub const DEFAULT_MAX_TOTAL_STEPS : Int32 = 400000
 
 ///|
 pub(all) enum Signal {
@@ -1527,6 +1540,33 @@ fn exec_stmt(
     }
     SBlock(inner) => exec_block(p, env, inner, fn_name)
     STry(inner) => exec_block(p, env, inner, fn_name)
+    SMatch(subject, arms) => {
+      // THE SUBJECT is evaluated for its effects: it may call, and the call
+      // is what the trace is about.
+      ignore(eval(p, env, subject))
+      // THE ARMS are alternatives, and the interpreter does not know which
+      // one runs -- the pattern is not interpreted.  That is the same
+      // situation as an `if` whose condition it cannot decide, and it gets
+      // the same answer: the alternatives are executed in turn.
+      let mut sig = Normal
+      for arm in arms {
+        // THE ARM'S BINDINGS are defined in the arm's scope, and their value
+        // is not known: the pattern is not interpreted.
+        for name in arm.bindings {
+          env[name] = clean(VUnknown)
+        }
+        match arm.guard_cond {
+          Some(g) => ignore(eval(p, env, g))
+          None => ()
+        }
+        sig = exec_block(p, env, arm.body, fn_name)
+        match sig {
+          Normal => ()
+          _ => break
+        }
+      }
+      sig
+    }
     SUnsupported(what) => {
       p.events.push(
         TraceEvent::new(

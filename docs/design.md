@@ -1980,7 +1980,7 @@ are what made it unreadable.
 | A8 | Taint | fixture yields ≥ 1 `TAINT-INDEX`; each target yields ≥ 1 sink | fixture 8; doubleML 77; static 144 |
 | A9 | Ranges | per-point table non-empty; ≥ 1 numeric variable per module | non-empty on all reports |
 | A10 | Slicing | doubleML `theta_hat@aggregate_coef_se` ≥ 4 nodes; static `buf@render_reports` ≥ 1 node | 4, 1 |
-| A11 | Runtime | ≤ 60 s per module (sliced, warm cache), and ≤ 180 s for a full uncapped doubleML run at the default recipe | 10.8 s, 18.5 s; full run 36.5 s idle / 90.7 s under the gate's own load |
+| A11 | Runtime | ≤ 60 s per module (sliced, warm cache), and ≤ 360 s for a full uncapped doubleML run at the default recipe | 10.8 s, 18.5 s; full run 69.0 s idle at the round's step ceiling |
 | A12 | Artifact size | report ≤ 512 KB; trace ≤ 128 MB | 424 KB / 76.5 MB; 253 KB / 107.3 MB |
 | A13 | Determinism | two runs produce identical `summary.json` except `elapsed_ms` | verified |
 | A14 | Verifier | `node scripts/verify.mjs` exits 0 | 87/87 checks pass |
@@ -1992,6 +1992,8 @@ are what made it unreadable.
 A6/A7 are pinned by unit tests rather than by the report, so they remain valid even if the fixture changes; A8–A10 and A15–A17 are checked from the generated reports by `scripts/verify.mjs`.
 
 **A11 has TWO bounds because it bounds two different recipes.** The 60 s bound covers the sliced module runs (measured 3.0 s and 3.9 s — a 15–20× margin) and the committed artefacts' own `elapsed_ms` (10.8 s and 18.5 s, read from a file and therefore load-independent). The **180 s** bound covers the only run that has ever been load-sensitive: the full uncapped doubleML scan at the default `--trials 8`, measured **36,490 ms idle** and **90,709 ms under the gate's own sequential load** — 1.64× and 0.66× headroom at the old 60 s. A gate step whose verdict depends on what ran before it is not a measurement, so that one bound moved to 2× the worst observation; it still catches a gross regression (11× the artefact-recipe time, 5× the idle time). The other two A11 checks were deliberately left where they were: they have never varied with load, and raising them would only weaken checks that are doing real work.
+
+**AND THE 180 s BOUND MOVED TO 360 s, BECAUSE THE PACKAGE'S STEP CEILING MOVED.** The budget went from 100,000 to 400,000 steps, so the full uncapped run reads four times the steps it used to. MEASURED, same binary and corpus: **69,004 ms idle**, and the same 2.49× the old run showed under the gate's own sequential load puts it at **171,820 ms** there. **360 s keeps the old ratio of the ceiling to the idle observation** (180 s was 4.93× of 36,490 ms) and still catches a gross regression at 5× the idle time. The spawn timeout the harness uses for that run was **180 s** — exactly the old ceiling — so a run slower than the ceiling was *killed* instead of measured, and the number the check wanted to publish was the one the harness had thrown away; it is now **600 s**, above the ceiling, so a slow run is reported as slow.
 
 **Where the "Measured" column comes from.** It records the **committed artefacts** in
 `reports/`, regenerated with the release recipe — `--funnel --trials 4` and
@@ -2008,6 +2010,16 @@ was 64 MB, and the default scan's step budget took the doubleML trace from
 covers instead of the first 150 in file order. The ceiling moves to **128 MB**
 with it, and the E2E's own doubleML-full run carries its own, looser ceiling
 (**192 MB**) for the same reason.
+
+**AND BOTH OF THOSE MOVED AGAIN, FOR THE SAME REASON AS THE BUDGET.** The step
+ceiling went from 100,000 to 400,000, so the full run reads four times the
+steps. MEASURED, the doubleML-full trace is **501.5 MB** (3,308,892 events) and
+its report is **546,923 B** — over the old 512 KB. The full run's ceilings move
+to **720 MB** and **1 MB** (1.44× and 1.92× the measurements). **The SLICED
+module runs did not move**: their `--function` bounds the dynamic layer to one
+entry point, so their traces are **27,214 B** and **31,817 B** and their reports
+**407,220 B** and **164,210 B** — a ceiling moved without a measurement is a
+check weakened for nothing.
 
 ---
 

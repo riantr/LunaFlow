@@ -300,6 +300,13 @@ for (const mod of modules) {
   // 37.6 MB to 77.1 MB on doubleML and from 2.5 MB to 73.1 MB on the
   // static-analysis module.  The ceiling moves with the coverage, as it has
   // before.
+  //
+  // MEASURED on this round's run at the new step ceiling: 27,214 B on
+  // doubleML and 31,817 B on the static-analysis module -- the recipe's
+  // `--function` bounds the dynamic layer to ONE entry point, so the trace
+  // carries that entry and not the module.  The ceiling is nowhere near
+  // binding, so it stays where it is: a ceiling moved without a measurement
+  // is a check weakened for nothing.
   check(`${mod.label} A12: trace <= 128 MB`, traceTotal <= 128 * 1024 * 1024, `${(traceTotal / 1024 / 1024).toFixed(1)} MB`);
   check(`${mod.label} A15: abstract findings >= 1`, summary.abstract_findings >= 1, `${summary.abstract_findings}`);
   check(`${mod.label} A17: funnel diagram present`, /flowchart LR[\s\S]*L1\[/.test(md));
@@ -313,22 +320,33 @@ if (!skipModules) {
   // The same reason as the module runs above: the directory accumulates one
   // set of files per resolved version, and only this run's files may be read.
   rmSync(full, { recursive: true, force: true });
-  const { ms } = runCli('doubleML full', [
-    'analyze',
-    'riantr/moonbit_doubleML@latest',
-    '--out',
-    full,
-    '--funnel',
-    '--slice',
-    'theta_hat@aggregate_coef_se',
-  ]);
+  // THE SPAWN TIMEOUT IS ABOVE THE CEILING, NOT ON IT.  At 180 s the default
+  // timeout sat exactly on the old wall-time ceiling, so a run slower than
+  // the ceiling was KILLED and the harness reported a timeout -- and the
+  // number the check wanted to publish (the wall time) was the one the
+  // harness had thrown away.  A ceiling that cannot be measured is not a
+  // ceiling; it is a stop.  The timeout is now 600 s, well above the 360 s
+  // the check allows, so a slow run is MEASURED and reported as slow.
+  const { ms } = runCli(
+    'doubleML full',
+    [
+      'analyze',
+      'riantr/moonbit_doubleML@latest',
+      '--out',
+      full,
+      '--funnel',
+      '--slice',
+      'theta_hat@aggregate_coef_se',
+    ],
+    600000,
+  );
   if (existsSync(full)) {
     const mdName = readdirSync(full).find((f) => f.endsWith('.md'));
     if (mdName) {
       const summary = summaryOf(full, mdName.slice(0, -3));
       const mdBytes = statSync(join(full, mdName)).size;
       const traceTotal = traceBytes(full);
-      // A11 FOR THE FULL UNCAPPED RUN, AND WHY IT IS 180 s AND NOT 60 s.
+      // A11 FOR THE FULL UNCAPPED RUN, AND WHY IT IS 360 s AND NOT 60 s.
       //
       // The 60 s figure was chosen against the DOCUMENTED recipe --
       // `--trials 4 --max-functions 120`, recorded at 2.9 s in
@@ -345,8 +363,23 @@ if (!skipModules) {
       // measurement. 180 s is 2x the worst observation, so the check survives
       // the load it runs inside and still catches a gross regression -- 11x
       // the artefact-recipe time and 5x the idle time.
-      check('doubleML full A11: wall time <= 180 s', ms <= 180000, `${Math.round(ms)} ms`);
-      check('doubleML full A12: report <= 512 KB', mdBytes <= 512 * 1024, `${mdBytes} B`);
+      //
+      // AND THE CEILING MOVED WITH THE BUDGET, AND THE MEASUREMENT MOVED WITH
+      // IT. The package's step ceiling went from 100,000 to 400,000, so this
+      // run reads four times the steps it used to. MEASURED, same binary and
+      // corpus, at the new ceiling:
+      //   69,004 ms standalone (idle)         -> 5.22x headroom at 360 s
+      // and the same 2.49x the old run showed under the gate's own load puts
+      // it at 171,820 ms there, so the check still survives the load it runs
+      // inside. 360 s keeps the old ratio of the ceiling to the idle
+      // observation -- 180 s was 4.93x of 36,490 ms -- and still catches a
+      // gross regression at 5x the idle time.
+      check('doubleML full A11: wall time <= 360 s', ms <= 360000, `${Math.round(ms)} ms`);
+      // The REPORT grew too, for the same reason the trace grew: the count
+      // tables carry one row per family, and the module is now read four
+      // times as deep. MEASURED on this run: 546,923 B, which is OVER the old
+      // 512 KB. The ceiling moves with the artefact, as it has before.
+      check('doubleML full A12: report <= 1 MB', mdBytes <= 1024 * 1024, `${mdBytes} B`);
       // The trace grew because the analyzer now understands more of the
       // module: 350906 events and 59.2 MB became 387638 events and 70.3 MB.
       // The cap moves with it, and the headroom is for a future release of
@@ -357,7 +390,13 @@ if (!skipModules) {
       // 150 in file order.  Measured on this run: 931003 events and 139.9 MB,
       // where the count cap gave 387638 events and 70.3 MB.  The ceiling
       // moves with the coverage, as it has before.
-      check('doubleML full A12: trace <= 192 MB', traceTotal <= 192 * 1024 * 1024, `${(traceTotal / 1024 / 1024).toFixed(1)} MB`);
+      //
+      // And it grew AGAIN, for the same reason as before and one more: the
+      // package's step ceiling went from 100,000 to 400,000, so the run reads
+      // four times the steps.  Measured on this round's run: 3,308,892 events
+      // and 501.5 MB.  The ceiling moves with the coverage, as it has before:
+      // 720 MB is 1.44x the measurement.
+      check('doubleML full A12: trace <= 720 MB', traceTotal <= 720 * 1024 * 1024, `${(traceTotal / 1024 / 1024).toFixed(1)} MB`);
       check('doubleML full: trace events > 100k', summary.trace_events > 100000, `${summary.trace_events}`);
       // doubleML has no unreachable statements, and the analyzer now says so.
       // The floor it used to carry -- 100 findings -- was the shredding bug:

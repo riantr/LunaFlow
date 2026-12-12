@@ -157,7 +157,14 @@ fn Opts::default() -> Opts {
     per_package: true,
     stability: false,
     counterexamples: false,
-    counterexample_limit: 64,
+    // WHY 256 AND NOT 64.  The limit stops the minimisation once it has
+    // covered that many findings, and a finding left out is a finding nobody
+    // looked at.  Modelling the `match` arms made this tree produce 105
+    // findings an execution produced, so 64 left six of them unlooked-at.  The
+    // bound that actually costs is the RUN budget (4,000 inputs), and the
+    // minimisation used 395 of them, so the finding limit is the one that has
+    // to stop binding.
+    counterexample_limit: 256,
   }
 }
 

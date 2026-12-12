@@ -1397,6 +1397,265 @@ fn P::skip_match_block(self : P, match_at : Int32) -> Unit {
 }
 
 ///|
+/// A `match` STATEMENT, MODELLED.
+///
+/// The subject is an expression, and the arms are read as arms: each arm's
+/// PATTERN gives the names it binds, its GUARD is a condition, and its BODY
+/// is the arm's own scope.
+///
+/// The arms used to be refused whole, and the refusal made every statement
+/// inside them invisible.  The count and the model are one pass now -- the
+/// arms are counted as they are read -- so the two cannot drift apart.
+fn parse_match_stmt(p : P, match_at : Int32) -> StmtKind {
+  let subject = parse_expr(p, 0)
+  if p.swallow_expr_tail(true) {
+    p.note_unsupported_expression("unmodelled expression")
+  }
+  p.skip_all_newlines()
+  if !p.at_op("{") {
+    // THE BLOCK WAS NOT THERE: this is not a match the analyser can read.
+    p.note_unsupported("match")
+    p.skip_match_block(match_at)
+    return SUnsupported("match")
+  }
+  let open = p.i
+  let end = p.match_block_end(open)
+  if end < 0 {
+    p.note_unsupported("match")
+    p.skip_match_block(match_at)
+    return SUnsupported("match")
+  }
+  let arms = p.parse_match_arms(open, end)
+  if arms.length() == 0 {
+    // A BLOCK WITH NO `=>` IN IT IS NOT A MATCH'S ARMS.  A match always has
+    // at least one arm, so a block without one is not the match's own.
+    p.note_unsupported("match")
+    p.skip_match_block(match_at)
+    return SUnsupported("match")
+  }
+  p.inventory.statements = p.inventory.statements + 1
+  SMatch(subject, arms)
+}
+
+///|
+/// THE ARMS OF A MATCH, READ AS ARMS.
+///
+/// The arms are found from the `=>`s, exactly as the count found them: the
+/// pattern ends at the `=>`, and the body ends at the separator that starts
+/// the next arm.  Reading them and counting them are the same pass, so the
+/// count cannot drift away from the model.
+fn P::parse_match_arms(self : P, open : Int32, end : Int32) -> Array[MatchArm] {
+  let out : Array[MatchArm] = []
+  let arrows = self.match_arrows(open + 1, end)
+  if arrows.length() == 0 {
+    return out
+  }
+  let mut prev_arrow = open
+  for ai in 0..<arrows.length() {
+    let arrow = arrows[ai]
+    let lo = prev_arrow + 1
+    // THE SEPARATOR that ends the arm before this one.
+    let sep = self.arm_separator(lo, arrow)
+    let pat_from = if sep >= 0 { sep + 1 } else { lo }
+    // THE BODY of this arm ends where the NEXT arm's separator is.
+    let body_to = if ai + 1 < arrows.length() {
+      let next_sep = self.arm_separator(arrow + 1, arrows[ai + 1])
+      if next_sep >= 0 {
+        next_sep
+      } else {
+        arrows[ai + 1]
+      }
+    } else {
+      end
+    }
+    let (pattern, guard_pos, alternatives) = self.arm_pattern(pat_from, arrow)
+    let shape = classify_pattern(pattern)
+    let binds = count_bindings(pattern)
+    // THE GUARD: the `if` between the pattern and the `=>`.
+    let guard_cond : Expr? = if guard_pos >= 0 {
+      self.i = guard_pos + 1
+      let g = parse_expr(self, 0)
+      if self.i > arrow {
+        self.i = arrow + 1
+      }
+      Some(g)
+    } else {
+      None
+    }
+    // THE BODY: a block, or an expression.
+    self.i = arrow + 1
+    self.skip_all_newlines()
+    let mut body : Array[Stmt] = []
+    let mut kind = "expression"
+    if self.at_op("{") {
+      kind = "block"
+      body = parse_block(self)
+    } else if self.peek().kind == TIdent &&
+      is_control_statement(self.peek().text) {
+      // A CONTROL-FLOW STATEMENT IS NOT AN EXPRESSION.  `break` in an arm
+      // breaks the loop the match sits in, and the analyser has to see it:
+      // read as an expression it was a NAME, and the loop it sits in looked
+      // like it could never end.
+      //
+      // MEASURED on the corpus (2026-12-12): 18 statements were reported
+      // unreachable behind such a loop, and every one of them was reachable.
+      match parse_stmt(self) {
+        Some(s) => body.push(s)
+        None => ()
+      }
+    } else {
+      let e = parse_expr(self, 0)
+      body.push(
+        Stmt::new(
+          self.next_stmt_id(),
+          e.span,
+          SExpr(e),
+          render_tokens(self.toks, arrow + 1, self.i),
+        ),
+      )
+    }
+    if self.i > body_to {
+      // THE BODY RAN PAST ITS OWN ARM: the arm is shorter than it was read.
+      self.i = body_to
+    }
+    out.push(MatchArm::new(pattern_binding_names(pattern), guard_cond, body))
+    // THE COUNTS: the numbers the scan counted, counted as the arms are read.
+    let n = self.inventory.shapes.get_or_default(shape, 0) + 1
+    self.inventory.shapes[shape] = n
+    let m = self.inventory.bodies.get_or_default(kind, 0) + 1
+    self.inventory.bodies[kind] = m
+    if guard_pos >= 0 {
+      self.inventory.guards = self.inventory.guards + 1
+    }
+    if alternatives > 0 {
+      self.inventory.alternatives = self.inventory.alternatives + 1
+    }
+    self.inventory.bindings = self.inventory.bindings + binds
+    self.inventory.arms = self.inventory.arms + 1
+    prev_arrow = arrow
+  }
+  // THE STREAM: the match is consumed, the block with it.
+  self.i = end + 1
+  out
+}
+
+///|
+/// THE `=>`s AT THE TOP LEVEL OF A MATCH BLOCK.
+///
+/// A `=>` inside a bracket belongs to something else -- an arrow lambda in an
+/// argument, a block in a body -- and it is not an arm's.
+fn P::match_arrows(self : P, from : Int32, to : Int32) -> Array[Int32] {
+  let arrows : Array[Int32] = []
+  let mut depth = 0
+  let mut j = from
+  while j < to {
+    let u = self.toks[j]
+    if u.kind == TOp {
+      if u.text == "(" || u.text == "[" || u.text == "{" {
+        depth = depth + 1
+      } else if u.text == ")" || u.text == "]" || u.text == "}" {
+        if depth > 0 {
+          depth = depth - 1
+        }
+      } else if u.text == "=>" && depth == 0 {
+        arrows.push(j)
+      }
+    }
+    j = j + 1
+  }
+  arrows
+}
+
+///|
+/// THE PATTERN OF AN ARM, ITS GUARD, AND ITS ALTERNATIVES.
+///
+/// The pattern is everything between the separator and the `=>`, up to the
+/// guard.  A `|` before the guard is an alternative pattern, and a `|` inside
+/// the guard is an operator, and the two must not be confused.
+///
+/// The guard is reported by its POSITION in the token stream, so the guard
+/// can be read as an expression from there.
+fn P::arm_pattern(
+  self : P,
+  pat_from : Int32,
+  arrow : Int32,
+) -> (Array[Tok], Int32, Int32) {
+  let raw : Array[Tok] = []
+  let mut guard_at = -1
+  let mut alternatives = 0
+  let mut pdepth = 0
+  for k in pat_from..<arrow {
+    let u = self.toks[k]
+    if u.kind == TOp && (u.text == "(" || u.text == "[" || u.text == "{") {
+      pdepth = pdepth + 1
+    } else if u.kind == TOp && (u.text == ")" || u.text == "]" || u.text == "}") {
+      if pdepth > 0 {
+        pdepth = pdepth - 1
+      }
+    } else if pdepth == 0 && guard_at < 0 && u.kind == TOp && u.text == "|" {
+      // A `|` BEFORE the guard is an alternative pattern; a `|` inside the
+      // guard is an operator, and the two must not be confused.
+      alternatives = alternatives + 1
+    } else if pdepth == 0 && guard_at < 0 && u.kind == TIdent && u.text == "if" {
+      guard_at = k
+    }
+    raw.push(u)
+  }
+  let pat_len = if guard_at < 0 { raw.length() } else { guard_at - pat_from }
+  let pattern : Array[Tok] = []
+  for k in 0..<pat_len {
+    pattern.push(raw[k])
+  }
+  (pattern, guard_at, alternatives)
+}
+
+///|
+/// THE NAMES AN ARM'S PATTERN BINDS.
+///
+/// The names are the ones the count counts: a pattern that IS a name binds
+/// that name, and a constructor or a tuple binds the names inside it.  The
+/// wildcard `_` binds NOTHING -- it is the arm that says "whatever the value
+/// is, do not name it" -- so it is not a binding.
+///
+/// The rules are the count's rules, so the bindings a model carries and the
+/// bindings a count reports are the same names.
+fn pattern_binding_names(toks : Array[Tok]) -> Array[String] {
+  let out : Array[String] = []
+  if toks.length() == 0 {
+    return out
+  }
+  if toks.length() == 1 &&
+    toks[0].kind == TIdent &&
+    toks[0].text != "_" &&
+    !is_upper_name(toks[0].text) &&
+    toks[0].text != "true" &&
+    toks[0].text != "false" {
+    out.push(toks[0].text)
+    return out
+  }
+  let mut depth = 0
+  for t in toks {
+    if t.kind == TOp && (t.text == "(" || t.text == "[") {
+      depth = depth + 1
+      continue
+    }
+    if t.kind == TOp && (t.text == ")" || t.text == "]") {
+      depth = depth - 1
+      continue
+    }
+    if depth > 0 &&
+      t.kind == TIdent &&
+      t.text != "_" &&
+      !is_upper_name(t.text) &&
+      t.text != "true" &&
+      t.text != "false" {
+      out.push(t.text)
+    }
+  }
+  out
+}
+
+///|
 /// THE `{` THAT OPENS A MATCH'S BLOCK.
 ///
 /// Found from the `match` keyword, and not from where the parser stands: the
@@ -1476,24 +1735,7 @@ fn P::match_block_end(self : P, open : Int32) -> Int32 {
 /// that merely holds braces.
 fn P::count_match_arms(self : P, from : Int32, to : Int32) -> Int32 {
   // THE ARROWS: every `=>` at the top level of the match block.
-  let arrows : Array[Int32] = []
-  let mut depth = 0
-  let mut j = from
-  while j < to {
-    let u = self.toks[j]
-    if u.kind == TOp {
-      if u.text == "(" || u.text == "[" || u.text == "{" {
-        depth = depth + 1
-      } else if u.text == ")" || u.text == "]" || u.text == "}" {
-        if depth > 0 {
-          depth = depth - 1
-        }
-      } else if u.text == "=>" && depth == 0 {
-        arrows.push(j)
-      }
-    }
-    j = j + 1
-  }
+  let arrows = self.match_arrows(from, to)
   let mut arms = 0
   let mut prev_arrow = from - 1
   for ai in 0..<arrows.length() {
@@ -1513,38 +1755,9 @@ fn P::count_match_arms(self : P, from : Int32, to : Int32) -> Int32 {
     } else {
       to
     }
-    // THE PATTERN: everything between the separator and the `=>`.
-    let raw : Array[Tok] = []
-    let mut guard_at = -1
-    let mut alternatives = 0
-    let mut pdepth = 0
-    for k in pat_from..<arrow {
-      let u = self.toks[k]
-      if u.kind == TOp && (u.text == "(" || u.text == "[" || u.text == "{") {
-        pdepth = pdepth + 1
-      } else if u.kind == TOp &&
-        (u.text == ")" || u.text == "]" || u.text == "}") {
-        if pdepth > 0 {
-          pdepth = pdepth - 1
-        }
-      } else if pdepth == 0 && guard_at < 0 && u.kind == TOp && u.text == "|" {
-        // A `|` BEFORE the guard is an alternative pattern; a `|` inside the
-        // guard is an operator, and the two must not be confused.
-        alternatives = alternatives + 1
-      } else if pdepth == 0 &&
-        u.kind == TIdent &&
-        u.text == "if" &&
-        guard_at < 0 {
-        guard_at = raw.length()
-      }
-      raw.push(u)
-    }
-    // THE PATTERN is what came before the guard.
-    let pat_len = if guard_at < 0 { raw.length() } else { guard_at }
-    let pattern : Array[Tok] = []
-    for k in 0..<pat_len {
-      pattern.push(raw[k])
-    }
+    // THE PATTERN: everything between the separator and the `=>`, up to the
+    // guard -- and the guard's own position, and the arm's alternatives.
+    let (pattern, guard_at, alternatives) = self.arm_pattern(pat_from, arrow)
     let shape = classify_pattern(pattern)
     let binds = count_bindings(pattern)
     // THE BODY: a block, or an expression.
@@ -1817,12 +2030,8 @@ fn parse_stmt(p : P) -> Stmt? {
   } else if t.text == "match" {
     let match_at = p.i
     ignore(p.bump())
-    while !(p.at_op("{") && !p.eof() && p.peek().kind != TNewline) {
-      ignore(p.bump())
-    }
-    p.scan_match_arms(false, match_at)
-    p.note_unsupported("match")
-    SUnsupported("match")
+    p.skip_all_newlines()
+    parse_match_stmt(p, match_at)
   } else if t.text == "try" {
     ignore(p.bump())
     p.skip_all_newlines()

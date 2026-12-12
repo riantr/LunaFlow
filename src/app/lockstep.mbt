@@ -122,6 +122,16 @@ fn lockstep_scan(
         scan.next = scan.next + 1
         lockstep_scan(scan, b, branch_b)
       }
+      SMatch(subject, arms) => {
+        // THE ARMS ARE ALTERNATIVES, so each one is a block of its own -- the
+        // same shape an `if` gives its two branches.
+        lockstep_method(scan, subject, block)
+        for arm in arms {
+          let branch_b = scan.next
+          scan.next = scan.next + 1
+          lockstep_scan(scan, arm.body, branch_b)
+        }
+      }
       SWhile(cond, body) => {
         lockstep_method(scan, cond, block)
         let branch_b = scan.next

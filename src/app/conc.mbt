@@ -311,6 +311,14 @@ fn conc_ref_bindings(stmts : Array[Stmt]) -> Array[String] {
     match s.kind {
       SLet(name, _, init) => if conc_is_ref_new(init) { out.push(name) }
       SAssign(lhs, rhs) => if conc_is_ref_new(rhs) { out.push(lhs.render()) }
+      SMatch(_, arms) =>
+        // THE ARM'S BODY is the arm's own scope, and a `Ref` bound in it is
+        // still a `Ref` a closure inside the arm can reach.
+        for arm in arms {
+          for n in conc_ref_bindings(arm.body) {
+            out.push(n)
+          }
+        }
       _ => ()
     }
   }
@@ -332,6 +340,15 @@ fn conc_exprs_of(s : Stmt) -> Array[Expr] {
       out.push(rhs)
     }
     SIf(c, _, _) => out.push(c)
+    SMatch(subject, arms) => {
+      out.push(subject)
+      for arm in arms {
+        match arm.guard_cond {
+          Some(g) => out.push(g)
+          None => ()
+        }
+      }
+    }
     SWhile(c, _) => out.push(c)
     SFor(_, a, b, c, _) => {
       out.push(a)
@@ -359,6 +376,11 @@ fn conc_sub_stmts(s : Stmt) -> Array[Array[Stmt]] {
       out.push(a)
       out.push(b)
     }
+    SMatch(_, arms) =>
+      // THE ARMS ARE ALTERNATIVES, and each one is a body of its own.
+      for arm in arms {
+        out.push(arm.body)
+      }
     SWhile(_, b) => out.push(b)
     SFor(_, _, _, _, b) => out.push(b)
     SForIn(_, _, b) => out.push(b)

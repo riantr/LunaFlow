@@ -129,7 +129,13 @@ test "parser captures while and for forms" {
 }
 
 ///|
-test "parser records unsupported match as gap" {
+/// THE MATCH IS MODELLED, SO IT IS NO LONGER A GAP.
+///
+/// The parser used to refuse a `match` whole: one refused statement, and
+/// every arm behind it invisible to every layer that follows.  The arms are
+/// read now -- the names the pattern binds, the guard, and the body -- so the
+/// match is a statement the analyser can walk.
+test "the parser models the match statement" {
   let src =
     #|///|
     #|fn m(x : Int) -> Int {
@@ -142,10 +148,62 @@ test "parser records unsupported match as gap" {
   let fd = f.funcs[0]
   inspect(fd.body.length(), content="1")
   match fd.body[0].kind {
-    SUnsupported(name) => inspect(name, content="match")
-    _ => fail("expected unsupported")
+    SMatch(_, arms) => {
+      inspect(arms.length(), content="2")
+      // THE PATTERNS bind nothing here: a literal binds nothing, and the
+      // wildcard binds nothing by definition.
+      inspect(arms[0].bindings.length(), content="0")
+      inspect(arms[1].bindings.length(), content="0")
+      // THE BODIES are statements of the arm.
+      inspect(arms[0].body.length(), content="1")
+      inspect(arms[1].body.length(), content="1")
+    }
+    _ => fail("expected a match")
   }
-  inspect(f.unsupported_stmts, content="1")
+  inspect(f.unsupported_stmts, content="0")
+  inspect(f.unsupported_kinds, content="0")
+}
+
+///|
+/// THE NAMES AN ARM'S PATTERN BINDS, AND THE GUARD IN FRONT OF IT.
+///
+/// A pattern that IS a name binds that name, and a constructor binds the
+/// names inside it.  The wildcard binds nothing: it is the arm that says
+/// "whatever the value is, do not name it".
+test "the match arm binds the names its pattern binds" {
+  let src =
+    #|///|
+    #|fn m(x : Option[Int]) -> Int {
+    #|  match x {
+    #|    Some(v) if v > 0 => v
+    #|    Some(v) => 0
+    #|    None => -1
+    #|  }
+    #|}
+  let f = parse_file("m.mbt", src)
+  match f.funcs[0].body[0].kind {
+    SMatch(_, arms) => {
+      inspect(arms.length(), content="3")
+      inspect(arms[0].bindings.length(), content="1")
+      inspect(arms[0].bindings[0], content="v")
+      inspect(arms[1].bindings[0], content="v")
+      // THE WILDCARD BINDS NOTHING.
+      inspect(arms[2].bindings.length(), content="0")
+      // THE GUARD is read as a condition, and only the arm that has one.
+      match arms[0].guard_cond {
+        Some(_) => ()
+        None => fail("expected a guard")
+      }
+      match arms[1].guard_cond {
+        Some(_) => fail("expected no guard")
+        None => ()
+      }
+    }
+    _ => fail("expected a match")
+  }
+  inspect(f.inventory.guards, content="1")
+  inspect(f.inventory.bindings, content="2")
+  inspect(f.unsupported_stmts, content="0")
 }
 
 ///|
@@ -154,14 +212,16 @@ test "parser records unsupported match as gap" {
 /// The shapes are published beside the count, so a reader is told two
 /// stories about the same gap unless the two agree.  This is the check that
 /// they do: the shapes are counted, not typed, so the sum is re-derived.
+///
+/// The construct measured here is one the parser still refuses -- a `guard`
+/// with no `else` behind it.  A `match` is not one of them any more: it is
+/// modelled, and a modelled statement is not a gap.
 test "the unsupported shapes add up to the unsupported count" {
   let src =
     #|///|
     #|fn m(x : Int) -> Int {
-    #|  match x {
-    #|    0 => 1
-    #|    _ => 2
-    #|  }
+    #|  guard x > 0
+    #|  x
     #|}
   let f = parse_file("m.mbt", src)
   let mut total = 0
@@ -170,7 +230,7 @@ test "the unsupported shapes add up to the unsupported count" {
   }
   inspect(total, content="1")
   inspect(f.unsupported_stmts, content="1")
-  inspect(f.unsupported_shapes.get_or_default("match", 0), content="1")
+  inspect(f.unsupported_shapes.get_or_default("guard", 0), content="1")
   inspect(f.unsupported_kinds, content="1")
 }
 
@@ -281,11 +341,10 @@ test "a type annotation ends at the = and does not swallow the initializer" {
 ///|
 /// THE ARMS A `match` HOLDS, COUNTED BY THE PARSER THAT READS THEM.
 ///
-/// The statement count cannot see them: the parser refuses the `match` whole,
-/// so a match with two arms is one refused statement and no arms at all.
-/// The inventory counts the arms without modelling them, which is what sizes
-/// the work that has to model them.
-test "the match inventory counts the arms the statement count cannot see" {
+/// The inventory counts the arms without modelling them, which is what sized
+/// the work; the model reads them now.  The two are ONE pass -- the arms are
+/// counted as they are read -- so the count cannot drift away from the model.
+test "the match inventory counts the arms the model now sees" {
   let src =
     #|///|
     #|fn m(x : Int) -> Int {
@@ -300,10 +359,10 @@ test "the match inventory counts the arms the statement count cannot see" {
   inspect(f.inventory.arms, content="2")
   inspect(f.inventory.shapes.get_or_default("literal", 0), content="1")
   inspect(f.inventory.shapes.get_or_default("wildcard", 0), content="1")
-  // The arms are still invisible to the ANALYSIS: the match is still refused,
-  // and the number the analyser already publishes has not moved.
-  inspect(f.unsupported_stmts, content="1")
-  inspect(f.unsupported_kinds, content="1")
+  // THE ARMS ARE VISIBLE TO THE ANALYSIS NOW: the match is not a refused
+  // statement any more, and the number the analyser publishes has moved.
+  inspect(f.unsupported_stmts, content="0")
+  inspect(f.unsupported_kinds, content="0")
 }
 
 ///|
@@ -393,13 +452,11 @@ test "a match expression's arms are counted as an expression" {
 /// The parser walks forward to the first `{` after the `match` keyword, and
 /// that brace is not always the match's own: an `if` with blocks, or a
 /// `catch`, inside the subject takes it.  MEASURED on the corpus
-/// (2026-12-12): 42 matches are written that way, and the 16 of them the
-/// round-2 corpus has as statements are the ones whose arms the first version
-/// of the inventory could not see.
+/// (2026-12-12): 42 matches are written that way.
 ///
-/// The arms are counted where they are, and the match is refused ONCE.  The
-/// fragment the parser used to leave behind is gone: the skip now lands on
-/// the match's OWN block (see `skip_match_block`).
+/// The arms are counted where they are, and the match is MODELLED: the
+/// subject's own block is read as part of the subject, and the match's own
+/// block is read as the arms.
 test "a match whose subject holds a brace still counts its arms" {
   let src =
     #|///|
@@ -414,16 +471,17 @@ test "a match whose subject holds a brace still counts its arms" {
   inspect(f.inventory.arms, content="2")
   inspect(f.inventory.shapes.get_or_default("literal", 0), content="1")
   inspect(f.inventory.shapes.get_or_default("wildcard", 0), content="1")
-  // The match is refused ONCE and NOTHING is left behind: the parser used to
+  // The match is MODELLED and NOTHING is left behind: the parser used to
   // stop at the `if`'s brace and leave the rest of the subject as a fragment
-  // of its own, and the arms became statements.  The skip now lands on the
-  // match's own block, so there is no fragment to count.
-  inspect(f.unsupported_shapes.get_or_default("match", 0), content="1")
-  inspect(f.unsupported_stmts, content="1")
+  // of its own, and the arms became statements.  The block is the match's own
+  // now, so there is no fragment to count.
+  inspect(f.unsupported_shapes.get_or_default("match", 0), content="0")
+  inspect(f.unsupported_stmts, content="0")
 }
 
 ///|
-/// THE ARMS OF A MATCH WHOSE SUBJECT HOLDS A BRACE ARE NOT STATEMENTS.
+/// THE ARMS OF A MATCH WHOSE SUBJECT HOLDS A BRACE ARE THE MATCH'S, NOT THE
+/// FUNCTION'S.
 ///
 /// This is the defect the inventory MEASURED, fixed: the parser used to take
 /// the first `{` after the `match` keyword for the match's own block, so for
@@ -432,9 +490,9 @@ test "a match whose subject holds a brace still counts its arms" {
 /// their own.  Garbage the analyser counted, and could report findings about.
 ///
 /// Now the block is found from the `match` keyword and the whole match is
-/// skipped -- and the parser resumes AFTER the match, not after the
-/// subject's block.
-test "a match whose subject holds a brace is skipped whole" {
+/// read -- and the arms belong to the match, so the statements the analyser
+/// counts are the match's own plus the arms' bodies.
+test "a match whose subject holds a brace is modelled whole" {
   let src =
     #|///|
     #|fn m(x : Int) -> Int {
@@ -445,11 +503,12 @@ test "a match whose subject holds a brace is skipped whole" {
     #|  x
     #|}
   let f = parse_file("m.mbt", src)
-  // The match, and the `x` after it.  The arms are NOT statements, and the
-  // fragment the parser used to leave behind is gone.
-  inspect(f.parsed_stmts, content="2")
-  inspect(f.unsupported_stmts, content="1")
-  inspect(f.unsupported_shapes.get_or_default("match", 0), content="1")
+  // The match, the `x` after it, and the two arm bodies.  The arms are the
+  // MATCH's statements, and the fragment the parser used to leave behind is
+  // gone.
+  inspect(f.parsed_stmts, content="4")
+  inspect(f.unsupported_stmts, content="0")
+  inspect(f.unsupported_shapes.get_or_default("match", 0), content="0")
   // And the arms are still counted where they are.
   inspect(f.inventory.statements, content="1")
   inspect(f.inventory.arms, content="2")

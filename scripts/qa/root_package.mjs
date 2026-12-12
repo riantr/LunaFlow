@@ -1051,15 +1051,21 @@ if (existsSync(join(ROOT, 'fixtures', 'ipc_demo', 'lib.mbt'))) {
   const selfReport = join(OUT, 'ipc_self', 'local_module_0.0.0.md');
   const selfText = existsSync(selfReport) ? readFileSync(selfReport, 'utf8') : '';
   check('the analyzer scans its own source', selfRun.status === 0);
+  // The counts are of the FINDING ROWS, not of the text.  The report's CFG
+  // diagram for `FindingKind::code` -- the function whose arms ARE the family
+  // codes -- labels every arm with the code it returns, so the TEXT of the
+  // report names codes that are not findings at all.  A search over the whole
+  // text cannot tell a finding from an arm label, and it went red on that
+  // and not on anything: the analyser's own source carries no IPC finding.
   check(
     'a peek that returns a token is NOT a stale view',
-    !selfText.includes('IPC-VIEW-STALE'),
+    familyFindings(selfText, 'IPC-VIEW-STALE').length === 0,
   );
   check(
     'the analyzer\'s own source reports no IPC finding at all',
-    !selfText.includes('IPC-PARTIAL-READ') &&
-      !selfText.includes('IPC-READ-EOF') &&
-      !selfText.includes('IPC-BUFFER-SHARED'),
+    familyFindings(selfText, 'IPC-PARTIAL-READ').length === 0 &&
+      familyFindings(selfText, 'IPC-READ-EOF').length === 0 &&
+      familyFindings(selfText, 'IPC-BUFFER-SHARED').length === 0,
   );
 }
 

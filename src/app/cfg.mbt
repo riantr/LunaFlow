@@ -81,6 +81,12 @@ fn has_break_or_return(stmts : Array[Stmt]) -> Bool {
         if has_break_or_return(body) {
           return true
         }
+      SMatch(_, arms) =>
+        for arm in arms {
+          if has_break_or_return(arm.body) {
+            return true
+          }
+        }
       _ => ()
     }
   }
@@ -104,6 +110,12 @@ fn has_gap(stmts : Array[Stmt]) -> Bool {
       SFor(_, _, _, _, body) | SBlock(body) | STry(body) =>
         if has_gap(body) {
           return true
+        }
+      SMatch(_, arms) =>
+        for arm in arms {
+          if has_gap(arm.body) {
+            return true
+          }
         }
       _ => ()
     }
@@ -182,6 +194,45 @@ fn emit_stmts(
               }
             }
             cur = m
+          }
+        }
+        SMatch(subject, arms) => {
+          let m = b.node(NBranch, "match " + subject.render(), s.span, s.id)
+          b.edge(cur, m, ESeq)
+          // THE ARMS ARE ALTERNATIVES: each one is a branch of the match, and
+          // the code after the match is reachable when ANY of them falls
+          // through -- the same rule an `if` follows, and the same reason: one
+          // arm that falls through is a path the code after the match can
+          // take.
+          let falls : Array[Int32] = []
+          let mut empty_falls = 0
+          for arm in arms {
+            let a_before = b.nodes.length()
+            let a_cur = emit_stmts(b, arm.body, -1, false).0
+            if b.nodes.length() > a_before {
+              b.edge(m, a_before, ETrue)
+            }
+            if !stmts_always_exit(arm.body) {
+              if a_cur >= 0 {
+                falls.push(a_cur)
+              } else {
+                empty_falls = empty_falls + 1
+              }
+            }
+          }
+          if falls.length() == 0 && empty_falls == 0 && arms.length() > 0 {
+            // EVERY ARM LEAVES: the code after the match is unreachable.
+            cur = -1
+            dead = true
+          } else {
+            let merge = b.node(NMerge, "merge", s.span, s.id)
+            for c in falls {
+              b.edge(c, merge, ESeq)
+            }
+            if empty_falls > 0 {
+              b.edge(m, merge, ETrue)
+            }
+            cur = merge
           }
         }
         SWhile(cond, body) => {
@@ -309,6 +360,17 @@ fn stmt_always_exits(s : Stmt) -> Bool {
   match s.kind {
     SReturn(_) | SBreak | SContinue => true
     SIf(_, a, c) => stmts_always_exit(a) && stmts_always_exit(c)
+    SMatch(_, arms) => {
+      // A match leaves only when EVERY arm leaves -- the rule an `if`
+      // follows, and the reason it follows it: one arm that falls through
+      // is a path the code after the match can take.
+      for arm in arms {
+        if !stmts_always_exit(arm.body) {
+          return false
+        }
+      }
+      arms.length() > 0
+    }
     _ => false
   }
 }

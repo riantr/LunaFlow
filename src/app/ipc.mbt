@@ -774,6 +774,10 @@ fn ipc_sub_stmts(s : Stmt) -> Array[Array[Stmt]] {
       out.push(t)
       out.push(e)
     }
+    SMatch(_, arms) =>
+      for arm in arms {
+        out.push(arm.body)
+      }
     SWhile(_, body) => out.push(body)
     SFor(_, _, _, _, body) => out.push(body)
     SForIn(_, _, body) => out.push(body)
@@ -811,6 +815,18 @@ fn ipc_exprs_in_stmt(s : Stmt, out : Array[Expr]) -> Unit {
       }
       for x in e {
         ipc_exprs_in_stmt(x, out)
+      }
+    }
+    SMatch(subject, arms) => {
+      ipc_exprs_in(subject, out)
+      for arm in arms {
+        match arm.guard_cond {
+          Some(g) => ipc_exprs_in(g, out)
+          None => ()
+        }
+        for x in arm.body {
+          ipc_exprs_in_stmt(x, out)
+        }
       }
     }
     SWhile(c, body) => {
@@ -910,6 +926,21 @@ fn ipc_stmt_mentions(s : Stmt, name : String) -> Bool {
       ipc_expr_mentions(c, name) ||
       ipc_stmts_mention(t, name) ||
       ipc_stmts_mention(e, name)
+    SMatch(subject, arms) => {
+      if ipc_expr_mentions(subject, name) {
+        return true
+      }
+      for arm in arms {
+        match arm.guard_cond {
+          Some(g) => if ipc_expr_mentions(g, name) { return true }
+          None => ()
+        }
+        if ipc_stmts_mention(arm.body, name) {
+          return true
+        }
+      }
+      false
+    }
     SWhile(c, body) =>
       ipc_expr_mentions(c, name) || ipc_stmts_mention(body, name)
     SFor(_, a, b, c2, body) =>

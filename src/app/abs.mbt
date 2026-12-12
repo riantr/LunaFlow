@@ -1191,6 +1191,16 @@ fn branch_returns(stmts : Array[Stmt]) -> Bool {
     SReturn(_) => true
     SBlock(inner) => branch_returns(inner)
     SIf(_, a, b) => branch_returns(a) && branch_returns(b)
+    SMatch(_, arms) => {
+      // EVERY ARM must leave: one arm that falls through is a path the code
+      // after the match can take.
+      for arm in arms {
+        if !branch_returns(arm.body) {
+          return false
+        }
+      }
+      arms.length() > 0
+    }
     _ => false
   }
 }
@@ -1896,6 +1906,63 @@ fn abs_stmt(
         ra
       } else {
         rb
+      }
+    }
+    SMatch(subject, arms) => {
+      // THE SUBJECT is evaluated: it may call, and the call is what the
+      // trace is about.
+      ignore(abs_eval(ctx, st, eva, subject))
+      // THE ARMS are alternatives, and this layer does not know which one
+      // runs -- the pattern is not interpreted.  Each arm is analysed from
+      // the SAME state, with the arm's own bindings defined, and the states
+      // that come out are JOINED: the rule an `if` follows, and the reason
+      // it follows it -- a name that is None on one arm would stay None
+      // after the match if the join were not there, and the idiomatic
+      //
+      //     match maybe {
+      //       Some(v) => use(v)
+      //       None => ()
+      //     }
+      //
+      // would be reported as a None dereference when it is not one.
+      let snap = eva_copy(eva)
+      let mut joined = AbsState::new()
+      let mut joined_eva = eva_copy(eva)
+      let mut first = true
+      for arm in arms {
+        // THE ARM'S BINDINGS are defined in the arm's scope, and they SHADOW
+        // an outer name of the same one: the binding is a new name, and the
+        // outer value does not reach into the arm.
+        eva_assign(eva, snap)
+        let arm_state = copy_state(st)
+        for name in arm.bindings {
+          arm_state.env[name] = AbsCell::new(ATop, [])
+          eva.none.remove(name)
+        }
+        // THE GUARD holds on this arm.
+        match arm.guard_cond {
+          Some(g) => {
+            eva_refine_cond(eva, g, true)
+            ignore(abs_eval(ctx, arm_state, eva, g))
+          }
+          None => ()
+        }
+        let out = abs_block(ctx, arm_state, eva, arm.body)
+        if first {
+          joined = out
+          joined_eva = eva_copy(eva)
+          first = false
+        } else {
+          joined = abs_join_state(joined, out)
+          joined_eva = eva_join(joined_eva, eva_copy(eva))
+        }
+      }
+      if first {
+        // NO ARMS: nothing ran, and nothing changed.
+        st
+      } else {
+        eva_assign(eva, joined_eva)
+        joined
       }
     }
     SWhile(cond, body) => {

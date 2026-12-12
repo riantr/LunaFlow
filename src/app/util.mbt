@@ -254,6 +254,17 @@ pub fn is_upper_name(name : String) -> Bool {
 }
 
 ///|
+/// True when the word opens a CONTROL-FLOW STATEMENT.
+///
+/// `break`, `continue` and `return` are statements and not expressions, and
+/// a place that reads an expression has to know the difference: read as an
+/// expression, a `break` is a NAME, and the loop it sits in looks like it can
+/// never end.
+pub fn is_control_statement(word : String) -> Bool {
+  word == "break" || word == "continue" || word == "return"
+}
+
+///|
 pub fn is_space(c : Char) -> Bool {
   c == ' ' || c == '\t' || c == '\r'
 }

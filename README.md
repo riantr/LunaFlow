@@ -3552,7 +3552,7 @@ moonx riantr/moonbit_static_analysis@latest <target> [flags]
 | `--level <n>` | the analysis level (default `1`). |
 | `--trials <n>` | how many samples the dynamic layer runs (default `8`). |
 | `--max-functions <n>` | an explicit cap on the functions the **dynamic** layer enters as entry points (default `0`, no cap). The default bound is the step budget below; this flag is for a caller who wants a count of its own. It does **not** cap the abstract layer: that one analyses the whole module, is bounded by its own step budget, and report §5.2 states how much of the module it covered. |
-| `--max-total-steps <n>` | the **step budget** of the dynamic layer (default `100000`; `0` means no budget). It is **each package's own** budget by default, and the **module's** own under `--module-wide`. The default scan enters **every** function of the module, and this is the bound that stops it — a bound on the work, not on the count of functions. Report §2 says which bound stopped the scan. |
+| `--max-total-steps <n>` | the **step budget** of the dynamic layer (default `400000`; `0` means no budget). It is **each package's own** budget by default, and the **module's** own under `--module-wide`. The default scan enters **every** function of the module, and this is the bound that stops it — a bound on the work, not on the count of functions. Report §2 says which bound stopped the scan. The default was **100000** until the QA round of 2026-12-12 raised it, because a `match` arm now costs steps to read and the old ceiling stopped the scan before the end of this tree — see [the round](#and-now-the-arms-are-modelled-and-the-price-is-measured). |
 | `--slice <criterion>` | the slicing criterion, spelled exactly — a criterion that names no function yields an empty slice **and** one fewer function run. |
 | `--forward` | the slice direction: forward from the criterion. |
 | `--backward` | the slice direction: backward to the criterion (the default). |
@@ -3915,12 +3915,12 @@ The gate, and the result it produced for this version:
 | Command | Result |
 |---|---|
 | `moon fmt --check` | exit 0 |
-| `moon check --target native` | exit 0, 100 warnings, 0 errors |
-| `moon check --target wasm` | exit 0, 100 warnings, 0 errors |
-| `moon check --target js` | exit 0, 112 warnings, 0 errors |
-| `moon test src/app --target native` | **453 passed, 0 failed** |
-| `moon test src/app --target wasm` | **453 passed, 0 failed** |
-| `moon test src/app --target js` | **453 passed, 0 failed** |
+| `moon check --target native` | exit 0, 102 warnings, 0 errors |
+| `moon check --target wasm` | exit 0, 102 warnings, 0 errors |
+| `moon check --target js` | exit 0, 114 warnings, 0 errors |
+| `moon test src/app --target native` | **455 passed, 0 failed** |
+| `moon test src/app --target wasm` | **455 passed, 0 failed** |
+| `moon test src/app --target js` | **455 passed, 0 failed** |
 | `node scripts/qa/coverage_route.mjs` | **2 passed, 0 failed** (no reserved identifier, no stale trace) — and it reads the **whole** tree: the string-stripper it uses understands MoonBit's multi-line string, which has **no terminator**, so nothing after one is invisible to it |
 | `node scripts/qa/coverage_route_falsify.mjs` | **11 passed, 0 failed** — the coverage-route check goes red on a reserved identifier planted **after a multi-line literal**, in a file with no literal and before any literal, and names the file; and it stays green on a control (on **copies** of the tree; the tracked sources are never touched) |
 | `moon coverage report -f simp_caret` | exit 0 — `simp_caret` is the format that reads the whole tree; the reporter's own default is `bisect` |
@@ -4244,12 +4244,12 @@ traceable to a file in `reports/`:
 | `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,160 | 516,391 | 3,430 | 0 (no specs) | 0 | 78 | 13.3 s |
 | `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,354 | 675,959 | 216 | 0 (no specs) | 0 | 143 | 18.7 s |
 | `fixtures/vuln_demo` | 1 | 32 | 604 | 16 | 2 / 1 / 3 | 3 | 7 | 23 ms |
-| `LunaFlow` itself (`--dir .`) | 79 | 9,123 | 336,818 | 124 | 2 / 1 / 3 | 0 | 21 | 941 ms |
+| `LunaFlow` itself (`--dir .`) | 79 | 11,179 | 846,600 | 128 | 2 / 1 / 3 | 0 | 27 | 1,642 ms |
 
 The last row has no committed artefact — the self-scan is a run over this
 tree — so its time is the **minimum of five** runs, which is also how the deltas
 below are measured. The wall clock is the **one noisy cell** in that table: five
-runs over the tree this commit names read **941 ms** to **1,070 ms**, while every
+runs over the tree this commit names read **1,642 ms** to **1,762 ms**, while every
 count — files, statements, events, L2 findings, VCs, dead, sinks — came back
 **identical on every one of them**. The counts are the deterministic measure; the time is
 an observation of this machine under this load.
@@ -4477,18 +4477,37 @@ arrays' lengths — and they are gone: the relation is in the value domain now,
 and a paired fixture says the layer can tell that shape from the same code with
 one of the two pushes removed. The number to read is the one in the table above.
 
-On this tree the row reads **79 files, 9,123 statements, 336,818 events, 124 L2
-findings, 0 dead and 21 taint sinks**, and it moved for the four reasons this
+On this tree the row reads **79 files, 11,179 statements, 846,600 events, 128 L2
+findings, 0 dead and 27 taint sinks**, and it moved for the reasons this
 paragraph has been naming all along: the new checks are new source, and the
 analyzer is one of the modules it analyses. The **L2** column moved for a third
 reason — the layer's blanket taint rule was replaced, and the five findings it
 had invented on this tree (four in `src/app/interp.mbt`, one in the fixture) are
-not in the 84 — and for a fourth: the value domain now relates two arrays'
-lengths, so the eight false positives in `family_count_table` are not in the 84
+not in the count — and for a fourth: the value domain now relates two arrays'
+lengths, so the eight false positives in `family_count_table` are not in the count
 either. And it moved for a fifth reason, the one the **QA round of 2026-11-22**
 brought: two of the claims the analyzer made about this tree were claims it
 could not decide, and the guards that answer them were **incomplete**. They are
 complete now, and the two claims are gone — see [the QA round](#the-qa-round-of-2026-11-22).
+And for a sixth, the one the **QA round of 2026-12-12** brought: the `match`
+**arms are modelled** now, so the statements that live inside them are read for
+the first time — the tree's own source has **2,243** arms binding **1,570**
+names, and every one of them was invisible to the analysis before this round.
+The **dead-code** column is **0** and stays **0**, and it did not stay there by
+luck: modelling the arms alone put **18** dead-code and **66** infinite-loop
+claims on the corpus, because a `break` inside an arm was read as a name and
+the loop it sits in looked like it could never end. Reading an arm body that
+is a control statement as a statement took **116** claims back.
+
+**AND FOR A SEVENTH, THE PACKAGE'S OWN STEP CEILING WAS RAISED, AND THE COST OF
+THAT IS MEASURED TOO.** The events column grew by **75%** — **485,116 →
+846,600** — and the sinks went **19 → 27**, because the package-wide ceiling
+went from **100,000** steps to **400,000** and the scan had been stopping
+before it finished this tree. The **per-function** budget did not move: it is
+still **2,000** steps, and **78** of the **197** claims the analyser makes about
+its own source are budget claims — **the analyser says what it did not finish
+instead of pretending.** The corpus does not move for the budget, and that was
+measured on both sides; see [the round](#and-now-the-arms-are-modelled-and-the-price-is-measured).
 
 **AND THE EVENTS COLUMN MOVED BY 25,708 IN THIS ROUND, AND THE REASON WAS
 MEASURED RATHER THAN GUESSED.** The count did not move because the analyser
@@ -4740,9 +4759,10 @@ binds the **dynamic** layer's entry points, and with them the trace.
 
 **What bounds that recipe now is the STEP BUDGET, not a count of functions.**
 The default scan enters **every** function of the module and stops when the
-**100,000**-step budget is spent — a bound on the work, not on how
+**400,000**-step budget is spent — a bound on the work, not on how
 many functions there are — and since 0.1.37 that budget is **each package's
-own**. Measured on the committed artefacts: the doubleML run is **one**
+own**. Measured on the committed artefacts — which were made at the ceiling
+that was in force then, **100,000** steps — the doubleML run is **one**
 package, so its budget is the module's, and it stops after **100,020** steps
 and **508,422** trace events; the static-analysis one has **17** packages and
 spends **137,437** steps across them for **677,028** events — **sixteen of the
@@ -5299,6 +5319,137 @@ the analyser cannot reach were read off the analyser**, so this agreement is
 **CORROBORATION, not a second, independent measurement**; the claim that stands on its own is
 the ratio — the arms per match come out the same on both sides, **3.049** from the analyser,
 **3.050** from the probe.
+
+#### AND NOW THE ARMS ARE MODELLED, AND THE PRICE IS MEASURED
+
+**THE MODEL.** A `match` **statement** is an `SMatch`: the **subject** and the
+**arms**. Each arm carries the **names it binds**, an optional **guard** and a
+**body**. The subject is evaluated; every arm starts from the **same** state,
+its bindings **shadow** an outer name of the same name, the bodies are
+analysed, and the arms are **joined**. The **pattern** is not interpreted — the
+analyser reads the names a pattern binds and stops there — and a **guard** is
+read as a condition, not as a narrowing. **No module is left with a silent
+catch-all**: the new variant has an **explicit** arm in **33** places across
+**11** analysis modules, so a site that forgets one is a compile error and not
+a quietly smaller analysis.
+
+**AND THE COUNT AND THE MODEL ARE ONE PASS, NOT TWO.** The arms are counted
+and read in the same walk (`P::parse_match_arms`), so the number the inventory
+publishes and the number the model carries **cannot** drift apart. On this
+tree the inventory reads **444** statement matches, **187** expression
+matches, **2,243** arms, **59** alternatives, **1,570** bound names and **0**
+guards — and the model carries the same **2,243** arms and the same **1,570**
+names.
+
+**THE CORPUS, BEFORE AND AFTER, ON TWO SNAPSHOTS.** MEASURED on
+`corpus-snap-2026-12-12` (70 projects, 1,138 `.mbt`) and on
+`corpus-snap-2026-12-09` (1,133 `.mbt`), same analyser, same toolchain, the
+only difference being the modelling — and **the step ceiling cannot move the
+corpus**, which is measured on both sides further down:
+
+| the corpus | 2026-12-12 | 2026-12-09 |
+| --- | ---: | ---: |
+| statements | 67,466 → **77,584** | 66,763 → **76,820** |
+| statements the frontend could not model | 5,067 → **1,691** | 5,042 → **1,691** |
+| of those, `match` statements | 3,625 → **23** | 3,600 → **23** |
+| trace events | 2,165,544 → **3,440,724** | 2,133,836 → **3,367,228** |
+| steps | 284,674 → **632,278** | 280,333 → **621,161** |
+| findings | 1,330 → **1,648** | 1,309 → **1,626** |
+| taint sinks | 302 → **321** | 298 → **317** |
+| dead code | 0 → **0** | 0 → **0** |
+| infinite loops | 3 → **8** | 3 → **8** |
+
+**AND THE FAMILIES MOVE THE SAME WAY ON BOTH.** On the 2026-12-12 snapshot:
+`BUDGET-EXCEEDED` **52 → 236**, `INDEX-OOB` **177 → 206**, `INTEGER-OVERFLOW`
+**521 → 585**, `TAINT-INDEX` **430 → 473**, `TAINT-ALLOC` **41 → 42**,
+`INFINITE-LOOP` **3 → 8**, `UNREACHABLE` **45 → 37**, `DEAD-CODE` **0 → 0**,
+**TOTAL 1,330 → 1,648**. **A FAMILY THAT WENT DOWN IS THE BLINDNESS BEING
+PAID BACK**: `UNREACHABLE` fell by **8** because a state the analyser could not
+refresh is no longer stale.
+
+**AND THE SAMPLING FOUND A REAL DEFECT IN THE NEW CODE, NOT ONLY IN THE OLD
+CLAIMS.** Modelling the arms alone put **18** `DEAD-CODE` claims and **66**
+`INFINITE-LOOP` claims on the corpus that were **false**, and the cause was
+the analyser's own: a `break`, `continue` or `return` in an arm body was read
+as an **expression** — a NAME — so the loop the arm sits in looked like it
+could never end, and everything after it looked unreachable. MEASURED on the
+corpus: `DEAD-CODE` **18 → 0**, `UNREACHABLE` **55 → 37**, `INFINITE-LOOP`
+**74 → 8**, **116** claims withdrawn in all. The repair reads an arm body that
+is a control statement **as a statement**, and a test pins it
+(`src/app/cfg_test.mbt`: *a break in a match arm breaks the loop it sits in*).
+
+**AND THE ECOSYSTEM BASELINE MOVED, AND THE FOUR FALSE CLAIMS THE 0.1.42
+RELEASE NOTES NAMED ARE WITHDRAWN.** The baseline is **re-measured**, not
+edited: the three pinned targets are analysed with the analyser before the
+modelling and with the one after it, over the **same** trees, and the two
+sidecars are compared **row by row**. `moonbitlang/x@0.5.9` **249 → 296**
+(**51** new, **4** withdrawn), `moonbitlang/async@0.22.11` **178 → 182**
+(**4** new), `moonbitlang/lexer@0.4.5` **4 → 4** (**1** new, **1** withdrawn).
+**THE FOUR WITHDRAWN ARE THE FOUR FALSE CLAIMS THE 0.1.42 NOTES NAMED** — one
+`UNREACHABLE` and three `INDEX-OOB`, all in `Zone::from_windows_rules`, all
+with the evidence `index [0,0] vs length [0,0]`: the analyser believed
+`records` was **empty**, because the three `records.push(...)` calls are inside
+a `match` it could not model. It can model it now, and the three claims that
+said the index **is** out of bounds are replaced at the same three lines by the
+weaker "the index **may** be out of bounds", which is what the evidence
+actually supports.
+
+**AND OF THE 51 NEW CLAIMS ON `x`, 48 ARE ON LINES INSIDE A MATCH ARM.**
+**36** of them are in `encoding/decoding.mbt`'s `r_utf_8` — the arms of
+`match length { 1 => …, 2 => …, 3 => … }` — and **4** more in `r_utf_16_lo`'s
+`_ =>` arm; **2** in `encoding/encoding.mbt`'s `UTF16 | UTF16LE` arm, **2** in
+`codec/base64/base64.mbt`'s `26..<52` arm, **3** in `bcrypt/base64.mbt`'s
+`65..<=90` arm, and **1** `NONE-DEREF` in `time/zone_windows_data.mbt`'s
+`None =>` arm. The other **3** are the weakened replacements of the three
+claims withdrawn above. **THE ONE THAT NAMES A FAMILY THE BASELINE DID NOT
+CARRY WAS ADJUDICATED AGAINST THE SOURCE**: `time/zone_windows_data.mbt:117`
+is `None => gap.unwrap()`, and `gap` is only assigned inside a loop's
+condition, so it **may** be `None` — a sound may-claim, and the arm that
+carries it was invisible before this round.
+
+**AND ON `lexer` A BUDGET DECLARATION WAS REPLACED BY A DECIDED CLAIM.**
+`previous_significant_token` used to run out of its step budget at
+`asi.mbt:429` and say so; with the match in the subject read, the function
+completes and the analyser makes a **decided** claim instead — a `TAINT-INDEX`
+on `tokens[i]`, where `i` comes from the parameter `before` and the loop only
+bounds it below. **A budget declaration replaced by a decided claim is the step
+forward the analyser is for.**
+
+**AND THE PRICE IS MEASURED AND PAID IN THE OPEN.** The **per-function** step
+budget was **not** raised — it is still **2,000** — and the cost shows up where
+the analyser says what it did not see: `BUDGET-EXCEEDED` went **52 → 236** on
+the corpus (**51 → 234** on the older one) and **7 → 49** on this tree's own
+scan. **A function whose steps run out is a function the analyser did not
+finish, and the analyser says so instead of pretending.**
+
+**AND THE PACKAGE-WIDE CEILING WAS RAISED IN THIS ROUND, BECAUSE ON THIS TREE
+IT WAS BOUND.** It went from **100,000** steps to **400,000**. MEASURED on this
+tree, same analyser, only the ceiling changed: at **100,000** the scan read the
+tree in **102,533** steps and made **217** findings, **160** of them about the
+analyser's own source; at **400,000** it read it in **170,405** steps and made
+**254** findings, **197** of them about this source. **THE 37 CLAIMS THAT CAME
+ARE THE CLAIMS THE CEILING WAS HIDING, AND NONE WENT** — the register carries
+**78** rows and **197** claims, of which **78** are budget claims spread over
+**36** rows.
+
+**AND THE CORPUS DOES NOT MOVE FOR THE BUDGET, AND THAT WAS MEASURED ON BOTH
+SIDES, NOT ASSUMED.** The corpus was swept with the OLD analyser twice — once
+with its ceiling at **100,000** and once with it at **400,000** — and **not one
+of the 70 projects moved**: **284,674** steps, **1,330** findings, and all
+fourteen family counts identical. The same pair of sweeps with the NEW
+analyser moved nothing either (**632,278** steps, **1,648** findings). **SO THE
+COMPARISON IN THE TABLE ABOVE IS THE MODELLING AND NOT THE BUDGET** — which is
+what makes that table worth reading.
+
+**AND WHAT IS STILL NOT MODELLED IS NAMED.** The `match` **expression** is
+still refused — **1,687** of them on the 2026-12-12 snapshot, up from
+**1,199** because more of them are now **seen** — and **23** `match`
+**statements** still fall back to the refusal path, for a reason this round
+did not chase. The **`raise`** is still not modelled, and that is the
+analyser's own blind spot: of the **343** new claims on the corpus, **52** sit
+in a file that holds a `raise`, where the guard the `raise` sits behind cannot
+narrow. And the **patterns** are not interpreted, so `26..<52 => index - 26`
+is still a may-claim the pattern would discharge.
 
 ### The QA round of 2026-11-25
 

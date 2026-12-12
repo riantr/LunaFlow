@@ -3,12 +3,58 @@
 /// THEM.
 ///
 /// MEASURED (2026-12-12), at level 3: the analyser over its own source
-/// reports 116 findings in `src/` and `src/command/` -- and every one of them
+/// reports 197 findings in `src/` and `src/command/` -- and every one of them
 /// is answered by something that is IN the source.  Most are MAY-claims
 /// about an index, a divisor or an arithmetic result, answered by a guard;
-/// the seven `BUDGET-EXCEEDED` rows are COVERAGE claims, and they say what
-/// they do not know: the step budget ran out, so no claim about the rest of
-/// that function was decided.  None of them is a defect.
+/// the thirty-six `BUDGET-EXCEEDED` rows are COVERAGE claims, and they say
+/// what they do not know: the step budget ran out, so no claim about the
+/// rest of that function was decided.  None of them is a defect.
+///
+/// AND THE COUNT MOVED FROM 160 TO 197 WHEN THE PACKAGE'S OWN STEP BUDGET
+/// MOVED FROM 100,000 TO 400,000, AND THE THIRTY-SEVEN THAT CAME ARE THE
+/// PRICE OF LOOKING AT EVERY FUNCTION.  MEASURED, the analyser and the tree
+/// held apart, with one variable changed: the same analyser reading THIS
+/// tree at the old budget makes 160 claims and does not make the
+/// thirty-seven; the same analyser reading THIS tree at the new budget makes
+/// 197 and makes them.  The round that made the analyser MODEL a `match`
+/// made every arm cost steps to read, and the package's budget was sized for
+/// a tree that did not read them -- so the scan stopped before the end of
+/// the module, and the functions past the stop said nothing at all.  A
+/// function the scan never reached is not a clean function: it is a
+/// function nobody looked at.  Twenty-nine of the thirty-seven are
+/// `BUDGET-EXCEEDED`, and they are COVERAGE claims -- the rest of those
+/// functions was not executed, so no claim about it was decided.  The other
+/// eight are MAY-claims about an index, and in three of them the key is a
+/// NAME -- the map is keyed by the name, not by a position, so the write is
+/// into the map and not into an array.  In the others the index belongs to
+/// somebody else: the line number `contract_above` walks down from, the
+/// counter into the token array, and the parameter index the minimiser's own
+/// two lists are built in pairs for.
+///
+/// AND THE FOUR THAT WENT IN THE LAST MEASUREMENT CAME BACK, AND THAT IS THE
+/// POINT.  `ffi_check_signature_conflicts`, `parse_file`, `top_funcs` and
+/// `chosen_value` had stopped being claimed: at the old budget the scan
+/// never reached them.  A claim a smaller budget could not reach is not a
+/// claim that was ANSWERED -- it is a claim that was never made, and the
+/// honest reading of that is "the analyser did not look", not "the code is
+/// clean".  The budget is raised, the claims are back, and they say the same
+/// thing they said before: the step budget ran out inside those functions,
+/// so no claim about the rest of them was decided.
+///
+/// AND THE COUNT MOVED FROM 116 TO 160 IN THE MATCH-MODELLING ROUND, AT THE
+/// OLD BUDGET, AND THE FORTY-FOUR THAT CAME ARE THE PRICE OF READING MORE.
+/// The round made the analyser MODEL a `match` -- the subject, the arms, the
+/// names the patterns bind -- so the arms are read now, and the arms are
+/// where this source keeps its recursion: the functions the round's own new
+/// code calls are the ones that spend the step budget.  Twenty-three of the
+/// new claims are `BUDGET-EXCEEDED`, and they are COVERAGE claims -- the
+/// rest of those functions was not executed, so no claim about it was
+/// decided.  The other twenty-one are the analyser's own MAY-claims about
+/// the round's new source: the counters that walk the token array
+/// (`P::match_arrows`, `P::arm_pattern`, `P::parse_match_arms`) claim what
+/// the parser has always claimed about an index it walks, and the guard is
+/// the same one the lexer's offsets have answered since the lexer was
+/// written.
 ///
 /// AND THE COUNT MOVED FROM 105 TO 116 IN THE MATCH-ARM ROUND, AND THE ELEVEN
 /// THAT CAME ARE THE ROUND'S OWN NEW SOURCE.  The round added four functions
@@ -203,63 +249,140 @@
 /// and that is the kind that hides a real defect.
 ///
 ///   site                                  claims                the guard
-///   ---------------------------------------------------------------------
+///   ------------------------------------------------------------
 ///   abs.mbt sat_inc                       INTEGER-OVERFLOW      `v == 2147483647`
 ///   abs.mbt sat_dec                       INTEGER-OVERFLOW      `v == -2147483647 - 1`
 ///   abs.mbt run_abstract                  INTEGER-OVERFLOW      the step budget is twenty
-///                                                                     times a count the tool
-///                                                                     sets itself
+///                                                               times a count the tool
+///                                                               sets itself
+///   abs.mbt record_range                  TAINT-INDEX           the name is the one the range
+///                                                               was recorded for, and the
+///                                                               caller chose it
+///   abs.mbt refine_into                   BUDGET-EXCEEDED       the recursion depth budget
+///   abs.mbt abs_eval                      5 x BUDGET-EXCEEDED   the interpreter's step budget
+///                                                               and the recursion depth
+///                                                               budget: the function is
+///                                                               recursive, and it reads
+///                                                               the arms of a match now
+///   analyze.mbt count_expr_calls          3 x BUDGET-EXCEEDED   the interpreter's step budget
+///                                                               and the recursion depth
+///                                                               budget: the function counts
+///                                                               the calls in an expression and
+///                                                               recurses into it
 ///   util.mbt read_line_at                 TAINT-INDEX-RANGE     `line >= 1 &&`
 ///                                         TAINT-INDEX           `line <= length`
 ///   util.mbt format_double                2 x INVALID-CAST      the `d.abs() < 1.0e15`
-///                                                                     guard bounds the cast
+///                                                               guard bounds the cast
 ///   value.mbt synthesize                  INDEX-OOB             `idxs` holds one
-///                                                                     entry per parameter,
-///                                                                     so `k` is inside it;
-///                                                                     the analyser cannot
-///                                                                     read that length off
-///                                                                     the loop that fills it
+///                                                               entry per parameter,
+///                                                               so `k` is inside it;
+///                                                               the analyser cannot
+///                                                               read that length off
+///                                                               the loop that fills it
+///   value.mbt array_candidates            BUDGET-EXCEEDED       the interpreter's step budget:
+///                                                               the candidate list is built by
+///                                                               walking the element list
 ///   interp.mbt sort_values                4 x INDEX-OOB         `j + 1 < len - i`
 ///   interp.mbt numeric_result             INVALID-CAST          the cast
-///                                                                     `Double::to_int`
-///                                                                     saturates; the value is
-///                                                                     the result of an `Int`
-///                                                                     operation at the call
-///                                                                     site, and the analyser
-///                                                                     does not carry that into
-///                                                                     the callee's parameter
-///   interp.mbt run_function               BUDGET-EXCEEDED       the interpreter's step budget
+///                                                               `Double::to_int`
+///                                                               saturates; the value is
+///                                                               the result of an `Int`
+///                                                               operation at the call
+///                                                               site, and the analyser
+///                                                               does not carry that into
+///                                                               the callee's parameter
+///   interp.mbt run_function               2 x BUDGET-EXCEEDED   the interpreter's step budget
+///   interp.mbt eval                       3 x BUDGET-EXCEEDED   the interpreter's step budget
 ///   conc.mbt conc_cycle_key               TAINT-INDEX           `(min+i) % len`
 ///                                         INDEX-OOB             and `len != 0`
 ///                                         INTEGER-OVERFLOW      `(min+i) % len` is one
-///                                                                     index in `0..<len`
+///                                                               index in `0..<len`
 ///   conc.mbt conc_cycle_walk              DIVISION-BY-ZERO      the loop bound
 ///                                         2 x INDEX-OOB         `0..<len`
-///   contract.mbt contract_above           2 x TAINT-INDEX       `k >= 0 && k < lines.len`
-///                                         5 x INTEGER-OVERFLOW  the same bound: the line
-///                                                                     number is the index
+///                                         INTEGER-OVERFLOW      `(min+i) % len` is one
+///                                                               index in `0..<len`
+///   conc.mbt conc_collect_calls_in        2 x BUDGET-EXCEEDED   the interpreter's step budget
+///   conc.mbt conc_param_cells_in_expr     2 x BUDGET-EXCEEDED   the interpreter's step budget
+///   contract.mbt contract_above           5 x INTEGER-OVERFLOW  `k >= 0 && k < lines.len`:
+///                                                               the line number is the index
+///                                         2 x TAINT-INDEX       the index is derived from
+///                                                               `start_line`, a parameter of a
+///                                                               published function, so the
+///                                                               taint is the caller's
+///   contract.mbt prove_expr               BUDGET-EXCEEDED       the recursion depth budget
+///   contract.mbt bound_lo                 TAINT-INDEX           the key is a name, and the map
+///                                                               is keyed by the name rather
+///                                                               than by a position
+///   contract.mbt bound_hi                 TAINT-INDEX           the key is a name, and the map
+///                                                               is keyed by the name rather
+///                                                               than by a position
+///   contract.mbt absorb_fact              BUDGET-EXCEEDED       the recursion depth budget
+///   contract.mbt eval_tri                 5 x BUDGET-EXCEEDED   the interpreter's step budget
+///                                                               and the recursion depth
+///                                                               budget: the triangle is
+///                                                               evaluated over the expression
+///   contract.mbt subst                    3 x BUDGET-EXCEEDED   the interpreter's step budget
+///                                                               and the recursion depth
+///                                                               budget: the substitution is
+///                                                               walked over the expression
 ///   command.mbt arg_value                 TAINT-INDEX           `i >= 0 &&`
 ///                                         2 x INTEGER-OVERFLOW  `i >= 0 &&`
+///   eva.mbt eva_width_of_expr             3 x BUDGET-EXCEEDED   the interpreter's step budget
+///                                                               and the recursion depth
+///                                                               budget
+///   eva.mbt eva_refine_cond               BUDGET-EXCEEDED       the recursion depth budget
 ///   ffi.mbt ffi_signature                 BUDGET-EXCEEDED       the interpreter's step budget
-///   ffi.mbt ffi_check_signature_conflicts BUDGET-EXCEEDED      the interpreter's step budget
+///   ffi.mbt ffi_check_signature_conflicts BUDGET-EXCEEDED       the interpreter's step budget
+///   ffi.mbt expr_ffi_calls                3 x BUDGET-EXCEEDED   the interpreter's step budget
+///   ffi.mbt expr_mentions                 BUDGET-EXCEEDED       the recursion depth budget
+///   ffi.mbt find_decl                     BUDGET-EXCEEDED       the recursion depth budget
+///   ffi.mbt root_name                     BUDGET-EXCEEDED       the recursion depth budget
+///   ifds_spike_wbtest.mbt spike_get       BUDGET-EXCEEDED       the recursion depth budget
+///   ifds_spike_wbtest.mbt spike_taint_of  3 x BUDGET-EXCEEDED   the interpreter's step budget
+///   ifds_spike_wbtest.mbt spike_collect_names
+///                                         4 x BUDGET-EXCEEDED   the interpreter's step budget
+///                                                               and the recursion depth
+///                                                               budget: the names are collected
+///                                                               by walking the expression
+///   ifds_spike_wbtest.mbt spike_scan_expr 2 x BUDGET-EXCEEDED   the interpreter's step budget
+///                                                               and the recursion depth
+///                                                               budget: the expression is
+///                                                               walked for tainted names
+///   ifds_spike_wbtest.mbt spike_report_index
+///                                         TAINT-INDEX           the key is a name the tool
+///                                                               built itself, and the map is
+///                                                               keyed by the name rather than
+///                                                               by a position
 ///   ipc.mbt ipc_last_part                 TAINT-INDEX-RANGE     `i >= 0`
+///   ipc.mbt ipc_base_name                 2 x BUDGET-EXCEEDED   the interpreter's step budget
+///   ipc.mbt ipc_find_peek                 BUDGET-EXCEEDED       the interpreter's step budget
+///   ipc.mbt ipc_find_io_call              3 x BUDGET-EXCEEDED   the interpreter's step budget
+///   ipc.mbt ipc_exprs_in                  5 x BUDGET-EXCEEDED   the interpreter's step budget
+///   ipc.mbt ipc_expr_mentions             4 x BUDGET-EXCEEDED   the interpreter's step budget
 ///   lexer.mbt lex_at                      2 x INTEGER-OVERFLOW  the index is an offset into
-///                                                                     the source
+///                                                               the source
 ///   lexer.mbt lex_block_string            17 x INTEGER-OVERFLOW the same offsets
 ///   lexer.mbt lex_quoted                  10 x INTEGER-OVERFLOW the same offsets, in the
-///                                                                     literal reader: `i` and
-///                                                                     `i + 1` are offsets
+///                                                               literal reader: `i` and
+///                                                               `i + 1` are offsets
 ///   lexer.mbt read_unicode_escape         2 x INTEGER-OVERFLOW  `code * 16 + v`, and both
-///                                                                     are counted here
+///                                                               are counted here
 ///   lexer.mbt take_int_suffix             INTEGER-OVERFLOW      the index is an offset into
-///                                                                     the source, and the
-///                                                                     function advances it by
-///                                                                     one
+///                                                               the source, and the
+///                                                               function advances it by
+///                                                               one
 ///   lexer.mbt take_double_suffix          INTEGER-OVERFLOW      the same offsets, in the
-///                                                                     suffix reader of a
-///                                                                     double literal
+///                                                               suffix reader of a
+///                                                               double literal
+///   memory.mbt mem_collect_names          4 x BUDGET-EXCEEDED   the interpreter's step budget
+///   memory.mbt nested_escaping            2 x BUDGET-EXCEEDED   the interpreter's step budget
+///   memory.mbt growth_expr                2 x BUDGET-EXCEEDED   the interpreter's step budget
 ///   minimize.mbt Minimizer::minimize_for  INDEX-OOB             `i < trials.len`
-///   minimize_wbtest.mbt chosen_value      2 x TAINT-INDEX       the analyser's own indices
+///   minimize_wbtest.mbt chosen_value      2 x TAINT-INDEX       the analyser's own indices:
+///                                                               the parameter list and the
+///                                                               candidate list are built in
+///                                                               pairs, one for each parameter
+///   model.mbt Coverage::add               TAINT-INDEX           the index is the caller's
 ///   parser.mbt P::peek                    TAINT-INDEX           `i >= 0 && i < toks.len`
 ///   parser.mbt P::peek_at                 TAINT-INDEX           `j >= 0 && j < toks.len`
 ///   parser.mbt skip_balanced_braces       BUDGET-EXCEEDED       the interpreter's step budget
@@ -267,37 +390,44 @@
 ///   parser.mbt parse_if                   BUDGET-EXCEEDED       the recursion depth budget
 ///   parser.mbt P::match_block_at          TAINT-INDEX           the index is a counter into the
 ///                                         2 x INTEGER-OVERFLOW  token array, and the loop is
-///                                                                     behind the bound on its
-///                                                                     length; the depth counts the
-///                                                                     brackets
+///                                                               behind the bound on its
+///                                                               length; the depth counts the
+///                                                               brackets
 ///   parser.mbt P::match_block_end         TAINT-INDEX           the same counter, in the scan for
 ///                                         INTEGER-OVERFLOW      the brace that closes the block
-///   parser.mbt P::count_match_arms        TAINT-INDEX           the same counter, in the scan for
-///                                         INTEGER-OVERFLOW      the arms between two positions
-///                                         INDEX-OOB             the index is into the pattern's
-///                                                                     own token list, and the
-///                                                                     length it is compared with
-///                                                                     is that list's length
+///   parser.mbt P::match_arrows            TAINT-INDEX           the same counter, in the scan for
+///                                                               the `=>`s of the match
+///   parser.mbt P::count_match_arms        INTEGER-OVERFLOW      the same counter, in the scan for
+///                                                               the arms between two positions
+///   parser.mbt P::arm_pattern             TAINT-INDEX           the same counter, in the scan for
+///                                         INDEX-OOB             the pattern and its guard; the
+///                                                               index is into the pattern's
+///                                                               own token list, and the
+///                                                               length it is compared with
+///                                                               is that list's length
 ///   parser.mbt P::arm_separator           TAINT-INDEX           the same counter, in the scan
 ///                                         2 x INTEGER-OVERFLOW  backwards for the separator before
-///                                                                     an arm
+///                                                               an arm
+///   parser.mbt P::parse_match_arms        3 x INTEGER-OVERFLOW  the counters are offsets into the
+///                                                               token array, and the loop is
+///                                                               behind the bound on its length
 ///   pkgscope.mbt pkg_skip_newlines        2 x TAINT-INDEX       the index is a counter into the
 ///                                         INDEX-OOB             token array, and the guard is
 ///                                         INTEGER-OVERFLOW      `j < toks.length()`: the count
-///                                                                     of tokens is the bound
+///                                                               of tokens is the bound
 ///   pkgscope.mbt pkg_targets_map          9 x TAINT-INDEX       the same counter, and every
-///                                                                     read of it is behind the
-///                                                                     `i < n` bound
+///                                                               read of it is behind the
+///                                                               `i < n` bound
 ///   report.mbt rule_dimension_matrix      3 x INDEX-OOB         `a < len` and `b < len`
 ///   report.mbt abstract_coverage          INTEGER-OVERFLOW      `universe - analysed`, and
-///                                                                     both are counted here
+///                                                               both are counted here
 ///   report.mbt cfg_coverage               INTEGER-OVERFLOW      `total - have`, and both
-///                                                                     are counted here
+///                                                               are counted here
 ///   report.mbt findings_table             INTEGER-OVERFLOW      `fs.length() - cap`
 ///   report.mbt family_table               11 x INDEX-OOB        `at < codes.length()`, and
-///                                                                     `j` and `k` walk the
-///                                                                     three arrays the
-///                                                                     table keeps
+///                                                               `j` and `k` walk the
+///                                                               three arrays the
+///                                                               table keeps
 ///   report.mbt top_funcs                  BUDGET-EXCEEDED       the interpreter's step budget
 ///
 /// TWO OF THE CLAIMS BELOW POINTED AT SOMETHING THAT WAS FIXED.  The claims

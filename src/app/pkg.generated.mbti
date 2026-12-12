@@ -2,7 +2,7 @@
 package "riantr/LunaFlow/src/app"
 
 // Values
-pub const DEFAULT_MAX_TOTAL_STEPS : Int32 = 100000
+pub const DEFAULT_MAX_TOTAL_STEPS : Int32 = 400000
 
 pub fn alloc_tally(Array[AllocSite]) -> Map[String, Int32]
 
@@ -141,6 +141,8 @@ pub fn int_candidates() -> Array[Value]
 pub fn ipc_families() -> Array[FindingKind]
 
 pub fn is_array_type(String) -> Bool
+
+pub fn is_control_statement(String) -> Bool
 
 pub fn is_dependency_file(String) -> Bool
 
@@ -878,6 +880,13 @@ pub struct Manifest {
 }
 pub fn Manifest::empty() -> Self
 
+pub struct MatchArm {
+  bindings : Array[String]
+  guard_cond : Expr?
+  body : Array[Stmt]
+}
+pub fn MatchArm::new(Array[String], Expr?, Array[Stmt]) -> Self
+
 pub struct MatchInventory {
   mut statements : Int32
   mut expressions : Int32
@@ -1181,6 +1190,7 @@ pub(all) enum StmtKind {
   SExpr(Expr)
   SBlock(Array[Stmt])
   STry(Array[Stmt])
+  SMatch(Expr, Array[MatchArm])
   SUnsupported(String)
 }
 

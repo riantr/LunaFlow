@@ -252,6 +252,13 @@ pub(all) enum StmtKind {
   SExpr(Expr)
   SBlock(Array[Stmt])
   STry(Array[Stmt])
+  /// A `match` STATEMENT: the subject, and the arms it dispatches on.
+  ///
+  /// This is the arm the analyser used to refuse whole.  The arms are the
+  /// bodies of the program -- in MEASURED on the corpus (2026-12-12), 3,625
+  /// match statements held 14,707 arms -- and a refusal made every one of them
+  /// invisible.
+  SMatch(Expr, Array[MatchArm])
   SUnsupported(String)
 }
 
@@ -271,6 +278,37 @@ pub fn Stmt::new(
   text : String,
 ) -> Stmt {
   { id, span, kind, text, }
+}
+
+///|
+/// ONE ARM OF A `match`.
+///
+/// An arm is a PATTERN, an optional GUARD and a BODY.  The pattern is not
+/// interpreted -- the analyser does not know which values a constructor
+/// pattern accepts -- but the names the pattern BINDS are known, and they are
+/// defined in the arm's scope and nowhere else: a use of one outside the arm
+/// is a use of nothing.
+///
+/// The guard is the `if` between the pattern and the `=>`.  It is modelled as
+/// a condition, and it is not interpreted: the analyser does not know that a
+/// guard rules the arm out, so the arm is treated as reachable.
+pub struct MatchArm {
+  /// The names the arm's PATTERN binds.
+  bindings : Array[String]
+  /// The arm's GUARD, when it has one.  It is the `if` between the pattern
+  /// and the `=>`.
+  guard_cond : Expr?
+  /// The arm's BODY: the statements the arm runs.
+  body : Array[Stmt]
+}
+
+///|
+pub fn MatchArm::new(
+  bindings : Array[String],
+  guard_cond : Expr?,
+  body : Array[Stmt],
+) -> MatchArm {
+  { bindings, guard_cond, body, }
 }
 
 ///|
