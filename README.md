@@ -272,7 +272,7 @@ artefact: counters a CI gate can read without parsing prose.
 ## Install
 
 ```sh
-moon add riantr/LunaFlow@0.1.45
+moon add riantr/LunaFlow@0.1.46
 ```
 
 That is a **module** dependency, and it belongs in the consumer's `moon.mod`.
@@ -280,7 +280,7 @@ That is a **module** dependency, and it belongs in the consumer's `moon.mod`.
 
 ```toml
 import {
-  "riantr/LunaFlow@0.1.45",
+  "riantr/LunaFlow@0.1.46",
 }
 ```
 
@@ -331,7 +331,7 @@ declaration here. Move this declaration to `moon.pkg`."*
 
 `src/cli` is the executable in the same module — the command line over the same
 library. Registry entry:
-[mooncakes.io/docs/riantr/LunaFlow@0.1.45](https://mooncakes.io/docs/riantr/LunaFlow@0.1.45).
+[mooncakes.io/docs/riantr/LunaFlow@0.1.46](https://mooncakes.io/docs/riantr/LunaFlow@0.1.46).
 
 From a checkout of the module directory, the same executable runs directly:
 
@@ -674,6 +674,35 @@ every package that uses it says so in
 `options("allow-experimental-packages": ...)`. And the minimum host toolchain
 moved up with the swap, because the artifact now asks the host for more symbols
 than the standalone module provided.
+
+### What changed in 0.1.46
+
+**THE ANALYSER SAID "PROVES" ABOUT A PATH THAT LEAVES THE FUNCTION, AND IT FILED CLAIMS NOBODY WITNESSED AS DECIDED ERRORS. 0.1.46 IS THE RELEASE THAT MODELS A `raise` AS THE DIVERGENCE IT IS, THAT KEEPS THE NARROWING OF AN ABORTING GUARD, THAT COUNTS THE ELEMENTS A LOOP TAKES OUT, AND THAT CALLS AN UNWITNESSED CLAIM UNDECIDED — and the four repairs are measured, not asserted.**
+
+**THE SYMPTOM.** MEASURED (2026-12-12) on `riantr/moonbit_image@0.3.15`: the guard
+
+    if i == 0 { raise Failure::Failure("DEFLATE: rep with no prev") }
+    let pv = cls[i - 1]
+
+reached the `cls[i - 1]` with `i` **exactly 0** — the facts of the *raising* branch — and the abstract interval **PROVED** the index `-1` out of bounds. It was the **one** finding in that whole run whose wording said "proves", and the guard says `i` is not 0 there.
+
+**THE CAUSE.** The parser read `raise` as an IDENTIFIER and swallowed the rest of the line as an unmodelled tail, so **the one statement that says "this path stops here" was the one statement the analyser could not see**. A branch that raises was therefore read as a branch that FALLS THROUGH, and the facts the raising branch excluded were joined into the state that reaches the code after the `if`.
+
+**THE REPAIR.** The parser has a branch for `raise`, and the divergence test follows it: `raise` has type `!`, it propagates to the CALLER, the code after it does not run, and the facts the raising branch excluded are not joined into the state that does. **THE ASYMMETRY IS THE POINT, AND IT IS NOT THE RULE OF A BRANCH THAT RETURNS:** `raise` leaves the FUNCTION, while `abort`, `panic` and `fail` end the PROGRAM — and the model follows each of them with its own rule.
+
+**THE ABORTING GUARD KEEPS ITS NARROWING.** MEASURED (2026-12-12) on `riantr/moonbit_dowhy@0.0.118`: the division and the modulo after
+
+    if n_splits <= 0 { abort("the number of the splits has to be positive") }
+
+were reported as DIVISION-BY-ZERO — **two** false findings. The join of the aborting branch and the branch that continues threw the narrowing of the guard away, so the divisor's interval was the whole range of an Int32. Now the branch that aborts does not reach the code after the `if`, and the state there is the branch that continues, **refined by the condition** — and the bindings made before the guard are still known, which is what `bool_literal_wbtest.mbt` pins.
+
+**THE COUNT THAT GOES DOWN ENDS THE LOOP.** The abstract layer modelled an array's length as an INTERVAL, grew it by one on a push, and **never shrank it** when an element was taken out — so a loop that emptied its own stack never emptied it in the abstract state, the condition held for the whole abstract input set, and the loop was reported INFINITE-LOOP. MEASURED (2026-12-12) on `riantr/moonbit_dowhy@0.0.118`: the family holds **six** findings and **five** of them are this one shape — a `while` whose condition reads the length of an array and whose body pops that array. Now the removals that shrink the receiver are counted — `pop` takes exactly **one** (the last), `remove` and `remove_at` take **at most one** (the element may not be there), `remove_if` may take **any** number, `clear` empties the array, `truncate(n)` sets the count to `min(old, n)` — and a method that returns a **new** collection (`copy`) does **not** shrink the receiver.
+
+**THE CLAIM NOBODY WITNESSED IS AN UNDECIDED CLAIM.** MEASURED (2026-12-12) on `riantr/moonbit_image@0.3.15`: **89** of the **143** dynamic TAINT-INDEX findings carried an index the analyser could not even compute, and **41** of the **55** dynamic TAINT-ALLOC findings carried a size it could not compute. Every one of them was filed as a decided error, and every one of them rested on a value the analyser made up. Now the strong claim needs a **witness**: an index observed **outside** an array of a known length is still a decided error, an index observed **inside** one is the weaker claim, and a claim whose array has no known length — or whose index is not a number the analyser computed — is **undecided**, and the report says why.
+
+**AND THE REPAIRS ARE PAIRS, NOT SILENCES.** Every one of the four has a CONTROL in the tree: the same index **without** the guard is still reported, a divisor without the guard is still a division by zero, an aborting guard that does **not** exclude zero still reports the division, a loop that takes nothing out is still infinite, and the index observed outside an array of a known length is still a **decided** claim. A repair that silenced the family would silence the control too, and the controls are what say so.
+
+**THE PUBLISHED INTERFACE DOES NOT CHANGE.** The `.mbti` this release publishes is **byte-identical** to the one 0.1.45 published — **27,908** bytes over **1,336** lines — so no consumer's build can break, and `scripts/qa/release_interface.mjs` still finds **0** breaks a consumer can see. The repairs are in the analysis, not in the API.
 
 ### What changed in 0.1.45
 
@@ -3932,9 +3961,9 @@ The gate, and the result it produced for this version:
 | `moon check --target native` | exit 0, 104 warnings, 0 errors |
 | `moon check --target wasm` | exit 0, 104 warnings, 0 errors |
 | `moon check --target js` | exit 0, 116 warnings, 0 errors |
-| `moon test src/app --target native` | **460 passed, 0 failed** |
-| `moon test src/app --target wasm` | **460 passed, 0 failed** |
-| `moon test src/app --target js` | **460 passed, 0 failed** |
+| `moon test src/app --target native` | **481 passed, 0 failed** |
+| `moon test src/app --target wasm` | **481 passed, 0 failed** |
+| `moon test src/app --target js` | **481 passed, 0 failed** |
 | `node scripts/qa/coverage_route.mjs` | **2 passed, 0 failed** (no reserved identifier, no stale trace) — and it reads the **whole** tree: the string-stripper it uses understands MoonBit's multi-line string, which has **no terminator**, so nothing after one is invisible to it |
 | `node scripts/qa/coverage_route_falsify.mjs` | **11 passed, 0 failed** — the coverage-route check goes red on a reserved identifier planted **after a multi-line literal**, in a file with no literal and before any literal, and names the file; and it stays green on a control (on **copies** of the tree; the tracked sources are never touched) |
 | `moon coverage report -f simp_caret` | exit 0 — `simp_caret` is the format that reads the whole tree; the reporter's own default is `bisect` |
