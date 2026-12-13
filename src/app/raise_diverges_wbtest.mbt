@@ -65,10 +65,10 @@ fn raise_index_oob(src : String) -> Int32 {
 /// reads the PREVIOUS element.
 test "the removal: a raise guard leaves the function, so the index after it is not proven out of bounds" {
   let src =
-    #|pub fn read_dyn_header(nl : Int, nd : Int) -> Int {
-    #|  let cls = Array::make(nl + nd, 0)
+    #|pub fn read_dyn_header(nl : Int, ndist : Int) -> Int {
+    #|  let cls = Array::make(nl + ndist, 0)
     #|  let mut i = 0
-    #|  while i < nl + nd {
+    #|  while i < nl + ndist {
     #|    let sym = 16
     #|    if sym < 16 {
     #|      cls[i] = sym
@@ -97,10 +97,10 @@ test "the removal: a raise guard leaves the function, so the index after it is n
 /// away.
 test "the removal: the same index without the guard is still reported" {
   let src =
-    #|pub fn read_dyn_header(nl : Int, nd : Int) -> Int {
-    #|  let cls = Array::make(nl + nd, 0)
+    #|pub fn read_dyn_header(nl : Int, ndist : Int) -> Int {
+    #|  let cls = Array::make(nl + ndist, 0)
     #|  let mut i = 0
-    #|  while i < nl + nd {
+    #|  while i < nl + ndist {
     #|    let pv = cls[i - 1]
     #|    pv
     #|  }
@@ -115,10 +115,10 @@ test "the removal: the same index without the guard is still reported" {
 /// after it is not analysed with the facts the guard excluded.
 test "the removal: a return guard leaves the function too" {
   let src =
-    #|pub fn read_dyn_header(nl : Int, nd : Int) -> Int {
-    #|  let cls = Array::make(nl + nd, 0)
+    #|pub fn read_dyn_header(nl : Int, ndist : Int) -> Int {
+    #|  let cls = Array::make(nl + ndist, 0)
     #|  let mut i = 0
-    #|  while i < nl + nd {
+    #|  while i < nl + ndist {
     #|    if i == 0 {
     #|      return 0
     #|    }
