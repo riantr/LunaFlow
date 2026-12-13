@@ -17,12 +17,12 @@
    "counters": {
     "files": 185,
     "functions": 1789,
-    "statements": 10691,
-    "unsupported_statements": 471,
+    "statements": 10667,
+    "unsupported_statements": 343,
     "unsupported_kinds": 45,
-    "unsupported_expressions": 1027,
-    "trace_events": 629027,
-    "steps": 75215,
+    "unsupported_expressions": 900,
+    "trace_events": 632443,
+    "steps": 75333,
     "dead_code": 0,
     "unreachable": 0,
     "infinite_loop": 0,
@@ -40,7 +40,7 @@
    },
    "findings": {
     "rows": 296,
-    "sha256": "205607b726bc8cb3eceb6fa4584326a2df2fcf93064cd9cd2fe9a53251d21c5b",
+    "sha256": "b75ba47d3d4e28930183731a78f5cdb806a866f6edafe6ed7556116d9151011d",
     "by_rule": {
      "BUDGET-EXCEEDED": 18,
      "TAINT-ALLOC": 24,
@@ -111,12 +111,12 @@
    "counters": {
     "files": 363,
     "functions": 1712,
-    "statements": 7768,
-    "unsupported_statements": 1095,
+    "statements": 7759,
+    "unsupported_statements": 943,
     "unsupported_kinds": 144,
-    "unsupported_expressions": 1548,
-    "trace_events": 188281,
-    "steps": 18254,
+    "unsupported_expressions": 1396,
+    "trace_events": 191948,
+    "steps": 18258,
     "dead_code": 0,
     "unreachable": 0,
     "infinite_loop": 0,
@@ -134,7 +134,7 @@
    },
    "findings": {
     "rows": 181,
-    "sha256": "1094f6b07995df000acd0c930867cc03268354d0bab7c8e701769d2ec05bc1fd",
+    "sha256": "b8accd76ea0f58b70c418079a85febd8e4e2a560e2a353d07e00651740798cf8",
     "by_rule": {
      "TAINT-ALLOC": 35,
      "TAINT-INDEX": 28,
@@ -226,7 +226,7 @@
    },
    "findings": {
     "rows": 4,
-    "sha256": "cdf6fa826c4ed523cf97c81dda2b562d99d20c03c796660ea1ed2cf04e4130cc",
+    "sha256": "05ca1f32497cf71f7eeafdb915186d74a7f4681edb835c23da6a7dcf24c7ea9f",
     "by_rule": {
      "TAINT-INDEX": 1,
      "UNREACHABLE": 1,

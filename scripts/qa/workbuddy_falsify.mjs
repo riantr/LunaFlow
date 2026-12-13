@@ -100,10 +100,18 @@ const REPAIRS = [
     id: 'R2',
     what: 'the facts are joined with a branch that returned',
     file: 'abs.mbt',
+    // The FROM TEXT FOLLOWS THE TREE, and the tree moved: the `branch_returns`
+    // of the old shape became `branch_diverges` when the `raise` divergence
+    // landed, and the aborting branch became a case of its own. A mutation
+    // whose text no longer matches does NOTHING and then reports "the repair
+    // is not where the script expects it" -- which is the failure this row
+    // produced. The MUTATION is still the same one: the facts of the branch
+    // that left the function joined back into the state that reaches the code
+    // after the `if`.
     from: [
-      '      if branch_returns(a) {',
+      '      if branch_diverges(a) || branch_aborts(a) {',
       '        eva_assign(eva, after_b)',
-      '      } else if branch_returns(b) {',
+      '      } else if branch_diverges(b) || branch_aborts(b) {',
       '        eva_assign(eva, after_a)',
       '      } else {',
       '        eva_assign(eva, eva_join(after_a, after_b))',

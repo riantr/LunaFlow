@@ -2131,9 +2131,7 @@ fn abs_stmt(
       //     if len < 0 { raise Failure::Failure("negative length") }
       //
       // said `len` is not negative, and the join threw that away.
-      // A branch that ABORTS ends the program, so its facts do not reach the
-      // code after the `if` either -- the facts the aborting branch excluded
-      // must not be joined back into the state that reaches it.
+      //
       // A branch that ABORTS ends the program, so its facts do not reach the
       // code after the `if` either -- the facts the aborting branch excluded
       // must not be joined back into the state that reaches it.
