@@ -268,8 +268,16 @@ const M2_REPLACEMENT = `fn lex_quoted(
 // M3: the evidence is the OLD one. The model's value where the source's
 // index expression belongs, and the model's array length presented as a
 // fact about the code.
+//
+// The END marker is the line that follows the evidence block, and it MOVED
+// when the tree did: the `if witnessed_in_range {` of the old tree became
+// the `match witnessed {` of the current one, because the unwitnessed case
+// became a case of its own -- and a marker that names a line the tree no
+// longer has makes the mutation a NO-OP that reports "the pin stayed green"
+// about a change that was never applied.  The mutation is still the same
+// one: the OLD evidence, between the same two markers.
 const M3_START = '        let evidence = base.render() +';
-const M3_END = '        if witnessed_in_range {';
+const M3_END = '        match witnessed {';
 
 const M3_REPLACEMENT = `        let evidence = base.render() +
           "[" +

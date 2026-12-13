@@ -4287,7 +4287,7 @@ traceable to a file in `reports/`:
 | `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,160 | 516,391 | 3,430 | 0 (no specs) | 0 | 78 | 13.3 s |
 | `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,354 | 675,959 | 216 | 0 (no specs) | 0 | 143 | 18.7 s |
 | `fixtures/vuln_demo` | 1 | 32 | 604 | 16 | 2 / 1 / 3 | 3 | 7 | 23 ms |
-| `LunaFlow` itself (`--dir .`) | 79 | 11,219 | 849,936 | 128 | 2 / 1 / 3 | 0 | 27 | 4,417 ms |
+| `LunaFlow` itself (`--dir .`) | 83 | 11,372 | 849,521 | 128 | 2 / 1 / 3 | 0 | 27 | 2,939 ms |
 
 The last row has no committed artefact — the self-scan is a run over this
 tree — so its time is the **minimum of five** runs, which is also how the deltas
@@ -4520,7 +4520,7 @@ arrays' lengths — and they are gone: the relation is in the value domain now,
 and a paired fixture says the layer can tell that shape from the same code with
 one of the two pushes removed. The number to read is the one in the table above.
 
-On this tree the row reads **79 files, 11,219 statements, 849,936 events, 128 L2
+On this tree the row reads **83 files, 11,372 statements, 849,521 events, 128 L2
 findings, 0 dead and 27 taint sinks**, and it moved for the reasons this
 paragraph has been naming all along: the new checks are new source, and the
 analyzer is one of the modules it analyses. The **L2** column moved for a third
@@ -4556,6 +4556,18 @@ still **2,000** steps, and **78** of the **197** claims the analyser makes about
 its own source are budget claims — **the analyser says what it did not finish
 instead of pretending.** The corpus does not move for the budget, and that was
 measured on both sides; see [the round](#and-now-the-arms-are-modelled-and-the-price-is-measured).
+
+**AND FOR AN EIGHTH, THE REPAIRS OF 0.1.46 ARE IN THIS TREE, AND THEY ARE NEW
+SOURCE.** The four repairs — the `raise` that leaves the function, the aborting
+guard that keeps its narrowing, the count that goes down, and the claim nobody
+witnessed — are **four new files** and four changed ones, and the analyser
+analyses its own source: **79 → 83 files** and **11,219 → 11,372 statements**.
+The **events** column moved **849,936 → 849,521**, and it moved **down** while
+the statements moved **up**: the column is the trace's own record of the
+interpreter's work over this tree, and the trace of a tree that carries four new
+test files is not the trace of the tree without them. The **L2**, **dead-code**
+and **taint-sink** columns did **not** move: **128**, **0** and **27** — the
+claims this tree's own source carries are the same claims.
 
 **AND THE EVENTS COLUMN MOVED BY 25,708 IN THE FIRST PART OF THIS ROUND, AND THE
 REASON WAS MEASURED RATHER THAN GUESSED.** (The column's later movement, from
