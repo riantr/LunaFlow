@@ -1,6 +1,6 @@
 {
  "what": "The baseline of the ecosystem regression set: the three most-downloaded modules in the MoonBit ecosystem, measured with this tree.",
- "measured_on": "2026-12-12",
+ "measured_on": "2026-12-13",
  "metric": {
   "name": "the registry's own download ranking",
   "endpoint": "https://mooncakes.io/api/v0/modules?popular=N",
@@ -40,7 +40,7 @@
    },
    "findings": {
     "rows": 296,
-    "sha256": "b0214dcdd824c942aca910b1bd956b2e4b756236d93ee87073984c740f60c2dd",
+    "sha256": "205607b726bc8cb3eceb6fa4584326a2df2fcf93064cd9cd2fe9a53251d21c5b",
     "by_rule": {
      "BUDGET-EXCEEDED": 18,
      "TAINT-ALLOC": 24,
@@ -128,13 +128,13 @@
     "vcs_failed": 0,
     "vcs_unknown": 0,
     "slices": 0,
-    "findings": 182,
-    "findings_project": 182,
+    "findings": 181,
+    "findings_project": 181,
     "findings_dependency": 0
    },
    "findings": {
-    "rows": 182,
-    "sha256": "465ead2486e7f5085fe600d694aee1a39ac4045632686e026639420e82042c2f",
+    "rows": 181,
+    "sha256": "1094f6b07995df000acd0c930867cc03268354d0bab7c8e701769d2ec05bc1fd",
     "by_rule": {
      "TAINT-ALLOC": 35,
      "TAINT-INDEX": 28,
@@ -147,13 +147,13 @@
      "FFI-SIGNATURE-CONFLICT": 12,
      "FFI-UNANNOTATED-OWNERSHIP": 42,
      "FFI-USE-AFTER-MOVE": 1,
-     "FFI-ADDRESS-UNKNOWN": 4,
+     "FFI-ADDRESS-UNKNOWN": 3,
      "FFI-ADDRESS-CONFLICT": 1
     },
     "by_severity": {
      "error": 116,
      "warning": 60,
-     "info": 6
+     "info": 5
     },
     "by_file": {
      "src/fs/file.mbt": 4,
@@ -192,8 +192,7 @@
      "src/internal/event_loop/io.mbt": 2,
      "src/internal/event_loop/event_bus.mbt": 3,
      "src/internal/event_loop/io_result.native.mbt": 2,
-     "src/socket/addr.mbt": 4,
-     "src/internal/event_loop/timer.js.mbt": 1
+     "src/socket/addr.mbt": 4
     }
    }
   },

@@ -258,6 +258,25 @@ for (const e of expect) {
 // THE COUNT IS THE SUM, and the claim says so: the evidence carries the size's
 // interval.
 //
+// THE MARKER IS PART OF THE EVIDENCE, and it is written down ONCE here.
+//
+// The allocation family prints "(synthesized input)" next to every value it
+// computes on its own synthesized inputs, the same way the index family does:
+// a size that untrusted input controls is never a literal the source states,
+// so the interval is what the LAYER computed, and the evidence says so.
+//
+// It used to be that this check pinned the bare interval -- "Array.make([1,65])"
+// -- and the analyser printed the marker as well. The two disagreed, the check
+// went red, and the release went red with it, while the analyser was RIGHT:
+// commit e765190 made the marker a promise, and `src/app/plus_size_wbtest.mbt`
+// -- the sibling test of the SAME feature, in the SAME commit -- was updated
+// to assert the whole new string. The checker here was the one left behind.
+//
+// So the expected evidence is the whole string, and the marker is named in ONE
+// place: a change to the marker's wording changes this constant AND
+// `src/app/plus_size_wbtest.mbt`, and the comment in each says so.
+const MARKER = ' (synthesized input)';
+
 // The BOUNDED shape is the one that tells the sum from the maximum: the guard
 // says the caller's array holds at most 64 elements, so the concatenation
 // holds between 1 and 65 of them -- the sum, and not the larger of the two.
@@ -269,7 +288,7 @@ const boundedClaims = findings.filter(
 );
 check(
   'size_of_plus_bounded_parameter: the claim carries the SUM of the two counts',
-  boundedClaims.length === 1 && boundedClaims[0].evidence === 'Array.make([1,65])',
+  boundedClaims.length === 1 && boundedClaims[0].evidence === 'Array.make([1,65])' + MARKER,
   boundedClaims.map((f) => f.evidence).join(' | '),
 );
 
@@ -281,7 +300,7 @@ const paramClaims = findings.filter(
 );
 check(
   'size_of_plus_parameter: the claim carries the SUM of the two counts, at the domain\'s top',
-  paramClaims.length === 1 && paramClaims[0].evidence === 'Array.make([1,2147483647])',
+  paramClaims.length === 1 && paramClaims[0].evidence === 'Array.make([1,2147483647])' + MARKER,
   paramClaims.map((f) => f.evidence).join(' | '),
 );
 
