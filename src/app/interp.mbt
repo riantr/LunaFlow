@@ -478,17 +478,39 @@ fn eval(p : Interp, env : Map[String, Val], e : Expr) -> Val {
         ),
       )
       if iv.tainted {
-        // The alarm is about the OUT-OF-BOUNDS risk. When the observed index
-        // was inside the observed array, that risk was not witnessed, and the
-        // honest finding is the weaker claim -- untrusted input selects the
-        // element -- not an error that it may go out of bounds.
+        // The alarm is about the OUT-OF-BOUNDS risk, and the strong finding is
+        // the claim that the risk was WITNESSED.  There are three cases, and
+        // they are three different claims:
+        //
+        //   * the observed index was INSIDE the observed array -- the risk was
+        //     not witnessed, and the honest finding is the weaker claim
+        //     (untrusted input selects the element);
+        //   * the observed index was OUTSIDE the observed array -- the risk
+        //     WAS witnessed, and the strong finding is right;
+        //   * the array's LENGTH IS NOT KNOWN, or the index is not a number
+        //     the analyser computed -- NOTHING was witnessed, and the strong
+        //     finding would rest on the analyser's own array.
+        //
+        // The third case used to be filed as the strong finding, because the
+        // "was the index inside?" question had only two answers and the
+        // unknown took the second one.
+        //
+        // MEASURED (2026-12-12) on `riantr/moonbit_image@0.3.15`: 89 of the
+        // 143 dynamic TAINT-INDEX findings carried an index the analyser could
+        // not even compute -- the evidence says "?" -- and every one of them
+        // was filed as the strong, DECIDED error.
         let len = bv.v.len_of()
-        let witnessed_in_range = match (len, iv.v.numeric()) {
+        let witnessed = match (len, iv.v.numeric()) {
           (Some(n), Some(d)) => {
             let i = d.to_int()
-            i >= 0 && i < n
+            Some(i >= 0 && i < n)
           }
-          _ => false
+          _ => None
+        }
+        let not_witnessed_because = match (len, iv.v.numeric()) {
+          (None, _) => "the array's length is not known"
+          (Some(_), None) => "the index is not a number the analyser computed"
+          _ => ""
         }
         // The evidence names the SOURCE's index expression, and then the VALUE
         // the model computed for it -- and it says that the value is the
@@ -532,32 +554,53 @@ fn eval(p : Interp, env : Map[String, Val], e : Expr) -> Val {
               " as modelled)"
             None => " (synthesized input)"
           })
-        if witnessed_in_range {
-          p.findings.push(
-            Finding::new(
-              FTaintIndexRange,
-              p.file,
-              e.span.start_line,
-              p.func_name,
-              "untrusted input determines an array index; the observed index was inside the array, so no out-of-bounds access was witnessed",
-              "dynamic+symbolic",
-              0.5,
-              evidence,
-            ),
-          )
-        } else {
-          p.findings.push(
-            Finding::new(
-              FTaintIndex,
-              p.file,
-              e.span.start_line,
-              p.func_name,
-              "tainted value reaches an array index / buffer offset",
-              "dynamic+symbolic",
-              0.8,
-              evidence,
-            ),
-          )
+        match witnessed {
+          Some(true) =>
+            p.findings.push(
+              Finding::new(
+                FTaintIndexRange,
+                p.file,
+                e.span.start_line,
+                p.func_name,
+                "untrusted input determines an array index; the observed index was inside the array, so no out-of-bounds access was witnessed",
+                "dynamic+symbolic",
+                0.5,
+                evidence,
+              ),
+            )
+          Some(false) =>
+            p.findings.push(
+              Finding::new(
+                FTaintIndex,
+                p.file,
+                e.span.start_line,
+                p.func_name,
+                "tainted value reaches an array index / buffer offset",
+                "dynamic+symbolic",
+                0.8,
+                evidence,
+              ),
+            )
+          None =>
+            // NOTHING was witnessed: the claim is an UNDECIDED one, and it
+            // says why.  The policy in `policy.mbt` still calls it an error --
+            // "we could not decide" is not "it is fine" -- but the report now
+            // says that the analyser could not decide, instead of saying that
+            // it saw an out-of-bounds access it never saw.
+            p.findings.push(
+              Finding::undecided(
+                FTaintIndex,
+                p.file,
+                e.span.start_line,
+                p.func_name,
+                "tainted value reaches an array index / buffer offset; no out-of-bounds access was witnessed (" +
+                not_witnessed_because +
+                ")",
+                "dynamic+symbolic",
+                0.6,
+                evidence,
+              ),
+            )
         }
       }
       match (bv.v, iv.v.numeric()) {
@@ -883,6 +926,20 @@ fn eval_call(
     } else {
       clean(VUnknown)
     }
+    let size_value = size.v.numeric()
+    // The allocation is MODELLED when the size is a number the analyser can
+    // use: the array is then really built, and the tainted size really
+    // reached a real allocation.  A size the analyser could not compute, or
+    // one outside the range it models, means the allocation was NOT performed
+    // -- and a claim about an allocation that was not witnessed is not a
+    // decided claim.
+    let allocation_modelled = match size_value {
+      Some(d) => {
+        let n = d.to_int()
+        n >= 0 && n <= 64
+      }
+      None => false
+    }
     if size.tainted {
       // The size is the ANALYSER'S OWN value. A size that untrusted input
       // controls is never a literal the source states -- a literal is never
@@ -896,18 +953,56 @@ fn eval_call(
       // analyser. MEASURED 2026-12-12 on `riantr/moonbit_openssl@0.1.0`: the
       // 116 TAINT-ALLOC findings carried the bare value, and NOT ONE of them
       // said where the value came from, while the index family's 273 all did.
-      p.findings.push(
-        Finding::new(
-          FTaintAlloc,
-          p.file,
-          span.start_line,
-          p.func_name,
-          "tainted value controls an allocation size",
-          "dynamic+symbolic",
-          0.8,
-          name + "(" + size.v.repr() + ", ...) (synthesized input)",
-        ),
-      )
+      //
+      // And the same rule the index family follows applies here: the strong
+      // claim needs a WITNESS.  When the analyser did not model the
+      // allocation, the evidence is a value the analyser made up, and the
+      // claim is an UNDECIDED one.
+      //
+      // MEASURED (2026-12-12) on `riantr/moonbit_image@0.3.15`: 41 of the 55
+      // dynamic TAINT-ALLOC findings carried a size the analyser could not
+      // compute ("?" in the evidence), and every one of them was filed as a
+      // DECIDED error.
+      let alloc_reason = match size_value {
+        None => "the size is not a number the analyser computed"
+        Some(d) => {
+          let n = d.to_int()
+          if n < 0 {
+            "the analyser's own size is negative"
+          } else {
+            "the analyser's own size is outside the range the analyser models"
+          }
+        }
+      }
+      if allocation_modelled {
+        p.findings.push(
+          Finding::new(
+            FTaintAlloc,
+            p.file,
+            span.start_line,
+            p.func_name,
+            "tainted value controls an allocation size",
+            "dynamic+symbolic",
+            0.8,
+            name + "(" + size.v.repr() + ", ...) (synthesized input)",
+          ),
+        )
+      } else {
+        p.findings.push(
+          Finding::undecided(
+            FTaintAlloc,
+            p.file,
+            span.start_line,
+            p.func_name,
+            "tainted value controls an allocation size; no allocation was witnessed (" +
+            alloc_reason +
+            ")",
+            "dynamic+symbolic",
+            0.6,
+            name + "(" + size.v.repr() + ", ...) (synthesized input)",
+          ),
+        )
+      }
       p.events.push(
         TraceEvent::new(
           EvAlloc,
@@ -923,9 +1018,9 @@ fn eval_call(
         ),
       )
     }
-    match size.v.numeric() {
+    match size_value {
       Some(d) =>
-        if d.to_int() >= 0 && d.to_int() <= 64 {
+        if allocation_modelled {
           let xs : Array[Value] = []
           let mut i = 0
           while i < d.to_int() {

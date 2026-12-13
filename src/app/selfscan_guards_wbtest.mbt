@@ -496,7 +496,7 @@
 /// WHAT THIS FILE PINS, AND WHAT IT DOES NOT.  A test below exists for
 /// every guard this package can reach WITHOUT a fake: `read_line_at`,
 /// `render_tokens`, `sort_values`, `conc_cycle_key`, `synthesize`,
-/// `srcs_label`, `branch_returns`, `last_node`, `ipc_last_part`,
+/// `srcs_label`, `branch_diverges`, `last_node`, `ipc_last_part`,
 /// `cfg_findings`, `ffi_join`, `ffi_check_signature_conflicts` and
 /// `conc_cycle_walk` -- and, since the default scan entered every function,
 /// `contract_above`, `P::peek`, `P::peek_at`, `value_arr_eq`,
@@ -505,7 +505,7 @@
 /// the package can write honestly.
 ///
 /// SOME OF THOSE GUARDS NO LONGER ANSWER A CLAIM.  The analyser does not
-/// ask about `srcs_label`, `branch_returns`, `last_node`, `cfg_findings`,
+/// ask about `srcs_label`, `branch_diverges`, `last_node`, `cfg_findings`,
 /// `ffi_join`, `ffi_check_signature_conflicts`, `value_arr_eq`,
 /// `candidate_index` or `guard_body_returns` any more, so the tests below
 /// no longer answer a live question: they PIN the guard, which is what the
@@ -621,7 +621,7 @@ test "the self-scan: a source label names the parameter" {
 test "the self-scan: an empty statement list has no last node" {
   // The guards are the `length == 0` checks, in both of these.
   let empty : Array[Stmt] = []
-  inspect(branch_returns(empty), content="false")
+  inspect(branch_diverges(empty), content="false")
   inspect(last_node(Builder::new("f", "f.mbt"), empty, -1), content="-1")
 }
 

@@ -2089,6 +2089,44 @@ fn parse_stmt(p : P) -> Stmt? {
       }
     }
     SReturn(e)
+  } else if t.text == "raise" {
+    // A `raise` has type `!`: it leaves the function, and the code after it
+    // does not run.
+    //
+    // The parser used to read `raise` as an IDENTIFIER and swallow the rest
+    // of the line as an unmodelled tail, so the one statement that says
+    // "this path stops here" was the one statement the analyser could not
+    // see.  A branch that raises was therefore read as a branch that FALLS
+    // THROUGH, and the facts the raising branch excluded were joined into
+    // the state that reaches the code after the `if`.
+    //
+    // MEASURED (2026-12-12) on `riantr/moonbit_image@0.3.15`: the guard
+    //
+    //     if i == 0 { raise Failure::Failure("DEFLATE: rep with no prev") }
+    //     let pv = cls[i - 1]
+    //
+    // was read as `i` exactly 0 at the `cls[i - 1]`, and the abstract
+    // interval PROVED the index -1 out of bounds -- the ONE finding in that
+    // whole run whose wording said "proves".
+    //
+    // The call is NAMED `raise`, so every layer can ask the one question
+    // that matters about it: does this leave the function?
+    let rstart = p.bump()
+    p.skip_all_newlines()
+    let arg = parse_expr(p, 0)
+    ignore(p.catch_clauses())
+    if p.swallow_expr_tail(false) {
+      p.note_unsupported("unmodelled expression")
+      p.note_unsupported_expression("unmodelled expression")
+      SExpr(Expr::unknown(arg.span, "unmodelled expression"))
+    } else {
+      SExpr(
+        Expr::new(
+          span_from(rstart, p.last_tok(), p.file),
+          ECall("raise", [arg]),
+        ),
+      )
+    }
   } else if t.text == "break" {
     ignore(p.bump())
     parse_break_values(p)

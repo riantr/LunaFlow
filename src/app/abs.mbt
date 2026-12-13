@@ -705,6 +705,102 @@ fn sat_dec(v : Int32) -> Int32 {
 }
 
 ///|
+/// The count of an array after ONE element has been taken out of it.
+///
+/// The count cannot go below ZERO -- an empty array stays empty -- and the
+/// bound may be the type's lowest value, so the step down SATURATES before it
+/// is clamped: see `sat_dec`.
+fn count_after_one(v : Int32) -> Int32 {
+  let d = sat_dec(v)
+  if d < 0 {
+    0
+  } else {
+    d
+  }
+}
+
+///|
+/// True when the method TAKES AN ELEMENT OUT of the collection it is called
+/// on.
+///
+/// `filter`, `take` and `drop` are not in it: they RETURN a new collection and
+/// leave the receiver alone, and a method that returns a new collection must
+/// not shrink the receiver's count.
+fn removal_takes_element(name : String) -> Bool {
+  name == "pop" ||
+  name.has_prefix("pop_") ||
+  name == "remove" ||
+  name == "remove_at" ||
+  name == "remove_if" ||
+  name == "clear" ||
+  name == "truncate"
+}
+
+///|
+/// The count of an array after a method that TAKES AN ELEMENT OUT of it.
+///
+/// The three shapes are three different AMOUNTS, and the difference is the
+/// difference between a count the model can state and one it cannot:
+///
+///   * `pop` takes EXACTLY ONE element out -- the last one -- unless the
+///     array is empty, and then it changes nothing;
+///   * `remove` and `remove_at` take AT MOST ONE element out, because the
+///     element may not be there: `remove` looks for a VALUE and `remove_at`
+///     for a position;
+///   * `remove_if` takes every element that matches the predicate out, so ANY
+///     number of them may go.
+///
+/// `None` means the model does not know how many elements the method takes,
+/// and the count is left alone.  A method this function does not know is one
+/// of those: the list of the methods is `removal_takes_element`, and the two
+/// are read together -- a method the list names and this function does not
+/// leaves the count alone, which is the SAFE direction.
+fn count_after_removal(
+  name : String,
+  args : Array[Expr],
+  l : Int32,
+  h : Int32,
+) -> (Int32, Int32)? {
+  if name == "pop" || name.has_prefix("pop_") {
+    Some((count_after_one(l), count_after_one(h)))
+  } else if name == "remove" || name == "remove_at" {
+    Some((count_after_one(l), h))
+  } else if name == "remove_if" {
+    Some((0, h))
+  } else if name == "clear" {
+    Some((0, 0))
+  } else if name == "truncate" {
+    // `truncate(n)` sets the count to `min(old, n)`, so it needs the value of
+    // `n`.
+    //
+    // A CONSTANT is read off the call, and the count is then exact.  A count
+    // the model cannot read is a count it cannot state -- and the array may
+    // be EMPTIED by it, because `truncate(0)` empties it -- so the count's
+    // lower bound goes to ZERO.  That is the reachable set: a narrower one
+    // would not hold the counts the program can reach, and a bound that does
+    // not hold them is a wrong bound.
+    //
+    // A negative `n` changes nothing: the toolchain's `truncate` keeps the
+    // array as it is.
+    if args.length() == 1 {
+      match args[0].kind {
+        EInt(k) =>
+          if k >= 0 {
+            Some((if k < l { k } else { l }, if k < h { k } else { h }))
+          } else {
+            None
+          }
+        _ => Some((0, h))
+      }
+    } else {
+      Some((0, h))
+    }
+  } else {
+    None
+  }
+}
+
+///|
 /// The largest magnitude an interval can hold.
 ///
 /// `Int32::abs` OVERFLOWS on -2147483648 -- and the parameter SEEDING puts
@@ -1172,7 +1268,7 @@ fn refine_array_length(
 }
 
 ///|
-/// Does this branch END by returning?
+/// Does this branch END by leaving the function?
 ///
 /// The shape that matters is `if cond { return }`: the code after the `if`
 /// is reached only when the condition is false, so the state there is the
@@ -1182,20 +1278,140 @@ fn refine_array_length(
 /// A branch that returns in the MIDDLE is not enough: the code after that
 /// return is unreachable, but the code after the `if` is still reached from
 /// the other branch, and the join is the right answer there.
-fn branch_returns(stmts : Array[Stmt]) -> Bool {
+///
+/// A branch that RAISES leaves the function too, and it used to be read as a
+/// branch that FALLS THROUGH. `raise Failure::Failure("...")` has type `!`:
+/// it never returns a value and the code after it never runs. Treating it as
+/// a fall-through put the RAISING branch's facts into the facts that reach
+/// the code after the `if` -- and with them the very facts the branch was
+/// written to exclude.
+///
+/// MEASURED (2026-12-12) on `riantr/moonbit_image@0.3.15`: the guard
+///
+///     if i == 0 { raise Failure::Failure("DEFLATE: rep with no prev") }
+///     let pv = cls[i - 1]
+///
+/// was read as `i` possibly 0 at the `cls[i - 1]`, and the abstract
+/// interval PROVED the index -1 out of bounds -- the ONE finding in that
+/// whole run whose wording said "proves". The guard says `i` is not 0
+/// there, and the index is 0.
+fn branch_diverges(stmts : Array[Stmt]) -> Bool {
   if stmts.length() == 0 {
     return false
   }
   let last = stmts[stmts.length() - 1]
   match last.kind {
     SReturn(_) => true
-    SBlock(inner) => branch_returns(inner)
-    SIf(_, a, b) => branch_returns(a) && branch_returns(b)
+    SBlock(inner) => branch_diverges(inner)
+    SIf(_, a, b) => branch_diverges(a) && branch_diverges(b)
     SMatch(_, arms) => {
       // EVERY ARM must leave: one arm that falls through is a path the code
       // after the match can take.
       for arm in arms {
-        if !branch_returns(arm.body) {
+        if !branch_diverges(arm.body) {
+          return false
+        }
+      }
+      arms.length() > 0
+    }
+    SExpr(e) => expr_diverges(e)
+    _ => false
+  }
+}
+
+///|
+/// Does this expression leave the function?
+///
+/// `raise` never returns a value: it has type `!`, the code after it does
+/// not run, and the facts the raising branch EXCLUDED must not reach the
+/// code after the `if`.
+///
+/// The parser renders a qualified path with a DOT -- `Failure::Failure`
+/// arrives as `Failure.Failure` -- but the call that leaves the function is
+/// the OUTER one, and its name is the plain `raise`.
+///
+/// `abort`, `panic` and `fail` are NOT in it. The interpreter records them
+/// as a sink and CONTINUES past it -- a place where the program stops, not a
+/// path that leaves the function -- so a branch that aborts still reaches
+/// the code after the `if` as far as this model is concerned.
+///
+/// MEASURED (2026-12-12): `bool_literal_wbtest.mbt` -- "the bindings before
+/// a guard are still known after it" -- reads a guard whose body is an
+/// `abort` and expects the index finding AFTER that guard to survive.
+/// Treating the `abort` as a divergence emptied the state that reaches the
+/// code after it, and the finding was lost with the binding.
+///
+/// The asymmetry is the point: `raise` propagates to the CALLER and the
+/// function does not continue, and `abort` ends the program. The model
+/// follows the `raise`.
+fn expr_diverges(e : Expr) -> Bool {
+  match e.kind {
+    ECall(f, _) => f == "raise"
+    _ => false
+  }
+}
+
+///|
+/// Does this expression END THE PROGRAM?
+///
+/// `abort`, `panic` and `fail` end the program: the code after them does not
+/// run, and the branch that holds one does not reach the code after the `if`.
+/// They are not in `expr_diverges` because the model follows a different rule
+/// for them -- see `branch_aborts`.
+///
+/// The three names are the ones the interpreter records as a sink
+/// (`interp.mbt`), and the sink check in `abs_eval` knows the same three.
+fn expr_ends_the_program(e : Expr) -> Bool {
+  match e.kind {
+    ECall(f, _) => f == "abort" || f == "panic" || f == "fail"
+    _ => false
+  }
+}
+
+///|
+/// Does this branch END THE PROGRAM?
+///
+/// The shape that matters is `if d <= 0 { abort("...") }`: the program stops
+/// there when the divisor is not positive, so the division that follows the
+/// guard cannot divide by zero.  The guard's narrowing survives only when the
+/// analyser knows that the branch which ends the program does not reach the
+/// code after the `if`.
+///
+/// MEASURED (2026-12-12) on `riantr/moonbit_dowhy@0.0.118`: the division and
+/// the modulo after that guard were reported as DIVISION-BY-ZERO --
+/// `src/gcm/divergence.mbt:574` and `:575` -- and both of them were false.
+/// The divisor's interval was the whole range of an Int32, because the join
+/// of the aborting branch and the branch that continues threw the
+/// narrowing of the guard away.
+///
+/// The rule is NOT the one of `branch_diverges`, and the difference is the
+/// point:
+///
+///  * a branch that RETURNS leaves the function, so the code after the `if`
+///    is unreachable, and the state there is the ELSE branch's state -- an
+///    empty one when the else branch is unreachable too;
+///  * a branch that ABORTS ends the PROGRAM, and the code after the `if` is
+///    reached only from the branch that continues -- so the state there is
+///    the else branch's state, refined by the condition, and the bindings
+///    that were made before the guard are still known.
+///
+/// The bindings matter: `bool_literal_wbtest.mbt` -- "the bindings before a
+/// guard are still known after it" -- reads a guard whose body is an `abort`
+/// and expects the index finding AFTER that guard to survive.  An empty state
+/// there would lose the finding with the binding, so the state before the
+/// guard is the one that is kept when the guard is always taken.
+fn branch_aborts(stmts : Array[Stmt]) -> Bool {
+  if stmts.length() == 0 {
+    return false
+  }
+  let last = stmts[stmts.length() - 1]
+  match last.kind {
+    SExpr(e) => expr_ends_the_program(e)
+    SBlock(inner) => branch_aborts(inner)
+    SIf(_, a, b) => branch_aborts(a) && branch_aborts(b)
+    SMatch(_, arms) => {
+      for arm in arms {
+        if !branch_aborts(arm.body) {
           return false
         }
       }
@@ -1633,6 +1849,36 @@ fn abs_eval(
             _ => ()
           }
           AbsCell::new(ATop, t)
+        } else if removal_takes_element(m) {
+          // A REMOVAL: the count goes DOWN, and what decides the count does
+          // not change -- so the size's taint is carried over, the way `push`
+          // carries it.
+          //
+          // MEASURED (2026-12-12) on `riantr/moonbit_dowhy@0.0.118`: the
+          // shape `while stack.length() > 0 { ... let _ = stack.pop() ... }`
+          // was reported INFINITE-LOOP -- the count never went down, so the
+          // condition was true for the whole abstract input set -- and the
+          // loop ALWAYS ends.  Five of the six findings of that family on
+          // that corpus were this one shape, and every one of them was
+          // false.
+          match recv.kind {
+            EName(n) =>
+              match st.env.get(n) {
+                Some(cell) =>
+                  match cell.v {
+                    AArr(l, h, sz) =>
+                      match count_after_removal(m, args, l, h) {
+                        Some((nl, nh)) =>
+                          st.env[n] = AbsCell::new(AArr(nl, nh, sz), cell.srcs)
+                        None => ()
+                      }
+                    _ => ()
+                  }
+                None => ()
+              }
+            _ => ()
+          }
+          AbsCell::new(ATop, t)
         } else if m == "to_string" {
           // A `to_string` RESULT'S CONTENT IS NOT KNOWN, AND ITS LENGTH IS NOT
           // A NUMBER THE ANALYSER MAY USE.  This used to return the literal
@@ -1870,22 +2116,37 @@ fn abs_stmt(
       }
       let after_b = eva_copy(eva)
       // The facts after the `if` follow the SAME rule as the abstract state
-      // below: a branch that RETURNS does not reach the code after the `if`,
-      // so it must not be joined into the state that reaches it. Joining it
-      // threw the narrowing away -- the `if whole is None { return None }`
-      // guard was then reported as a None dereference on the `unwrap` after
-      // it, because the branch that held the None-ness was joined into the
-      // state that cannot reach it.
-      if branch_returns(a) {
+      // below: a branch that LEAVES the function -- returns or RAISES -- does
+      // not reach the code after the `if`, so it must not be joined into the
+      // state that reaches it. Joining it threw the narrowing away -- the
+      // `if whole is None { return None }` guard was then reported as a None
+      // dereference on the `unwrap` after it, because the branch that held the
+      // None-ness was joined into the state that cannot reach it.
+      //
+      // The SAME rule applies to a branch that RAISES, and it used not to:
+      // `raise Failure::Failure("...")` was read as a branch that falls
+      // through, so the facts the raising branch excluded were joined back
+      // into the state that reaches the code after the `if`. The guard
+      //
+      //     if len < 0 { raise Failure::Failure("negative length") }
+      //
+      // said `len` is not negative, and the join threw that away.
+      // A branch that ABORTS ends the program, so its facts do not reach the
+      // code after the `if` either -- the facts the aborting branch excluded
+      // must not be joined back into the state that reaches it.
+      // A branch that ABORTS ends the program, so its facts do not reach the
+      // code after the `if` either -- the facts the aborting branch excluded
+      // must not be joined back into the state that reaches it.
+      if branch_diverges(a) || branch_aborts(a) {
         eva_assign(eva, after_b)
-      } else if branch_returns(b) {
+      } else if branch_diverges(b) || branch_aborts(b) {
         eva_assign(eva, after_a)
       } else {
         eva_assign(eva, eva_join(after_a, after_b))
       }
-      if branch_returns(a) {
-        // The then-branch RETURNS: the code after the `if` is reached only
-        // from the else branch.
+      if branch_diverges(a) {
+        // The then-branch LEAVES the function: the code after the `if` is
+        // reached only from the else branch.
         //
         // `if cond { return }` is the shape that matters: the code after it
         // is reached only when the condition is false, so the state there
@@ -1895,16 +2156,16 @@ fn abs_stmt(
         // written to give: `if len_idx < 0 { return }` says the index is
         // not negative, and the join threw that away.
         //
-        // When the else branch is unreachable too -- the condition is always
-        // true -- the code after the `if` is unreachable as well, and the
+        // When the else branch is unreachable too -- the condition always
+        // holds -- the code after the `if` is unreachable as well, and the
         // state there is empty. The CFG reports that code as unreachable;
         // the abstract layer does not report defects inside it.
         rb
-      } else if branch_returns(b) {
-        // The else-branch RETURNS: the code after the `if` is reached only
-        // from the then branch, so the state there is the TRUE branch's
-        // state -- refined by the condition -- and not a join with a branch
-        // that left the function.
+      } else if branch_diverges(b) {
+        // The else-branch LEAVES the function: the code after the `if` is
+        // reached only from the then branch, so the state there is the TRUE
+        // branch's state -- refined by the condition -- and not a join with a
+        // branch that left the function.
         //
         // This is the mirror of the rule above, and it is what makes a
         // `guard` usable. MEASURED (2026-11-18): MoonBit's
@@ -1919,6 +2180,31 @@ fn abs_stmt(
         // the analyzer reported a division by zero on a divisor that
         // `guard total > 0` had already excluded.
         ra
+      } else if branch_aborts(a) {
+        // The then-branch ABORTS: the program stops there, so the code after
+        // the `if` is reached only from the branch that continues, and the
+        // state there is the FALSE branch's state -- refined by the
+        // condition.  The refinement is what the guard was written to give:
+        // `if d <= 0 { abort("...") }` says the divisor is positive, and the
+        // join threw that away.
+        //
+        // When the else branch is unreachable too -- the guard is always
+        // taken -- the code after the `if` is unreachable as well, and the
+        // state before the guard is kept: the bindings that were made before
+        // it are still known, and a finding that depends on one of them is
+        // still a finding.
+        if may_false {
+          rb
+        } else {
+          st
+        }
+      } else if branch_aborts(b) {
+        // The mirror of the rule above.
+        if may_true {
+          ra
+        } else {
+          st
+        }
       } else if may_true && may_false {
         abs_join_state(ra, rb)
       } else if may_true {
