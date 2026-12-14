@@ -1,10 +1,11 @@
 {
   "what": "The files the PEER analyser does not fully understand, and the construct that stops it.",
-  "measured_on": "2026-12-02",
+  "measured_on": "2026-12-15",
   "peer": "riantr/moonbit_static_analysis@latest",
-  "peer_version": "0.6.1",
+  "peer_version": "0.7.3",
   "peer_version_note": "The version the peer resolved to when this ledger was last re-measured. The registry moves it, so the field moves with it; what does NOT move is the set of gaps, because `scripts/qa/peer_scan.mjs` re-asserts it against the LIVE peer on every run -- a peer that understands one of these files, or that stops on a fourth, turns the check RED on purpose.",
-  "why": "The peer's verdict on this source is a published claim: it reports NO actionable finding in the source that ships. That claim is only as good as the peer's COVERAGE of that source, and the peer does not parse every file it reads -- it stops at the first parse error in three of them. So the claim has a boundary, and the boundary is pinned here: a file that joins this list is a file the peer has no verdict on, and one that leaves it is a file the peer now understands.",
+  "left": "src/app/ipc.mbt left this ledger on 2026-12-15. Peer 0.7.3 (published 2026-12-14T17:24:27Z) now parses the tuple pattern in a `for` header that stopped it before: the live peer reports 93 of 95 files fully understood, 2 partly read (the two below) and 0 findings withheld. The CI run of 0057cff caught it -- the check went red exactly as `peer_version_note` says it must -- and this ledger was re-measured against the live peer, not edited by hand.",
+  "why": "The peer's verdict on this source is a published claim: it reports NO actionable finding in the source that ships. That claim is only as good as the peer's COVERAGE of that source, and the peer does not parse every file it reads -- it stops at the first parse error in two of them. So the claim has a boundary, and the boundary is pinned here: a file that joins this list is a file the peer has no verdict on, and one that leaves it is a file the peer now understands.",
   "how_measured": "The peer's own report: the PARTIAL rows name the files it read only up to their first parse error, and the NOTPARSE block names the error kind per file and the number of findings it WITHHELD. The check `scripts/qa/peer_scan.mjs` asserts that the set of partly-read files is exactly this set, and that the peer withheld no finding -- so a finding the peer knew about and could not report cannot hide inside the 'no actionable finding' claim.",
   "constructs": [
     {
@@ -18,12 +19,6 @@
       "peer_error": "unexpected token `,`",
       "files": ["src/app/ffi.mbt"],
       "note": "A multi-line `for` header: the peer reads the pattern list as a comma-separated expression."
-    },
-    {
-      "construct": "a tuple pattern in a `for` header",
-      "peer_error": "expected loop variable",
-      "files": ["src/app/ipc.mbt"],
-      "note": "The peer does not model a tuple destructuring pattern in a `for` header."
     }
   ],
   "the_claim": {
