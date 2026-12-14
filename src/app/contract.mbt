@@ -670,6 +670,94 @@ fn assigned_names(stmts : Array[Stmt], out : Array[String]) -> Unit {
       | STry(body) => assigned_names(body, out)
       _ => ()
     }
+    // THE NAMES A `match` EXPRESSION'S ARM ASSIGNS are names the enclosing
+    // scope sees after the expression.
+    for body in contract_stmt_arm_bodies(s) {
+      assigned_names(body, out)
+    }
+  }
+}
+
+///|
+/// The arm bodies of every `match` EXPRESSION in a statement's own
+/// expressions.
+fn contract_stmt_arm_bodies(s : Stmt) -> Array[Array[Stmt]] {
+  let out : Array[Array[Stmt]] = []
+  let exprs : Array[Expr] = []
+  match s.kind {
+    SLet(_, _, e) | SExpr(e) => exprs.push(e)
+    SAssign(a, b) | SAssignOp(_, a, b) => {
+      exprs.push(a)
+      exprs.push(b)
+    }
+    SIf(c, _, _) | SWhile(c, _) | SForIn(_, c, _) => exprs.push(c)
+    SFor(_, a, b, c, _) => {
+      exprs.push(a)
+      exprs.push(b)
+      exprs.push(c)
+    }
+    SReturn(Some(e)) => exprs.push(e)
+    SMatch(subject, arms) => {
+      exprs.push(subject)
+      for arm in arms {
+        match arm.guard_cond {
+          Some(g) => exprs.push(g)
+          None => ()
+        }
+      }
+    }
+    _ => ()
+  }
+  for e in exprs {
+    contract_collect_arms(e, out)
+  }
+  out
+}
+
+///|
+fn contract_collect_arms(e : Expr, out : Array[Array[Stmt]]) -> Unit {
+  match e.kind {
+    EMatch(subject, arms) => {
+      contract_collect_arms(subject, out)
+      for arm in arms {
+        match arm.guard_cond {
+          Some(g) => contract_collect_arms(g, out)
+          None => ()
+        }
+        out.push(arm.body)
+      }
+    }
+    EInterp(_, holes) | EArray(holes) | ETuple(holes) =>
+      for h in holes {
+        contract_collect_arms(h, out)
+      }
+    EBin(_, a, b) | EIndex(a, b) | ERange(a, b, _) => {
+      contract_collect_arms(a, out)
+      contract_collect_arms(b, out)
+    }
+    EUn(_, a) | EField(a, _) => contract_collect_arms(a, out)
+    ECall(_, args) =>
+      for a in args {
+        contract_collect_arms(a, out)
+      }
+    EMethod(recv, _, args) => {
+      contract_collect_arms(recv, out)
+      for a in args {
+        contract_collect_arms(a, out)
+      }
+    }
+    ESlice(base, s, en) => {
+      contract_collect_arms(base, out)
+      match s {
+        Some(x) => contract_collect_arms(x, out)
+        None => ()
+      }
+      match en {
+        Some(x) => contract_collect_arms(x, out)
+        None => ()
+      }
+    }
+    _ => ()
   }
 }
 
@@ -974,6 +1062,15 @@ fn exec_contract_stmts(
       SUnsupported(_) => havoc(state, assigned_names_of_stmt(s))
       _ => ()
     }
+    // A `match` EXPRESSION's arms: each one runs from a copy of the state,
+    // and the names they assign are havocked afterwards.
+    for body in contract_stmt_arm_bodies(s) {
+      let names : Array[String] = []
+      assigned_names(body, names)
+      let sa = state.copy()
+      exec_contract_stmts(body, sa, facts, fn_name, file, vcs, ensures)
+      havoc(state, names)
+    }
   }
 }
 
@@ -992,6 +1089,9 @@ fn assigned_names_of_stmt(s : Stmt) -> Array[String] {
         assigned_names(arm.body, out)
       }
     _ => ()
+  }
+  for body in contract_stmt_arm_bodies(s) {
+    assigned_names(body, out)
   }
   out
 }

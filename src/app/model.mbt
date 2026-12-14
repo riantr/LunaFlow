@@ -168,6 +168,16 @@ pub(all) enum ExprKind {
   /// body lives in `SourceFile.closures`, keyed by that name, so the
   /// expression domain does not have to carry statements.
   EFn(String, Bool)
+  /// A `match` USED AS A VALUE: the subject and the arms it dispatches on.
+  ///
+  /// A `match` expression used to be counted and then skipped whole -- the
+  /// tokens of its arms were jumped over, so the statements, calls and
+  /// claims inside them were invisible to every layer. The arms are the same
+  /// `MatchArm`s an `SMatch` statement carries: each has the names its
+  /// pattern binds, an optional guard condition and a body of statements.
+  /// The value of the expression is the join of the arms' values; an arm
+  /// that returns or raises has no value and does not contribute one.
+  EMatch(Expr, Array[MatchArm])
   EUnknown(String)
 }
 
@@ -221,6 +231,7 @@ pub fn Expr::render(self : Expr) -> String {
     ERange(a, b, inclusive) =>
       a.render() + (if inclusive { "..<=" } else { "..<" }) + b.render()
     EFn(id, _) => "fn-literal"
+    EMatch(subject, _) => "match " + subject.render() + " { ... }"
     EUnknown(t) => t
   }
 }

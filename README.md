@@ -3972,12 +3972,12 @@ The gate, and the result it produced for this version:
 | Command | Result |
 |---|---|
 | `moon fmt --check` | exit 0 |
-| `moon check --target native` | exit 0, 104 warnings, 0 errors |
-| `moon check --target wasm` | exit 0, 104 warnings, 0 errors |
-| `moon check --target js` | exit 0, 116 warnings, 0 errors |
-| `moon test src/app --target native` | **516 passed, 0 failed** |
-| `moon test src/app --target wasm` | **516 passed, 0 failed** |
-| `moon test src/app --target js` | **516 passed, 0 failed** |
+| `moon check --target native` | exit 0, 105 warnings, 0 errors |
+| `moon check --target wasm` | exit 0, 105 warnings, 0 errors |
+| `moon check --target js` | exit 0, 117 warnings, 0 errors |
+| `moon test src/app --target native` | **531 passed, 0 failed** |
+| `moon test src/app --target wasm` | **531 passed, 0 failed** |
+| `moon test src/app --target js` | **531 passed, 0 failed** |
 | `node scripts/qa/coverage_route.mjs` | **2 passed, 0 failed** (no reserved identifier, no stale trace) — and it reads the **whole** tree: the string-stripper it uses understands MoonBit's multi-line string, which has **no terminator**, so nothing after one is invisible to it |
 | `node scripts/qa/coverage_route_falsify.mjs` | **11 passed, 0 failed** — the coverage-route check goes red on a reserved identifier planted **after a multi-line literal**, in a file with no literal and before any literal, and names the file; and it stays green on a control (on **copies** of the tree; the tracked sources are never touched) |
 | `moon coverage report -f simp_caret` | exit 0 — `simp_caret` is the format that reads the whole tree; the reporter's own default is `bisect` |
@@ -4301,23 +4301,21 @@ traceable to a file in `reports/`:
 | `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,160 | 516,391 | 3,430 | 0 (no specs) | 0 | 78 | 13.3 s |
 | `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,354 | 675,959 | 216 | 0 (no specs) | 0 | 143 | 18.7 s |
 | `fixtures/vuln_demo` | 1 | 32 | 604 | 16 | 2 / 1 / 3 | 3 | 7 | 23 ms |
-| `LunaFlow` itself (`--dir .`) | 88 | 11,864 | 876,335 | 128 | 2 / 1 / 3 | 0 | 28 | 1,795 ms |
+| `LunaFlow` itself (`--dir .`) | 89 | 12,869 | 987,940 | 127 | 2 / 1 / 3 | 0 | 28 | 3,477 ms |
 
 The last row has no committed artefact — the self-scan is a run over this
 tree — so its time is the **minimum of six** runs, which is also how the deltas
 below are measured. The wall clock is the **one noisy cell** in that table: the
-six runs that produced this row read **1,795 ms** to **1,848 ms**, while every
-count — files, statements, events, L2 findings, VCs, dead, sinks — came back
-**identical on every one of them**. The counts are the deterministic measure; the time is
-an observation of this machine under this load. **The load is stated because it
-changed:** the five runs behind the 0.1.47 row read **11,072 ms** to **15,270 ms**,
-and that set was taken with the host busy — its CPU load read **91%** across
-**16 logical cores** when the last of them finished — whereas the six runs behind
-this row were taken on a quiet host. The wall clock moves with the machine's load,
-not with the change: the two rows differ by **395 statements** (3.4% of the column)
-and every deterministic count that moved is attributed to the rounds' own source
-below, while the two sets' minima differ by **9,277 ms** — which is what this
-machine's wall clock does between a busy host and a quiet one.
+six runs that produced this row read **3,477 ms** to **4,402 ms** (3,477 / 3,805 /
+3,883 / 3,904 / 3,987 / 4,402 ms), while every count — files, statements, events,
+L2 findings, VCs, dead, sinks — came back **identical on every one of them**.
+The counts are the deterministic measure; the time is an observation of this
+machine under this load. The previous row's six runs read **1,795 ms** to
+**1,848 ms** on a quiet host; this row's six runs include **239 expression
+matches** in this tree's own source whose arms are evaluated now, and **1,005**
+more statements of source (`events +111,605`, `steps +77,123`), so the time cell
+moved with the work as well as the machine. The counts that moved are attributed
+to the rounds' own source below.
 
 **THE JUMP FROM 1,108 ms IS THE MACHINE, MEASURED PAIRED, NOT THE CHANGE.** The same tree **without** the recursion fix — the fix is one claim and one trace event — read **2,036 ms** to **2,343 ms** over five runs on this machine minutes earlier, and the tree **with** it read **2,092 ms** to **2,168 ms** minutes later, in that session. The two ranges overlap, and the medians — **2,100 ms** without the fix, **2,142 ms** with it — differ by **42 ms**, which is smaller than the **307 ms** spread the same binary showed over its own five runs. One further run, taken **immediately after the rebuild**, read **4,687 ms**: the binary was cold, and it is not in the published set. The change costs one claim and one event, and the wall clock does not see them.
 
@@ -4542,10 +4540,14 @@ arrays' lengths — and they are gone: the relation is in the value domain now,
 and a paired fixture says the layer can tell that shape from the same code with
 one of the two pushes removed. The number to read is the one in the table above.
 
-On this tree the row reads **88 files, 11,864 statements, 876,335 events, 128 L2
+On this tree the row reads **89 files, 12,869 statements, 987,940 events, 127 L2
 findings, 0 dead and 28 taint sinks**, and it moved for the reasons this
 paragraph has been naming all along: the new checks are new source, and the
-analyzer is one of the modules it analyses. The **L2** column moved for a third
+analyzer is one of the modules it analyses. The **QA round of 2026-12-15, fourth
+pass** moved it once more: a `match` in expression position is an `ExprKind::EMatch`
+now, so the **239** expression matches in this tree's own source have their
+subjects and arms read (the 192 declared gaps are gone, and the `if`-expressions
+and nested `match`es inside the arms are counted). The **L2** column moved for a third
 reason — the layer's blanket taint rule was replaced, and the five findings it
 had invented on this tree (four in `src/app/interp.mbt`, one in the fixture) are
 not in the count — and for a fourth: the value domain now relates two arrays'
@@ -5625,6 +5627,238 @@ a declared gap (`unmodelled expression`); only the `try e` form has an inner
 expression value. Each count is listed in `docs/qa/STATUS_2026-12-13.md` §15.
 No version bump was made in this round; the tagged `v0.1.47` is unchanged, and
 the next release's notes must name the `ExprKind::EInterp` variant.
+
+### The QA round of 2026-12-15, fourth pass — `match` in expression position is an expression site
+
+One question, asked of the tree the previous round left: **when a `match` sits
+in expression position (`let x = match ...`, an argument, an arm value), the
+parser declared one `match-expression` gap and skipped the whole block — how
+much code was under that gap, and what do the arms hold?**
+
+#### What was measured first, and what it falsified
+
+On the 70-project corpus snapshot, the previous binary declares **1,692**
+`match-expression` shapes across **63** projects. The inventory's
+expression-position match count on the same snapshot is **1,692** as well, so
+the declared gap was the whole DECLARED expression-match population — and
+those blocks carry **16,909 arms**, **8,233 pattern bindings** and **115
+guards**, none of which any layer read while the expression was
+`EUnknown("match-expression")`. The first attempt counted those arms by
+scanning tokens (`P::count_match_arms`) without parsing them.
+
+Reading the arms with the existing `parse_match_arms` falsified "the declared
+count is the whole population": the discarded arm bodies hold **104 more
+expression matches**, **54 statement matches**, **361 more arms**, **3 more
+guards** and **166 more bindings** (inventory over the same snapshot:
+expressions **1,692 → 1,796**, statements **4,090 → 4,144**, arms **16,909 →
+17,270**, bindings **8,233 → 8,399**). The undeclared matches live inside
+them.
+
+#### What was repaired
+
+- `ExprKind` gains `EMatch(Expr, Array[MatchArm])` (`src/app/model.mbt`),
+  rendered `match <subject> { ... }`. `parse_primary`'s `match` branch calls
+  `parse_match_expr(p)` (`src/app/parser.mbt`): the subject is parsed with
+  `parse_expr(..., 0)`, then `catch_clauses()` (so `match (x catch { ... })`
+  parses), `swallow_expr_tail(true)` notes an `unmodelled expression` if a
+  tail is swallowed, then the block is located (`match_block_end(open) >= 0`)
+  and `parse_match_arms(open, end)` reads the arms. A block without arrows
+  falls back to `skip_match_block(match_at)` and declares one
+  `match-expression` gap with `EUnknown("match-expression")`; the next
+  statement is parsed as its own statement. `P::scan_match_arms` and
+  `P::count_match_arms` are deleted — reading the arms replaces scanning for
+  them.
+- L2 (`src/app/abs.mbt`): `abs_eval` evaluates the subject, snapshots the
+  state and joins each arm's result (`abs_join_val` + `srcs_union`); an arm
+  whose body diverges or aborts contributes neither state nor value;
+  `abs_block_value` gives an arm block its value (last `SExpr`, a nested
+  block, or `ATop`; the step budget still adds a `BUDGET` undecided finding).
+  `expr_diverges` and `expr_ends_the_program` see a match whose subject — or
+  every arm — diverges.
+- Interpreter (`src/app/interp.mbt`): evaluates the subject and each arm's
+  body; the value is taken when every normal arm yields the same `repr`, and
+  is `VUnknown` with the union of taints otherwise. A `return`/`break`/
+  `continue`/budget signal inside an arm is parked in `Interp::pending` and
+  unwound by the enclosing `exec_block`, so an arm's `return 7` ends the
+  function and does not hang.
+- Every walker that already walked expressions now sees the arms — the
+  subject and guards where it only inspects an expression, and the arm
+  statement bodies through each module's own arm-body helper so a collector
+  does not descend twice: `analyze.mbt` (indexing, call count), `cfg.mbt`
+  (`has_break_or_return`, `has_gap`), `conc.mbt`, `ffi.mbt`, `ipc.mbt`,
+  `memory.mbt`, `contract.mbt`, `lockstep.mbt`, `ifds_spike_wbtest.mbt`. CFG
+  does not turn a match expression into branch nodes, `stmt_always_exits` is
+  unchanged, and `eva`/`relation`/`report` keep their conservative defaults.
+- FFI move tracking is **per arm** (`ffi_visit_stmt`): each arm starts from
+  the state the match was entered with and its moves/frees are merged after,
+  because only one arm executes. MEASURED on `moonbitlang/async@0.22.11`,
+  where `read_via_event_bus_windows` passes `buf` `#owned` in two sibling
+  arms: a sequential walk reported a false `FFI-USE-AFTER-MOVE` on the second
+  arm (`io_windows.mbt:162`, `:234`); with the per-arm state the two rows are
+  gone.
+
+`src/app/match_expr_wbtest.mbt` holds **15** tests (7 helpers; 22 functions in
+the file) pinning the AST shape, L2 out-of-bounds and taint indices in arm
+expressions and blocks, interpolation holes in arms, equal-arm join, a
+returning arm not joined, the positive control, `catch` in the subject, an
+`if`-block subject, the no-arrow fallback, call counting, `break` in an arm,
+dynamic `return`/agreeing/differing arms, and the per-arm FFI move.
+`src/app/parser_test.mbt` updates its two `match-expression` assertions.
+`moon test src/app` reads **531 passed, 0 failed** on native, wasm and js
+(516 → 531). `src/app/pkg.generated.mbti` gains one line:
+`EMatch(Expr, Array<MatchArm>)`.
+
+#### MEASURED, ON ONE VARIABLE: the corpus (70 projects)
+
+The baseline binary is the round-4 tree (archived `cli-700dd0da-base.exe`,
+hash prefix `700DD0DA8E83`); the new binary is this tree (`A52A46DE1B2D`).
+Both ran over the same corpus snapshot. **49 of the 70 projects moved** on at
+least one counter; the other 21 are identical on every counter. The 23
+projects whose findings sidecar moved:
+
+| project | statements | unsup expr | events | steps | findings |
+| --- | ---: | ---: | ---: | ---: | --- |
+| `moonbit_CFFExplorer` | +173 | −153 | +3,332 | +441 | +41 / −0 |
+| `moonbit_CIG` | 0 | −8 | −3 | +8 | +1 / −1 |
+| `moonbit_CallerCheck` | +5 | −8 | +19,596 | +3,982 | +2 / −0 |
+| `moonbit_CheatEngine` | +100 | −103 | +258 | +27 | +8 / −2 |
+| `moonbit_Checkmarx` | +25 | −13 | −55,979 | +176 | +5 / −4 |
+| `moonbit_DependencyWalker` | +17 | −36 | +1,524 | +182 | +1 / −1 |
+| `moonbit_EvolvedValueAnalysis` | +104 | −33 | +49,838 | +7,094 | +7 / −5 |
+| `moonbit_Falco` | +56 | −40 | −1,269 | −289 | +6 / −2 |
+| `moonbit_Ghidra` | +7 | −28 | +3,447 | +57 | +2 / −2 |
+| `moonbit_IDA` | +18 | −10 | +6,521 | +919 | +2 / −3 |
+| `moonbit_Intune` | +11 | −13 | +130 | +183 | +1 / −1 |
+| `moonbit_KuiwanCodeSecurity` | +449 | −197 | +2,686 | +13,973 | +47 / −42 |
+| `moonbit_MicrosoftPurviewInformationProtection` | +33 | −36 | +77,367 | +5,076 | +7 / −2 |
+| `moonbit_PE-bear` | +17 | −32 | −7,442 | −5,786 | +1 / −3 |
+| `moonbit_PIE` | +84 | −64 | +35,500 | +3,630 | +20 / −3 |
+| `moonbit_RELRO` | +10 | −17 | −1,383 | +12 | +0 / −1 |
+| `moonbit_SMAP` | 0 | −9 | +3,940 | +3,550 | +7 / −5 |
+| `moonbit_SeccompBPF` | +133 | 0 | +26,809 | +5,991 | +6 / −4 |
+| `moonbit_TCPDump` | +66 | −84 | −1,390 | −198 | +3 / −2 |
+| `moonbit_Tracee` | +34 | −43 | −2,284 | −1,062 | +2 / −1 |
+| `moonbit_VisualExpert` | +9 | −19 | −16 | +10 | +1 / −0 |
+| `moonbit_pefile` | +20 | −17 | +321 | +91 | +4 / −4 |
+| `moonbit_x64dbg` | +39 | −12 | +326 | +16 | +2 / −0 |
+
+Totals: files **1,138** and functions **11,501** unchanged; statements **76,857
+→ 79,021** (+2,164; 49 projects up, none down), `unsupported_statements` **545
+→ 557** (+12), `unsupported_expressions` **5,630 → 3,882** (−1,748; none up,
+62 down), findings **1,663 → 1,751** (+88), abstract findings **1,065 →
+1,135** (+70), dead **0**, unreachable **1**, infinite-loop **8**, taint sinks
+**325 → 324** (−1), trace events **3,553,860 → 3,718,037** (+164,177), steps
+**664,194 → 703,791** (+39,597).
+
+Shapes: arrow lambda **302 → 330**, catch handler **608 → 615**,
+if-expression **1,593 → 1,698**, `match-expression` **1,692 → 0**,
+`noraise handler` **85 → 85**, string interpolation **781 → 573** (−208),
+unmodelled expression **569 → 581** (+12); `unsupported_expressions ==
+sum(shapes)` holds **70/70** on both sides and invariant bad is 0 on both
+sides. The rises are the arm bodies: **105** `if`-expressions, **28** arrow
+lambdas, **7** catch handlers and **12** unmodelled expressions inside blocks
+that were never parsed. String interpolation falls **208** because a `\{...}`
+hole inside a match-expression was counted as a declared hole before and is
+now inside a modelled arm, where `read_hole_exprs` reads it. The **12** new
+unsupported statements are unmodelled expressions inside those arm bodies.
+
+Findings sidecars: **47 identical, 23 different**. Rows by rule: gained
+`BUDGET-EXCEEDED` **102**, `INTEGER-OVERFLOW` **46**, `INDEX-OOB` **23**,
+`TAINT-INDEX` **4**, `IPC-VIEW-STALE` **1** (176 rows); lost
+`BUDGET-EXCEEDED` **84**, `TAINT-INDEX` **2**, `INTEGER-OVERFLOW` **1**,
+`TAINT-ALLOC` **1** (88 rows). Net **+88** = abstract **+70** (45 + 23 + 2 + 1
+− 1) + `BUDGET-EXCEEDED` **+18** (102 − 84).
+
+- **CFFExplorer +41 / −0** (65 → 106): all **41** are `INTEGER-OVERFLOW` in
+  three functions of `pe/parse.mbt` — `parse_optional_header` (lines
+  322–529), `parse_resource_dir` (936–983) and `read_res_string` (1047) —
+  where the bound now includes an arm value that was `?` while the match
+  expression was unmodelled.
+- **PIE +20 / −3** (49 → 66): **17** `INDEX-OOB` in `builtins.mbt`
+  (`bi_head` … `bi_not`) are the abstract part; **3** `BUDGET-EXCEEDED` moved
+  up and **3** down in `eval.mbt` and `parser.mbt`.
+- **CheatEngine +8 / −2** (10 → 16): `Engine::dispatch` gains **5**
+  `INDEX-OOB` (`src/engine/engine.mbt:236,402,468,524,648`) and
+  `read_int_bytes` gains **2** `INTEGER-OVERFLOW` and **1** `TAINT-INDEX` at
+  `src/model/value.mbt:24,26`. Its old `INTEGER-OVERFLOW` and `TAINT-INDEX`
+  at the same lines are the two lost rows: the index
+  `let idx = match e { Little => i; Big => n - 1 - i }` was `?` and is now
+  the joined interval, so the evidence changes
+  (`b[(off + idx)] = ?` → `= -1 (synthesized input)`) rather than the site.
+- **Falco +6 / −2** (6 → 10): `lookup_path` (`event.mbt:211-212`) gains **2**
+  `TAINT-INDEX`, **1** `INDEX-OOB` and **1** `INTEGER-OVERFLOW` inside its
+  arm; `eval_bool_operand` gains **2** `BUDGET-EXCEEDED` and loses **2**.
+- **Tracee +2 / −1** (3 → 4): the gained `IPC-VIEW-STALE` at
+  `filter.mbt:494` (`Parser::parse_compare`, field at `:476`) is the subject
+  field of a match expression that is now tracked; `eval_filter` gains one
+  `BUDGET-EXCEEDED` and loses one.
+- **PE-bear +1 / −3** (70 → 68): gains one `BUDGET-EXCEEDED`
+  (`resources/resources.mbt:183`), loses two (`:185`, `:228`) and one
+  `TAINT-ALLOC` at `exports/exports.mbt:107`, where `n_funcs` is a match
+  result and `Array.make(?, ...)` becomes `Array.make(n_funcs, ...)`.
+- **RELRO +0 / −1** (6 → 5): `RelroImage::read_slot` binds
+  `let si = match ... { Ok(v) => v; Err(e) => return Err(e) }`; the returning
+  arm is not joined, so the old `TAINT-INDEX` at `relro.mbt:408` (evidence
+  `= 0 (synthesized input)`) is gone.
+- **VisualExpert +1 / −0**: `visit_cycle` (`graph.mbt:114`) gains one
+  `TAINT-INDEX` on `stack[top]` with `top` read from an arm.
+
+#### THE SELF-SCAN AND THE REGISTER
+
+On this tree: **89 files, 1,574 functions, 12,869 statements, 987,940 events,
+253,943 steps, 127 L2 findings, 302 findings, 0 dead, 0 unreachable, 2
+infinite-loop, 28 taint sinks, 562 range_vars**, `unsupported_statements`
+**4** (unmodelled expression 4), `unsupported_expressions` **411** (arrow
+lambda 6, catch handler 19, if-expression 375, string interpolation 5,
+unmodelled expression 6; sums to 411; `match-expression` 0);
+`match_inventory`: statements **580**, expressions **239**, arms **2,801**,
+guards 0, bindings **2,128**; VCs **2 / 1 / 3**. The six self-scan runs read
+**3,477 ms** to **4,402 ms** (3,477 / 3,805 / 3,883 / 3,904 / 3,987 /
+4,402 ms) with identical counts; `node scripts/qa/selfscan_register.mjs`
+passes **203** checks, 0 failures. The register is **245** claims (was 199);
+all **125** `BUDGET-EXCEEDED` claims are COVERAGE claims: **+46** = 29 claims
+on nine new functions of the round + 13 on ten existing functions that now
+walk arm bodies + 7 more on nine existing rows − 3 gone.
+
+#### ECOSYSTEM
+
+`ecosystem_regression.mjs` on the same pinned trees:
+
+- `moonbitlang/x@0.5.9`: statements **10,536 → 10,607** (+71),
+  `unsupported_statements` **233** unchanged, `unsupported_expressions` **991
+  → 912** (−79; the 79 `match-expression` shapes are gone), events **632,942 →
+  635,317**, steps **75,373 → 75,782**, `range_vars` **219 → 218**, findings
+  **296 → 299** (+3 / −0): two `INDEX-OOB` at `time/zone_windows_data.mbt:293`
+  and `:347` and one `TAINT-INDEX` at `:380` in `Zone::from_windows_rules` —
+  an arm expression `_ => offsets[candidates[0].1]`, a subject
+  `match records[0]`, and `records[index]` whose `index` now carries `rules`'
+  taint through the arm join.
+- `moonbitlang/async@0.22.11`: statements **7,713 → 7,734** (+21),
+  `unsupported_statements` **893** unchanged, `unsupported_expressions` **1,862
+  → 1,797** (−65), events **193,395 → 223,144**, steps **18,400 → 23,096**,
+  findings **181 unchanged, sidecar byte-identical**.
+- `moonbitlang/lexer@0.4.5`: statements **437** unchanged,
+  `unsupported_statements` **75** unchanged, `unsupported_expressions` **86 →
+  78** (−8), events **11,152 → 11,156**, steps **1,962 → 2,110**, findings
+  **4 unchanged, sidecar byte-identical**.
+
+The baseline was rewritten deliberately with `--write-baseline` on the same
+pinned versions, after which `ecosystem_regression.mjs` reads **PASS (3
+comparisons, 0 differences)** and `ecosystem_regression_falsify.mjs` **PASS
+(16 assertions, 0 failures)**.
+
+#### WHAT THIS ROUND DOES NOT CLOSE
+
+CFG does not branch on an `EMatch`: it sees the arm bodies for `break`/`return`
+and gaps, not as separate nodes, so no `unreachable`/dead-code claim is made
+about an arm expression. `eva` and `relation` keep their conservative defaults
+for `EMatch`; `contract`'s `subst` and `collect_expr_vcs` treat it as opaque
+(arm bodies' VCs are collected by `exec_contract_stmts`). Assignments to a
+local env inside an `EMatch` arm are not propagated out through the expression
+value. A match block without arrows stays a declared `match-expression` gap.
+Each count is listed in `docs/qa/STATUS_2026-12-13.md` §16. No version bump was
+made in this round; the tagged `v0.1.47` is unchanged, and the next release's
+notes must name both `ExprKind::EInterp` and the new `ExprKind::EMatch`.
 
 ### The QA round of 2026-12-15, second pass — the raise clause is consumed, not the body
 

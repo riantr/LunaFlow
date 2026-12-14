@@ -316,10 +316,16 @@ fn index_stmts(
         index_stmts(m, fn_name, a)
         index_stmts(m, fn_name, b)
       }
-      SMatch(_, arms) =>
+      SMatch(subject, arms) => {
+        index_expr_stmts(m, fn_name, subject)
         for arm in arms {
+          match arm.guard_cond {
+            Some(g) => index_expr_stmts(m, fn_name, g)
+            None => ()
+          }
           index_stmts(m, fn_name, arm.body)
         }
+      }
       SWhile(_, body)
       | SForIn(_, _, body)
       | SFor(_, _, _, _, body)
@@ -327,6 +333,85 @@ fn index_stmts(
       | STry(body) => index_stmts(m, fn_name, body)
       _ => ()
     }
+    index_stmt_expr_stmts(m, fn_name, s)
+  }
+}
+
+///|
+/// THE STATEMENTS INSIDE A STATEMENT'S EXPRESSIONS: a `match` EXPRESSION's
+/// arms, indexed so a node that points at an arm's statement has its text.
+fn index_stmt_expr_stmts(
+  m : Map[String, String],
+  fn_name : String,
+  s : Stmt,
+) -> Unit {
+  match s.kind {
+    SExpr(e) | SLet(_, _, e) | SReturn(Some(e)) =>
+      index_expr_stmts(m, fn_name, e)
+    SAssign(a, b) | SAssignOp(_, a, b) => {
+      index_expr_stmts(m, fn_name, a)
+      index_expr_stmts(m, fn_name, b)
+    }
+    SIf(c, _, _) | SWhile(c, _) | SForIn(_, c, _) =>
+      index_expr_stmts(m, fn_name, c)
+    SFor(_, a, b, c, _) => {
+      index_expr_stmts(m, fn_name, a)
+      index_expr_stmts(m, fn_name, b)
+      index_expr_stmts(m, fn_name, c)
+    }
+    _ => ()
+  }
+}
+
+///|
+/// INDEX THE STATEMENTS INSIDE A `match` EXPRESSION REACHABLE FROM `e`.
+fn index_expr_stmts(
+  m : Map[String, String],
+  fn_name : String,
+  e : Expr,
+) -> Unit {
+  match e.kind {
+    EInterp(_, holes) | EArray(holes) | ETuple(holes) =>
+      for h in holes {
+        index_expr_stmts(m, fn_name, h)
+      }
+    EBin(_, a, b) | EIndex(a, b) | ERange(a, b, _) => {
+      index_expr_stmts(m, fn_name, a)
+      index_expr_stmts(m, fn_name, b)
+    }
+    EUn(_, a) | EField(a, _) => index_expr_stmts(m, fn_name, a)
+    ECall(_, args) =>
+      for a in args {
+        index_expr_stmts(m, fn_name, a)
+      }
+    EMethod(recv, _, args) => {
+      index_expr_stmts(m, fn_name, recv)
+      for a in args {
+        index_expr_stmts(m, fn_name, a)
+      }
+    }
+    ESlice(base, s, en) => {
+      index_expr_stmts(m, fn_name, base)
+      match s {
+        Some(x) => index_expr_stmts(m, fn_name, x)
+        None => ()
+      }
+      match en {
+        Some(x) => index_expr_stmts(m, fn_name, x)
+        None => ()
+      }
+    }
+    EMatch(subject, arms) => {
+      index_expr_stmts(m, fn_name, subject)
+      for arm in arms {
+        match arm.guard_cond {
+          Some(g) => index_expr_stmts(m, fn_name, g)
+          None => ()
+        }
+        index_stmts(m, fn_name, arm.body)
+      }
+    }
+    _ => ()
   }
 }
 
@@ -556,6 +641,16 @@ fn count_expr_calls(e : Expr, r : Ref[Int32]) -> Unit {
       for h in holes {
         count_expr_calls(h, r)
       }
+    EMatch(subject, arms) => {
+      count_expr_calls(subject, r)
+      for arm in arms {
+        match arm.guard_cond {
+          Some(g) => count_expr_calls(g, r)
+          None => ()
+        }
+        count_calls_in(arm.body, r)
+      }
+    }
     _ => ()
   }
 }

@@ -347,14 +347,13 @@ test "the refused statements and the unsupported count are separate numbers" {
 }
 
 ///|
-/// A `match` EXPRESSION IS A REGION THE ANALYSER CANNOT SEE, AND IT IS NOT
-/// A STATEMENT.
+/// A `match` EXPRESSION IS MODELLED AS AN EXPRESSION, NOT A STATEMENT.
 ///
-/// Its arms are skipped, and the statement that holds it is modelled, so the
-/// statement count never sees it -- and a reader told only the statement
-/// count would not know the arms were there.  The expression counter sees
-/// it, and the two counters are published side by side so the difference
-/// between them is readable.
+/// Its arms are read as arms of the expression, so the statement count never
+/// sees it -- the expression counter does, and the two counters are published
+/// side by side so the difference between them is readable. The match is no
+/// longer an unmodelled expression: `unsupported_expressions` stays 0 and the
+/// `match-expression` shape is not declared.
 test "a match expression is counted as an expression, not as a statement" {
   let src =
     #|///|
@@ -368,11 +367,14 @@ test "a match expression is counted as an expression, not as a statement" {
   let f = parse_file("m.mbt", src)
   inspect(f.unsupported_stmts, content="0")
   inspect(f.unsupported_kinds, content="0")
-  inspect(f.unsupported_expressions, content="1")
+  inspect(f.unsupported_expressions, content="0")
   inspect(
     f.unsupported_expression_shapes.get_or_default("match-expression", 0),
-    content="1",
+    content="0",
   )
+  inspect(f.inventory.expressions, content="1")
+  inspect(f.inventory.statements, content="0")
+  inspect(f.inventory.arms, content="2")
 }
 
 ///|
@@ -517,11 +519,13 @@ test "a guard, an alternative and a binding are counted apart" {
 }
 
 ///|
-/// A `match` USED AS A VALUE IS COUNTED AS AN EXPRESSION.
+/// A `match` USED AS A VALUE IS COUNTED AS AN EXPRESSION, AND ITS ARMS ARE
+/// READ AS ARMS OF THE EXPRESSION.
 ///
-/// Its arms are skipped the same way and they are invisible the same way, so
-/// counting them as statements would be a second, wrong story about the same
-/// arms.
+/// The arms are no longer skipped: they are parsed into the expression's
+/// `MatchArm`s, so the inventory counts them once here and the analysis sees
+/// them. Counting them as statements would be a second, wrong story about
+/// the same arms.
 test "a match expression's arms are counted as an expression" {
   let src =
     #|///|
@@ -536,7 +540,17 @@ test "a match expression's arms are counted as an expression" {
   inspect(f.inventory.expressions, content="1")
   inspect(f.inventory.statements, content="0")
   inspect(f.inventory.arms, content="2")
-  inspect(f.unsupported_expressions, content="1")
+  inspect(f.unsupported_expressions, content="0")
+  // The arms are modelled: the binding's initialiser is an EMatch with two
+  // arms, not an EUnknown.
+  match f.funcs[0].body[0].kind {
+    SLet(_, _, e) =>
+      match e.kind {
+        EMatch(_, arms) => inspect(arms.length(), content="2")
+        _ => fail("expected EMatch")
+      }
+    _ => fail("expected let")
+  }
 }
 
 ///|

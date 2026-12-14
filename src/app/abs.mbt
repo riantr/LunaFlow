@@ -1347,6 +1347,22 @@ fn branch_diverges(stmts : Array[Stmt]) -> Bool {
 fn expr_diverges(e : Expr) -> Bool {
   match e.kind {
     ECall(f, _) => f == "raise"
+    EMatch(subject, arms) => {
+      if expr_diverges(subject) {
+        return true
+      }
+      // EVERY ARM must leave for the expression to leave: one arm that falls
+      // through is a path on which the expression has a value.
+      if arms.length() == 0 {
+        return false
+      }
+      for arm in arms {
+        if !branch_diverges(arm.body) {
+          return false
+        }
+      }
+      true
+    }
     _ => false
   }
 }
@@ -1364,6 +1380,20 @@ fn expr_diverges(e : Expr) -> Bool {
 fn expr_ends_the_program(e : Expr) -> Bool {
   match e.kind {
     ECall(f, _) => f == "abort" || f == "panic" || f == "fail"
+    EMatch(subject, arms) => {
+      if expr_ends_the_program(subject) {
+        return true
+      }
+      if arms.length() == 0 {
+        return false
+      }
+      for arm in arms {
+        if !branch_aborts(arm.body) {
+          return false
+        }
+      }
+      true
+    }
     _ => false
   }
 }
@@ -1931,6 +1961,74 @@ fn abs_eval(
       AbsCell::new(ATuple(vals), t)
     }
     EFn(_, _) => AbsCell::new(ATop, [])
+    EMatch(subject, arms) => {
+      // THE SUBJECT is evaluated first: it may call, and the call is what the
+      // trace is about.
+      ignore(abs_eval(ctx, st, eva, subject))
+      // THE ARMS ARE ALTERNATIVES, the same rule an `SMatch` statement and an
+      // `if` follow: each arm starts from the state before the match, with
+      // its pattern's bindings shadowed, its guard refined to hold, and its
+      // body read for what it contains. The states and the values that come
+      // out are JOINED -- an arm that RETURNS or ABORTS does not reach the
+      // value, so neither its state nor its value is joined in.
+      let snap = eva_copy(eva)
+      let mut joined = AbsState::new()
+      let mut joined_eva = eva_copy(eva)
+      let mut joined_cell : AbsCell? = None
+      let mut first = true
+      for arm in arms {
+        eva_assign(eva, snap)
+        let arm_state = copy_state(st)
+        for name in arm.bindings {
+          arm_state.env[name] = AbsCell::new(ATop, [])
+          eva.none.remove(name)
+        }
+        match arm.guard_cond {
+          Some(g) => {
+            eva_refine_cond(eva, g, true)
+            ignore(abs_eval(ctx, arm_state, eva, g))
+          }
+          None => ()
+        }
+        let (out, cell) = abs_block_value(ctx, arm_state, eva, arm.body)
+        if branch_diverges(arm.body) || branch_aborts(arm.body) {
+          // The arm leaves before the expression yields. Its findings stand,
+          // but its state and its value do not reach the code after the match.
+          continue
+        }
+        if first {
+          joined = out
+          joined_eva = eva_copy(eva)
+          joined_cell = Some(cell)
+          first = false
+        } else {
+          joined = abs_join_state(joined, out)
+          joined_eva = eva_join(joined_eva, eva_copy(eva))
+          match joined_cell {
+            Some(prev) =>
+              joined_cell = Some(
+                AbsCell::new(
+                  abs_join_val(prev.v, cell.v),
+                  srcs_union(prev.srcs, cell.srcs),
+                ),
+              )
+            None => joined_cell = Some(cell)
+          }
+        }
+      }
+      if first {
+        // NO ARM REACHES THE VALUE: every arm left (return/raise/abort), or
+        // there were no arms. Nothing changed for the caller.
+        eva_assign(eva, snap)
+        AbsCell::new(ATop, [])
+      } else {
+        eva_assign(eva, joined_eva)
+        match joined_cell {
+          Some(c) => c
+          None => AbsCell::new(ATop, [])
+        }
+      }
+    }
     ERange(_, _, _) =>
       // A RANGE is not a value: the toolchain says "Range operators are
       // currently only supported in `for .. in` loops". The `for` loop reads
@@ -1968,6 +2066,56 @@ fn abs_block(
     cur = abs_stmt(ctx, cur, eva, s)
   }
   cur
+}
+
+///|
+/// Evaluate a block for its VALUE.
+///
+/// An arm body is statements whose last one is usually an expression
+/// (`pat => expr`); `abs_block` evaluates that expression and throws its cell
+/// away. This helper runs the prefix through `abs_block` and keeps the cell of
+/// a last `SExpr` -- without evaluating it twice -- so a match expression can
+/// return the join of its arms' values. Anything else ends the block without
+/// a value: the cell is `ATop` and the state is what the block produced.
+fn abs_block_value(
+  ctx : AbsContext,
+  st : AbsState,
+  eva : EvaState,
+  stmts : Array[Stmt],
+) -> (AbsState, AbsCell) {
+  if stmts.length() == 0 {
+    return (st, AbsCell::new(ATop, []))
+  }
+  let last_i = stmts.length() - 1
+  let prefix : Array[Stmt] = []
+  for i in 0..<last_i {
+    prefix.push(stmts[i])
+  }
+  let cur = abs_block(ctx, st, eva, prefix)
+  let last = stmts[last_i]
+  if ctx.steps > ctx.max_steps {
+    add_undecided_finding(
+      ctx,
+      FBudget,
+      last.span.start_line,
+      "the abstract interpretation budget was exhausted: the rest of this function was not analysed, so no claim about it was decided",
+      0.5,
+      "L2 budget",
+    )
+    return (cur, AbsCell::new(ATop, []))
+  }
+  match last.kind {
+    SExpr(e) => {
+      ctx.steps = ctx.steps + 1
+      let c = abs_eval(ctx, cur, eva, e)
+      (cur, c)
+    }
+    SBlock(inner) => {
+      ctx.steps = ctx.steps + 1
+      abs_block_value(ctx, cur, eva, inner)
+    }
+    _ => (abs_stmt(ctx, cur, eva, last), AbsCell::new(ATop, []))
+  }
 }
 
 ///|

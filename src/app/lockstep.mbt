@@ -164,6 +164,95 @@ fn lockstep_scan(
       SContinue => lockstep_escape(scan, block)
       SUnsupported(_) => ()
     }
+    // A `match` EXPRESSION's arms are alternatives, each a block of its own.
+    for body in lockstep_stmt_arm_bodies(s) {
+      let branch_b = scan.next
+      scan.next = scan.next + 1
+      lockstep_scan(scan, body, branch_b)
+    }
+  }
+}
+
+///|
+/// The arm bodies of every `match` EXPRESSION in a statement's own
+/// expressions.
+fn lockstep_stmt_arm_bodies(s : Stmt) -> Array[Array[Stmt]] {
+  let out : Array[Array[Stmt]] = []
+  let exprs : Array[Expr] = []
+  match s.kind {
+    SLet(_, _, e) | SExpr(e) => exprs.push(e)
+    SAssign(a, b) | SAssignOp(_, a, b) => {
+      exprs.push(a)
+      exprs.push(b)
+    }
+    SIf(c, _, _) | SWhile(c, _) | SForIn(_, c, _) => exprs.push(c)
+    SFor(_, a, b, c, _) => {
+      exprs.push(a)
+      exprs.push(b)
+      exprs.push(c)
+    }
+    SReturn(Some(e)) => exprs.push(e)
+    SMatch(subject, arms) => {
+      exprs.push(subject)
+      for arm in arms {
+        match arm.guard_cond {
+          Some(g) => exprs.push(g)
+          None => ()
+        }
+      }
+    }
+    _ => ()
+  }
+  for e in exprs {
+    lockstep_collect_arms(e, out)
+  }
+  out
+}
+
+///|
+fn lockstep_collect_arms(e : Expr, out : Array[Array[Stmt]]) -> Unit {
+  match e.kind {
+    EMatch(subject, arms) => {
+      lockstep_collect_arms(subject, out)
+      for arm in arms {
+        match arm.guard_cond {
+          Some(g) => lockstep_collect_arms(g, out)
+          None => ()
+        }
+        out.push(arm.body)
+      }
+    }
+    EInterp(_, holes) | EArray(holes) | ETuple(holes) =>
+      for h in holes {
+        lockstep_collect_arms(h, out)
+      }
+    EBin(_, a, b) | EIndex(a, b) | ERange(a, b, _) => {
+      lockstep_collect_arms(a, out)
+      lockstep_collect_arms(b, out)
+    }
+    EUn(_, a) | EField(a, _) => lockstep_collect_arms(a, out)
+    ECall(_, args) =>
+      for a in args {
+        lockstep_collect_arms(a, out)
+      }
+    EMethod(recv, _, args) => {
+      lockstep_collect_arms(recv, out)
+      for a in args {
+        lockstep_collect_arms(a, out)
+      }
+    }
+    ESlice(base, s, en) => {
+      lockstep_collect_arms(base, out)
+      match s {
+        Some(x) => lockstep_collect_arms(x, out)
+        None => ()
+      }
+      match en {
+        Some(x) => lockstep_collect_arms(x, out)
+        None => ()
+      }
+    }
+    _ => ()
   }
 }
 

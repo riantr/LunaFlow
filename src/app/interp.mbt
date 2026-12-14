@@ -98,6 +98,11 @@ struct Interp {
   mut global_values : Map[String, Val]
   /// The value of each expression statement, by statement id.
   expr_values : Map[Int32, Val]
+  /// A `return`, `break` or `continue` raised INSIDE an expression (a `match`
+  /// expression's arm body). `eval` returns a value, not a control signal, so
+  /// the signal is parked here and the enclosing `exec_block` hands it to the
+  /// statement loop.
+  mut pending : Signal?
 }
 
 ///|
@@ -125,6 +130,7 @@ fn Interp::new(
     file: "",
     global_values: Map([]),
     expr_values: Map([]),
+    pending: None,
   }
 }
 
@@ -734,7 +740,115 @@ fn eval(p : Interp, env : Map[String, Val], e : Expr) -> Val {
       // somewhere it cannot be used.
       clean(VUnknown)
     EFn(_, _) => clean(VUnknown)
+    EMatch(subject, arms) => {
+      // THE SUBJECT is evaluated for its effects: it may call, and the call
+      // is what the trace is about.
+      ignore(eval(p, env, subject))
+      // THE ARMS are alternatives: the pattern is not interpreted, so each
+      // arm is executed in turn -- the rule `SMatch` follows -- and the value
+      // is the one every arm agrees on, or unknown with the union of the
+      // arms' taint. An arm that returns, breaks or continues parks its
+      // signal for the enclosing statement and stops the match.
+      let mut first = true
+      let mut all_same = true
+      let mut first_val : Value = VUnknown
+      let mut taint = false
+      let mut stopped = false
+      for arm in arms {
+        for name in arm.bindings {
+          env[name] = clean(VUnknown)
+        }
+        match arm.guard_cond {
+          Some(g) => ignore(eval(p, env, g))
+          None => ()
+        }
+        let (sig, v) = eval_arm_value(p, env, arm.body, p.func_name)
+        match sig {
+          Normal => ()
+          _ => {
+            match p.pending {
+              None => p.pending = Some(sig)
+              Some(_) => ()
+            }
+            stopped = true
+            break
+          }
+        }
+        if first {
+          first_val = v.v
+          taint = v.tainted
+          first = false
+        } else {
+          if v.v.repr() != first_val.repr() {
+            all_same = false
+          }
+          taint = taint || v.tainted
+        }
+      }
+      if stopped {
+        clean(VUnknown)
+      } else if first {
+        clean(VUnit)
+      } else if all_same {
+        Val::new(first_val, taint)
+      } else {
+        Val::new(VUnknown, taint)
+      }
+    }
     EUnknown(_) => clean(VUnknown)
+  }
+}
+
+///|
+/// Execute an arm body of a `match` expression and return the value it yields.
+///
+/// The last statement is an `SExpr` for the usual `pat => expr` arm: it is
+/// evaluated here and its value is returned without evaluating it twice. Any
+/// other last statement is run through the statement loop and the arm yields
+/// Unit; a `return`, `break` or `continue` comes back as its signal.
+fn eval_arm_value(
+  p : Interp,
+  env : Map[String, Val],
+  stmts : Array[Stmt],
+  fn_name : String,
+) -> (Signal, Val) {
+  if stmts.length() == 0 {
+    return (Normal, clean(VUnit))
+  }
+  let last_i = stmts.length() - 1
+  let prefix : Array[Stmt] = []
+  for i in 0..<last_i {
+    prefix.push(stmts[i])
+  }
+  let sig = exec_block(p, env, prefix, fn_name)
+  match sig {
+    Normal => ()
+    _ => return (sig, clean(VUnit))
+  }
+  match p.pending {
+    Some(_) => return (Normal, clean(VUnit))
+    None => ()
+  }
+  let last = stmts[last_i]
+  match last.kind {
+    SExpr(e) => {
+      p.steps = p.steps + 1
+      let v = eval(p, env, e)
+      p.expr_values[last.id] = v
+      // A `return`/`break`/`continue` parked while the expression ran is the
+      // signal of this arm, not a value: hand it back so the match stops.
+      match p.pending {
+        Some(sig) => (sig, v)
+        None => (Normal, v)
+      }
+    }
+    _ => {
+      let sig2 = exec_stmt(p, env, last, fn_name)
+      match sig2 {
+        Normal => (Normal, clean(VUnit))
+        _ => (sig2, clean(VUnit))
+      }
+    }
   }
 }
 
@@ -1304,9 +1418,23 @@ fn exec_block(
       return Normal
     }
     p.reads.clear()
+    match p.pending {
+      Some(sig) => {
+        p.pending = None
+        return sig
+      }
+      None => ()
+    }
     let sig = exec_stmt(p, env, s, fn_name)
     match sig {
-      Normal => ()
+      Normal =>
+        match p.pending {
+          Some(sig2) => {
+            p.pending = None
+            return sig2
+          }
+          None => ()
+        }
       _ => return sig
     }
   }

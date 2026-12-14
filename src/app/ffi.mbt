@@ -605,6 +605,23 @@ fn expr_mentions(e : Expr, name : String) -> Bool {
       }
       false
     }
+    EMatch(subject, arms) => {
+      if expr_mentions(subject, name) {
+        return true
+      }
+      for arm in arms {
+        match arm.guard_cond {
+          Some(g) => if expr_mentions(g, name) { return true }
+          None => ()
+        }
+        for x in arm.body {
+          if stmt_reads(x, name) {
+            return true
+          }
+        }
+      }
+      false
+    }
     _ => false
   }
 }
@@ -774,8 +791,122 @@ fn expr_ffi_calls(
       for h in holes {
         expr_ffi_calls(h, decls, out)
       }
+    EMatch(subject, arms) => {
+      // The subject and the guards are this expression's own; an arm's BODY
+      // is statements, and the statement walk visits them (see
+      // `ffi_stmt_arm_bodies`).
+      expr_ffi_calls(subject, decls, out)
+      for arm in arms {
+        match arm.guard_cond {
+          Some(g) => expr_ffi_calls(g, decls, out)
+          None => ()
+        }
+      }
+    }
     _ => ()
   }
+}
+
+///|
+/// The arm bodies of every `match` EXPRESSION reachable from a statement's
+/// own expressions.
+///
+/// The statements inside an arm are the caller's to visit, the same rule a
+/// nested block follows: a walk that descended here too would report one
+/// defect once per visit.
+fn ffi_expr_arm_bodies(e : Expr) -> Array[Array[Stmt]] {
+  let out : Array[Array[Stmt]] = []
+  ffi_collect_arm_bodies(e, out)
+  out
+}
+
+///|
+fn ffi_collect_arm_bodies(e : Expr, out : Array[Array[Stmt]]) -> Unit {
+  match e.kind {
+    EMatch(subject, arms) => {
+      ffi_collect_arm_bodies(subject, out)
+      for arm in arms {
+        match arm.guard_cond {
+          Some(g) => ffi_collect_arm_bodies(g, out)
+          None => ()
+        }
+        out.push(arm.body)
+      }
+    }
+    EInterp(_, holes) | EArray(holes) | ETuple(holes) =>
+      for h in holes {
+        ffi_collect_arm_bodies(h, out)
+      }
+    EBin(_, a, b) | EIndex(a, b) | ERange(a, b, _) => {
+      ffi_collect_arm_bodies(a, out)
+      ffi_collect_arm_bodies(b, out)
+    }
+    EUn(_, a) | EField(a, _) => ffi_collect_arm_bodies(a, out)
+    ECall(_, args) =>
+      for a in args {
+        ffi_collect_arm_bodies(a, out)
+      }
+    EMethod(recv, _, args) => {
+      ffi_collect_arm_bodies(recv, out)
+      for a in args {
+        ffi_collect_arm_bodies(a, out)
+      }
+    }
+    ESlice(base, s, en) => {
+      ffi_collect_arm_bodies(base, out)
+      match s {
+        Some(x) => ffi_collect_arm_bodies(x, out)
+        None => ()
+      }
+      match en {
+        Some(x) => ffi_collect_arm_bodies(x, out)
+        None => ()
+      }
+    }
+    _ => ()
+  }
+}
+
+///|
+/// The arm bodies of every `match` EXPRESSION in a statement's own
+/// expressions.
+fn ffi_stmt_arm_bodies(s : Stmt) -> Array[Array[Stmt]] {
+  let out : Array[Array[Stmt]] = []
+  for e in ffi_stmt_exprs(s) {
+    ffi_collect_arm_bodies(e, out)
+  }
+  out
+}
+
+///|
+/// Every expression a statement evaluates itself (not its sub-statements').
+fn ffi_stmt_exprs(s : Stmt) -> Array[Expr] {
+  let out : Array[Expr] = []
+  match s.kind {
+    SLet(_, _, e) | SExpr(e) => out.push(e)
+    SAssign(lhs, rhs) | SAssignOp(_, lhs, rhs) => {
+      out.push(lhs)
+      out.push(rhs)
+    }
+    SIf(c, _, _) | SWhile(c, _) | SForIn(_, c, _) => out.push(c)
+    SFor(_, a, b, c, _) => {
+      out.push(a)
+      out.push(b)
+      out.push(c)
+    }
+    SReturn(Some(e)) => out.push(e)
+    SMatch(subject, arms) => {
+      out.push(subject)
+      for arm in arms {
+        match arm.guard_cond {
+          Some(g) => out.push(g)
+          None => ()
+        }
+      }
+    }
+    _ => ()
+  }
+  out
 }
 
 ///|
@@ -1467,6 +1598,13 @@ fn ffi_binding_of(stmts : Array[Stmt], name : String) -> Expr? {
         }
       _ => ()
     }
+    // A binding inside a `match` EXPRESSION's arm is in scope there.
+    for body in ffi_stmt_arm_bodies(s) {
+      match ffi_binding_of(body, name) {
+        Some(e) => return Some(e)
+        None => ()
+      }
+    }
   }
   None
 }
@@ -2010,6 +2148,79 @@ fn ffi_visit_stmt(
       }
     _ => ()
   }
+  // The arms of a `match` EXPRESSION: statements of the function, visited
+  // once like any other nested block -- but each arm starts from the state
+  // the match was ENTERED with, because only one arm executes: a move in
+  // one arm is not a move before its sibling arm.  What the arms did is
+  // merged back afterwards, because the statement AFTER the match follows
+  // whichever arm ran.
+  let arm_bodies = ffi_stmt_arm_bodies(s)
+  if arm_bodies.length() > 0 {
+    let base_moved = moved.copy()
+    let base_freed : Array[FfiFreed] = []
+    for fr in freed {
+      base_freed.push({
+        name: fr.name,
+        line: fr.line,
+        symbol: fr.symbol,
+        live: fr.live,
+      })
+    }
+    let base_producers = Map(producers.to_array())
+    for body in arm_bodies {
+      let arm_moved = base_moved.copy()
+      let arm_freed : Array[FfiFreed] = []
+      for fr in base_freed {
+        arm_freed.push({
+          name: fr.name,
+          line: fr.line,
+          symbol: fr.symbol,
+          live: fr.live,
+        })
+      }
+      let arm_producers = Map(base_producers.to_array())
+      for x in body {
+        ffi_visit_stmt(
+          f, x, decls, external_types, types, calls, findings, arm_moved, arm_freed,
+          arm_producers,
+        )
+      }
+      for entry in arm_moved {
+        let mut have = false
+        for old in moved {
+          if old.0 == entry.0 && old.1 == entry.1 && old.2 == entry.2 {
+            have = true
+            break
+          }
+        }
+        if !have {
+          moved.push(entry)
+        }
+      }
+      for fr in arm_freed {
+        let mut seen = false
+        for old in freed {
+          if old.name == fr.name &&
+            old.line == fr.line &&
+            old.symbol == fr.symbol {
+            seen = true
+            break
+          }
+        }
+        if !seen {
+          freed.push({
+            name: fr.name,
+            line: fr.line,
+            symbol: fr.symbol,
+            live: fr.live,
+          })
+        }
+      }
+      for pair in arm_producers.to_array() {
+        producers[pair.0] = pair.1
+      }
+    }
+  }
 }
 
 ///|
@@ -2507,6 +2718,12 @@ fn ffi_scan_stmt(
       }
     _ => ()
   }
+  // The arms of a `match` EXPRESSION, visited like any other nested block.
+  for body in ffi_stmt_arm_bodies(s) {
+    for x in body {
+      ffi_scan_stmt(f, x, decls, external_types, types, scan, escaped)
+    }
+  }
 }
 
 ///|
@@ -2831,6 +3048,11 @@ fn ffi_collect_escaped_stmt(s : Stmt, out : Array[String]) -> Unit {
         ffi_collect_escaped_stmt(x, out)
       }
     _ => ()
+  }
+  for body in ffi_stmt_arm_bodies(s) {
+    for x in body {
+      ffi_collect_escaped_stmt(x, out)
+    }
   }
 }
 

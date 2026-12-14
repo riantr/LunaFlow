@@ -119,8 +119,180 @@ fn mem_collect_names(e : Expr, out : Array[String]) -> Unit {
       for h in holes {
         mem_collect_names(h, out)
       }
+    EMatch(subject, arms) => {
+      mem_collect_names(subject, out)
+      for arm in arms {
+        match arm.guard_cond {
+          Some(g) => mem_collect_names(g, out)
+          None => ()
+        }
+        mem_collect_names_stmts(arm.body, out)
+      }
+    }
     _ => ()
   }
+}
+
+///|
+/// The names the statements inside a `match` EXPRESSION mention.
+fn mem_collect_names_stmts(stmts : Array[Stmt], out : Array[String]) -> Unit {
+  for s in stmts {
+    match s.kind {
+      SLet(_, _, e) | SExpr(e) => mem_collect_names(e, out)
+      SAssign(a, b) | SAssignOp(_, a, b) => {
+        mem_collect_names(a, out)
+        mem_collect_names(b, out)
+      }
+      SIf(c, t, e) => {
+        mem_collect_names(c, out)
+        mem_collect_names_stmts(t, out)
+        mem_collect_names_stmts(e, out)
+      }
+      SWhile(c, body) => {
+        mem_collect_names(c, out)
+        mem_collect_names_stmts(body, out)
+      }
+      SFor(_, a, b, c, body) => {
+        mem_collect_names(a, out)
+        mem_collect_names(b, out)
+        mem_collect_names(c, out)
+        mem_collect_names_stmts(body, out)
+      }
+      SForIn(_, iter, body) => {
+        mem_collect_names(iter, out)
+        mem_collect_names_stmts(body, out)
+      }
+      SReturn(Some(e)) => mem_collect_names(e, out)
+      SBlock(body) | STry(body) => mem_collect_names_stmts(body, out)
+      SMatch(subject, arms) => {
+        mem_collect_names(subject, out)
+        for arm in arms {
+          match arm.guard_cond {
+            Some(g) => mem_collect_names(g, out)
+            None => ()
+          }
+          mem_collect_names_stmts(arm.body, out)
+        }
+      }
+      _ => ()
+    }
+  }
+}
+
+///|
+/// The arm bodies of every `match` EXPRESSION reachable from `e`.
+fn mem_expr_arm_bodies(e : Expr) -> Array[Array[Stmt]] {
+  let out : Array[Array[Stmt]] = []
+  match e.kind {
+    EMatch(subject, arms) => {
+      for b in mem_expr_arm_bodies(subject) {
+        out.push(b)
+      }
+      for arm in arms {
+        match arm.guard_cond {
+          Some(g) =>
+            for b in mem_expr_arm_bodies(g) {
+              out.push(b)
+            }
+          None => ()
+        }
+        out.push(arm.body)
+      }
+    }
+    EInterp(_, holes) | EArray(holes) | ETuple(holes) =>
+      for h in holes {
+        for b in mem_expr_arm_bodies(h) {
+          out.push(b)
+        }
+      }
+    EBin(_, a, b) | EIndex(a, b) | ERange(a, b, _) => {
+      for x in mem_expr_arm_bodies(a) {
+        out.push(x)
+      }
+      for x in mem_expr_arm_bodies(b) {
+        out.push(x)
+      }
+    }
+    EUn(_, a) | EField(a, _) =>
+      for x in mem_expr_arm_bodies(a) {
+        out.push(x)
+      }
+    ECall(_, args) =>
+      for a in args {
+        for x in mem_expr_arm_bodies(a) {
+          out.push(x)
+        }
+      }
+    EMethod(recv, _, args) => {
+      for x in mem_expr_arm_bodies(recv) {
+        out.push(x)
+      }
+      for a in args {
+        for x in mem_expr_arm_bodies(a) {
+          out.push(x)
+        }
+      }
+    }
+    ESlice(base, s, en) => {
+      for x in mem_expr_arm_bodies(base) {
+        out.push(x)
+      }
+      match s {
+        Some(x) =>
+          for b in mem_expr_arm_bodies(x) {
+            out.push(b)
+          }
+        None => ()
+      }
+      match en {
+        Some(x) =>
+          for b in mem_expr_arm_bodies(x) {
+            out.push(b)
+          }
+        None => ()
+      }
+    }
+    _ => ()
+  }
+  out
+}
+
+///|
+/// The arm bodies of every `match` EXPRESSION in a statement's own
+/// expressions.
+fn mem_stmt_arm_bodies(s : Stmt) -> Array[Array[Stmt]] {
+  let out : Array[Array[Stmt]] = []
+  let exprs : Array[Expr] = []
+  match s.kind {
+    SLet(_, _, e) | SExpr(e) => exprs.push(e)
+    SAssign(a, b) | SAssignOp(_, a, b) => {
+      exprs.push(a)
+      exprs.push(b)
+    }
+    SIf(c, _, _) | SWhile(c, _) | SForIn(_, c, _) => exprs.push(c)
+    SFor(_, a, b, c, _) => {
+      exprs.push(a)
+      exprs.push(b)
+      exprs.push(c)
+    }
+    SReturn(Some(e)) => exprs.push(e)
+    SMatch(subject, arms) => {
+      exprs.push(subject)
+      for arm in arms {
+        match arm.guard_cond {
+          Some(g) => exprs.push(g)
+          None => ()
+        }
+      }
+    }
+    _ => ()
+  }
+  for e in exprs {
+    for b in mem_expr_arm_bodies(e) {
+      out.push(b)
+    }
+  }
+  out
 }
 
 ///|
@@ -231,6 +403,9 @@ fn scan_assigns(
       SBlock(body) => scan_assigns(body, table, out)
       STry(body) => scan_assigns(body, table, out)
       _ => ()
+    }
+    for body in mem_stmt_arm_bodies(s) {
+      scan_assigns(body, table, out)
     }
   }
 }
@@ -628,6 +803,9 @@ fn walk_alloc_stmt(
     STry(body) => walk_alloc_stmts(fn_name, file, body, scope, params, out)
     _ => ()
   }
+  for body in mem_stmt_arm_bodies(s) {
+    walk_alloc_stmts(fn_name, file, body, scope, params, out)
+  }
 }
 
 ///|
@@ -695,6 +873,15 @@ fn escaping_names(e : Expr, out : Array[String]) -> Unit {
       for h in holes {
         escaping_names(h, out)
       }
+    EMatch(subject, arms) => {
+      escaping_names(subject, out)
+      for arm in arms {
+        match arm.guard_cond {
+          Some(g) => escaping_names(g, out)
+          None => ()
+        }
+      }
+    }
     _ => ()
   }
 }
@@ -729,6 +916,15 @@ fn nested_escaping(e : Expr, out : Array[String]) -> Unit {
       for h in holes {
         nested_escaping(h, out)
       }
+    EMatch(subject, arms) => {
+      nested_escaping(subject, out)
+      for arm in arms {
+        match arm.guard_cond {
+          Some(g) => nested_escaping(g, out)
+          None => ()
+        }
+      }
+    }
     _ => ()
   }
 }
@@ -1099,6 +1295,11 @@ fn growth_stmt(s : Stmt, unbounded : Bool, out : GrowthOps) -> Unit {
       }
     _ => ()
   }
+  for body in mem_stmt_arm_bodies(s) {
+    for x in body {
+      growth_stmt(x, unbounded, out)
+    }
+  }
 }
 
 ///|
@@ -1148,6 +1349,15 @@ fn growth_expr(e : Expr, unbounded : Bool, out : GrowthOps) -> Unit {
       for h in holes {
         growth_expr(h, unbounded, out)
       }
+    EMatch(subject, arms) => {
+      growth_expr(subject, unbounded, out)
+      for arm in arms {
+        match arm.guard_cond {
+          Some(g) => growth_expr(g, unbounded, out)
+          None => ()
+        }
+      }
+    }
     _ => ()
   }
 }

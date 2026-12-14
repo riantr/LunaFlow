@@ -254,6 +254,47 @@ fn ipc_find_peek(e : Expr) -> String? {
         None => ipc_find_peek(i)
       }
     EInterp(_, holes) => ipc_find_peek_in(holes)
+    EMatch(subject, arms) =>
+      match ipc_find_peek(subject) {
+        Some(x) => Some(x)
+        None => {
+          let mut found : String? = None
+          for arm in arms {
+            match arm.guard_cond {
+              Some(g) =>
+                match ipc_find_peek(g) {
+                  Some(x) => found = Some(x)
+                  None => ()
+                }
+              None => ()
+            }
+            match ipc_arm_value(arm.body) {
+              Some(v) =>
+                match ipc_find_peek(v) {
+                  Some(x) => found = Some(x)
+                  None => ()
+                }
+              None => ()
+            }
+          }
+          found
+        }
+      }
+    _ => None
+  }
+}
+
+///|
+/// The expression an arm yields: its last statement when that is an
+/// expression, through nested blocks.
+fn ipc_arm_value(stmts : Array[Stmt]) -> Expr? {
+  if stmts.length() == 0 {
+    return None
+  }
+  let last = stmts[stmts.length() - 1]
+  match last.kind {
+    SExpr(e) => Some(e)
+    SBlock(inner) => ipc_arm_value(inner)
     _ => None
   }
 }
@@ -752,6 +793,32 @@ fn ipc_find_io_call(e : Expr, ctx : Int32) -> IpcCallRec? {
     EArray(xs) => ipc_find_io_in(xs, 2)
     ETuple(xs) => ipc_find_io_in(xs, 2)
     EInterp(_, holes) => ipc_find_io_in(holes, 2)
+    EMatch(subject, arms) =>
+      match ipc_find_io_call(subject, 2) {
+        Some(c) => Some(c)
+        None => {
+          let mut found : IpcCallRec? = None
+          for arm in arms {
+            match arm.guard_cond {
+              Some(g) =>
+                match ipc_find_io_call(g, 2) {
+                  Some(c) => found = Some(c)
+                  None => ()
+                }
+              None => ()
+            }
+            match ipc_arm_value(arm.body) {
+              Some(v) =>
+                match ipc_find_io_call(v, ctx) {
+                  Some(c) => found = Some(c)
+                  None => ()
+                }
+              None => ()
+            }
+          }
+          found
+        }
+      }
     _ => None
   }
 }
@@ -785,6 +852,121 @@ fn ipc_sub_stmts(s : Stmt) -> Array[Array[Stmt]] {
     SForIn(_, _, body) => out.push(body)
     SBlock(body) => out.push(body)
     STry(body) => out.push(body)
+    _ => ()
+  }
+  // A `match` EXPRESSION's arms are bodies of their own.
+  for e in ipc_own_exprs(s) {
+    for sub in ipc_collect_arm_bodies(e) {
+      out.push(sub)
+    }
+  }
+  out
+}
+
+///|
+/// The arm bodies of every `match` EXPRESSION reachable from `e`.
+fn ipc_collect_arm_bodies(e : Expr) -> Array[Array[Stmt]] {
+  let out : Array[Array[Stmt]] = []
+  match e.kind {
+    EMatch(subject, arms) => {
+      for b in ipc_collect_arm_bodies(subject) {
+        out.push(b)
+      }
+      for arm in arms {
+        match arm.guard_cond {
+          Some(g) =>
+            for b in ipc_collect_arm_bodies(g) {
+              out.push(b)
+            }
+          None => ()
+        }
+        out.push(arm.body)
+      }
+    }
+    EInterp(_, holes) | EArray(holes) | ETuple(holes) =>
+      for h in holes {
+        for b in ipc_collect_arm_bodies(h) {
+          out.push(b)
+        }
+      }
+    EBin(_, a, b) | EIndex(a, b) | ERange(a, b, _) => {
+      for x in ipc_collect_arm_bodies(a) {
+        out.push(x)
+      }
+      for x in ipc_collect_arm_bodies(b) {
+        out.push(x)
+      }
+    }
+    EUn(_, a) | EField(a, _) =>
+      for x in ipc_collect_arm_bodies(a) {
+        out.push(x)
+      }
+    ECall(_, args) =>
+      for a in args {
+        for x in ipc_collect_arm_bodies(a) {
+          out.push(x)
+        }
+      }
+    EMethod(recv, _, args) => {
+      for x in ipc_collect_arm_bodies(recv) {
+        out.push(x)
+      }
+      for a in args {
+        for x in ipc_collect_arm_bodies(a) {
+          out.push(x)
+        }
+      }
+    }
+    ESlice(base, s, en) => {
+      for x in ipc_collect_arm_bodies(base) {
+        out.push(x)
+      }
+      match s {
+        Some(x) =>
+          for b in ipc_collect_arm_bodies(x) {
+            out.push(b)
+          }
+        None => ()
+      }
+      match en {
+        Some(x) =>
+          for b in ipc_collect_arm_bodies(x) {
+            out.push(b)
+          }
+        None => ()
+      }
+    }
+    _ => ()
+  }
+  out
+}
+
+///|
+/// The expressions a statement evaluates itself (not its sub-statements').
+fn ipc_own_exprs(s : Stmt) -> Array[Expr] {
+  let out : Array[Expr] = []
+  match s.kind {
+    SLet(_, _, e) | SExpr(e) => out.push(e)
+    SAssign(a, b) | SAssignOp(_, a, b) => {
+      out.push(a)
+      out.push(b)
+    }
+    SIf(c, _, _) | SWhile(c, _) | SForIn(_, c, _) => out.push(c)
+    SFor(_, a, b, c, _) => {
+      out.push(a)
+      out.push(b)
+      out.push(c)
+    }
+    SReturn(Some(e)) => out.push(e)
+    SMatch(subject, arms) => {
+      out.push(subject)
+      for arm in arms {
+        match arm.guard_cond {
+          Some(g) => out.push(g)
+          None => ()
+        }
+      }
+    }
     _ => ()
   }
   out
@@ -916,6 +1098,18 @@ fn ipc_exprs_in(e : Expr, out : Array[Expr]) -> Unit {
       for h in holes {
         ipc_exprs_in(h, out)
       }
+    EMatch(subject, arms) => {
+      ipc_exprs_in(subject, out)
+      for arm in arms {
+        match arm.guard_cond {
+          Some(g) => ipc_exprs_in(g, out)
+          None => ()
+        }
+        for x in arm.body {
+          ipc_exprs_in_stmt(x, out)
+        }
+      }
+    }
     _ => ()
   }
 }
@@ -1001,6 +1195,21 @@ fn ipc_expr_mentions(e : Expr, name : String) -> Bool {
     EArray(xs) => ipc_exprs_mention(xs, name)
     ETuple(xs) => ipc_exprs_mention(xs, name)
     EInterp(_, holes) => ipc_exprs_mention(holes, name)
+    EMatch(subject, arms) => {
+      if ipc_expr_mentions(subject, name) {
+        return true
+      }
+      for arm in arms {
+        match arm.guard_cond {
+          Some(g) => if ipc_expr_mentions(g, name) { return true }
+          None => ()
+        }
+        if ipc_stmts_mention(arm.body, name) {
+          return true
+        }
+      }
+      false
+    }
     _ => false
   }
 }

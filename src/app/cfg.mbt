@@ -65,8 +65,108 @@ fn literal_bool(e : Expr) -> Bool? {
 }
 
 ///|
+/// Whether a `break`, `continue` or `return` sits inside a `match`
+/// EXPRESSION reachable from `e`: its arms' bodies are statements the CFG
+/// does not give nodes of their own, so the loop analysis has to see them.
+fn expr_has_break_or_return(e : Expr) -> Bool {
+  match e.kind {
+    EInterp(_, holes) | EArray(holes) | ETuple(holes) => {
+      for h in holes {
+        if expr_has_break_or_return(h) {
+          return true
+        }
+      }
+      false
+    }
+    EBin(_, a, b) | EIndex(a, b) | ERange(a, b, _) =>
+      expr_has_break_or_return(a) || expr_has_break_or_return(b)
+    EUn(_, a) | EField(a, _) => expr_has_break_or_return(a)
+    ECall(_, args) => {
+      for a in args {
+        if expr_has_break_or_return(a) {
+          return true
+        }
+      }
+      false
+    }
+    EMethod(recv, _, args) => {
+      if expr_has_break_or_return(recv) {
+        return true
+      }
+      for a in args {
+        if expr_has_break_or_return(a) {
+          return true
+        }
+      }
+      false
+    }
+    ESlice(base, s, en) => {
+      if expr_has_break_or_return(base) {
+        return true
+      }
+      match s {
+        Some(x) => if expr_has_break_or_return(x) { return true }
+        None => ()
+      }
+      match en {
+        Some(x) => if expr_has_break_or_return(x) { return true }
+        None => ()
+      }
+      false
+    }
+    EMatch(subject, arms) => {
+      if expr_has_break_or_return(subject) {
+        return true
+      }
+      for arm in arms {
+        match arm.guard_cond {
+          Some(g) => if expr_has_break_or_return(g) { return true }
+          None => ()
+        }
+        if has_break_or_return(arm.body) {
+          return true
+        }
+      }
+      false
+    }
+    _ => false
+  }
+}
+
+///|
+fn stmt_expr_has_break_or_return(s : Stmt) -> Bool {
+  match s.kind {
+    SExpr(e) | SLet(_, _, e) | SReturn(Some(e)) => expr_has_break_or_return(e)
+    SAssign(a, b) | SAssignOp(_, a, b) =>
+      expr_has_break_or_return(a) || expr_has_break_or_return(b)
+    SIf(c, _, _) | SWhile(c, _) | SForIn(_, c, _) => expr_has_break_or_return(c)
+    SFor(_, a, b, c, _) =>
+      expr_has_break_or_return(a) ||
+      expr_has_break_or_return(b) ||
+      expr_has_break_or_return(c)
+    SMatch(subject, arms) =>
+      if expr_has_break_or_return(subject) {
+        true
+      } else {
+        let mut found = false
+        for arm in arms {
+          match arm.guard_cond {
+            Some(g) => if expr_has_break_or_return(g) { found = true }
+            None => ()
+          }
+        }
+        found
+      }
+    _ => false
+  }
+}
+
+///|
 fn has_break_or_return(stmts : Array[Stmt]) -> Bool {
   for s in stmts {
+    if stmt_expr_has_break_or_return(s) {
+      return true
+    }
     match s.kind {
       SBreak | SContinue | SReturn(_) => return true
       SIf(_, a, b) =>
@@ -94,6 +194,98 @@ fn has_break_or_return(stmts : Array[Stmt]) -> Bool {
 }
 
 ///|
+/// Whether a construct the parser did not model sits inside a `match`
+/// EXPRESSION reachable from `e`.
+fn expr_has_gap(e : Expr) -> Bool {
+  match e.kind {
+    EInterp(_, holes) | EArray(holes) | ETuple(holes) => {
+      for h in holes {
+        if expr_has_gap(h) {
+          return true
+        }
+      }
+      false
+    }
+    EBin(_, a, b) | EIndex(a, b) | ERange(a, b, _) =>
+      expr_has_gap(a) || expr_has_gap(b)
+    EUn(_, a) | EField(a, _) => expr_has_gap(a)
+    ECall(_, args) => {
+      for a in args {
+        if expr_has_gap(a) {
+          return true
+        }
+      }
+      false
+    }
+    EMethod(recv, _, args) => {
+      if expr_has_gap(recv) {
+        return true
+      }
+      for a in args {
+        if expr_has_gap(a) {
+          return true
+        }
+      }
+      false
+    }
+    ESlice(base, s, en) => {
+      if expr_has_gap(base) {
+        return true
+      }
+      match s {
+        Some(x) => if expr_has_gap(x) { return true }
+        None => ()
+      }
+      match en {
+        Some(x) => if expr_has_gap(x) { return true }
+        None => ()
+      }
+      false
+    }
+    EMatch(subject, arms) => {
+      if expr_has_gap(subject) {
+        return true
+      }
+      for arm in arms {
+        match arm.guard_cond {
+          Some(g) => if expr_has_gap(g) { return true }
+          None => ()
+        }
+        if has_gap(arm.body) {
+          return true
+        }
+      }
+      false
+    }
+    _ => false
+  }
+}
+
+///|
+fn stmt_expr_has_gap(s : Stmt) -> Bool {
+  match s.kind {
+    SExpr(e) | SLet(_, _, e) | SReturn(Some(e)) => expr_has_gap(e)
+    SAssign(a, b) | SAssignOp(_, a, b) => expr_has_gap(a) || expr_has_gap(b)
+    SIf(c, _, _) | SWhile(c, _) | SForIn(_, c, _) => expr_has_gap(c)
+    SFor(_, a, b, c, _) => expr_has_gap(a) || expr_has_gap(b) || expr_has_gap(c)
+    SMatch(subject, arms) =>
+      if expr_has_gap(subject) {
+        true
+      } else {
+        let mut found = false
+        for arm in arms {
+          match arm.guard_cond {
+            Some(g) => if expr_has_gap(g) { found = true }
+            None => ()
+          }
+        }
+        found
+      }
+    _ => false
+  }
+}
+
+///|
 /// True when the block contains a construct the parser did not model.
 ///
 /// Such a construct may hold a `break` or a `return` that the CFG cannot
@@ -103,6 +295,9 @@ fn has_break_or_return(stmts : Array[Stmt]) -> Bool {
 /// the parser follows when it folds an unmodelled tail into its statement.
 fn has_gap(stmts : Array[Stmt]) -> Bool {
   for s in stmts {
+    if stmt_expr_has_gap(s) {
+      return true
+    }
     match s.kind {
       SUnsupported(_) => return true
       SIf(_, a, b) => if has_gap(a) || has_gap(b) { return true }

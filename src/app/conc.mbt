@@ -321,6 +321,14 @@ fn conc_ref_bindings(stmts : Array[Stmt]) -> Array[String] {
         }
       _ => ()
     }
+    // A `Ref` bound inside a `match` EXPRESSION's arm is reachable the same way.
+    for e in conc_exprs_of(s) {
+      for sub in conc_expr_sub_stmts(e) {
+        for n in conc_ref_bindings(sub) {
+          out.push(n)
+        }
+      }
+    }
   }
   out
 }
@@ -386,6 +394,94 @@ fn conc_sub_stmts(s : Stmt) -> Array[Array[Stmt]] {
     SForIn(_, _, b) => out.push(b)
     SBlock(b) => out.push(b)
     STry(b) => out.push(b)
+    _ => ()
+  }
+  // THE ARMS OF A `match` EXPRESSION are bodies too: each is an alternative.
+  for e in conc_exprs_of(s) {
+    for sub in conc_expr_sub_stmts(e) {
+      out.push(sub)
+    }
+  }
+  out
+}
+
+///|
+/// The body blocks of every `match` EXPRESSION reachable from `e`.
+///
+/// The statements INSIDE an arm are found when the returned block is walked
+/// like any other sub-statement block: a `match` nested in an arm body is
+/// found when its own statement's expressions are read.
+fn conc_expr_sub_stmts(e : Expr) -> Array[Array[Stmt]] {
+  let out : Array[Array[Stmt]] = []
+  match e.kind {
+    EMatch(subject, arms) => {
+      for b in conc_expr_sub_stmts(subject) {
+        out.push(b)
+      }
+      for arm in arms {
+        match arm.guard_cond {
+          Some(g) =>
+            for b in conc_expr_sub_stmts(g) {
+              out.push(b)
+            }
+          None => ()
+        }
+        out.push(arm.body)
+      }
+    }
+    EInterp(_, holes) | EArray(holes) | ETuple(holes) =>
+      for h in holes {
+        for b in conc_expr_sub_stmts(h) {
+          out.push(b)
+        }
+      }
+    EBin(_, a, b) | EIndex(a, b) | ERange(a, b, _) => {
+      for x in conc_expr_sub_stmts(a) {
+        out.push(x)
+      }
+      for x in conc_expr_sub_stmts(b) {
+        out.push(x)
+      }
+    }
+    EUn(_, a) | EField(a, _) =>
+      for x in conc_expr_sub_stmts(a) {
+        out.push(x)
+      }
+    ECall(_, args) =>
+      for a in args {
+        for x in conc_expr_sub_stmts(a) {
+          out.push(x)
+        }
+      }
+    EMethod(recv, _, args) => {
+      for x in conc_expr_sub_stmts(recv) {
+        out.push(x)
+      }
+      for a in args {
+        for x in conc_expr_sub_stmts(a) {
+          out.push(x)
+        }
+      }
+    }
+    ESlice(base, s, en) => {
+      for x in conc_expr_sub_stmts(base) {
+        out.push(x)
+      }
+      match s {
+        Some(x) =>
+          for b in conc_expr_sub_stmts(x) {
+            out.push(b)
+          }
+        None => ()
+      }
+      match en {
+        Some(x) =>
+          for b in conc_expr_sub_stmts(x) {
+            out.push(b)
+          }
+        None => ()
+      }
+    }
     _ => ()
   }
   out
@@ -880,6 +976,16 @@ fn conc_find_spawns_in_expr(
       for h in holes {
         conc_find_spawns_in_expr(h, owner, arrays, closures, out, seen)
       }
+    EMatch(subject, arms) => {
+      conc_find_spawns_in_expr(subject, owner, arrays, closures, out, seen)
+      for arm in arms {
+        match arm.guard_cond {
+          Some(g) =>
+            conc_find_spawns_in_expr(g, owner, arrays, closures, out, seen)
+          None => ()
+        }
+      }
+    }
     _ => ()
   }
 }
@@ -1092,6 +1198,15 @@ fn conc_collect_calls_in(e : Expr, out : Array[String]) -> Unit {
       for h in holes {
         conc_collect_calls_in(h, out)
       }
+    EMatch(subject, arms) => {
+      conc_collect_calls_in(subject, out)
+      for arm in arms {
+        match arm.guard_cond {
+          Some(g) => conc_collect_calls_in(g, out)
+          None => ()
+        }
+      }
+    }
     _ => ()
   }
 }
@@ -1357,6 +1472,15 @@ fn conc_param_cells_in_expr(
       for h in holes {
         conc_param_cells_in_expr(h, scope, params, out)
       }
+    EMatch(subject, arms) => {
+      conc_param_cells_in_expr(subject, scope, params, out)
+      for arm in arms {
+        match arm.guard_cond {
+          Some(g) => conc_param_cells_in_expr(g, scope, params, out)
+          None => ()
+        }
+      }
+    }
     _ => ()
   }
 }

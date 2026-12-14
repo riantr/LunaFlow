@@ -1089,18 +1089,10 @@ fn parse_primary(p : P) -> Expr {
         })
         Expr::new(span_from(t, p.last_tok(), p.file), EFn(id, is_async))
       } else if t.text == "match" {
-        // A `match` EXPRESSION is one expression, and its arms belong to it.
-        // Leaving the arms behind shredded them into statements of their own,
-        // and the arms that followed a `return` were then reported as
-        // unreachable code.
-        let match_at = p.i
-        ignore(p.bump())
-        p.skip_all_newlines()
-        ignore(parse_expr(p, 0))
-        p.skip_all_newlines()
-        p.scan_match_arms(true, match_at)
-        p.note_unsupported_expression("match-expression")
-        Expr::unknown(span_from(t, p.last_tok(), p.file), "match-expression")
+        // A `match` EXPRESSION is one expression, and its arms belong to it:
+        // they are read as arms now, not counted and skipped (see
+        // `parse_match_expr`).
+        parse_match_expr(p)
       } else if t.text == "try" {
         // A `try` EXPRESSION: `try e catch { ... }`. Its VALUE is the value
         // of `e` (exceptions are not modelled, the same rule as postfix
@@ -1530,46 +1522,49 @@ fn P::catch_clauses(self : P) -> Bool {
 }
 
 ///|
-/// SCAN A MATCH'S ARMS, AND COUNT WHAT THEY ARE MADE OF.
+/// A `match` EXPRESSION, MODELLED.
 ///
-/// The arms are not PARSED here -- they are still invisible to the analysis,
-/// and this does not change that.  What it does is COUNT them, with the
-/// parser's own tokens, so that the next round's plan is sized by the tool
-/// that has to carry it out.
+/// `match subject { pat => value ... }` in expression position is ONE value:
+/// the subject is an expression, and the arms are the same arms an `SMatch`
+/// statement carries -- `parse_match_arms` reads each pattern's bindings, the
+/// guard and the body, and counts them in the same pass. Before this the
+/// block was counted and then jumped over whole (`scan_match_arms`), so the
+/// statements, calls and claims inside every arm were invisible, and the
+/// arms' own shapes were not even counted.
 ///
-/// THE BLOCK IS FOUND FROM THE `match` KEYWORD, and not from where the parser
-/// stands.  The parser walks forward to the first `{` after the keyword, and
-/// that brace is not always the match's own: MEASURED on the corpus
-/// (2026-12-12), 42 matches hold a brace inside their subject -- an `if` with
-/// blocks, a `catch` -- and the parser takes that brace for the match's.  The
-/// arms are the arms wherever they are, so the inventory counts them where
-/// they are.
-///
-/// The token stream is left exactly where it was: the skip at the end is the
-/// skip the parser has always done here, so no statement, no count and no
-/// finding moves.
-fn P::scan_match_arms(self : P, is_expression : Bool, match_at : Int32) -> Unit {
-  let open = self.match_block_at(match_at)
-  if open >= 0 {
-    let end = self.match_block_end(open)
+/// The subject follows the statement's rules: a `catch` clause belongs to the
+/// subject, and an unmodelled tail is declared rather than silently dropped.
+/// A `match` whose block cannot be read stays a declared gap -- one
+/// `match-expression` shape and an unknown value, the old behaviour.
+fn parse_match_expr(p : P) -> Expr {
+  let t = p.peek()
+  let match_at = p.i
+  ignore(p.bump())
+  p.skip_all_newlines()
+  let subject = parse_expr(p, 0)
+  ignore(p.catch_clauses())
+  if p.swallow_expr_tail(true) {
+    p.note_unsupported_expression("unmodelled expression")
+  }
+  p.skip_all_newlines()
+  if p.at_op("{") {
+    let open = p.i
+    let end = p.match_block_end(open)
     if end >= 0 {
-      let arms = self.count_match_arms(open + 1, end)
-      if arms > 0 {
-        // A BLOCK WITH NO `=>` IN IT IS NOT A MATCH'S ARMS.  A match always
-        // has at least one arm, so a block without one is not the match's
-        // own -- and counting it would put arms in the ledger that no match
-        // has.
-        if is_expression {
-          self.inventory.expressions = self.inventory.expressions + 1
-        } else {
-          self.inventory.statements = self.inventory.statements + 1
-        }
+      let arms = p.parse_match_arms(open, end)
+      if arms.length() > 0 {
+        p.inventory.expressions = p.inventory.expressions + 1
+        return Expr::new(
+          span_from(t, p.last_tok(), p.file),
+          EMatch(subject, arms),
+        )
       }
     }
   }
-  // THE STREAM: the match is skipped, subject and block both, and the skip
-  // lands on the match's OWN block.  See `skip_match_block`.
-  self.skip_match_block(match_at)
+  // THE BLOCK WAS NOT READ: declared gap, exactly as before.
+  p.skip_match_block(match_at)
+  p.note_unsupported_expression("match-expression")
+  Expr::unknown(span_from(t, p.last_tok(), p.file), "match-expression")
 }
 
 ///|
@@ -1929,79 +1924,6 @@ fn P::match_block_end(self : P, open : Int32) -> Int32 {
     j = j + 1
   }
   -1
-}
-
-///|
-/// COUNT THE ARMS BETWEEN TWO TOKEN POSITIONS.
-///
-/// An arm is a PATTERN, an optional `if` guard, and a BODY.  The pattern
-/// ends at the `=>`; the body ends at the separator that starts the next arm.
-///
-/// The arms are found from the `=>`s, and each arm's pattern is found by
-/// walking BACKWARDS from its `=>` to the separator before it.  Walking
-/// forwards cannot work: the body of an arm can be many lines long, and only
-/// the LAST separator before the next `=>` is that arm's own.
-///
-/// The count comes back so that the caller can tell a match from a block
-/// that merely holds braces.
-fn P::count_match_arms(self : P, from : Int32, to : Int32) -> Int32 {
-  // THE ARROWS: every `=>` at the top level of the match block.
-  let arrows = self.match_arrows(from, to)
-  let mut arms = 0
-  let mut prev_arrow = from - 1
-  for ai in 0..<arrows.length() {
-    let arrow = arrows[ai]
-    let lo = prev_arrow + 1
-    // THE SEPARATOR that ends the arm before this one.
-    let sep = self.arm_separator(lo, arrow)
-    let pat_from = if sep >= 0 { sep + 1 } else { lo }
-    // THE BODY of this arm ends where the NEXT arm's separator is.
-    let body_to = if ai + 1 < arrows.length() {
-      let next_sep = self.arm_separator(arrow + 1, arrows[ai + 1])
-      if next_sep >= 0 {
-        next_sep
-      } else {
-        arrows[ai + 1]
-      }
-    } else {
-      to
-    }
-    // THE PATTERN: everything between the separator and the `=>`, up to the
-    // guard -- and the guard's own position, and the arm's alternatives.
-    let (pattern, guard_at, alternatives) = self.arm_pattern(pat_from, arrow)
-    let shape = classify_pattern(pattern)
-    let binds = count_bindings(pattern)
-    // THE BODY: a block, or an expression.
-    let mut body = "expression"
-    let b_from = arrow + 1
-    let mut first = true
-    for k in b_from..<body_to {
-      let u = self.toks[k]
-      if first && u.kind == TNewline {
-        continue
-      }
-      if first && u.kind == TOp && u.text == "{" {
-        body = "block"
-      }
-      first = false
-      break
-    }
-    arms = arms + 1
-    let n = self.inventory.shapes.get_or_default(shape, 0) + 1
-    self.inventory.shapes[shape] = n
-    let m = self.inventory.bodies.get_or_default(body, 0) + 1
-    self.inventory.bodies[body] = m
-    if guard_at >= 0 {
-      self.inventory.guards = self.inventory.guards + 1
-    }
-    if alternatives > 0 {
-      self.inventory.alternatives = self.inventory.alternatives + 1
-    }
-    self.inventory.bindings = self.inventory.bindings + binds
-    prev_arrow = arrow
-  }
-  self.inventory.arms = self.inventory.arms + arms
-  arms
 }
 
 ///|

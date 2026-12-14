@@ -321,7 +321,32 @@ fn spike_taint_of(st : SpikeState, e : Expr) -> Array[String] {
     // and the spike does that too.
     ERange(_, _, _) => []
     EFn(_, _) => []
+    EMatch(subject, arms) => {
+      // The subject is read first, then every arm's value: the expression's
+      // taint is the union of what it reads, the way the L2 joins the arms'
+      // value cells.
+      let mut out = spike_taint_of(st, subject)
+      for arm in arms {
+        out = spike_union(out, spike_value_taint(st, arm.body))
+      }
+      out
+    }
     EUnknown(_) => []
+  }
+}
+
+///|
+/// The taint of a block's VALUE: the last expression's taint, through nested
+/// blocks. A block that does not end in an expression yields no value.
+fn spike_value_taint(st : SpikeState, stmts : Array[Stmt]) -> Array[String] {
+  if stmts.length() == 0 {
+    return []
+  }
+  let last = stmts[stmts.length() - 1]
+  match last.kind {
+    SExpr(e) => spike_taint_of(st, e)
+    SBlock(inner) => spike_value_taint(st, inner)
+    _ => []
   }
 }
 
@@ -734,6 +759,24 @@ fn spike_scan_expr(
     ERange(a, b, _) => {
       spike_scan_expr(st, a, file, fn_name, sinks, mode)
       spike_scan_expr(st, b, file, fn_name, sinks, mode)
+    }
+    EMatch(subject, arms) => {
+      spike_scan_expr(st, subject, file, fn_name, sinks, mode)
+      for arm in arms {
+        match arm.guard_cond {
+          Some(g) => spike_scan_expr(st, g, file, fn_name, sinks, mode)
+          None => ()
+        }
+        for s in arm.body {
+          match s.kind {
+            SExpr(e) | SLet(_, _, e) | SAssign(_, e) | SAssignOp(_, _, e) =>
+              spike_scan_expr(st, e, file, fn_name, sinks, mode)
+            SReturn(Some(e)) =>
+              spike_scan_expr(st, e, file, fn_name, sinks, mode)
+            _ => ()
+          }
+        }
+      }
     }
     _ => ()
   }
