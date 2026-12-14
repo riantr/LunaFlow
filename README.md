@@ -272,7 +272,7 @@ artefact: counters a CI gate can read without parsing prose.
 ## Install
 
 ```sh
-moon add riantr/LunaFlow@0.1.46
+moon add riantr/LunaFlow@0.1.47
 ```
 
 That is a **module** dependency, and it belongs in the consumer's `moon.mod`.
@@ -280,7 +280,7 @@ That is a **module** dependency, and it belongs in the consumer's `moon.mod`.
 
 ```toml
 import {
-  "riantr/LunaFlow@0.1.46",
+  "riantr/LunaFlow@0.1.47",
 }
 ```
 
@@ -331,7 +331,7 @@ declaration here. Move this declaration to `moon.pkg`."*
 
 `src/cli` is the executable in the same module — the command line over the same
 library. Registry entry:
-[mooncakes.io/docs/riantr/LunaFlow@0.1.46](https://mooncakes.io/docs/riantr/LunaFlow@0.1.46).
+[mooncakes.io/docs/riantr/LunaFlow@0.1.47](https://mooncakes.io/docs/riantr/LunaFlow@0.1.47).
 
 From a checkout of the module directory, the same executable runs directly:
 
@@ -674,6 +674,20 @@ every package that uses it says so in
 `options("allow-experimental-packages": ...)`. And the minimum host toolchain
 moved up with the swap, because the artifact now asks the host for more symbols
 than the standalone module provided.
+
+### What changed in 0.1.47
+
+**THE ANALYSER READ ONE OF MOONBIT'S TWO MULTILINE MARKERS, AND IT COUNTED INTERPOLATION HOLES BY SPLITTING TEXT. 0.1.47 IS THE RELEASE THAT DECLARES THE INTERPOLATIONS IT CANNOT READ, AND READS BOTH `#|` AND `$|` — and the hole counter now asks the lexer, which is the only layer that knows which chunk a `\{` sits in.**
+
+**THE GAP NOBODY COUNTED.** `"v=\{xs[i]}"` arrives as ONE `TString` whose text still holds the interpolation, and nothing downstream parses it: the subscript inside is never an index site, so no rule reports it and no counter mentioned it. `parse_file` now counts the holes from the token stream and reports the total under the shape `string interpolation`. MEASURED on the corpus (70 projects, 1,431 `.mbt` files): **5,205** interpolations, **13** of the 70 projects writing none, **46** of them holding a paired subscript; the corpus's own text holds **5,213** `\{` and the census pattern matches **5,202**, a bar of **+3 / -8** with both sides attributed — eight holes in two projects sit behind an unescaped inner quote, three in one file are regex text. The ecosystem baselines moved by exactly the shape's count in each tree: `moonbitlang/x` **900 → 1,068**, `moonbitlang/async` **1,396 → 2,087**, `moonbitlang/lexer` **74 → 103**, and nothing else in those runs moved.
+
+**THE TWO MARKERS.** The 2024-10-21 language update gave a multiline literal per-line control: `#|` marks a line as raw text, `$|` enables interpolation and escape sequences, and the two may be mixed in one literal. The lexer accepted `#|` only, so a `$|` literal was read as an operator and code, and the counter — which joined the string tokens and split them on `\{` — both invented holes inside raw text and lost the ones inside interpolating text. Now `lex_block_string` accepts both markers per line: a `$|` chunk is unescaped the way a quoted literal is, a `#|` chunk is copied as typed, the count travels on the token (`Tok.holes`) and `interp_gap_count` sums it.
+
+**MEASURED, EACH ON ONE VARIABLE.** This repository's own `interp_gap_test.mbt`: **3 → 0** interpolations — its `\{` are data inside `#|` lines. The corpus: **5,205 → 5,205** over all 70 projects, **13** writing none, **0** errors — it writes no `$|` line and no `\{` on a `#|` line, so the repair is free there. `moonbitlang/async@0.22.11`, the one pinned tree that writes `$|`: interpolations **691 → 692**, and its baseline moved **four** lines, not one — statements **7,759 → 7,764**, steps **18,258 → 18,261**, events **191,948 → 191,964**, unsupported expressions **2,087 → 2,089** — all attributed on that one file with both binaries (old 35 / 215 / 25 / 9 / 29, new 40 / 231 / 27 / 10 / 32; every delta equals the project's). The findings count is **181** on both and the findings sidecar's SHA-256 is unchanged.
+
+**THE NEW PINS ARE POLICED BY A MUTATION.** `src/app/interp_marker_wbtest.mbt` holds four tests; the falsifier (`scripts/qa/byte_literal_falsify.mjs`, **13** checks) swaps in the lexer as it was before both repairs and requires the three `$|` pins to go **red**, while the `#|` pin stays **green** — raw chunks were already right. `block_string_test.mbt` is unchanged and still passes.
+
+**THE BOOKKEEPING.** `moon test src/app` reads **488** passed on native, wasm and js (484). The self-scan row reads **85 files, 11,469 statements, 851,067 events, 128 L2 findings, 0 dead and 27 taint sinks**. `Tok` gained a field; `scripts/qa/release_interface.mjs` finds **0** breaks a consumer can see — a plain `pub struct`'s fields are private outside the package.
 
 ### What changed in 0.1.46
 
@@ -3961,9 +3975,9 @@ The gate, and the result it produced for this version:
 | `moon check --target native` | exit 0, 104 warnings, 0 errors |
 | `moon check --target wasm` | exit 0, 104 warnings, 0 errors |
 | `moon check --target js` | exit 0, 116 warnings, 0 errors |
-| `moon test src/app --target native` | **484 passed, 0 failed** |
-| `moon test src/app --target wasm` | **484 passed, 0 failed** |
-| `moon test src/app --target js` | **484 passed, 0 failed** |
+| `moon test src/app --target native` | **488 passed, 0 failed** |
+| `moon test src/app --target wasm` | **488 passed, 0 failed** |
+| `moon test src/app --target js` | **488 passed, 0 failed** |
 | `node scripts/qa/coverage_route.mjs` | **2 passed, 0 failed** (no reserved identifier, no stale trace) — and it reads the **whole** tree: the string-stripper it uses understands MoonBit's multi-line string, which has **no terminator**, so nothing after one is invisible to it |
 | `node scripts/qa/coverage_route_falsify.mjs` | **11 passed, 0 failed** — the coverage-route check goes red on a reserved identifier planted **after a multi-line literal**, in a file with no literal and before any literal, and names the file; and it stays green on a control (on **copies** of the tree; the tracked sources are never touched) |
 | `moon coverage report -f simp_caret` | exit 0 — `simp_caret` is the format that reads the whole tree; the reporter's own default is `bisect` |
@@ -4004,7 +4018,7 @@ The gate, and the result it produced for this version:
 | `node scripts/qa/selfscan_register_falsify.mjs` | **every check agrees** — the register check goes red on a dropped claim, a count that was not measured, a stale headline, a claim that is not made and a family that does not exist, and it stays green on a rewording it must not notice (on a **copy** of the register; the tracked source is never touched) |
 | `node scripts/qa/loop_taint_falsify.mjs` | **6 passed, 0 failed** — the falsifier of this release's loop-taint repair: it copies the tree into a scratch directory **outside** the repository, puts the old behaviour back in the **copy**, and requires the pin that polices it to go **red** — the blanket loop rule returning (2 pins), an array's length inheriting its contents' taint again (1), the FFI check comparing names again (2, while the pin that must stay green stays green) — with a **control**: the unmodified copy must be green, or "the pin went red" would say nothing. It runs on a copy because a gate step that cannot run while the tree is dirty is not a gate step |
 | `node scripts/qa/byte_literal.mjs` | **17 passed, 0 failed** — the byte literal and the scope of every finding, on a corpus the check builds itself: a byte literal at the end of a line, a byte literal inside a call, an index on a later line, and a **vendored copy** of the module under `.ref/`. Every index finding is filed on a line that HAS an index on it, the report's rows are the sidecar's rows, no table shows the same row twice, every table row has the shape of its header, the evidence names the source's index expression and says the value is the analyser's, and every finding says which side of the tree it is on — the report's scope section, the summary's two counts and the sidecar's per-row scope all agree |
-| `node scripts/qa/byte_literal_falsify.mjs` | **11 passed, 0 failed** — the falsifier of the byte-literal repair: it copies the tree into a scratch directory **outside** the repository, puts the old behaviour back in the **copy**, and requires the pin that polices it to go **red** — the byte-literal branch gone (3 pins), the literal reader the old one (9 pins), the evidence the old one (1 pin), the vendored tree unrecognised (2 pins) — with a **control**, and with the **historical file** taken from git: the lexer as it was before the repair must make **exactly** the same pins red as the two minimal mutations together, or the minimal mutations are not the old behaviour. The mutations are **marked, not quoted**: a mutation that quotes the text it replaces stops matching the day `moon fmt` re-lays the source out, and a mutation that silently does nothing is worse than one that fails |
+| `node scripts/qa/byte_literal_falsify.mjs` | **13 passed, 0 failed** — the falsifier of the byte-literal repair: it copies the tree into a scratch directory **outside** the repository, puts the old behaviour back in the **copy**, and requires the pin that polices it to go **red** — the byte-literal branch gone (3 pins), the literal reader the old one (9 pins), the evidence the old one (1 pin), the vendored tree unrecognised (2 pins) — with a **control**, and with the **historical file** taken from git: the lexer as it was before the repair must make **exactly** the same pins red as the two minimal mutations together, or the minimal mutations are not the old behaviour. **AND THAT SAME HISTORICAL FILE PREDATES THE LATER TWO-MARKER REPAIR**, so it is the one mutation that can speak for those pins: the three `$|` pins must go **red**, and the `#|` pin must stay **green** — raw chunks were already right, and a pin that cannot go red under the mutation meant to break it is what this file exists to expose. The mutations are **marked, not quoted**: a mutation that quotes the text it replaces stops matching the day `moon fmt` re-lays the source out, and a mutation that silently does nothing is worse than one that fails |
 | `node scripts/qa/l1_coverage.mjs` | **every check agrees** — the default scan's coverage rule, measured: the default scan is truncated by no bound at all, the step budget stops it when it is made small, the count cap stops it when it is made small, the budget the run used is the one the source declares, and the report's coverage rows agree with the metrics that state them |
 | `node scripts/qa/l1_coverage_falsify.mjs` | **every check agrees** — the coverage check goes red when the metrics and the report disagree about how many functions were entered, when a truncation the report does not state is in the metrics, and when the report states the old count cap; and it stays green on a change that says nothing about the coverage (on **copies** of the artefacts; the tracked files are never touched) |
 | `node scripts/qa/package_envelope.mjs` | **6 passed, 0 failed** — the package the registry can read: the tree's own file set (**git's** ignore rules, not a re-implementation of them) is measured against the envelope the registry has already accepted, read from `docs/qa/PUBLISH_ENVELOPE.json`, and it says in both directions whether the corpus is packed (it must **not** be — neither the raw traces nor the reports, the sidecars and the summaries) and tracked (it must be); when one of them is not tracked it says WHICH ignore rule matched it and prints the command that stages it, because the rule that keeps the corpus out of the package is the same rule that makes a plain `git add` refuse it |
@@ -4287,15 +4301,23 @@ traceable to a file in `reports/`:
 | `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,160 | 516,391 | 3,430 | 0 (no specs) | 0 | 78 | 13.3 s |
 | `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,354 | 675,959 | 216 | 0 (no specs) | 0 | 143 | 18.7 s |
 | `fixtures/vuln_demo` | 1 | 32 | 604 | 16 | 2 / 1 / 3 | 3 | 7 | 23 ms |
-| `LunaFlow` itself (`--dir .`) | 84 | 11,395 | 850,018 | 128 | 2 / 1 / 3 | 0 | 27 | 4,515 ms |
+| `LunaFlow` itself (`--dir .`) | 85 | 11,469 | 851,067 | 128 | 2 / 1 / 3 | 0 | 27 | 11,072 ms |
 
 The last row has no committed artefact — the self-scan is a run over this
 tree — so its time is the **minimum of five** runs, which is also how the deltas
 below are measured. The wall clock is the **one noisy cell** in that table: the
-five runs that produced this row read **4,515 ms** to **5,026 ms**, while every
+five runs that produced this row read **11,072 ms** to **15,270 ms**, while every
 count — files, statements, events, L2 findings, VCs, dead, sinks — came back
 **identical on every one of them**. The counts are the deterministic measure; the time is
-an observation of this machine under this load.
+an observation of this machine under this load. **The load is stated because it
+changed:** those five runs were taken with the host busy — its CPU load read
+**91%** across **16 logical cores** when the last of them finished — whereas the
+**6,501 ms** the same five-run set read earlier in this same round, on a tree
+that differs by **11 statements**, was taken on a quieter host. So **11,072 ms** is the
+minimum of five runs of THIS tree and **not** evidence that the tree got slower:
+11 statements are **0.1%** of the column, and the spread between these five runs
+alone — **4,198 ms** — is nearly as large as the **4,571 ms** between the two
+sets' minima, which is what this machine's wall clock does over five runs.
 
 **THE JUMP FROM 1,108 ms IS THE MACHINE, MEASURED PAIRED, NOT THE CHANGE.** The same tree **without** the recursion fix — the fix is one claim and one trace event — read **2,036 ms** to **2,343 ms** over five runs on this machine minutes earlier, and the tree **with** it read **2,092 ms** to **2,168 ms** minutes later, in that session. The two ranges overlap, and the medians — **2,100 ms** without the fix, **2,142 ms** with it — differ by **42 ms**, which is smaller than the **307 ms** spread the same binary showed over its own five runs. One further run, taken **immediately after the rebuild**, read **4,687 ms**: the binary was cold, and it is not in the published set. The change costs one claim and one event, and the wall clock does not see them.
 
@@ -4520,7 +4542,7 @@ arrays' lengths — and they are gone: the relation is in the value domain now,
 and a paired fixture says the layer can tell that shape from the same code with
 one of the two pushes removed. The number to read is the one in the table above.
 
-On this tree the row reads **84 files, 11,395 statements, 850,018 events, 128 L2
+On this tree the row reads **85 files, 11,469 statements, 851,067 events, 128 L2
 findings, 0 dead and 27 taint sinks**, and it moved for the reasons this
 paragraph has been naming all along: the new checks are new source, and the
 analyzer is one of the modules it analyses. The **L2** column moved for a third
@@ -4561,24 +4583,36 @@ measured on both sides; see [the round](#and-now-the-arms-are-modelled-and-the-p
 SOURCE.** The four repairs — the `raise` that leaves the function, the aborting
 guard that keeps its narrowing, the count that goes down, and the claim nobody
 witnessed — are **four new files** and four changed ones, and the analyser
-analyses its own source: **79 → 84 files** and **11,219 → 11,395 statements**.
-The **events** column moved **849,936 → 850,018**: the column is the trace's own
+analyses its own source: **79 → 85 files** and **11,219 → 11,469 statements**.
+The **events** column moved **849,936 → 851,067**: the column is the trace's own
 record of the interpreter's work over this tree, and the trace of a tree that
-carries five new test files and a new counting step is not the trace of the tree
+carries six new test files and a new counting step is not the trace of the tree
 without them. The **L2**, **dead-code** and **taint-sink** columns did **not**
 move: **128**, **0** and **27** — the claims this tree's own source carries are
 the same claims.
 
 **AND THE LAST STEP OF THAT MOVEMENT IS THE INTERPOLATION DECLARATION, MEASURED
 AS ONE STEP.** The tree this work was merged into — `d276451`, whose row the gate
-checks live — reads **83 files / 11,372 statements / 849,521 events**; this tree
-reads **84 / 11,395 / 850,018**. The extra file is `src/app/interp_gap_test.mbt`
+checks live — reads **83 files / 11,372 statements / 849,521 events**; the tree
+that first declared the gap reads **84 / 11,395 / 850,018**. The extra file is
+`src/app/interp_gap_test.mbt`
 and the **23** statements are the difference in the statement column. The events
 moved **849,521 → 850,018**, and that column is not proportional to statements —
 it is what the interpreter walked, and a step at the top of `parse_file` that
 reads every string token changes where the per-function budget runs out: the
 self-scan register's step-budget row for `parser.mbt` moved from `parse_file` to
 `parse_attr` on the way, and the register states it.
+
+**AND THE STEP AFTER IT IS THE TWO-MARKER REPAIR, MEASURED THE SAME WAY.** The
+lexer now accepts `$|` as a multiline chunk marker beside `#|`, so a `$|` literal
+is a string instead of an operator and code, and the hole counter reads the
+lexer's per-chunk count instead of splitting joined text: **84 → 85 files**
+(`src/app/interp_marker_wbtest.mbt`), **11,395 → 11,469 statements**,
+**850,018 → 851,067 events**, with **128 / 0 / 27** unmoved. It costs **74**
+statements — the four tests that pin the two markers, the two TOTAL readers they
+read the token through (an index into an empty token list aborts the test binary,
+and a test that aborts cannot report a failure name), and the helper that
+unescapes a `$|` chunk — and no claim about this tree moved.
 
 **AND THE EVENTS COLUMN MOVED BY 25,708 IN THE FIRST PART OF THIS ROUND, AND THE
 REASON WAS MEASURED RATHER THAN GUESSED.** (The column's later movement, from

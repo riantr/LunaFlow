@@ -21,6 +21,16 @@ pub struct Tok {
   text : String
   line : Int32
   col : Int32
+  ///
+  /// HOW MANY INTERPOLATION HOLES THIS TOKEN'S TEXT CARRIES.
+  ///
+  /// Zero for every token that is not a string, and for a string it is the
+  /// count of `\{` the ANALYSER MUST DECLARE -- which is not the count of `\{`
+  /// in the text. A multi-line literal has two kinds of chunk line: `#|` is RAW
+  /// text, so a `\{` on it is two characters the author typed, and `$|` is
+  /// interpolating text, so a `\{` on it is a hole. The joined text cannot tell
+  /// them apart, so the lexer counts while it still knows which chunk it is in.
+  holes : Int32
 }
 
 ///|
@@ -91,7 +101,7 @@ pub fn lex_at(src : String, base_line : Int32) -> Array[Tok] {
   while i < n {
     let c = src.get_char(i).unwrap_or(' ')
     if c == '\n' {
-      toks.push({ kind: TNewline, text: "\n", line, col, })
+      toks.push({ kind: TNewline, text: "\n", line, col, holes: 0, })
       i = i + 1
       line = line + 1
       col = 1
@@ -134,7 +144,7 @@ pub fn lex_at(src : String, base_line : Int32) -> Array[Tok] {
       }
       continue
     }
-    if c == '#' && i + 1 < n && src.get_char(i + 1) == Some('|') {
+    if (c == '#' || c == '$') && i + 1 < n && src.get_char(i + 1) == Some('|') {
       let (ni, nline, ncol) = lex_block_string(src, i, line, col, toks)
       i = ni
       line = nline
@@ -182,11 +192,13 @@ pub fn lex_at(src : String, base_line : Int32) -> Array[Tok] {
           col = col + 1
         }
       }
+      let text = buf.to_string()
       toks.push({
         kind: TString,
-        text: buf.to_string(),
+        text,
         line: start_line,
         col: start_col,
+        holes: count_interp_holes(text),
       })
       continue
     }
@@ -194,7 +206,13 @@ pub fn lex_at(src : String, base_line : Int32) -> Array[Tok] {
       let start_line = line
       let start_col = col
       let (ni, ncol, text) = lex_quoted(src, i, col)
-      toks.push({ kind: TChar, text, line: start_line, col: start_col, })
+      toks.push({
+        kind: TChar,
+        text,
+        line: start_line,
+        col: start_col,
+        holes: 0,
+      })
       i = ni
       col = ncol
       continue
@@ -226,6 +244,7 @@ pub fn lex_at(src : String, base_line : Int32) -> Array[Tok] {
           text: src[start:i].to_owned(),
           line,
           col: start_col,
+          holes: 0,
         })
       } else {
         let mut is_double = false
@@ -268,6 +287,7 @@ pub fn lex_at(src : String, base_line : Int32) -> Array[Tok] {
           text,
           line,
           col: start_col,
+          holes: 0,
         })
       }
       continue
@@ -298,7 +318,7 @@ pub fn lex_at(src : String, base_line : Int32) -> Array[Tok] {
         i < n &&
         src.get_char(i) == Some('\'') {
         let (ni, ncol, text) = lex_quoted(src, i, col)
-        toks.push({ kind: TChar, text, line, col: start_col, })
+        toks.push({ kind: TChar, text, line, col: start_col, holes: 0, })
         i = ni
         col = ncol
         continue
@@ -316,6 +336,7 @@ pub fn lex_at(src : String, base_line : Int32) -> Array[Tok] {
         text: src[start:i].to_owned(),
         line,
         col: start_col,
+        holes: 0,
       })
       continue
     }
@@ -332,13 +353,13 @@ pub fn lex_at(src : String, base_line : Int32) -> Array[Tok] {
     let three = if i + 2 < n { src[i:i + 3].to_owned() } else { "" }
     let four = if i + 3 < n { src[i:i + 4].to_owned() } else { "" }
     if four == "..<=" {
-      toks.push({ kind: TOp, text: four, line, col: start_col, })
+      toks.push({ kind: TOp, text: four, line, col: start_col, holes: 0, })
       i = i + 4
       col = col + 4
       continue
     }
     if three == "..<" {
-      toks.push({ kind: TOp, text: three, line, col: start_col, })
+      toks.push({ kind: TOp, text: three, line, col: start_col, holes: 0, })
       i = i + 3
       col = col + 3
       continue
@@ -364,16 +385,22 @@ pub fn lex_at(src : String, base_line : Int32) -> Array[Tok] {
       two == "??" ||
       two == "|>"
     if is_two {
-      toks.push({ kind: TOp, text: two, line, col: start_col, })
+      toks.push({ kind: TOp, text: two, line, col: start_col, holes: 0, })
       i = i + 2
       col = col + 2
     } else {
-      toks.push({ kind: TOp, text: c.to_string(), line, col: start_col, })
+      toks.push({
+        kind: TOp,
+        text: c.to_string(),
+        line,
+        col: start_col,
+        holes: 0,
+      })
       i = i + 1
       col = col + 1
     }
   }
-  toks.push({ kind: TEOF, text: "", line, col, })
+  toks.push({ kind: TEOF, text: "", line, col, holes: 0, })
   toks
 }
 
@@ -508,7 +535,68 @@ fn hex_value(c : Char) -> Int32 {
 }
 
 ///|
-/// Lex a MoonBit multiline string literal -- the `#|` form.
+/// HOW MANY `\{` SEQUENCES A PIECE OF STRING TEXT HOLDS.
+///
+/// This is the count the analyser DECLARES as a gap, and it is a count of text
+/// rather than of sites: `interp_gap_count` used to join every string token's
+/// text and split it, which cannot tell a hole from the two characters `\` and
+/// `{`. The lexer knows which chunk it is in, so it asks this question per
+/// chunk -- of the INTERPOLATING ones only.
+fn count_interp_holes(text : String) -> Int32 {
+  if text == "" {
+    0
+  } else {
+    text.split("\\{").to_array().length() - 1
+  }
+}
+
+///|
+/// UNESCAPE ONE `$|` CHUNK, with the same rules a quoted literal uses.
+///
+/// MEASURED against the 2024-10-21 language update: `$|` ENABLES interpolation
+/// and escape sequences, so a `\{` on such a line is an interpolation hole and
+/// must reach the token text as `\{`, which is what the unknown-escape branch
+/// below produces. A `#|` line is raw and is not passed through here at all.
+///
+/// The rules are the ones the `"` branch of `lex` applies, kept here as a
+/// separate function because a chunk is ONE LINE: the newline case does not
+/// exist, and copying the whole quoted-literal loop would have to pretend it
+/// did.
+fn unescape_interp_chunk(s : String) -> String {
+  let n = s.length()
+  let buf = StringBuilder()
+  let mut i = 0
+  while i < n {
+    let d = s.get_char(i).unwrap_or(' ')
+    if d == '\\' && i + 1 < n {
+      let e = s.get_char(i + 1).unwrap_or(' ')
+      if e == 'n' {
+        buf.write_char('\n')
+      } else if e == 't' {
+        buf.write_char('\t')
+      } else if e == 'r' {
+        buf.write_char('\r')
+      } else if e == '"' {
+        buf.write_char('"')
+      } else if e == '\\' {
+        buf.write_char('\\')
+      } else if e == 'u' || e == 'U' {
+        buf.write_char('?')
+      } else {
+        buf.write_char('\\')
+        buf.write_char(e)
+      }
+      i = i + 2
+    } else {
+      buf.write_char(d)
+      i = i + 1
+    }
+  }
+  buf.to_string()
+}
+
+///|
+/// Lex a MoonBit multiline string literal -- the `#|` and `$|` forms.
 ///
 /// `#|` opens the literal and the text after the marker is the first chunk.
 /// Every following line whose first non-blank characters are `#|` is one more
@@ -528,6 +616,16 @@ fn hex_value(c : Char) -> Int32 {
 /// and a bare `#|` line does NOT close the literal: it is an empty chunk, and
 /// the literal carries on to the next `#|` line.
 ///
+/// AND THE MARKER IS PER LINE: `$|` INTERPOLATES, `#|` IS RAW. Measured against
+/// the 2024-10-21 MoonBit language update, which added per-line control inside
+/// a multiline literal, so both markers open one literal and the two may be
+/// mixed in the same literal. A `\{` on a `$|` line is an interpolation hole and
+/// reaches the token text as `\{`; a `\{` on a `#|` line is two characters the
+/// author typed. The token records that difference in `holes`, because the
+/// joined text cannot: this lexer used to accept `#|` only, so a `$|` literal
+/// was read as an operator and code, and the counter declared holes inside raw
+/// text while losing them inside interpolating text.
+///
 /// The newline that ends the LAST chunk line is the statement separator before
 /// whatever follows the literal, so it is emitted as a `TNewline` token. The
 /// newlines between chunk lines are string content, and are not.
@@ -543,12 +641,27 @@ fn lex_block_string(
   let mut line = start_line
   let mut col = start_col + 2
   let buf = StringBuilder()
+  let mut holes = 0
+  // THE OPENING MARKER DECIDES WHAT THE FIRST CHUNK IS: `$|` interpolates and
+  // `#|` is raw. Measured against the 2024-10-21 language update, which added
+  // per-line control inside a multiline literal, so BOTH markers open one and
+  // they may be mixed in the same literal.
+  let opening_raw = src.get_char(start).unwrap_or('#') == '#'
   // The rest of the opening line is the first chunk, even when it is empty.
+  let cbuf = StringBuilder()
   while pos < n && src.get_char(pos) != Some('\n') {
     let d = src.get_char(pos).unwrap_or(' ')
-    buf.write_char(d)
+    cbuf.write_char(d)
     pos = pos + 1
     col = col + 1
+  }
+  let first = cbuf.to_string()
+  if opening_raw {
+    buf.write_string(first)
+  } else {
+    let text = unescape_interp_chunk(first)
+    holes = holes + count_interp_holes(text)
+    buf.write_string(text)
   }
   // The newline that ended the opening line: a chunk separator while the
   // literal continues, the end of the literal when it does not. `nl_pending`
@@ -596,24 +709,36 @@ fn lex_block_string(
       line = line + 1
       continue
     }
-    if !(d == '#' && j + 1 < n && src.get_char(j + 1) == Some('|')) {
-      // The first non-blank character is not `#|`: this line is CODE, and the
-      // literal ends before it. `pos` still points at the start of that line,
-      // so the caller lexes it normally.
+    if !((d == '#' || d == '$') && j + 1 < n && src.get_char(j + 1) == Some('|')) {
+      // The first non-blank character is not a chunk marker: this line is CODE,
+      // and the literal ends before it. `pos` still points at the start of that
+      // line, so the caller lexes it normally.
       break
     }
     // A chunk line: skip the leading whitespace and the marker, and take the
     // rest of the line as the chunk text. The newline before it was a chunk
-    // separator, not the end of the literal.
+    // separator, not the end of the literal. `$|` INTERPOLATES -- its text is
+    // unescaped the way a quoted literal's is, and its holes are counted -- and
+    // `#|` is raw, so its text is taken as typed and holds no hole.
     nl_pending = false
     buf.write_char('\n')
+    let raw = d == '#'
+    let kbuf = StringBuilder()
     let mut k = j + 2
     let mut kcol = jcol + 2
     while k < n && src.get_char(k) != Some('\n') {
       let e = src.get_char(k).unwrap_or(' ')
-      buf.write_char(e)
+      kbuf.write_char(e)
       k = k + 1
       kcol = kcol + 1
+    }
+    let chunk = kbuf.to_string()
+    if raw {
+      buf.write_string(chunk)
+    } else {
+      let text = unescape_interp_chunk(chunk)
+      holes = holes + count_interp_holes(text)
+      buf.write_string(text)
     }
     pos = k
     col = kcol
@@ -631,11 +756,18 @@ fn lex_block_string(
     text: buf.to_string(),
     line: start_line,
     col: start_col,
+    holes,
   })
   if nl_pending {
     // The newline that ended the literal: the separator before whatever comes
     // next. Without it the statement after the literal ran into it.
-    toks.push({ kind: TNewline, text: "\n", line: nl_line, col: nl_col, })
+    toks.push({
+      kind: TNewline,
+      text: "\n",
+      line: nl_line,
+      col: nl_col,
+      holes: 0,
+    })
   }
   (pos, line, col)
 }

@@ -175,7 +175,7 @@ fn P::peek(self : P) -> Tok {
   if self.i >= 0 && self.i < self.toks.length() {
     self.toks[self.i]
   } else {
-    { kind: TEOF, text: "", line: 0, col: 0, }
+    { kind: TEOF, text: "", line: 0, col: 0, holes: 0, }
   }
 }
 
@@ -185,7 +185,7 @@ fn P::peek_at(self : P, off : Int32) -> Tok {
   if j >= 0 && j < self.toks.length() {
     self.toks[j]
   } else {
-    { kind: TEOF, text: "", line: 0, col: 0, }
+    { kind: TEOF, text: "", line: 0, col: 0, holes: 0, }
   }
 }
 
@@ -636,6 +636,7 @@ fn parse_postfix(p : P) -> Expr {
           text: "",
           line: e.span.start_line,
           col: e.span.start_col,
+          holes: 0,
         },
         p.last_tok(),
         p.file,
@@ -3125,12 +3126,15 @@ fn parse_global(p : P) -> Global? {
 }
 
 ///|
-/// HOW MANY INTERPOLATION HOLES A TOKEN STREAM HOLDS.
+/// HOW MANY INTERPOLATION HOLES A TOKEN STREAM DECLARES.
 ///
-/// One `TString` can carry several holes, so the count is over occurrences and
-/// not over literals. The literals are joined with a byte that cannot appear in
-/// MoonBit source before the split, so a literal that ends where the next one
-/// begins cannot form a hole between them.
+/// One `TString` can carry several holes, and THE LEXER COUNTED THEM because
+/// only the lexer knows which chunk of a multi-line literal a `\{` sat in: `$|`
+/// interpolates, so a hole there is a gap to declare, and `#|` is raw text, so
+/// a `\{` there is two characters the author typed and is NOT a gap. Joining
+/// the texts and splitting them -- what this function used to do -- could not
+/// tell those apart: it declared three holes in this repository's own
+/// `src/app/interp_gap_test.mbt`, whose `\{` are data inside `#|` chunk lines.
 ///
 /// IT SITS IN ITS OWN FUNCTION FOR A MEASURED REASON. `parse_file` is at its own
 /// step budget on this repository's source, and counting in place moved the
@@ -3139,13 +3143,11 @@ fn parse_global(p : P) -> Global? {
 /// call costs the analyser less than the body it replaces, so the claim stays
 /// where it was.
 fn interp_gap_count(toks : Array[Tok]) -> Int32 {
-  let literals = toks.filter(fn(t) { t.kind == TString }).map(fn(t) { t.text })
-  let joined = literals.join("\u{0000}")
-  if joined == "" {
-    0
-  } else {
-    joined.split("\\{").to_array().length() - 1
+  let mut total = 0
+  for t in toks {
+    total = total + t.holes
   }
+  total
 }
 
 ///|

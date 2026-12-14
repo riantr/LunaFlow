@@ -34,6 +34,11 @@
 //       not retyped
 //       -> every pin that M1 or M2 made red must be red here too, and no
 //           other pin may be red
+//       -> AND the pins on the LATER TWO-MARKER REPAIR (`$|` versus `#|`)
+//           must be red as well: that file predates both repairs, so it is
+//           the historical truth for both. This is the only mutation here
+//           that checks the marker pins, because no minimal mutation in this
+//           file touches the marker branch.
 //
 // M4 IS THE POINT OF THE OTHER THREE. M1 and M2 are minimal mutations, and
 // a minimal mutation can be a smaller change than the thing it stands for.
@@ -154,6 +159,29 @@ const LITERAL_PINS = [
   'a char literal never crosses a newline',
   'a tainted index after a byte literal is reported on the line the index is on',
 ];
+
+// The pins on the TWO-MARKER repair: `$|` interpolates and `#|` is raw, and
+// only the `$|` chunks declare holes. They are on no minimal mutation in this
+// file -- the marker branch is not what M1/M2/M3/M5 change -- so the only
+// thing that can make them go red is the HISTORICAL LEXER in M4, which predates
+// this repair as well. That is checked below, and these three are the ones it
+// must redden.
+//
+// The fourth marker pin, "the markers: a `#|` chunk is raw, so the same text
+// declares nothing", is deliberately NOT here: the old lexer already read `#|`
+// correctly, so it stays GREEN under M4 -- and a pin that cannot go red under
+// the mutation that is supposed to break it is exactly what this file exists to
+// expose. It is kept as the control that shows the mutation is about the `$|`
+// half and not about multiline literals in general.
+const MARKER_PINS = [
+  'the markers: a `$|` chunk interpolates, and its hole is declared',
+  'the markers: a literal that mixes them declares only the `$|` holes',
+  'the markers: a `$|` chunk is unescaped the way a quoted literal is',
+];
+
+// The marker pin the historical lexer must leave GREEN -- see above.
+const RAW_MARKER_PIN =
+  'the markers: a `#|` chunk is raw, so the same text declares nothing';
 
 // --- the test run -------------------------------------------------------------
 
@@ -424,6 +452,30 @@ try {
 
   // --- M4: the lexer as it was BEFORE the repair ------------------------------
 
+  ///|
+  /// THE HISTORICAL LEXER, GIVEN THE ONE FIELD `Tok` GAINED SINCE.
+  ///
+  /// `Tok` carries `holes` now: the `$|`/`#|` repair moved the interpolation
+  /// count from the parser (which split joined text) to the lexer (which knows
+  /// which chunk a `\{` sat in), and a MoonBit record literal must name every
+  /// field. So the lexer from before that repair does not compile against this
+  /// tree as it stands -- and M4 is the step that swaps it in.
+  ///
+  /// The adaptation is MINIMAL AND NAMED: the historical `Tok` gains the field
+  /// the struct requires and every record it builds gains `holes: 0`. Nothing
+  /// else is touched, and if the historical file ever names `holes` itself the
+  /// adaptation is skipped and said so -- so this cannot silently become a
+  /// second repair. What M4 measures is that lexer's BEHAVIOUR, which tokens it
+  /// produces; the field is bookkeeping the old code had no opinion about, and
+  /// neither mutation M1/M2 touches it.
+  const withHoleField = (text) => {
+    if (text.includes('holes')) return { text, adapted: false };
+    const struct = text.replace(/(\n[ \t]*col : Int32\n)(\})/, '$1  holes : Int32\n$2');
+    if (struct === text) return { text, adapted: false };
+    const records = struct.replace(/(\bcol(?:: [^,\n}]+)?,)(\s*\})/g, '$1 holes: 0,$2');
+    return { text: records, adapted: records !== struct };
+  };
+
   // The historical truth, taken from git rather than retyped. If M1 and M2
   // are credible, together they must reproduce it EXACTLY.
   const git = spawnSync('git', ['show', `${PRE_REPAIR_REV}:src/app/lexer.mbt`], {
@@ -439,7 +491,13 @@ try {
     note('the composition of M1 and M2 could not be checked against the historical file');
   } else {
     const pristine = readFileSync(LEXER, 'utf8');
-    writeFileSync(LEXER, oldLexer + '\n', 'utf8');
+    const patched = withHoleField(oldLexer);
+    if (patched.adapted) {
+      note('note  the historical lexer was given the field `Tok` gained after it: `holes`, zero');
+    } else {
+      note('note  the historical lexer needed no adaptation for `holes` -- check that it is the right file');
+    }
+    writeFileSync(LEXER, patched.text + '\n', 'utf8');
     let red;
     try {
       red = failedTests();
@@ -473,6 +531,28 @@ try {
         got.filter((p) => !expected.includes(p)).length
           ? `red here but green under M1/M2: ${got.filter((p) => !expected.includes(p)).join(' | ')}`
           : '',
+      );
+      // The same historical file is the truth for the LATER repair too, so it
+      // is the one mutation that can speak for the marker pins. No minimal
+      // mutation above touches the marker branch, which is why this check lives
+      // here and not in the loop.
+      const markerRed = MARKER_PINS.filter((p) => red.names.includes(p));
+      check(
+        'M4 -- the same file predates the two-marker repair: its `$|` pins go red',
+        markerRed.length === MARKER_PINS.length,
+        markerRed.length === MARKER_PINS.length
+          ? `${markerRed.length} pin(s) red`
+          : `green here but this file predates them: ${MARKER_PINS.filter((p) => !markerRed.includes(p)).join(' | ')}`,
+      );
+      note(`M4 marker red: ${markerRed.join(' | ') || '(none)'}`);
+      // The control for the check above: `#|` was already right, so this pin
+      // must stay GREEN. If it went red the mutation would be about multiline
+      // literals in general, not about the marker the repair added -- and then
+      // "the `$|` pins went red" would not say what it claims to say.
+      check(
+        'M4 -- and the raw `#|` marker pin stays green, because it was already right',
+        !red.names.includes(RAW_MARKER_PIN),
+        red.names.includes(RAW_MARKER_PIN) ? 'it went red too' : '',
       );
       note(`M4 red: ${got.join(' | ') || '(none)'}`);
       note(`M1+M2 red: ${expected.join(' | ') || '(none)'}`);

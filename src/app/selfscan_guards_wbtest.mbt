@@ -573,7 +573,7 @@
 
 ///|
 fn tok(text : String) -> Tok {
-  { kind: TChar, text, line: 1, col: 1, }
+  { kind: TChar, text, line: 1, col: 1, holes: 0, }
 }
 
 ///|

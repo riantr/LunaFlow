@@ -1234,6 +1234,7 @@ pub struct Tok {
   text : String
   line : Int32
   col : Int32
+  holes : Int32
 }
 pub fn Tok::is_ident(Self) -> Bool
 pub fn Tok::is_text(Self, String) -> Bool
