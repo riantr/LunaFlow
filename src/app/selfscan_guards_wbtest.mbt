@@ -242,6 +242,38 @@
 /// reports what it could not decide, with the same family and the same
 /// UNDECIDED verdict as the step budget above it.
 ///
+/// AND THE STEP-BUDGET ROW MOVED A FOURTH TIME, AND THIS TIME THE TRACE NAMES
+/// THE CALL THAT DID IT.  MEASURED on the round that counted string
+/// interpolations: the `parser.mbt` row below used to say `parse_file` and it
+/// now says `parse_attr` -- and neither function's first statement changed.
+/// The trace says why: the six events before the claim are `parse_file`
+/// executing, the last of them `call parse_file src/app/parser.mbt:3157
+/// parse_attr p`, and then `enter parse_attr` at 2,731; the claim is billed to
+/// the callee at 2,732, its FIRST statement.  So the counter was already at
+/// 2,000 when the call at 3,157 entered the callee: the row records WHERE THE
+/// CROSSING HAPPENED, not a function that is hard to analyse -- which is what
+/// the three earlier moves said too.
+///
+/// MEASURED with the two binaries crossed over the two trees, so that the tree
+/// and the analyser are not the same variable -- and measured on the tree that
+/// carried the declaration (`c5e92cb`), BEFORE the merge: the master binary
+/// reading that tree and that tree's binary reading it agree on the whole claim
+/// set (254 findings, 78 `BUDGET-EXCEEDED`, `parser.mbt` = `P::swallow_expr_tail`,
+/// `parse_if`, `parse_attr`), and that tree's binary reading the `2d86a59`
+/// snapshot reproduces the published row exactly (`parse_file`, 3,092).  So the
+/// TREE moved the claim and the analyser did not.  A control says it is not the
+/// file getting longer either: appending an unrelated function to that
+/// snapshot leaves the claim on `parse_file` (256 findings, the same 78 budget
+/// claims).  What moved it is work at the top of `parse_file` -- the
+/// interpolation count -- spending the trial's steps before the call at 3,157.
+///
+/// AND THE MERGE DID NOT MOVE THE ROW BACK.  The counts above are dated to the
+/// tree they were measured on; what the merged tree asserts is the register
+/// below, and `scripts/qa/selfscan_register.mjs` compares it with what the
+/// analyser says NOW -- on the merged tree that is 197 claims about this
+/// module's own source, and "the register and the analyser agree about every
+/// claim".
+///
 ////
 /// The list below is THE REGISTER: what the analyser claims, and what makes
 /// the claim false.  A claim that is registered is a claim that has been
@@ -403,7 +435,7 @@
 ///                                                               names.  It says the trial did not
 ///                                                               finish; it does not say this function
 ///                                                               is hard.
-///   parser.mbt parse_file                 BUDGET-EXCEEDED       the interpreter's step budget
+///   parser.mbt parse_attr                 BUDGET-EXCEEDED       the interpreter's step budget
 ///   parser.mbt parse_if                   BUDGET-EXCEEDED       the recursion depth budget
 ///   parser.mbt P::match_block_at          TAINT-INDEX           the index is a counter into the
 ///                                         2 x INTEGER-OVERFLOW  token array, and the loop is

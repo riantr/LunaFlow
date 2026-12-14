@@ -3961,9 +3961,9 @@ The gate, and the result it produced for this version:
 | `moon check --target native` | exit 0, 104 warnings, 0 errors |
 | `moon check --target wasm` | exit 0, 104 warnings, 0 errors |
 | `moon check --target js` | exit 0, 116 warnings, 0 errors |
-| `moon test src/app --target native` | **481 passed, 0 failed** |
-| `moon test src/app --target wasm` | **481 passed, 0 failed** |
-| `moon test src/app --target js` | **481 passed, 0 failed** |
+| `moon test src/app --target native` | **484 passed, 0 failed** |
+| `moon test src/app --target wasm` | **484 passed, 0 failed** |
+| `moon test src/app --target js` | **484 passed, 0 failed** |
 | `node scripts/qa/coverage_route.mjs` | **2 passed, 0 failed** (no reserved identifier, no stale trace) — and it reads the **whole** tree: the string-stripper it uses understands MoonBit's multi-line string, which has **no terminator**, so nothing after one is invisible to it |
 | `node scripts/qa/coverage_route_falsify.mjs` | **11 passed, 0 failed** — the coverage-route check goes red on a reserved identifier planted **after a multi-line literal**, in a file with no literal and before any literal, and names the file; and it stays green on a control (on **copies** of the tree; the tracked sources are never touched) |
 | `moon coverage report -f simp_caret` | exit 0 — `simp_caret` is the format that reads the whole tree; the reporter's own default is `bisect` |
@@ -4287,12 +4287,12 @@ traceable to a file in `reports/`:
 | `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,160 | 516,391 | 3,430 | 0 (no specs) | 0 | 78 | 13.3 s |
 | `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,354 | 675,959 | 216 | 0 (no specs) | 0 | 143 | 18.7 s |
 | `fixtures/vuln_demo` | 1 | 32 | 604 | 16 | 2 / 1 / 3 | 3 | 7 | 23 ms |
-| `LunaFlow` itself (`--dir .`) | 83 | 11,372 | 849,521 | 128 | 2 / 1 / 3 | 0 | 27 | 2,939 ms |
+| `LunaFlow` itself (`--dir .`) | 84 | 11,395 | 850,018 | 128 | 2 / 1 / 3 | 0 | 27 | 4,515 ms |
 
 The last row has no committed artefact — the self-scan is a run over this
 tree — so its time is the **minimum of five** runs, which is also how the deltas
 below are measured. The wall clock is the **one noisy cell** in that table: the
-five runs that produced this row read **4,417 ms** to **4,878 ms**, while every
+five runs that produced this row read **4,515 ms** to **5,026 ms**, while every
 count — files, statements, events, L2 findings, VCs, dead, sinks — came back
 **identical on every one of them**. The counts are the deterministic measure; the time is
 an observation of this machine under this load.
@@ -4520,7 +4520,7 @@ arrays' lengths — and they are gone: the relation is in the value domain now,
 and a paired fixture says the layer can tell that shape from the same code with
 one of the two pushes removed. The number to read is the one in the table above.
 
-On this tree the row reads **83 files, 11,372 statements, 849,521 events, 128 L2
+On this tree the row reads **84 files, 11,395 statements, 850,018 events, 128 L2
 findings, 0 dead and 27 taint sinks**, and it moved for the reasons this
 paragraph has been naming all along: the new checks are new source, and the
 analyzer is one of the modules it analyses. The **L2** column moved for a third
@@ -4561,13 +4561,24 @@ measured on both sides; see [the round](#and-now-the-arms-are-modelled-and-the-p
 SOURCE.** The four repairs — the `raise` that leaves the function, the aborting
 guard that keeps its narrowing, the count that goes down, and the claim nobody
 witnessed — are **four new files** and four changed ones, and the analyser
-analyses its own source: **79 → 83 files** and **11,219 → 11,372 statements**.
-The **events** column moved **849,936 → 849,521**, and it moved **down** while
-the statements moved **up**: the column is the trace's own record of the
-interpreter's work over this tree, and the trace of a tree that carries four new
-test files is not the trace of the tree without them. The **L2**, **dead-code**
-and **taint-sink** columns did **not** move: **128**, **0** and **27** — the
-claims this tree's own source carries are the same claims.
+analyses its own source: **79 → 84 files** and **11,219 → 11,395 statements**.
+The **events** column moved **849,936 → 850,018**: the column is the trace's own
+record of the interpreter's work over this tree, and the trace of a tree that
+carries five new test files and a new counting step is not the trace of the tree
+without them. The **L2**, **dead-code** and **taint-sink** columns did **not**
+move: **128**, **0** and **27** — the claims this tree's own source carries are
+the same claims.
+
+**AND THE LAST STEP OF THAT MOVEMENT IS THE INTERPOLATION DECLARATION, MEASURED
+AS ONE STEP.** The tree this work was merged into — `d276451`, whose row the gate
+checks live — reads **83 files / 11,372 statements / 849,521 events**; this tree
+reads **84 / 11,395 / 850,018**. The extra file is `src/app/interp_gap_test.mbt`
+and the **23** statements are the difference in the statement column. The events
+moved **849,521 → 850,018**, and that column is not proportional to statements —
+it is what the interpreter walked, and a step at the top of `parse_file` that
+reads every string token changes where the per-function budget runs out: the
+self-scan register's step-budget row for `parser.mbt` moved from `parse_file` to
+`parse_attr` on the way, and the register states it.
 
 **AND THE EVENTS COLUMN MOVED BY 25,708 IN THE FIRST PART OF THIS ROUND, AND THE
 REASON WAS MEASURED RATHER THAN GUESSED.** (The column's later movement, from

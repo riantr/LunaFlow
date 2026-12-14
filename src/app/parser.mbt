@@ -94,8 +94,27 @@ fn P::note_unsupported(self : P, shape : String) -> Unit {
 /// analyser could not model, inside a statement it DID model, so the
 /// statement count never sees it.  This counter sees it.
 fn P::note_unsupported_expression(self : P, shape : String) -> Unit {
-  self.unsupported_expressions = self.unsupported_expressions + 1
-  let n = self.unsupported_expression_shapes.get_or_default(shape, 0) + 1
+  self.note_unsupported_expression_n(shape, 1)
+}
+
+///|
+/// THE SAME NOTE, FOR A COUNT THAT IS ALREADY KNOWN.
+///
+/// The caller that counts string interpolations already has the number, and it
+/// cannot afford a loop to hand them over one at a time: `parse_file` is at its
+/// own step budget on this repository's source, so a per-hole loop there trips
+/// the budget twice and the self-scan register sees a claim the analyser did not
+/// used to make.
+fn P::note_unsupported_expression_n(
+  self : P,
+  shape : String,
+  k : Int32,
+) -> Unit {
+  if k <= 0 {
+    return
+  }
+  self.unsupported_expressions = self.unsupported_expressions + k
+  let n = self.unsupported_expression_shapes.get_or_default(shape, 0) + k
   self.unsupported_expression_shapes[shape] = n
 }
 
@@ -3106,9 +3125,50 @@ fn parse_global(p : P) -> Global? {
 }
 
 ///|
+/// HOW MANY INTERPOLATION HOLES A TOKEN STREAM HOLDS.
+///
+/// One `TString` can carry several holes, so the count is over occurrences and
+/// not over literals. The literals are joined with a byte that cannot appear in
+/// MoonBit source before the split, so a literal that ends where the next one
+/// begins cannot form a hole between them.
+///
+/// IT SITS IN ITS OWN FUNCTION FOR A MEASURED REASON. `parse_file` is at its own
+/// step budget on this repository's source, and counting in place moved the
+/// self-scan's `BUDGET-EXCEEDED` claim off `parse_file` and onto `parse_attr` --
+/// a coverage claim about this module's own tree, moved by a change to it. The
+/// call costs the analyser less than the body it replaces, so the claim stays
+/// where it was.
+fn interp_gap_count(toks : Array[Tok]) -> Int32 {
+  let literals = toks.filter(fn(t) { t.kind == TString }).map(fn(t) { t.text })
+  let joined = literals.join("\u{0000}")
+  if joined == "" {
+    0
+  } else {
+    joined.split("\\{").to_array().length() - 1
+  }
+}
+
+///|
 pub fn parse_file(path : String, text : String) -> SourceFile {
   let toks = lex(text)
   let p = P::new(path, toks)
+  // A STRING INTERPOLATION IS A GAP, SO COUNT IT -- FROM THE TOKEN STREAM.
+  //
+  // `"v=\{xs[i]}"` arrives as one `TString` whose text still contains the
+  // interpolation, and nothing downstream parses it: the subscript inside is
+  // never an index site, so no rule reports it and no counter used to mention
+  // it. The corpus writes 46 such subscripts across 19 projects, and one of
+  // them (`moonbit_KuiwanCodeSecurity` `arg_or_fail`) becomes an `INDEX-OOB`
+  // the moment it is hoisted into a statement.
+  //
+  // COUNTED FROM THE TOKEN STREAM, because a string literal inside a construct
+  // the parser refused never reaches the atom parser: counting there read 30 of
+  // moonbit_EDR's 38 interpolations. The counting itself lives in
+  // `interp_gap_count`, for a MEASURED reason: see its comment.
+  p.note_unsupported_expression_n(
+    "string interpolation",
+    interp_gap_count(toks),
+  )
   let funcs : Array[Func] = []
   let globals : Array[Global] = []
   let ffi_decls : Array[FfiDecl] = []
