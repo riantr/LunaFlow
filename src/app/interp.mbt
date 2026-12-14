@@ -401,6 +401,17 @@ fn eval(p : Interp, env : Map[String, Val], e : Expr) -> Val {
     EDouble(d) => clean(VDouble(d))
     EBool(b) => clean(VBool(b))
     EString(s) => clean(VStr(s))
+    // THE HOLES ARE EVALUATED, THE VALUE IS STILL THE LITERAL TEXT. Each
+    // hole runs through `eval` where the literal runs, so an index inside
+    // `"\{xs[i]}"` pushes the same `EvIndex` event and dynamic findings the
+    // same subscript in a statement does. The holes' taint is not folded
+    // into the string value; the prior model of the string is unchanged.
+    EInterp(s, holes) => {
+      for h in holes {
+        ignore(eval(p, env, h))
+      }
+      clean(VStr(s))
+    }
     EBytes(s) => clean(VStr(s))
     EName(n) => {
       p.reads.push(n)

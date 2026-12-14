@@ -2,13 +2,37 @@
 /// THE SELF-SCAN'S CLAIMS ABOUT THIS SOURCE, AND THE GUARDS THAT ANSWER
 /// THEM.
 ///
-/// MEASURED (2026-12-12), at level 3: the analyser over its own source
-/// reports 197 findings in `src/` and `src/command/` -- and every one of them
+/// MEASURED (2026-12-15), at level 3: the analyser over its own source
+/// reports 199 findings in `src/` and `src/command/` -- and every one of them
 /// is answered by something that is IN the source.  Most are MAY-claims
 /// about an index, a divisor or an arithmetic result, answered by a guard;
 /// the thirty-six `BUDGET-EXCEEDED` rows are COVERAGE claims, and they say
 /// what they do not know: the step budget ran out, so no claim about the
 /// rest of that function was decided.  None of them is a defect.
+///
+/// AND THE COUNT MOVED FROM 198 TO 199 WHEN THE OVER-READ OF A MATCH GUARD
+/// WAS ANSWERED.  A match arm's guard `if code >= 400 => call(...)` was read
+/// as an arrow lambda and its body was then parsed a second time from the
+/// `=>` (see `interp_read_at` in `parser.mbt`), so a hole in that body was
+/// taken back twice and `unsupported_expressions` fell BELOW the shape sum.
+/// Remembering the token position is one array write in `parse_primary`, and
+/// the self-scan answers it with one new claim: `TAINT-INDEX` on
+/// `p.interp_read_at[at]`, bounded on the same line by `at >= 0 && at <
+/// p.interp_read_at.length()`.  198 + 1 = 199.
+///
+/// AND THE COUNT MOVED FROM 197 TO 198 WHEN THE INTERPOLATION HOLES BECAME
+/// EXPRESSION SITES.  MEASURED on the round that reads a `\{...}` hole as an
+/// expression: the four walkers that now recurse into a hole's expressions
+/// (`expr_ffi_calls` in `ffi.mbt`, `ipc_find_io_call` in `ipc.mbt`) spend
+/// steps on the holes of this source's own interpolated strings, so the
+/// step-budget claim on `expr_ffi_calls` went 3 -> 4 and the crossing on
+/// `ipc_find_io_call` moved into its callee `ipc_find_io_in` (3 -> 1, plus
+/// 1 on `ipc_find_io_in`), and `hole_bodies_in` -- the new lexer function
+/// that walks a chunk's text -- is itself a step-budget claim (1).  The
+/// net is 197 - 2 + 1 + 1 + 1 = 198.  Every other row, including
+/// `parser.mbt parse_attr`, is where it was: the pre-loop declaration in
+/// `parse_file` was left there and the read holes are subtracted after the
+/// loop, for that measured reason.
 ///
 /// AND THE COUNT MOVED FROM 160 TO 197 WHEN THE PACKAGE'S OWN STEP BUDGET
 /// MOVED FROM 100,000 TO 400,000, AND THE THIRTY-SEVEN THAT CAME ARE THE
@@ -365,7 +389,9 @@
 ///   eva.mbt eva_refine_cond               BUDGET-EXCEEDED       the recursion depth budget
 ///   ffi.mbt ffi_signature                 BUDGET-EXCEEDED       the interpreter's step budget
 ///   ffi.mbt ffi_check_signature_conflicts BUDGET-EXCEEDED       the interpreter's step budget
-///   ffi.mbt expr_ffi_calls                3 x BUDGET-EXCEEDED   the interpreter's step budget
+///   ffi.mbt expr_ffi_calls                4 x BUDGET-EXCEEDED   the interpreter's step budget;
+///                                                               one more after it recursed into a
+///                                                               hole's expressions
 ///   ffi.mbt expr_mentions                 BUDGET-EXCEEDED       the recursion depth budget
 ///   ffi.mbt find_decl                     BUDGET-EXCEEDED       the recursion depth budget
 ///   ffi.mbt root_name                     BUDGET-EXCEEDED       the recursion depth budget
@@ -388,9 +414,15 @@
 ///   ipc.mbt ipc_last_part                 TAINT-INDEX-RANGE     `i >= 0`
 ///   ipc.mbt ipc_base_name                 2 x BUDGET-EXCEEDED   the interpreter's step budget
 ///   ipc.mbt ipc_find_peek                 BUDGET-EXCEEDED       the interpreter's step budget
-///   ipc.mbt ipc_find_io_call              3 x BUDGET-EXCEEDED   the interpreter's step budget
+///   ipc.mbt ipc_find_io_call              1 x BUDGET-EXCEEDED   the recursion depth budget; the
+///                                                               step-budget crossing moved into
+///                                                               its callee `ipc_find_io_in`
+///   ipc.mbt ipc_find_io_in                BUDGET-EXCEEDED       the interpreter's step budget
 ///   ipc.mbt ipc_exprs_in                  5 x BUDGET-EXCEEDED   the interpreter's step budget
 ///   ipc.mbt ipc_expr_mentions             4 x BUDGET-EXCEEDED   the interpreter's step budget
+///   lexer.mbt hole_bodies_in              BUDGET-EXCEEDED       the interpreter's step budget:
+///                                                               the function walks the chunk
+///                                                               text on its own
 ///   lexer.mbt lex_at                      2 x INTEGER-OVERFLOW  the index is an offset into
 ///                                                               the source
 ///   lexer.mbt lex_block_string            17 x INTEGER-OVERFLOW the same offsets
@@ -417,6 +449,11 @@
 ///   model.mbt Coverage::add               TAINT-INDEX           the index is the caller's
 ///   parser.mbt P::peek                    TAINT-INDEX           `i >= 0 && i < toks.len`
 ///   parser.mbt P::peek_at                 TAINT-INDEX           `j >= 0 && j < toks.len`
+///   parser.mbt parse_primary              TAINT-INDEX           `at >= 0 && at < p.interp_read_at.length()`
+///                                                               the token-position array is written
+///                                                               once per string token whose holes
+///                                                               were read, so the same token is not
+///                                                               taken back twice
 ///   parser.mbt P::swallow_expr_tail       BUDGET-EXCEEDED       a coverage claim, and its wording
 ///                                                               is weaker than it sounds: `p.steps`
 ///                                                               is the *trial's* counter, and the
@@ -573,7 +610,7 @@
 
 ///|
 fn tok(text : String) -> Tok {
-  { kind: TChar, text, line: 1, col: 1, holes: 0, }
+  { kind: TChar, text, line: 1, col: 1, holes: 0, hole_bodies: [], }
 }
 
 ///|

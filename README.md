@@ -3975,9 +3975,9 @@ The gate, and the result it produced for this version:
 | `moon check --target native` | exit 0, 104 warnings, 0 errors |
 | `moon check --target wasm` | exit 0, 104 warnings, 0 errors |
 | `moon check --target js` | exit 0, 116 warnings, 0 errors |
-| `moon test src/app --target native` | **488 passed, 0 failed** |
-| `moon test src/app --target wasm` | **488 passed, 0 failed** |
-| `moon test src/app --target js` | **488 passed, 0 failed** |
+| `moon test src/app --target native` | **498 passed, 0 failed** |
+| `moon test src/app --target wasm` | **498 passed, 0 failed** |
+| `moon test src/app --target js` | **498 passed, 0 failed** |
 | `node scripts/qa/coverage_route.mjs` | **2 passed, 0 failed** (no reserved identifier, no stale trace) — and it reads the **whole** tree: the string-stripper it uses understands MoonBit's multi-line string, which has **no terminator**, so nothing after one is invisible to it |
 | `node scripts/qa/coverage_route_falsify.mjs` | **11 passed, 0 failed** — the coverage-route check goes red on a reserved identifier planted **after a multi-line literal**, in a file with no literal and before any literal, and names the file; and it stays green on a control (on **copies** of the tree; the tracked sources are never touched) |
 | `moon coverage report -f simp_caret` | exit 0 — `simp_caret` is the format that reads the whole tree; the reporter's own default is `bisect` |
@@ -4301,23 +4301,23 @@ traceable to a file in `reports/`:
 | `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,160 | 516,391 | 3,430 | 0 (no specs) | 0 | 78 | 13.3 s |
 | `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,354 | 675,959 | 216 | 0 (no specs) | 0 | 143 | 18.7 s |
 | `fixtures/vuln_demo` | 1 | 32 | 604 | 16 | 2 / 1 / 3 | 3 | 7 | 23 ms |
-| `LunaFlow` itself (`--dir .`) | 85 | 11,469 | 851,067 | 128 | 2 / 1 / 3 | 0 | 27 | 11,072 ms |
+| `LunaFlow` itself (`--dir .`) | 86 | 11,662 | 867,225 | 128 | 2 / 1 / 3 | 0 | 28 | 1,957 ms |
 
 The last row has no committed artefact — the self-scan is a run over this
 tree — so its time is the **minimum of five** runs, which is also how the deltas
 below are measured. The wall clock is the **one noisy cell** in that table: the
-five runs that produced this row read **11,072 ms** to **15,270 ms**, while every
+five runs that produced this row read **1,957 ms** to **2,662 ms**, while every
 count — files, statements, events, L2 findings, VCs, dead, sinks — came back
 **identical on every one of them**. The counts are the deterministic measure; the time is
 an observation of this machine under this load. **The load is stated because it
-changed:** those five runs were taken with the host busy — its CPU load read
-**91%** across **16 logical cores** when the last of them finished — whereas the
-**6,501 ms** the same five-run set read earlier in this same round, on a tree
-that differs by **11 statements**, was taken on a quieter host. So **11,072 ms** is the
-minimum of five runs of THIS tree and **not** evidence that the tree got slower:
-11 statements are **0.1%** of the column, and the spread between these five runs
-alone — **4,198 ms** — is nearly as large as the **4,571 ms** between the two
-sets' minima, which is what this machine's wall clock does over five runs.
+changed:** the five runs behind the 0.1.47 row read **11,072 ms** to **15,270 ms**,
+and that set was taken with the host busy — its CPU load read **91%** across
+**16 logical cores** when the last of them finished — whereas the five runs behind
+this row were taken on a quiet host. The wall clock moves with the machine's load,
+not with the change: the two rows differ by **193 statements** (1.7% of the column)
+and every deterministic count that moved is attributed to the round's own source
+below, while the two sets' minima differ by **9,115 ms** — which is what this
+machine's wall clock does between a busy host and a quiet one.
 
 **THE JUMP FROM 1,108 ms IS THE MACHINE, MEASURED PAIRED, NOT THE CHANGE.** The same tree **without** the recursion fix — the fix is one claim and one trace event — read **2,036 ms** to **2,343 ms** over five runs on this machine minutes earlier, and the tree **with** it read **2,092 ms** to **2,168 ms** minutes later, in that session. The two ranges overlap, and the medians — **2,100 ms** without the fix, **2,142 ms** with it — differ by **42 ms**, which is smaller than the **307 ms** spread the same binary showed over its own five runs. One further run, taken **immediately after the rebuild**, read **4,687 ms**: the binary was cold, and it is not in the published set. The change costs one claim and one event, and the wall clock does not see them.
 
@@ -4542,8 +4542,8 @@ arrays' lengths — and they are gone: the relation is in the value domain now,
 and a paired fixture says the layer can tell that shape from the same code with
 one of the two pushes removed. The number to read is the one in the table above.
 
-On this tree the row reads **85 files, 11,469 statements, 851,067 events, 128 L2
-findings, 0 dead and 27 taint sinks**, and it moved for the reasons this
+On this tree the row reads **86 files, 11,662 statements, 867,225 events, 128 L2
+findings, 0 dead and 28 taint sinks**, and it moved for the reasons this
 paragraph has been naming all along: the new checks are new source, and the
 analyzer is one of the modules it analyses. The **L2** column moved for a third
 reason — the layer's blanket taint rule was replaced, and the five findings it
@@ -4613,6 +4613,24 @@ statements — the four tests that pin the two markers, the two TOTAL readers th
 read the token through (an index into an empty token list aborts the test binary,
 and a test that aborts cannot report a failure name), and the helper that
 unescapes a `$|` chunk — and no claim about this tree moved.
+
+**AND THE STEP AFTER IT IS THE HOLE-READING REPAIR, WHICH MOVED THE ROW TOO.**
+The interpolation holes are parsed as expression sites now (see the QA round of
+2026-12-15 below):
+**85 → 86 files** (`src/app/interp_hole_wbtest.mbt`), **11,469 → 11,662
+statements**, **851,067 → 867,225 events**, **L2 128** unchanged, **dead 0**, and
+**taint sinks 27 → 28**. The self-scan's `unsupported_expressions` reads **544 →
+521**, and the two sides of that movement are measured apart: the NEW binary on
+the OLD tree reads **517** with **3** `string interpolation` declarations left of
+**30** — the analyser change takes **27** declarations back — and the OLD binary on
+the old tree reads **544** with **30**; from there the new source adds **4**
+declarations, of which the new test file alone, scanned by itself, carries **3**
+(two interpolation holes and one `match`-expression; **17** functions and **102**
+statements), the fourth being an `if`-expression in the edited source (the other
+**5** functions and **91** statements). **2** new findings: `TAINT-INDEX` on
+`p.interp_read_at[at]` in `parse_primary` — the register's headline moves **198 →
+199** — and a `BUDGET-EXCEEDED` claim on the new `hole_bodies_in` in `lexer.mbt`
+(a warning, not L2).
 
 **AND THE EVENTS COLUMN MOVED BY 25,708 IN THE FIRST PART OF THIS ROUND, AND THE
 REASON WAS MEASURED RATHER THAN GUESSED.** (The column's later movement, from
@@ -5256,6 +5274,155 @@ moving is not the fault of the commit that happens to be pushed, and a job that 
 every push for a reason the pusher cannot fix is a job people learn to ignore. The
 event this exists for is a **release**, so it is run before one — which is also the
 reason it is not one of the local gate's steps.
+### The QA round of 2026-12-15 — the interpolation holes are read as expression sites
+
+One question, asked of the tree 0.1.47 shipped: **a declared interpolation hole is
+a gap the analyser did not model — can the hole's text be read as an expression
+site instead of being declared?**
+
+#### What was repaired
+
+`"v=\{xs[i]}"` arrived as one `TString` whose text still holds the hole. The
+lexer now hands over each hole's body together with the source line it sits on
+(`Tok.hole_bodies`, paired braces, quoted strings inside a hole skipped, a `$|`
+hole carrying its chunk's line, a `#|` chunk carrying none). `parse_primary` reads
+hole bodies as expressions: each body is lexed at its own line, parsed by a fresh
+`P`, and accepted only if the sub-parser reaches EOF and the expression is one the
+parser models (`hole_expr_modelled`). A token with modelled holes becomes
+`ExprKind::EInterp(String, Array[Expr])`; a hole that is not modelled stays
+declared. The new variant is a consumer-visible change to `pub(all) enum ExprKind`,
+and the next version's release notes must name it.
+
+**The value semantics did not change.** `EInterp` is still a literal string to the
+abstract interpreter and to every walker: the holes are evaluated for their own
+claims, and the string's value is not replaced by a fold and its taint is not
+merged. The walkers that match on `ExprKind` — abstract values, interpreter, FFI,
+memory, concurrency, IPC, contracts, claim counting and the IFDS spike — recurse
+into the holes, so a claim inside a hole is made exactly as it would be if the
+same subscript had been hoisted into a statement.
+
+**THE EQUIVALENCE IS PINNED BY TESTS.** `src/app/interp_hole_wbtest.mbt` holds
+nine tests and `src/app/interp_gap_test.mbt` four. The hoisted-fixture test
+requires the same L1 and L2 claim keys (`kind|fn|evidence|line`) from `"\{xs[i]}"`
+as from the same subscript written as a statement, and the corpus-shaped test
+requires the OOB claim on the message's own line (`3,5`, equal to its hoisted
+shape). Other tests pin that a hole the parser cannot model stays declared, that a
+hole the parser never reads stays declared, that the lexer's hole bodies match the
+holes a quoted literal declares, that a raw `#|` chunk has no bodies and a `$|`
+hole on a later chunk claims the chunk's line, and that a hole body counts nested
+braces while a quoted brace inside it does not close it.
+`scripts/qa/byte_literal_falsify.mjs` still passes (**13 passed, 0 failure(s), 0
+undecided**).
+
+#### MEASURED, ON ONE VARIABLE: the corpus (70 projects, 1,431 files)
+
+The baseline binary is the tree at `0d39102`; the new binary is this tree. Both
+ran over the same corpus snapshot.
+
+- **The declaration fell exactly as far as the reading went.** `string
+  interpolation` declarations **5,205 → 850** (−4,355), and
+  `unsupported_expressions` **10,228 → 5,873** (−4,355). Per project the
+  unsupported delta equals the interpolation delta on **all 70** — **57**
+  decreased, **13** unchanged, **0** rose — and `unsupported_expressions ==
+  sum(shapes)` holds on **70/70**.
+- **The claims moved by 20.** Findings **1,634 → 1,654** (+20): **24** gained,
+  **4** lost; **64** of the 70 sidecars are byte-identical and **6** differ.
+  Gained by rule: `BUDGET-EXCEEDED` **14**, `TAINT-INDEX` **5**, `INDEX-OOB`
+  **4**, `INTEGER-OVERFLOW` **1**. Lost by rule: `BUDGET-EXCEEDED` **4** —
+  budget attribution moved in the same functions, not a defect that appeared or
+  vanished. By project: `KuiwanCodeSecurity` **+15** (4 `TAINT-INDEX`, 2
+  `INDEX-OOB`, 9 `BUDGET-EXCEEDED`), `Valgrind` **+4** (1 `TAINT-INDEX` on
+  `check.mbt:734`, 1 `INDEX-OOB` on `report.mbt:384`, 1 `INTEGER-OVERFLOW` on
+  `heap.mbt:511`, 1 `BUDGET-EXCEEDED` on `report.mbt:371`),
+  `BurpSuiteProfessional` **+1** (1 `INDEX-OOB` on `cmd/burp/main.mbt:160`),
+  `CIG` **+2/−2**, `Intune` **+1/−1**, `PE-bear` **+1/−1**.
+- **The 46 subscript holes, listed site by site.** Of the **46** interpolation
+  holes that hold a paired subscript, the baseline binary had a claim on **0**
+  and this tree has a claim on **7** holes sitting on **5** lines in **4**
+  projects: `BurpSuiteProfessional` `cmd/burp/main.mbt:160` (`words[0]`,
+  `INDEX-OOB`), `KuiwanCodeSecurity` `scan/main.mbt:76` and
+  `scan-daemon/main.mbt:22` (`args[i]`, 2 `TAINT-INDEX` + 1 `INDEX-OOB` each),
+  `Valgrind` `check.mbt:734` (`shadow_name(self.shadow[addr])`,
+  `TAINT-INDEX`) and `report.mbt:384` (`counts[i]`, `INDEX-OOB`). The remaining
+  **39** holes still make no claim; the measurement reports claims only, so this
+  says no claim fires there, not that every one of the 39 sites is safe.
+
+#### THE 850 HOLES THAT STAY DECLARED, CLASSIFIED
+
+A probe that prints every string token with its hole count and how many holes
+were read (over the same corpus) splits the **850** into two disjoint parts:
+
+- **825 holes** sit in **596 tokens the parser never read** — **187** holes / 141
+  tokens are inside top-level function bodies whose header has a `raise` clause
+  (`parse_fn_head` does not accept that clause, so the body is skipped), and the
+  other **638** holes / 455 tokens are inside constructs the parser does not
+  model yet (struct-literal fields and values **194**, `catch` handlers, `match`
+  expression arms, `async test` blocks, closure fields).
+- **25 holes** sit in **24 tokens the parser did read**: **22** are behind an
+  inner unescaped `"` that truncates the token, **2** are a call body with a
+  labelled argument (`to_string(radix=16)`), and **1** is an `if`-expression body.
+
+A per-file scan (each file alone, summed) reproduces the project table exactly:
+**850** remaining, **0** mismatch, against **5,213** raw `\{` in the corpus, in
+**194** files.
+
+#### A DEFECT FOUND BY THE INVARIANT AND FIXED
+
+The first version tracked read holes per token with a boolean and could take the
+same token's holes back twice: a match guard such as `if code >= 400 => call(...)`
+made the parser read the arm body once as an arrow lambda and once more from the
+`=>`, so `unsupported_expressions` was **137** where the shapes summed to **139**
+on `moonbit_WireShark`. The doc comment that said "a token is parsed at most
+once" was falsified by that measurement. `P` now keeps `interp_read_at :
+Array[Int32]` — holes taken back at most once per token — and the take-back is
+clamped to the declared count, so `unsupported_expressions == sum(shapes)` holds
+on 70/70. The regression has its own test: *a match guard that re-reads its arm
+body takes the holes back once*.
+
+#### THE SELF-SCAN AND THE REGISTER
+
+On this tree: **86 files, 1,501 functions, 11,662 statements, 867,225 events,
+175,387 steps, 128 L2 findings, 256 findings, 0 dead, 2 infinite-loop, 28 taint
+sinks**, and `unsupported_expressions` **521** (arrow lambda 6, catch handler 19,
+if-expression 293, match-expression 192, string interpolation 5, unmodelled
+expression 6; sums to 521). Against the pre-round tree measured with the same new
+binary, the source change adds **1** file, **22** functions, **193** statements,
+**2** findings and **1** sink. The new test file alone carries **17** functions,
+**102** statements and **3** of the **4** added declarations; the fourth is an
+`if`-expression in the edited source. The two new findings are `TAINT-INDEX` on
+`p.interp_read_at[at]` in `parse_primary` — the register's headline **198 → 199**
+— and `BUDGET-EXCEEDED` on the new `hole_bodies_in` in `lexer.mbt` (a warning, not
+L2). `moon test src/app` reads **498** passed on native, wasm and js;
+`node scripts/qa/selfscan_register.mjs` passes **171** checks, 0 failures; the
+self-scan row's five runs read **1,957 ms** to **2,662 ms** with identical counts.
+
+#### THE ECOSYSTEM BASELINE MOVED BY THE DECLARATION'S OWN COUNT
+
+On the same fetched trees, the base binary (`0d39102`) reproduces the old
+baseline exactly, so the difference is the analyser's:
+
+| target | `unsupported_expressions` | `string interpolation` left | read back | steps | events | findings |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `moonbitlang/x@0.5.9` | 1,068 → 946 | 46 of 168 | 122 | 75,333 → 75,357 (+24) | 632,443 → 632,819 (+376) | 296 = 296 |
+| `moonbitlang/async@0.22.11` | 2,089 → 1,861 | 464 of 692 | 228 | 18,261 → 18,267 (+6) | 191,964 → 192,071 (+107) | 181 = 181 |
+| `moonbitlang/lexer@0.4.5` | 103 → 86 | 12 of 29 | 17 | 1,962 → 1,962 (0) | 11,150 → 11,152 (+2) | 4 = 4 |
+
+In each target the unsupported delta equals the holes read back, the findings
+count and the findings sidecar's SHA-256 are unchanged, and
+`unsupported_expressions == sum(shapes)` holds. The baseline was rewritten as a
+deliberate act (`--write-baseline`; **three counters per target and the date**),
+and `ecosystem_regression_falsify.mjs` passes **16** assertions, 0 failures.
+
+#### WHAT THIS ROUND DOES NOT CLOSE
+
+A function header with a `raise` clause still hides its whole body from the
+parser (**187** holes / 141 tokens); **22** holes are behind an unescaped inner
+quote; a labelled-argument call body and an `if`-expression body stay declared;
+and a hole inside a construct the parser does not model — most of why the **638**
+remain — stays declared with the construct. Each count is listed in
+`docs/qa/STATUS_2026-12-13.md` §13. No version bump was made in this round; the
+tagged `v0.1.47` is unchanged.
+
 ### The QA round of 2026-12-12 — the gap, by shape
 
 One question, asked of the analyser itself: **where is it blind, and how much of the blindness is `match`?**

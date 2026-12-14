@@ -453,26 +453,34 @@ try {
   // --- M4: the lexer as it was BEFORE the repair ------------------------------
 
   ///|
-  /// THE HISTORICAL LEXER, GIVEN THE ONE FIELD `Tok` GAINED SINCE.
+  /// THE HISTORICAL LEXER, GIVEN THE TWO FIELDS `Tok` GAINED SINCE.
   ///
-  /// `Tok` carries `holes` now: the `$|`/`#|` repair moved the interpolation
-  /// count from the parser (which split joined text) to the lexer (which knows
-  /// which chunk a `\{` sat in), and a MoonBit record literal must name every
-  /// field. So the lexer from before that repair does not compile against this
-  /// tree as it stands -- and M4 is the step that swaps it in.
+  /// `Tok` carries `holes` and `hole_bodies` now: the `$|`/`#|` repair moved
+  /// the interpolation count from the parser (which split joined text) to
+  /// the lexer (which knows which chunk a `\{` sat in), and the next round
+  /// gave the token the BODY of each hole so the parser can read it as an
+  /// expression site. A MoonBit record literal must name every field, so the
+  /// lexer from before either repair does not compile against this tree as it
+  /// stands -- and M4 is the step that swaps it in.
   ///
-  /// The adaptation is MINIMAL AND NAMED: the historical `Tok` gains the field
-  /// the struct requires and every record it builds gains `holes: 0`. Nothing
-  /// else is touched, and if the historical file ever names `holes` itself the
-  /// adaptation is skipped and said so -- so this cannot silently become a
-  /// second repair. What M4 measures is that lexer's BEHAVIOUR, which tokens it
-  /// produces; the field is bookkeeping the old code had no opinion about, and
-  /// neither mutation M1/M2 touches it.
+  /// The adaptation is MINIMAL AND NAMED: the historical `Tok` gains the two
+  /// fields the struct requires and every record it builds gains `holes: 0,
+  /// hole_bodies: []`. Nothing else is touched, and if the historical file
+  /// ever names `holes` itself the adaptation is skipped and said so -- so
+  /// this cannot silently become a second repair. What M4 measures is that
+  /// lexer's BEHAVIOUR, which tokens it produces; the fields are bookkeeping
+  /// the old code had no opinion about, and none of M1/M2/M3/M5 touches them.
   const withHoleField = (text) => {
     if (text.includes('holes')) return { text, adapted: false };
-    const struct = text.replace(/(\n[ \t]*col : Int32\n)(\})/, '$1  holes : Int32\n$2');
+    const struct = text.replace(
+      /(\n[ \t]*col : Int32\n)(\})/,
+      '$1  holes : Int32\n  hole_bodies : Array[(String, Int32)]\n$2',
+    );
     if (struct === text) return { text, adapted: false };
-    const records = struct.replace(/(\bcol(?:: [^,\n}]+)?,)(\s*\})/g, '$1 holes: 0,$2');
+    const records = struct.replace(
+      /(\bcol(?:: [^,\n}]+)?,)(\s*\})/g,
+      '$1 holes: 0, hole_bodies: [],$2',
+    );
     return { text: records, adapted: records !== struct };
   };
 
@@ -497,6 +505,9 @@ try {
     } else {
       note('note  the historical lexer needed no adaptation for `holes` -- check that it is the right file');
     }
+    // The tokens the historical lexer builds have no hole bodies, so the
+    // holes it counts stay DECLARED (never read as expression sites) -- which
+    // is the behaviour the marker pins measure.
     writeFileSync(LEXER, patched.text + '\n', 'utf8');
     let red;
     try {

@@ -552,6 +552,10 @@ fn count_expr_calls(e : Expr, r : Ref[Int32]) -> Unit {
       for a in xs {
         count_expr_calls(a, r)
       }
+    EInterp(_, holes) =>
+      for h in holes {
+        count_expr_calls(h, r)
+      }
     _ => ()
   }
 }

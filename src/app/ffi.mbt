@@ -597,6 +597,14 @@ fn expr_mentions(e : Expr, name : String) -> Bool {
       }
       false
     }
+    EInterp(_, holes) => {
+      for h in holes {
+        if expr_mentions(h, name) {
+          return true
+        }
+      }
+      false
+    }
     _ => false
   }
 }
@@ -761,6 +769,10 @@ fn expr_ffi_calls(
     EArray(xs) | ETuple(xs) =>
       for x in xs {
         expr_ffi_calls(x, decls, out)
+      }
+    EInterp(_, holes) =>
+      for h in holes {
+        expr_ffi_calls(h, decls, out)
       }
     _ => ()
   }
@@ -2324,7 +2336,7 @@ fn ffi_is_string_type(ty : String) -> Bool {
 /// True when the expression is a string the module WROTE OUT.
 fn ffi_is_string_literal(e : Expr) -> Bool {
   match e.kind {
-    EString(_) => true
+    EString(_) | EInterp(_, _) => true
     _ => false
   }
 }

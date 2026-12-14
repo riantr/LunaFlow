@@ -31,6 +31,23 @@ pub struct Tok {
   /// interpolating text, so a `\{` on it is a hole. The joined text cannot tell
   /// them apart, so the lexer counts while it still knows which chunk it is in.
   holes : Int32
+  ///
+  /// THE BODY OF EACH HOLE AND ITS LINE, `\{` and `}` excluded, in order.
+  ///
+  /// `holes` is a COUNT; this is the text the reader needs to turn a hole
+  /// back into an expression site, plus the SOURCE LINE the hole sits on: a
+  /// `$|` multiline literal may put its chunks on different lines, and a
+  /// claim about the hole must land on the hole's line, not the literal's
+  /// opening line. It is collected from the same chunks that `holes` counts
+  /// -- `$|` and quoted literal chunks, never a `#|` raw chunk -- and a
+  /// hole's body ends at the `}` that matches its `\{`, nested braces
+  /// included (a quoted literal inside the hole is skipped as text, so a
+  /// `}` inside it does not close the hole), so
+  /// `\{if ok { "PASS" } else { "FAIL" }}` yields one body. A `\{` with no
+  /// matching `}` yields no body and stays counted in `holes`, which is why
+  /// the length of this array is NOT claimed to equal `holes` on malformed
+  /// text: the parser reads what it can and declares the rest.
+  hole_bodies : Array[(String, Int32)]
 }
 
 ///|
@@ -101,7 +118,14 @@ pub fn lex_at(src : String, base_line : Int32) -> Array[Tok] {
   while i < n {
     let c = src.get_char(i).unwrap_or(' ')
     if c == '\n' {
-      toks.push({ kind: TNewline, text: "\n", line, col, holes: 0, })
+      toks.push({
+        kind: TNewline,
+        text: "\n",
+        line,
+        col,
+        holes: 0,
+        hole_bodies: [],
+      })
       i = i + 1
       line = line + 1
       col = 1
@@ -199,6 +223,7 @@ pub fn lex_at(src : String, base_line : Int32) -> Array[Tok] {
         line: start_line,
         col: start_col,
         holes: count_interp_holes(text),
+        hole_bodies: hole_bodies_in(text, start_line),
       })
       continue
     }
@@ -212,6 +237,7 @@ pub fn lex_at(src : String, base_line : Int32) -> Array[Tok] {
         line: start_line,
         col: start_col,
         holes: 0,
+        hole_bodies: [],
       })
       i = ni
       col = ncol
@@ -245,6 +271,7 @@ pub fn lex_at(src : String, base_line : Int32) -> Array[Tok] {
           line,
           col: start_col,
           holes: 0,
+          hole_bodies: [],
         })
       } else {
         let mut is_double = false
@@ -288,6 +315,7 @@ pub fn lex_at(src : String, base_line : Int32) -> Array[Tok] {
           line,
           col: start_col,
           holes: 0,
+          hole_bodies: [],
         })
       }
       continue
@@ -318,7 +346,14 @@ pub fn lex_at(src : String, base_line : Int32) -> Array[Tok] {
         i < n &&
         src.get_char(i) == Some('\'') {
         let (ni, ncol, text) = lex_quoted(src, i, col)
-        toks.push({ kind: TChar, text, line, col: start_col, holes: 0, })
+        toks.push({
+          kind: TChar,
+          text,
+          line,
+          col: start_col,
+          holes: 0,
+          hole_bodies: [],
+        })
         i = ni
         col = ncol
         continue
@@ -337,6 +372,7 @@ pub fn lex_at(src : String, base_line : Int32) -> Array[Tok] {
         line,
         col: start_col,
         holes: 0,
+        hole_bodies: [],
       })
       continue
     }
@@ -353,13 +389,27 @@ pub fn lex_at(src : String, base_line : Int32) -> Array[Tok] {
     let three = if i + 2 < n { src[i:i + 3].to_owned() } else { "" }
     let four = if i + 3 < n { src[i:i + 4].to_owned() } else { "" }
     if four == "..<=" {
-      toks.push({ kind: TOp, text: four, line, col: start_col, holes: 0, })
+      toks.push({
+        kind: TOp,
+        text: four,
+        line,
+        col: start_col,
+        holes: 0,
+        hole_bodies: [],
+      })
       i = i + 4
       col = col + 4
       continue
     }
     if three == "..<" {
-      toks.push({ kind: TOp, text: three, line, col: start_col, holes: 0, })
+      toks.push({
+        kind: TOp,
+        text: three,
+        line,
+        col: start_col,
+        holes: 0,
+        hole_bodies: [],
+      })
       i = i + 3
       col = col + 3
       continue
@@ -385,7 +435,14 @@ pub fn lex_at(src : String, base_line : Int32) -> Array[Tok] {
       two == "??" ||
       two == "|>"
     if is_two {
-      toks.push({ kind: TOp, text: two, line, col: start_col, holes: 0, })
+      toks.push({
+        kind: TOp,
+        text: two,
+        line,
+        col: start_col,
+        holes: 0,
+        hole_bodies: [],
+      })
       i = i + 2
       col = col + 2
     } else {
@@ -395,12 +452,13 @@ pub fn lex_at(src : String, base_line : Int32) -> Array[Tok] {
         line,
         col: start_col,
         holes: 0,
+        hole_bodies: [],
       })
       i = i + 1
       col = col + 1
     }
   }
-  toks.push({ kind: TEOF, text: "", line, col, holes: 0, })
+  toks.push({ kind: TEOF, text: "", line, col, holes: 0, hole_bodies: [], })
   toks
 }
 
@@ -551,6 +609,78 @@ fn count_interp_holes(text : String) -> Int32 {
 }
 
 ///|
+/// THE BODY OF EVERY HOLE IN ONE INTERPOLATING CHUNK'S TEXT.
+///
+/// A hole opens at `\{` and ends at the `}` that MATCHES it, counting nested
+/// braces: `\{if ok { "PASS" } else { "FAIL" }}` is ONE hole whose body spans
+/// both braces. The body is returned as the text between the two, so the
+/// parser can read it as an expression. Only the text of an INTERPOLATING
+/// chunk is passed here -- a `#|` raw chunk is never unescaped and never
+/// carries holes -- and a `\{` with no matching `}` returns nothing, staying
+/// counted in `holes` and declared.
+///
+/// MEASURED on the corpus (2026-12-15, `interp_balance.mjs`): the snapshot
+/// writes 5,203 `\{`, 5,201 of them close on the same line, and the 2 that do
+/// not are regex text in `moonbit_Checkmarx/rules.mbt` (lines 106 and 125),
+/// which the 46-site census already excludes. One of the 46 closes only if
+/// braces are counted: `\{if ok { "PASS" } else { "FAIL" }}`, QiAnXin
+/// `cmd/ml/main.mbt:39`.
+fn hole_bodies_in(text : String, line : Int32) -> Array[(String, Int32)] {
+  let out : Array[(String, Int32)] = []
+  let n = text.length()
+  let mut i = 0
+  while i < n {
+    let d = text.get_char(i).unwrap_or(' ')
+    if d == '\\' && i + 1 < n && text.get_char(i + 1) == Some('{') {
+      let start = i + 2
+      let mut j = start
+      let mut depth = 1
+      let mut in_quote = false
+      while j < n && depth > 0 {
+        let e = text.get_char(j).unwrap_or(' ')
+        if in_quote {
+          // A QUOTED LITERAL INSIDE THE HOLE IS TEXT: its `}` or `{` is not
+          // a brace of the expression. Without this, `\{f("}")}` ended at the
+          // `}` inside the string and the hole's body was cut in two.
+          if e == '"' {
+            in_quote = false
+          }
+          j = j + 1
+        } else if e == '"' {
+          in_quote = true
+          j = j + 1
+        } else if e == '{' {
+          depth = depth + 1
+          j = j + 1
+        } else if e == '}' {
+          depth = depth - 1
+          if depth > 0 {
+            j = j + 1
+          }
+        } else {
+          j = j + 1
+        }
+      }
+      if depth == 0 {
+        let buf = StringBuilder()
+        let mut k = start
+        while k < j {
+          buf.write_char(text.get_char(k).unwrap_or(' '))
+          k = k + 1
+        }
+        out.push((buf.to_string(), line))
+        i = j + 1
+      } else {
+        i = n
+      }
+    } else {
+      i = i + 1
+    }
+  }
+  out
+}
+
+///|
 /// UNESCAPE ONE `$|` CHUNK, with the same rules a quoted literal uses.
 ///
 /// MEASURED against the 2024-10-21 language update: `$|` ENABLES interpolation
@@ -642,6 +772,7 @@ fn lex_block_string(
   let mut col = start_col + 2
   let buf = StringBuilder()
   let mut holes = 0
+  let bodies : Array[(String, Int32)] = []
   // THE OPENING MARKER DECIDES WHAT THE FIRST CHUNK IS: `$|` interpolates and
   // `#|` is raw. Measured against the 2024-10-21 language update, which added
   // per-line control inside a multiline literal, so BOTH markers open one and
@@ -661,6 +792,9 @@ fn lex_block_string(
   } else {
     let text = unescape_interp_chunk(first)
     holes = holes + count_interp_holes(text)
+    for b in hole_bodies_in(text, start_line) {
+      bodies.push(b)
+    }
     buf.write_string(text)
   }
   // The newline that ended the opening line: a chunk separator while the
@@ -738,6 +872,9 @@ fn lex_block_string(
     } else {
       let text = unescape_interp_chunk(chunk)
       holes = holes + count_interp_holes(text)
+      for b in hole_bodies_in(text, line) {
+        bodies.push(b)
+      }
       buf.write_string(text)
     }
     pos = k
@@ -757,6 +894,7 @@ fn lex_block_string(
     line: start_line,
     col: start_col,
     holes,
+    hole_bodies: bodies,
   })
   if nl_pending {
     // The newline that ended the literal: the separator before whatever comes
@@ -767,6 +905,7 @@ fn lex_block_string(
       line: nl_line,
       col: nl_col,
       holes: 0,
+      hole_bodies: [],
     })
   }
   (pos, line, col)

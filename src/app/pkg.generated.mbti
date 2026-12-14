@@ -590,6 +590,7 @@ pub(all) enum ExprKind {
   EDouble(Double)
   EBool(Bool)
   EString(String)
+  EInterp(String, Array[Expr])
   EBytes(String)
   EName(String)
   EBin(BinOp, Expr, Expr)
@@ -1235,6 +1236,7 @@ pub struct Tok {
   line : Int32
   col : Int32
   holes : Int32
+  hole_bodies : Array[(String, Int32)]
 }
 pub fn Tok::is_ident(Self) -> Bool
 pub fn Tok::is_text(Self, String) -> Bool

@@ -38,6 +38,25 @@ struct P {
   /// to the analysis, but they are no longer invisible to the COUNT, so the
   /// next round's plan can be sized by the tool that has to carry it out.
   inventory : MatchInventory
+  /// HOW MANY INTERPOLATION HOLES WERE READ AS EXPRESSIONS, not only counted.
+  ///
+  /// `parse_file` declares every hole `interp_gap_count` counts before the
+  /// loop starts (the counter is read from the token stream, so a hole in a
+  /// construct the parser refuses is still declared). A hole whose body is
+  /// parsed as an expression site is no longer a gap, and this is the number
+  /// subtracted from that declaration after the loop.
+  ///
+  /// ONE TOKEN'S HOLES ARE COUNTED ONCE, in `interp_read_at`, which holds the
+  /// number of holes read for each token position (zero = not read). The
+  /// first version assumed a token is parsed at most once; MEASURED it is
+  /// not: a match arm's guard is parsed from the `if`, and
+  /// `if code >= 400 => call(...)` reads the `=>` as an arrow lambda whose
+  /// body swallows the arm body, which is then parsed a second time from the
+  /// `=>` (moonbit_WireShark `src/decode/application.mbt`). The holes in that
+  /// body were taken back twice and `unsupported_expressions` went BELOW the
+  /// shape sum.
+  mut holes_read : Int32
+  interp_read_at : Array[Int32]
   mut depth : Int32
   /// The FUNCTION LITERALS seen while parsing this file. A closure is a
   /// task body when it is handed to a spawn call, so the concurrency model
@@ -68,6 +87,8 @@ fn P::new(file : String, toks : Array[Tok]) -> P {
     unsupported_expressions: 0,
     unsupported_expression_shapes: Map([]),
     inventory: MatchInventory::new(),
+    holes_read: 0,
+    interp_read_at: Array::make(toks.length(), 0),
     depth: 0,
     closures: [],
   }
@@ -175,7 +196,7 @@ fn P::peek(self : P) -> Tok {
   if self.i >= 0 && self.i < self.toks.length() {
     self.toks[self.i]
   } else {
-    { kind: TEOF, text: "", line: 0, col: 0, holes: 0, }
+    { kind: TEOF, text: "", line: 0, col: 0, holes: 0, hole_bodies: [], }
   }
 }
 
@@ -185,7 +206,7 @@ fn P::peek_at(self : P, off : Int32) -> Tok {
   if j >= 0 && j < self.toks.length() {
     self.toks[j]
   } else {
-    { kind: TEOF, text: "", line: 0, col: 0, holes: 0, }
+    { kind: TEOF, text: "", line: 0, col: 0, holes: 0, hole_bodies: [], }
   }
 }
 
@@ -637,6 +658,7 @@ fn parse_postfix(p : P) -> Expr {
           line: e.span.start_line,
           col: e.span.start_col,
           holes: 0,
+          hole_bodies: [],
         },
         p.last_tok(),
         p.file,
@@ -926,8 +948,23 @@ fn parse_primary(p : P) -> Expr {
       }
     }
     TString => {
+      // THE TOKEN POSITION BEFORE THE BUMP: a match arm's guard can make the
+      // parser read this same string token twice (see `interp_read_at`), and
+      // the holes are taken back once.
+      let at = p.i
       ignore(p.bump())
-      Expr::new(span_from(t, t, p.file), EString(t.text))
+      let holes = read_hole_exprs(p.file, t)
+      if holes.length() > 0 {
+        if at >= 0 &&
+          at < p.interp_read_at.length() &&
+          p.interp_read_at[at] == 0 {
+          p.interp_read_at[at] = holes.length()
+          p.holes_read = p.holes_read + holes.length()
+        }
+        Expr::new(span_from(t, t, p.file), EInterp(t.text, holes))
+      } else {
+        Expr::new(span_from(t, t, p.file), EString(t.text))
+      }
     }
     TChar => {
       ignore(p.bump())
@@ -3151,6 +3188,83 @@ fn interp_gap_count(toks : Array[Tok]) -> Int32 {
 }
 
 ///|
+/// Is this expression one the parser MODELLED, as opposed to an `EUnknown`?
+fn hole_expr_modelled(e : Expr) -> Bool {
+  match e.kind {
+    EUnknown(_) => false
+    _ => true
+  }
+}
+
+///|
+/// READ THE HOLES OF ONE STRING TOKEN AS EXPRESSION SITES.
+///
+/// The lexer hands over each hole's body and the line the hole sits on (the
+/// chunk's line, for a `$|` literal whose chunks are on different lines).
+/// Each body is lexed on its own with `lex_at(body, line)` so its tokens
+/// carry the SOURCE line the hole was written on -- a claim about `args[i]`
+/// in a message must land on the message's line, the way the hoisted
+/// statement's claim does -- and parsed with the same `parse_expr` a
+/// statement's expression uses. The body counts as read only when the parse
+/// consumed the whole body and produced a modelled expression: a hole holding
+/// an `if`-expression or a `match`-expression is still an `EUnknown`, so it
+/// stays a DECLARED gap instead of being silently dropped.
+///
+/// The sub-parser's own notes are NOT merged into the parent: an `if`-hole
+/// would then be declared twice (once as `string interpolation`, once as
+/// `if-expression`), and the count `parse_file` declares is a count of HOLES.
+fn read_hole_exprs(file : String, t : Tok) -> Array[Expr] {
+  let out : Array[Expr] = []
+  for b in t.hole_bodies {
+    let body = b.0
+    let line = b.1
+    if body.trim() == "" {
+      continue
+    }
+    let htoks = lex_at(body, line)
+    let hp = P::new(file, htoks)
+    let e = parse_expr(hp, 0)
+    hp.skip_all_newlines()
+    if hp.eof() && hole_expr_modelled(e) {
+      out.push(e)
+    }
+  }
+  out
+}
+
+///|
+/// TAKE BACK THE DECLARATION FOR THE HOLES THAT WERE READ.
+///
+/// `parse_file` declares every hole in the token stream before the loop (so
+/// a hole inside a construct the parser refused is still declared). Each hole
+/// `read_hole_exprs` turned into an expression is no longer a gap, so its
+/// declaration is subtracted here -- after the loop, on the finished count.
+/// The pre-loop declaration itself is left where it was: `parse_file` is at
+/// its own step budget on this repository's source, and `selfscan_guards`
+/// records which callee the trial's counter was in when it ran out.
+fn P::take_back_read_interpolations(self : P) -> Unit {
+  // NEVER MORE THAN DECLARED. `interp_read_at` makes this hold by
+  // construction (one token's holes are taken back once, and one token's
+  // bodies cannot outnumber its holes); the clamp keeps the invariant
+  // `unsupported_expressions == sum(shape counts)` even if a future lexer
+  // breaks the second half of that argument.
+  let declared = self.unsupported_expression_shapes.get_or_default(
+    "string interpolation", 0,
+  )
+  let k = if self.holes_read < declared { self.holes_read } else { declared }
+  if k <= 0 {
+    return
+  }
+  self.unsupported_expressions = self.unsupported_expressions - k
+  let left = declared - k
+  if left > 0 {
+    self.unsupported_expression_shapes["string interpolation"] = left
+  } else {
+    ignore(self.unsupported_expression_shapes.remove("string interpolation"))
+  }
+}
+
+///|
 pub fn parse_file(path : String, text : String) -> SourceFile {
   let toks = lex(text)
   let p = P::new(path, toks)
@@ -3310,6 +3424,7 @@ pub fn parse_file(path : String, text : String) -> SourceFile {
     }
   }
   let issues = p.issues.copy()
+  p.take_back_read_interpolations()
   let parsed = p.parsed
   let unsupported = p.unsupported
   let unsupported_shapes = p.unsupported_shapes

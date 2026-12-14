@@ -253,6 +253,7 @@ fn ipc_find_peek(e : Expr) -> String? {
         Some(v) => Some(v)
         None => ipc_find_peek(i)
       }
+    EInterp(_, holes) => ipc_find_peek_in(holes)
     _ => None
   }
 }
@@ -750,6 +751,7 @@ fn ipc_find_io_call(e : Expr, ctx : Int32) -> IpcCallRec? {
     ESlice(x, _, _) => ipc_find_io_call(x, 2)
     EArray(xs) => ipc_find_io_in(xs, 2)
     ETuple(xs) => ipc_find_io_in(xs, 2)
+    EInterp(_, holes) => ipc_find_io_in(holes, 2)
     _ => None
   }
 }
@@ -910,6 +912,10 @@ fn ipc_exprs_in(e : Expr, out : Array[Expr]) -> Unit {
       for x in xs {
         ipc_exprs_in(x, out)
       }
+    EInterp(_, holes) =>
+      for h in holes {
+        ipc_exprs_in(h, out)
+      }
     _ => ()
   }
 }
@@ -994,6 +1000,7 @@ fn ipc_expr_mentions(e : Expr, name : String) -> Bool {
     }
     EArray(xs) => ipc_exprs_mention(xs, name)
     ETuple(xs) => ipc_exprs_mention(xs, name)
+    EInterp(_, holes) => ipc_exprs_mention(holes, name)
     _ => false
   }
 }

@@ -765,6 +765,12 @@ fn conc_closures_in(e : Expr) -> Array[String] {
         }
       }
     EFn(id, _) => out.push(id)
+    EInterp(_, holes) =>
+      for h in holes {
+        for id in conc_closures_in(h) {
+          out.push(id)
+        }
+      }
     _ => ()
   }
   out
@@ -869,6 +875,10 @@ fn conc_find_spawns_in_expr(
     EArray(items) =>
       for it in items {
         conc_find_spawns_in_expr(it, owner, arrays, closures, out, seen)
+      }
+    EInterp(_, holes) =>
+      for h in holes {
+        conc_find_spawns_in_expr(h, owner, arrays, closures, out, seen)
       }
     _ => ()
   }
@@ -1078,6 +1088,10 @@ fn conc_collect_calls_in(e : Expr, out : Array[String]) -> Unit {
       conc_collect_calls_in(r, out)
     }
     EUn(_, e) => conc_collect_calls_in(e, out)
+    EInterp(_, holes) =>
+      for h in holes {
+        conc_collect_calls_in(h, out)
+      }
     _ => ()
   }
 }
@@ -1339,6 +1353,10 @@ fn conc_param_cells_in_expr(
       conc_param_cells_in_expr(r, scope, params, out)
     }
     EUn(_, e) => conc_param_cells_in_expr(e, scope, params, out)
+    EInterp(_, holes) =>
+      for h in holes {
+        conc_param_cells_in_expr(h, scope, params, out)
+      }
     _ => ()
   }
 }

@@ -274,7 +274,8 @@ fn spike_join(a : SpikeState, b : SpikeState) -> SpikeState {
 /// arguments, a field takes its base's taint, and a literal is clean.
 fn spike_taint_of(st : SpikeState, e : Expr) -> Array[String] {
   match e.kind {
-    EInt(_) | EDouble(_) | EBool(_) | EString(_) | EBytes(_) => []
+    EInt(_) | EDouble(_) | EBool(_) | EString(_) | EInterp(_, _) | EBytes(_) =>
+      []
     EName(n) => spike_sources_of(st, n)
     EBin(_, a, b) => spike_union(spike_taint_of(st, a), spike_taint_of(st, b))
     EUn(_, a) => spike_taint_of(st, a)

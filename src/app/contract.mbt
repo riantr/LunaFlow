@@ -612,6 +612,13 @@ fn subst(e : Expr, state : Map[String, Expr]) -> Expr {
       Expr::new(e.span, ECall(f, xs))
     }
     EField(a, f) => Expr::new(e.span, EField(subst(a, state), f))
+    EInterp(s, holes) => {
+      let ys : Array[Expr] = []
+      for h in holes {
+        ys.push(subst(h, state))
+      }
+      Expr::new(e.span, EInterp(s, ys))
+    }
     EArray(xs) => {
       let ys : Array[Expr] = []
       for x in xs {

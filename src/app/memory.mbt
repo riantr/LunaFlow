@@ -115,6 +115,10 @@ fn mem_collect_names(e : Expr, out : Array[String]) -> Unit {
       for x in xs {
         mem_collect_names(x, out)
       }
+    EInterp(_, holes) =>
+      for h in holes {
+        mem_collect_names(h, out)
+      }
     _ => ()
   }
 }
@@ -687,6 +691,10 @@ fn escaping_names(e : Expr, out : Array[String]) -> Unit {
       for x in xs {
         escaping_names(x, out)
       }
+    EInterp(_, holes) =>
+      for h in holes {
+        escaping_names(h, out)
+      }
     _ => ()
   }
 }
@@ -717,6 +725,10 @@ fn nested_escaping(e : Expr, out : Array[String]) -> Unit {
       nested_escaping(b, out)
     }
     EField(a, _) => nested_escaping(a, out)
+    EInterp(_, holes) =>
+      for h in holes {
+        nested_escaping(h, out)
+      }
     _ => ()
   }
 }
@@ -1131,6 +1143,10 @@ fn growth_expr(e : Expr, unbounded : Bool, out : GrowthOps) -> Unit {
     EArray(xs) | ETuple(xs) =>
       for x in xs {
         growth_expr(x, unbounded, out)
+      }
+    EInterp(_, holes) =>
+      for h in holes {
+        growth_expr(h, unbounded, out)
       }
     _ => ()
   }

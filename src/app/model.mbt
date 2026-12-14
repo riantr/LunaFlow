@@ -133,6 +133,16 @@ pub(all) enum ExprKind {
   EDouble(Double)
   EBool(Bool)
   EString(String)
+  /// A STRING LITERAL WITH ITS INTERPOLATION HOLES READ AS EXPRESSIONS.
+  ///
+  /// The string's VALUE is still the literal text `s` -- the model does not
+  /// build the interpolated string, and the holes' taint is not folded into
+  /// it. What the holes are kept for is that `\{xs[i]}` is an INDEX SITE:
+  /// each hole is an expression of its own, evaluated where the literal is
+  /// evaluated, so a subscript inside a message is reported the way the same
+  /// subscript hoisted into a statement is. A literal with no hole that the
+  /// parser could read stays an `EString`.
+  EInterp(String, Array[Expr])
   /// A BYTE literal: `b"abc"`. It is not a string: it is the way MoonBit
   /// writes a `Bytes`, and the byte length of its content is what the C
   /// side is told when a buffer crosses the boundary.
@@ -184,6 +194,7 @@ pub fn Expr::render(self : Expr) -> String {
     EDouble(d) => format_double(d)
     EBool(b) => if b { "true" } else { "false" }
     EString(s) => "\"" + s + "\""
+    EInterp(s, _) => "\"" + s + "\""
     EBytes(s) => "b\"" + s + "\""
     EName(n) => n
     EBin(op, l, r) =>

@@ -1480,6 +1480,17 @@ fn abs_eval(
       // impossible.
       AbsCell::new(ABool(b, !b), [])
     EString(s) => AbsCell::new(AStr([s]), [])
+    // A LITERAL WITH HOLES: each hole is an expression evaluated HERE, in
+    // the same state, so its subscripts are index sites with the claims a
+    // hoisted statement would make. The literal's value is still its text,
+    // and the holes' taint is not folded into it -- a hole is not hoisted
+    // into the value, only the expression site is read.
+    EInterp(s, holes) => {
+      for h in holes {
+        ignore(abs_eval(ctx, st, eva, h))
+      }
+      AbsCell::new(AStr([s]), [])
+    }
     EBytes(s) => AbsCell::new(AStr([s]), [])
     EName(n) =>
       match st.env.get(n) {
