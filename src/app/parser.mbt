@@ -1101,6 +1101,32 @@ fn parse_primary(p : P) -> Expr {
         p.scan_match_arms(true, match_at)
         p.note_unsupported_expression("match-expression")
         Expr::unknown(span_from(t, p.last_tok(), p.file), "match-expression")
+      } else if t.text == "try" {
+        // A `try` EXPRESSION: `try e catch { ... }`. Its VALUE is the value
+        // of `e` (exceptions are not modelled, the same rule as postfix
+        // `e catch { ... }`), but `e` is read as an expression of its own.
+        // Before this, `try` was a NAME and everything after it up to the
+        // `catch` was swallowed as an unmodelled tail: `let x = try f(args[i])
+        // catch {..}` became an unknown value and every claim inside `f(...)`
+        // was invisible. The catch handler is still counted, not read.
+        ignore(p.bump())
+        p.skip_all_newlines()
+        if p.at_op("{") {
+          // A BLOCK-FORM `try { ... } catch { ... }` IN EXPRESSION POSITION
+          // (`let ok = try { ... } catch { ... }`). The block statements have
+          // no expression node to live in, so the expression stays a
+          // declared gap, exactly as before: one unmodelled expression plus
+          // the catch handler's own count. (The statement form is STry and
+          // is read body-first in parse_stmt.)
+          skip_balanced_braces(p)
+          p.try_catch_tail()
+          p.note_unsupported_expression("unmodelled expression")
+          Expr::unknown(span_from(t, p.last_tok(), p.file), "try-block")
+        } else {
+          let inner = parse_expr(p, 0)
+          p.try_catch_tail()
+          inner
+        }
       } else {
         ignore(p.bump())
         Expr::new(span_from(t, t, p.file), EName(t.text))
@@ -1111,6 +1137,15 @@ fn parse_primary(p : P) -> Expr {
         p.paren = p.paren + 1
         p.skip_all_newlines()
         let first = parse_expr(p, 0)
+        // A TYPE ASCRIPTION IN PARENTHESES: `(e : T)`. The type is consumed
+        // and the value is `e`'s value. Without this, `e` stopped at the `:`,
+        // the `)` was left behind as a token of its own, and `try (e : T)
+        // catch {..}` lost its catch clause and split into extra statements.
+        if p.at_op(":") {
+          ignore(p.bump())
+          p.skip_all_newlines()
+          ignore(collect_type(p, true, false))
+        }
         // `(e catch { n => h })`: the clause is part of the GROUPED
         // expression, and it is consumed HERE so the group's own `)` closes
         // normally.  Leaving it to the statement level left the `)` and the
@@ -1205,12 +1240,15 @@ fn collect_type(p : P, stop_at_paren : Bool, stop_at_raise : Bool) -> String {
     if is_op(t, "{") && depth == 0 {
       break
     }
-    // A RETURN TYPE ENDS AT A TOP-LEVEL `raise`: `-> Int raise Error` has the
-    // return type "Int", not "Int raise Error". `stop_at_raise` is only set
-    // for the return-type position; a `raise` inside a function-typed
-    // parameter (`() -> Unit raise CfgViolation`) sits at depth > 0 and is
-    // kept there.
-    if stop_at_raise && depth == 0 && t.kind == TIdent && t.text == "raise" {
+    // A RETURN TYPE ENDS AT A TOP-LEVEL `raise` OR `noraise`: `-> Int raise
+    // Error` has the return type "Int", not "Int raise Error"; so does
+    // `-> Bool noraise`. `stop_at_raise` is only set for the return-type
+    // position; a `raise` inside a function-typed parameter (`() -> Unit
+    // raise CfgViolation`) sits at depth > 0 and is kept there.
+    if stop_at_raise &&
+      depth == 0 &&
+      t.kind == TIdent &&
+      (t.text == "raise" || t.text == "noraise") {
       break
     }
     // The type annotation ENDS at the `=`. Without this the type ran on
@@ -1410,6 +1448,45 @@ fn P::swallow_expr_tail(self : P, stop_at_brace : Bool) -> Bool {
     return true
   }
   false
+}
+
+///|
+/// Consume the `catch` / `noraise` clauses after a `try` expression, allowing
+/// the keyword to sit on the line after the expression. When there is no
+/// clause the token position is restored, so a newline still ends the
+/// expression.
+///
+/// `noraise { v => v }` is a handler block of its own (its body is skipped
+/// and counted as `noraise handler`, like a catch handler).
+fn P::try_catch_tail(self : P) -> Unit {
+  let save = self.i
+  self.skip_all_newlines()
+  if !self.at("catch") {
+    self.i = save
+    return
+  }
+  ignore(self.catch_clauses())
+  self.noraise_tail()
+}
+
+///|
+/// Consume an optional `noraise { ... }` tail, counting the skipped handler
+/// as `noraise handler`. When there is none the token position is restored.
+fn P::noraise_tail(self : P) -> Unit {
+  let save = self.i
+  self.skip_all_newlines()
+  if !self.at("noraise") {
+    self.i = save
+    return
+  }
+  ignore(self.bump())
+  self.skip_all_newlines()
+  self.note_unsupported_expression("noraise handler")
+  if self.at_op("{") {
+    skip_balanced_braces(self)
+  } else {
+    ignore(parse_expr(self, 0))
+  }
 }
 
 ///|
@@ -2208,14 +2285,30 @@ fn parse_stmt(p : P) -> Stmt? {
   } else if t.text == "try" {
     ignore(p.bump())
     p.skip_all_newlines()
-    let body = parse_block(p)
-    p.skip_all_newlines()
-    if p.at("catch") {
-      ignore(p.bump())
+    if p.at_op("{") {
+      let body = parse_block(p)
       p.skip_all_newlines()
-      skip_balanced_braces(p)
+      if p.at("catch") {
+        ignore(p.bump())
+        p.skip_all_newlines()
+        skip_balanced_braces(p)
+      }
+      p.noraise_tail()
+      STry(body)
+    } else {
+      // `try e catch { ... }` as a statement: one expression statement, not
+      // an empty STry followed by `e` as a second statement. The catch
+      // handler stays declared and its body is not read.
+      let e = parse_expr(p, 0)
+      p.try_catch_tail()
+      if p.swallow_expr_tail(false) {
+        p.note_unsupported("unmodelled expression")
+        p.note_unsupported_expression("unmodelled expression")
+        SExpr(Expr::unknown(e.span, "unmodelled expression"))
+      } else {
+        SExpr(e)
+      }
     }
-    STry(body)
   } else if t.text == "struct" ||
     t.text == "enum" ||
     t.text == "impl" ||
@@ -2757,6 +2850,8 @@ fn parse_fn_head(
   if p.at("raise") {
     ignore(p.bump())
     ignore(collect_type(p, false, false))
+  } else if p.at("noraise") {
+    ignore(p.bump())
   }
   Some((name, params, ret_ty))
 }

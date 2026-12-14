@@ -111,6 +111,21 @@ test "a raise inside a function-typed parameter is not the header clause" {
 }
 
 ///|
+test "a noraise clause in a function header leaves the return type and body intact" {
+  let src =
+    #|pub fn f(xs : Array[Int], i : Int32) -> Bool noraise {
+    #|  let v = xs[i]
+    #|  v > 0
+    #|}
+  let sf = parse_file("a.mbt", src)
+  inspect(sf.funcs.length(), content="1")
+  inspect(sf.funcs[0].ret_ty, content="Bool")
+  inspect(sf.issues.length(), content="0")
+  inspect(sf.unsupported_expressions, content="0")
+  inspect(fnraise_oob_lines(fnraise_l2(src)), content="2")
+}
+
+///|
 test "a declaration with a raise clause and no body still reports the missing body" {
   let src = "pub fn only_decl(x : Int) -> Int raise Error\n"
   let sf = parse_file("a.mbt", src)

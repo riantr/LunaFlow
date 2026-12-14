@@ -3975,9 +3975,9 @@ The gate, and the result it produced for this version:
 | `moon check --target native` | exit 0, 104 warnings, 0 errors |
 | `moon check --target wasm` | exit 0, 104 warnings, 0 errors |
 | `moon check --target js` | exit 0, 116 warnings, 0 errors |
-| `moon test src/app --target native` | **504 passed, 0 failed** |
-| `moon test src/app --target wasm` | **504 passed, 0 failed** |
-| `moon test src/app --target js` | **504 passed, 0 failed** |
+| `moon test src/app --target native` | **516 passed, 0 failed** |
+| `moon test src/app --target wasm` | **516 passed, 0 failed** |
+| `moon test src/app --target js` | **516 passed, 0 failed** |
 | `node scripts/qa/coverage_route.mjs` | **2 passed, 0 failed** (no reserved identifier, no stale trace) — and it reads the **whole** tree: the string-stripper it uses understands MoonBit's multi-line string, which has **no terminator**, so nothing after one is invisible to it |
 | `node scripts/qa/coverage_route_falsify.mjs` | **11 passed, 0 failed** — the coverage-route check goes red on a reserved identifier planted **after a multi-line literal**, in a file with no literal and before any literal, and names the file; and it stays green on a control (on **copies** of the tree; the tracked sources are never touched) |
 | `moon coverage report -f simp_caret` | exit 0 — `simp_caret` is the format that reads the whole tree; the reporter's own default is `bisect` |
@@ -4301,12 +4301,12 @@ traceable to a file in `reports/`:
 | `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,160 | 516,391 | 3,430 | 0 (no specs) | 0 | 78 | 13.3 s |
 | `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,354 | 675,959 | 216 | 0 (no specs) | 0 | 143 | 18.7 s |
 | `fixtures/vuln_demo` | 1 | 32 | 604 | 16 | 2 / 1 / 3 | 3 | 7 | 23 ms |
-| `LunaFlow` itself (`--dir .`) | 87 | 11,711 | 876,035 | 128 | 2 / 1 / 3 | 0 | 28 | 1,832 ms |
+| `LunaFlow` itself (`--dir .`) | 88 | 11,864 | 876,335 | 128 | 2 / 1 / 3 | 0 | 28 | 1,795 ms |
 
 The last row has no committed artefact — the self-scan is a run over this
 tree — so its time is the **minimum of six** runs, which is also how the deltas
 below are measured. The wall clock is the **one noisy cell** in that table: the
-six runs that produced this row read **1,832 ms** to **2,027 ms**, while every
+six runs that produced this row read **1,795 ms** to **1,848 ms**, while every
 count — files, statements, events, L2 findings, VCs, dead, sinks — came back
 **identical on every one of them**. The counts are the deterministic measure; the time is
 an observation of this machine under this load. **The load is stated because it
@@ -4314,9 +4314,9 @@ changed:** the five runs behind the 0.1.47 row read **11,072 ms** to **15,270 ms
 and that set was taken with the host busy — its CPU load read **91%** across
 **16 logical cores** when the last of them finished — whereas the six runs behind
 this row were taken on a quiet host. The wall clock moves with the machine's load,
-not with the change: the two rows differ by **242 statements** (2.1% of the column)
-and every deterministic count that moved is attributed to the round's own source
-below, while the two sets' minima differ by **9,240 ms** — which is what this
+not with the change: the two rows differ by **395 statements** (3.4% of the column)
+and every deterministic count that moved is attributed to the rounds' own source
+below, while the two sets' minima differ by **9,277 ms** — which is what this
 machine's wall clock does between a busy host and a quiet one.
 
 **THE JUMP FROM 1,108 ms IS THE MACHINE, MEASURED PAIRED, NOT THE CHANGE.** The same tree **without** the recursion fix — the fix is one claim and one trace event — read **2,036 ms** to **2,343 ms** over five runs on this machine minutes earlier, and the tree **with** it read **2,092 ms** to **2,168 ms** minutes later, in that session. The two ranges overlap, and the medians — **2,100 ms** without the fix, **2,142 ms** with it — differ by **42 ms**, which is smaller than the **307 ms** spread the same binary showed over its own five runs. One further run, taken **immediately after the rebuild**, read **4,687 ms**: the binary was cold, and it is not in the published set. The change costs one claim and one event, and the wall clock does not see them.
@@ -4542,7 +4542,7 @@ arrays' lengths — and they are gone: the relation is in the value domain now,
 and a paired fixture says the layer can tell that shape from the same code with
 one of the two pushes removed. The number to read is the one in the table above.
 
-On this tree the row reads **87 files, 11,711 statements, 876,035 events, 128 L2
+On this tree the row reads **88 files, 11,864 statements, 876,335 events, 128 L2
 findings, 0 dead and 28 taint sinks**, and it moved for the reasons this
 paragraph has been naming all along: the new checks are new source, and the
 analyzer is one of the modules it analyses. The **L2** column moved for a third
@@ -5449,6 +5449,182 @@ behind an unescaped inner quote; a labelled-argument call body and an
 does not model — most of why the **638** remain — stays declared with the
 construct. Each count is listed in `docs/qa/STATUS_2026-12-13.md` §13. No
 version bump was made in this round; the tagged `v0.1.47` is unchanged.
+
+### The QA round of 2026-12-15, third pass — `try` is an expression, and its handlers are counted
+
+One question, asked of the tree the previous round left: **how much of the code
+after a `try` keyword was invisible because the parser read `try` as a name?**
+
+#### What was measured first, and what it falsified
+
+A recursive scan of the 70-project corpus snapshot found **322** occurrences of
+`try`: **78** `try {`, **149** `let ... = try ...`, **61** statement-initial
+`try`, and **34** in other expression positions (about **244** expression-form
+uses). A second scan found `noraise` on **90 lines in 7 projects**: **88** are
+handler tails `} noraise { ... }`, **1** is a function-header clause
+(`Acunetix cmd/scan/main.mbt:173`, `) -> Bool noraise {`), and **1** is a
+string literal (`VisualExpert lexer.mbt:262`).
+
+The first parser version read only `try e catch { ... }`. Two measurements
+pushed it further: `try (e : T) catch` left the `)` behind and split PE-bear
+into extra statements until the parenthesised type ascription was consumed;
+and leaving `noraise { ... }` unconsumed turned the tail into a garbage
+statement (in the final recount EDR `unsupported_statements` falls by **24**
+and QiAnXin by **57**; before the tail was consumed their
+`unsupported_expressions` rose instead of falling).
+
+#### What was repaired
+
+- `parse_primary` reads a `try` expression: `try e catch { ... }` has the value
+  of `e` (exceptions are not modelled; the same rule as postfix `e catch {
+  ... }`), and `e` is read as an expression of its own. A block-form `try { ...
+  } catch { ... }` in expression position stays a declared gap: one
+  `unmodelled expression` plus the handler counts, never silently dropped.
+- `try_catch_tail` and `noraise_tail` consume `catch` and `noraise` clauses
+  after a `try` (allowing the keyword on the next line); each skipped handler
+  body is declared in the new shape `noraise handler` (a `catch` handler
+  already has its own shape) and is not read.
+- `(e : T)` in parentheses is a type ascription whose value is `e`; the type is
+  consumed and discarded.
+- `collect_type` stops a return type at a top-level `noraise` as well as
+  `raise`, and `parse_fn_head` consumes a header `noraise` clause.
+- `parse_stmt` keeps the statement form `try { ... } catch { ... }` as `STry`
+  and consumes an optional `noraise { ... }` tail (counted as `noraise
+  handler`); a statement-level `try e catch { ... }` is one expression
+  statement, not an empty `STry` followed by `e`.
+
+`src/app/try_catch_wbtest.mbt` holds **11** tests (5 helpers; 16 functions in
+the file) pinning the let/argument/statement/return/multiline forms, the `(e :
+T)` ascription, the `noraise` handler, the expression-position block-form gap
+and the unchanged statement-form `STry`, with L2 out-of-bounds line pins.
+`src/app/fn_raise_wbtest.mbt` gains a seventh test for `-> Bool noraise`.
+`moon test src/app` reads **516 passed, 0 failed** on native, wasm and js
+(504 → 516). `src/app/pkg.generated.mbti` is byte-identical.
+
+#### MEASURED, ON ONE VARIABLE: the corpus (70 projects)
+
+The baseline binary is the tree at `3a9732f` (round 3's source; the citation
+commit that follows changes only docs); the new binary is this tree. Both ran
+over the same corpus snapshot. **21 of the 70 projects moved**; the other 49
+are identical on every counter.
+
+| project | statements | unsup stmts | unsup expr | shapes moved | events | steps | findings |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | --- |
+| `moonbit_Acunetix` | −28 | −54 | −49 | catch 58→63, unmodelled 54→0 | +2,726 | +1,932 | +5 |
+| `moonbit_BurpSuiteProfessional` | 0 | −3 | 0 | — | 0 | 0 | 0 |
+| `moonbit_CFFExplorer` | 0 | −2 | 0 | — | 0 | 0 | 0 |
+| `moonbit_CIG` | 0 | −3 | 0 | — | 0 | 0 | 0 |
+| `moonbit_CheatEngine` | −7 | −11 | −11 | unmodelled 12→1 | +32 | −12 | 0 |
+| `moonbit_ControlFlowGuard` | +9 | −26 | −25 | arrow lambda 32→33, unmodelled 26→0 | +514 | −2 | 0 |
+| `moonbit_EDR` | −7 | −24 | +7 | catch 20→23, noraise 0→23, unmodelled 24→5 | +62 | −7 | 0 |
+| `moonbit_EvolvedValueAnalysis` | 0 | −1 | −1 | unmodelled 39→38 | +2,088 | +136 | 0 |
+| `moonbit_Intune` | −2 | −3 | +1 | noraise 0→3, unmodelled 3→1 | +5 | −7 | +1/−1 |
+| `moonbit_KuiwanCodeSecurity` | 0 | −12 | −2 | unmodelled 152→150 | 0 | 0 | 0 |
+| `moonbit_PE-bear` | −221 | −104 | −104 | catch 29→32, if 61→63, interpolation 20→12, unmodelled 105→4 | −7,605 | −237 | +5/−2 |
+| `moonbit_PlatformIO` | −10 | −11 | −8 | catch 12→15, unmodelled 13→2 | +30 | −8 | 0 |
+| `moonbit_ProcMon` | 0 | −1 | −1 | unmodelled 8→7 | +2 | 0 | 0 |
+| `moonbit_QiAnXin` | −18 | −57 | +3 | catch 48→51, noraise 0→54, interpolation 93→91, unmodelled 59→7 | +146 | −17 | 0 |
+| `moonbit_SafeStack` | −4 | −4 | 0 | noraise 0→4, unmodelled 4→0 | 0 | 0 | 0 |
+| `moonbit_Scudo` | −1 | −1 | 0 | noraise 0→1, unmodelled 8→7 | 0 | 0 | 0 |
+| `moonbit_ShadowCallStack` | 0 | −2 | 0 | — | 0 | 0 | 0 |
+| `moonbit_Topsec` | 0 | −1 | 0 | — | 0 | 0 | 0 |
+| `moonbit_WireShark` | −3 | −2 | −2 | unmodelled 3→1 | +6 | −2 | 0 |
+| `moonbit_XFG` | 0 | 0 | +2 | catch 0→1, unmodelled 0→1 | 0 | 0 | 0 |
+| `moonbit_checksec` | 0 | −2 | 0 | — | 0 | 0 | 0 |
+| `moonbit_pydbg` | −1 | −1 | −1 | unmodelled 4→3 | 0 | 0 | 0 |
+
+Totals: files **1,138** and functions **11,501** unchanged; statements **77,150 →
+76,857** (−293; 1 project up, 11 down), `unsupported_statements` **870 → 545**
+(−325; no project rose), `unsupported_expressions` **5,821 → 5,630** (−191; 4
+up, 10 down), findings **1,655 → 1,663** (+8; 2 projects up, 0 down), abstract
+findings **1,061 → 1,065** (+4), dead **0**, unreachable **1**, infinite-loop
+**8**, taint sinks **324 → 325** (+1), trace events **3,555,854 → 3,553,860**
+(−1,994), steps **662,418 → 664,194** (+1,776). Shapes: arrow lambda **301 →
+302**, catch handler **590 → 608** (+18), if-expression **1,591 → 1,593**
+(+2), match-expression **1,692** unchanged, `noraise handler` **0 → 85**,
+string interpolation **791 → 781** (−10), unmodelled expression **856 → 569**
+(−287); `unsupported_expressions == sum(shapes)` holds **70/70** on both
+sides. The four rises in `unsupported_expressions` are the handlers the old
+reading swallowed or did not declare: EDR, Intune and QiAnXin turn an
+unsupported tail statement into counted catch/noraise handlers, and XFG's
+match-arm `try { ... } catch { ... }` is now one declared gap (one unmodelled
+expression and one catch handler).
+
+Findings sidecars: **67 identical, 3 different**. Acunetix gains **5** (base
+1 → 6): four at `cmd/scan/main.mbt:96` in `parse_int_arg` — the inner
+`args[i + 1]` of `let v = try @string.parse_int(args[i + 1]) catch { ... }`
+was invisible before (two `TAINT-INDEX`, one `INTEGER-OVERFLOW`, one
+`INDEX-OOB`) — plus one `BUDGET-EXCEEDED` at `cmd/scan/main.mbt:143` in
+`parse_args`. PE-bear gains **5** and loses **2** (base 67 → 70): the gains
+are three `BUDGET-EXCEEDED` rows in `parse_dir` (`resources/resources.mbt:185`,
+`188`, `228`), one `BUDGET-EXCEEDED` in `sections/sections.mbt:117` (`parse`),
+and one `INTEGER-OVERFLOW` at `resources/resources.mbt:212`; the two lost rows
+are `BUDGET-EXCEEDED` at `sections/sections.mbt:121` and
+`resources/resources.mbt:184`, in the same two functions — the changed
+statement model moves where the step budget lands inside them. Intune gains
+**1** and loses **1** (base 3 → 3): `BUDGET-EXCEEDED` moves from
+`rbac.mbt:63` (`check_permission`) to `rbac.mbt:44` (`has_permission`), same
+rule and same `unknown` verdict.
+
+The **88** handler-form `noraise` lines in the corpus: **85** are counted as
+`noraise handler` (EDR 23, Intune 3, QiAnXin 54, SafeStack 4, Scudo 1); the
+other three sit inside `run_forever() <| ((req, conn) => { ... })` callbacks
+(QiAnXin `cmd/persist/main.mbt:135`, `persist/net.mbt:178`,
+`persist/persist_test.mbt:207`), whose bodies the parser already leaves
+unmodelled. The Acunetix header `noraise` is consumed as a clause, not a
+handler.
+
+#### THE SELF-SCAN AND THE REGISTER
+
+On this tree: **88 files, 1,529 functions, 11,864 statements, 876,335 events,
+176,820 steps, 128 L2 findings, 256 findings, 0 dead, 0 unreachable, 2
+infinite-loop, 28 taint sinks, 545 range_vars**, `unsupported_statements` **4**
+(unmodelled expression 4), and `unsupported_expressions` **522** (arrow lambda
+6, catch handler 19, if-expression 294, match-expression 192, string
+interpolation 5, unmodelled expression 6; sums to 522); VCs **2 / 1 / 3**. The
+source attribution: `src/app/try_catch_wbtest.mbt` scanned alone carries **1
+file, 16 functions, 104 statements, 76 events, 19 steps**;
+`src/app/fn_raise_wbtest.mbt` grows **+1 function, +7 statements** (now 10
+functions, 50 statements, 68 events, 10 steps); `src/app/parser.mbt` scanned
+alone moves **+2 functions, +42 statements, +48 events, +14 steps** (now 87
+functions, 1,551 statements, 56,507 events, 12,207 steps, L2 10 unchanged).
+The three parts sum exactly to the whole-tree functions (+19) and statements
+(+153); the whole-tree events moved +300 leaving the same **176** unattributed
+events as the previous round, and steps moved +68 leaving 35 unattributed.
+The six self-scan runs read **1,795 ms** to **1,848 ms** (1,809 / 1,830 /
+1,809 / 1,848 / 1,795 / 1,825 ms) with identical counts;
+`node scripts/qa/selfscan_register.mjs` passes **171** checks, 0 failures.
+
+#### THE ECOSYSTEM MOVED WITH THE PARSER, AND THE BASELINE WAS REWRITTEN
+
+`ecosystem_regression.mjs` on the same pinned trees differs from the old
+baseline on two targets and not the third: `moonbitlang/x@0.5.9` statements
+**10,667 → 10,536** (−131), unsupported statements **343 → 233** (−110),
+unsupported expressions **946 → 991** (+45), events **632,819 → 632,942**,
+steps **75,357 → 75,373**; `moonbitlang/async@0.22.11` functions **1,712 →
+1,717** (+5), statements **7,764 → 7,713** (−51), unsupported statements
+**943 → 893** (−50), unsupported expressions **1,861 → 1,862** (+1), events
+**192,071 → 193,395**, steps **18,267 → 18,400**; `moonbitlang/lexer@0.4.5`
+is unchanged. The findings sidecars are byte-identical on all three (x 296
+rows, async 181, lexer 4). The new parser reads the `try` / `noraise` forms in
+those trees (`x` declares 95 `noraise handler` shapes, `async` 40), so the
+baseline was rewritten deliberately with `--write-baseline` on the same
+pinned versions (`measured_on` 2026-12-14), after which
+`ecosystem_regression.mjs` reads **PASS (3 comparisons, 0 differences)** and
+`ecosystem_regression_falsify.mjs` **PASS (16 assertions, 0 failures)**.
+
+#### WHAT THIS ROUND DOES NOT CLOSE
+
+Exception flow is not modelled: the handlers are counted and skipped, not read.
+Three `noraise` handlers inside `run_forever() <| ((req, conn) => { ... })`
+callbacks stay uncounted because the callback body is already inside an
+unmodelled tail. The statement form `try { ... } catch { ... }` keeps its
+legacy rule that the `catch` handler is skipped without a shape count, while
+its `noraise` tail is counted. Block-form `try` in expression position remains
+a declared gap (`unmodelled expression`); only the `try e` form has an inner
+expression value. Each count is listed in `docs/qa/STATUS_2026-12-13.md` §15.
+No version bump was made in this round; the tagged `v0.1.47` is unchanged, and
+the next release's notes must name the `ExprKind::EInterp` variant.
 
 ### The QA round of 2026-12-15, second pass — the raise clause is consumed, not the body
 
