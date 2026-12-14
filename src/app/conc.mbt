@@ -429,6 +429,13 @@ fn conc_expr_sub_stmts(e : Expr) -> Array[Array[Stmt]] {
         out.push(arm.body)
       }
     }
+    EIf(cond, then_body, else_body) => {
+      for b in conc_expr_sub_stmts(cond) {
+        out.push(b)
+      }
+      out.push(then_body)
+      out.push(else_body)
+    }
     EInterp(_, holes) | EArray(holes) | ETuple(holes) =>
       for h in holes {
         for b in conc_expr_sub_stmts(h) {
@@ -986,6 +993,8 @@ fn conc_find_spawns_in_expr(
         }
       }
     }
+    EIf(cond, _, _) =>
+      conc_find_spawns_in_expr(cond, owner, arrays, closures, out, seen)
     _ => ()
   }
 }
@@ -1207,6 +1216,7 @@ fn conc_collect_calls_in(e : Expr, out : Array[String]) -> Unit {
         }
       }
     }
+    EIf(cond, _, _) => conc_collect_calls_in(cond, out)
     _ => ()
   }
 }
@@ -1481,6 +1491,7 @@ fn conc_param_cells_in_expr(
         }
       }
     }
+    EIf(cond, _, _) => conc_param_cells_in_expr(cond, scope, params, out)
     _ => ()
   }
 }

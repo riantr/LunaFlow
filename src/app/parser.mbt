@@ -986,33 +986,9 @@ fn parse_primary(p : P) -> Expr {
         Expr::new(span_from(t, s, p.file), EBytes(s.text))
       } else if t.text == "if" {
         // An `if` EXPRESSION is one expression: the condition, both branches
-        // and the `else` belong to it. The branches are not interpreted, but
-        // leaving them behind turned the `else` into a statement of its own
-        // and the assignment it belonged to into an unknown value.
-        ignore(p.bump())
-        p.skip_all_newlines()
-        // The condition and the branches are read, not interpreted: the `if`
-        // is one expression whose value is unknown. The calls are made for
-        // their effect on the parser -- they consume the condition and the
-        // then-block -- and their results are deliberately discarded.
-        ignore(parse_expr(p, 0))
-        ignore(p.swallow_expr_tail(true))
-        p.skip_all_newlines()
-        ignore(parse_block(p))
-        p.skip_all_newlines()
-        if p.at("else") {
-          ignore(p.bump())
-          p.skip_all_newlines()
-          if p.at("if") {
-            // An `else if` chain: the rest is another `if` expression.
-            ignore(parse_expr(p, 0))
-          } else {
-            let else_body = parse_block(p)
-            ignore(else_body)
-          }
-        }
-        p.note_unsupported_expression("if-expression")
-        Expr::unknown(span_from(t, p.last_tok(), p.file), "if-expression")
+        // and the `else` belong to it. The branches used to be discarded;
+        // they are read as an `EIf` now -- see `parse_if_expr`.
+        parse_if_expr(p)
       } else if t.text == "fn" ||
         (t.text == "async" && p.peek_at(1).text == "fn") {
         // A FUNCTION LITERAL. Its body is the whole point: a closure handed
@@ -1519,6 +1495,66 @@ fn P::catch_clauses(self : P) -> Bool {
     }
   }
   found
+}
+
+///|
+/// An `if` EXPRESSION, MODELLED.
+///
+/// `if cond { ... } else { ... }` in expression position is ONE value: the
+/// condition, both branches and the statements inside them belong to it.
+/// Before this both branches were parsed and THROWN AWAY, so the statements,
+/// calls and claims inside them were invisible to every layer -- and were
+/// not even counted as statements of the function. The branches are read
+/// with the statement's own rules: a `catch` in the condition belongs to the
+/// condition, `else if` recurses into another if-expression wrapped in an
+/// `SExpr` statement so its VALUE reaches the enclosing expression, and a
+/// missing block stays a declared `if-expression` gap.
+fn parse_if_expr(p : P) -> Expr {
+  let t = p.peek()
+  ignore(p.bump())
+  p.skip_all_newlines()
+  let cond = parse_expr(p, 0)
+  ignore(p.catch_clauses())
+  ignore(p.swallow_expr_tail(true))
+  let before_block = p.i
+  p.skip_all_newlines()
+  if !p.at_op("{") {
+    // A MISSING BLOCK leaves the newline where it was, so the next line is
+    // not swallowed into the enclosing expression's tail as if the two were
+    // on the same line.
+    p.i = before_block
+    p.note_unsupported_expression("if-expression")
+    return Expr::unknown(span_from(t, p.last_tok(), p.file), "if-expression")
+  }
+  let then_body = parse_block(p)
+  let else_body : Array[Stmt] = []
+  let after_then = p.i
+  p.skip_all_newlines()
+  if p.at("else") {
+    ignore(p.bump())
+    p.skip_all_newlines()
+    if p.at("if") {
+      let it = p.peek()
+      let nested = parse_if_expr(p)
+      else_body.push(
+        Stmt::new(
+          p.next_stmt_id(),
+          span_from(it, p.last_tok(), p.file),
+          SExpr(nested),
+          "else if",
+        ),
+      )
+    } else {
+      let b = parse_block(p)
+      for s in b {
+        else_body.push(s)
+      }
+    }
+  } else {
+    // The newline after `}` belongs to the statement around the expression.
+    p.i = after_then
+  }
+  Expr::new(span_from(t, p.last_tok(), p.file), EIf(cond, then_body, else_body))
 }
 
 ///|
@@ -3248,12 +3284,13 @@ fn hole_expr_modelled(e : Expr) -> Bool {
 /// statement's claim does -- and parsed with the same `parse_expr` a
 /// statement's expression uses. The body counts as read only when the parse
 /// consumed the whole body and produced a modelled expression: a hole holding
-/// an `if`-expression or a `match`-expression is still an `EUnknown`, so it
-/// stays a DECLARED gap instead of being silently dropped.
+/// an arrow lambda or a `match` whose block has no arrows is still an
+/// `EUnknown`, so it stays a DECLARED gap instead of being silently dropped.
 ///
-/// The sub-parser's own notes are NOT merged into the parent: an `if`-hole
-/// would then be declared twice (once as `string interpolation`, once as
-/// `if-expression`), and the count `parse_file` declares is a count of HOLES.
+/// The sub-parser's own notes are NOT merged into the parent: an unmodelled
+/// hole would then be declared twice (once as `string interpolation`, once as
+/// the expression shape), and the count `parse_file` declares is a count of
+/// HOLES.
 fn read_hole_exprs(file : String, t : Tok) -> Array[Expr] {
   let out : Array[Expr] = []
   for b in t.hole_bodies {

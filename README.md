@@ -3975,9 +3975,9 @@ The gate, and the result it produced for this version:
 | `moon check --target native` | exit 0, 105 warnings, 0 errors |
 | `moon check --target wasm` | exit 0, 105 warnings, 0 errors |
 | `moon check --target js` | exit 0, 117 warnings, 0 errors |
-| `moon test src/app --target native` | **531 passed, 0 failed** |
-| `moon test src/app --target wasm` | **531 passed, 0 failed** |
-| `moon test src/app --target js` | **531 passed, 0 failed** |
+| `moon test src/app --target native` | **547 passed, 0 failed** |
+| `moon test src/app --target wasm` | **547 passed, 0 failed** |
+| `moon test src/app --target js` | **547 passed, 0 failed** |
 | `node scripts/qa/coverage_route.mjs` | **2 passed, 0 failed** (no reserved identifier, no stale trace) — and it reads the **whole** tree: the string-stripper it uses understands MoonBit's multi-line string, which has **no terminator**, so nothing after one is invisible to it |
 | `node scripts/qa/coverage_route_falsify.mjs` | **11 passed, 0 failed** — the coverage-route check goes red on a reserved identifier planted **after a multi-line literal**, in a file with no literal and before any literal, and names the file; and it stays green on a control (on **copies** of the tree; the tracked sources are never touched) |
 | `moon coverage report -f simp_caret` | exit 0 — `simp_caret` is the format that reads the whole tree; the reporter's own default is `bisect` |
@@ -4301,21 +4301,23 @@ traceable to a file in `reports/`:
 | `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,160 | 516,391 | 3,430 | 0 (no specs) | 0 | 78 | 13.3 s |
 | `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,354 | 675,959 | 216 | 0 (no specs) | 0 | 143 | 18.7 s |
 | `fixtures/vuln_demo` | 1 | 32 | 604 | 16 | 2 / 1 / 3 | 3 | 7 | 23 ms |
-| `LunaFlow` itself (`--dir .`) | 89 | 12,869 | 987,940 | 127 | 2 / 1 / 3 | 0 | 28 | 3,477 ms |
+| `LunaFlow` itself (`--dir .`) | 90 | 13,115 | 1,042,992 | 133 | 2 / 1 / 3 | 0 | 31 | 4,153 ms |
 
 The last row has no committed artefact — the self-scan is a run over this
 tree — so its time is the **minimum of six** runs, which is also how the deltas
 below are measured. The wall clock is the **one noisy cell** in that table: the
-six runs that produced this row read **3,477 ms** to **4,402 ms** (3,477 / 3,805 /
-3,883 / 3,904 / 3,987 / 4,402 ms), while every count — files, statements, events,
+six runs that produced this row read **4,153 ms** to **4,988 ms** (4,693 / 4,988 /
+4,707 / 4,240 / 4,174 / 4,153 ms), while every count — files, statements, events,
 L2 findings, VCs, dead, sinks — came back **identical on every one of them**.
 The counts are the deterministic measure; the time is an observation of this
-machine under this load. The previous row's six runs read **1,795 ms** to
-**1,848 ms** on a quiet host; this row's six runs include **239 expression
-matches** in this tree's own source whose arms are evaluated now, and **1,005**
-more statements of source (`events +111,605`, `steps +77,123`), so the time cell
-moved with the work as well as the machine. The counts that moved are attributed
-to the rounds' own source below.
+machine under this load. The previous row's six runs read **3,477 ms** to
+**4,402 ms** (3,477 / 3,805 / 3,883 / 3,904 / 3,987 / 4,402 ms); this row's six
+runs include the new `if`-expression support and its tests: **383** fewer
+declared expression gaps on this same source (**412 → 29**, measured with the
+previous binary on this tree and this binary on it), **246** more statements of
+source (**12,869 → 13,115**) and `events +55,052`, `steps +16,939` against the
+previous published row, so the time cell moved with the work as well as the
+machine. The counts that moved are attributed to the rounds' own source below.
 
 **THE JUMP FROM 1,108 ms IS THE MACHINE, MEASURED PAIRED, NOT THE CHANGE.** The same tree **without** the recursion fix — the fix is one claim and one trace event — read **2,036 ms** to **2,343 ms** over five runs on this machine minutes earlier, and the tree **with** it read **2,092 ms** to **2,168 ms** minutes later, in that session. The two ranges overlap, and the medians — **2,100 ms** without the fix, **2,142 ms** with it — differ by **42 ms**, which is smaller than the **307 ms** spread the same binary showed over its own five runs. One further run, taken **immediately after the rebuild**, read **4,687 ms**: the binary was cold, and it is not in the published set. The change costs one claim and one event, and the wall clock does not see them.
 
@@ -4540,14 +4542,24 @@ arrays' lengths — and they are gone: the relation is in the value domain now,
 and a paired fixture says the layer can tell that shape from the same code with
 one of the two pushes removed. The number to read is the one in the table above.
 
-On this tree the row reads **89 files, 12,869 statements, 987,940 events, 127 L2
-findings, 0 dead and 28 taint sinks**, and it moved for the reasons this
+On this tree the row reads **90 files, 13,115 statements, 1,042,992 events, 133 L2
+findings, 0 dead and 31 taint sinks**, and it moved for the reasons this
 paragraph has been naming all along: the new checks are new source, and the
 analyzer is one of the modules it analyses. The **QA round of 2026-12-15, fourth
 pass** moved it once more: a `match` in expression position is an `ExprKind::EMatch`
 now, so the **239** expression matches in this tree's own source have their
 subjects and arms read (the 192 declared gaps are gone, and the `if`-expressions
-and nested `match`es inside the arms are counted). The **L2** column moved for a third
+and nested `match`es inside the arms are counted). And the **QA round of
+2026-12-15, fifth pass** moved it once more: `if` in expression position is an
+`ExprKind::EIf` now, so the **376** `if-expression` gaps the previous binary
+declared on this tree are gone — the same tree reads **412 → 29** unsupported
+expressions across the two binaries — and the `EIf` branches are evaluated; the
+new test file and the `EIf` walkers are new source (**89 → 90 files**, **12,869
+→ 13,115 statements**). On the same tree the new binary reports **321**
+findings and **133** L2 where the previous binary reports **300** and **127**,
+and the previous binary counted **10** statements more than the new one — all
+in `src/app/abs.mbt`, where it read a `=> if … { match … }` arm body out of step — so
+the statement column carries both a new source file and that correction. The **L2** column moved for a third
 reason — the layer's blanket taint rule was replaced, and the five findings it
 had invented on this tree (four in `src/app/interp.mbt`, one in the fixture) are
 not in the count — and for a fourth: the value domain now relates two arrays'
@@ -5627,6 +5639,388 @@ a declared gap (`unmodelled expression`); only the `try e` form has an inner
 expression value. Each count is listed in `docs/qa/STATUS_2026-12-13.md` §15.
 No version bump was made in this round; the tagged `v0.1.47` is unchanged, and
 the next release's notes must name the `ExprKind::EInterp` variant.
+
+### The QA round of 2026-12-15, fifth pass — `if` in expression position is an expression site
+
+One question, asked of the tree the previous round left: **when an `if` sits in
+expression position (`let x = if ... { ... } else { ... }`, an argument, an arm
+value), the parser declared one `if-expression` gap and skipped the block — how
+much code was under that gap, what do the branches hold, and does the analysis
+read them?**
+
+#### What was measured first, and what it falsified
+
+On the 70-project corpus snapshot, the previous binary declares **1,698**
+`if-expression` shapes across **66** projects; the four projects with none
+(`moonbit_AppContainer`, `moonbit_JobObject`, `moonbit_SafeStack`,
+`moonbit_StackCanary`) are unchanged on every counter. The largest are
+`moonbit_KuiwanCodeSecurity` 184, `moonbit_IDA` 119, `moonbit_WireShark` 84,
+`moonbit_Ghidra` 79, `moonbit_EvolvedValueAnalysis` 66, `moonbit_QiAnXin` 66,
+`moonbit_PE-bear` 63, `moonbit_ProcMon` 55, `moonbit_Themida` 55 and
+`moonbit_TCPDump` 53 — the top five carry **532** (31.3 %) and the top ten
+**824** (48.5 %). Unlike the expression-`match` round, the statements inside the
+`if` blocks were already in the statement stream: all **79,021** statements are
+identical in all **70** projects before and after (`up=0 down=0 same=70`). What
+was missing was the expression value and the data flow through the branches.
+
+#### What was repaired
+
+- `ExprKind::EIf(Expr, Array[Stmt], Array[Stmt])` (`src/app/model.mbt`,
+  rendered `if <condition> { ... } else { ... }`). `parse_primary`'s `if`
+  branch calls `parse_if_expr(p)` (`src/app/parser.mbt`): the condition is
+  parsed with `parse_expr(..., 0)`, then `catch_clauses()`,
+  `swallow_expr_tail(true)`; the then-block is required and a missing `{` falls
+  back (`p.i = before_block`) to
+  `note_unsupported_expression("if-expression")` + `EUnknown("if-expression")`;
+  an `else if` is a nested `SExpr(EIf)` in the else body; a missing `else`
+  leaves the else body empty and rewinds to `after_then`, so the next line is
+  not swallowed.
+- L2 (`src/app/abs.mbt`): `abs_eval` evaluates the condition, refines it true
+  and false (`bool_of_abs`, `refine_cond`, `eva_refine_cond`), runs
+  `abs_block_value` on the two branch states and joins the branch values
+  (`abs_join_val` + `srcs_union`); a branch that diverges or aborts
+  (`expr_diverges`, `expr_ends_the_program`, `branch_aborts`) contributes
+  neither state nor value; no `FUnreachable` is emitted from an expression
+  `if`. Assignments to an env inside a branch are not propagated out through
+  the expression value.
+- Interpreter (`src/app/interp.mbt`): a known-boolean condition runs only the
+  taken branch; an unknown condition runs both and takes the common `repr` or
+  `VUnknown` with the union of taints; a `return`/`break`/`continue`/budget
+  signal inside a branch is parked in `Interp::pending` and unwound by the
+  enclosing `exec_block`, so a branch's `return` ends the function and does not
+  hang; no `EvCond` event is emitted.
+- Every walker that already walked expressions sees the branches:
+  `analyze.mbt` (`index_expr_stmts`, `count_expr_calls`), `cfg.mbt`
+  (`expr_has_break_or_return`, `expr_has_gap`), `conc.mbt`, `contract.mbt`
+  (`contract_collect_arms`; `subst` / `collect_expr_vcs` stay opaque),
+  `ffi.mbt` (`expr_mentions`, `expr_ffi_calls`, `ffi_collect_arm_bodies`
+  feeding the existing per-body base-copy/merge loop), `ipc.mbt`,
+  `lockstep.mbt`, `memory.mbt`, `ifds_spike_wbtest.mbt`. CFG does not turn an
+  `if` expression into branch nodes, `stmt_always_exits` is unchanged, and
+  `eva`/`relation`/`report` keep their conservative defaults.
+- Tests: `src/app/if_expr_wbtest.mbt` holds **16** tests (**7** helpers; 23
+  functions in the file) pinning the AST shape, the statement-`if` contrast,
+  `else if` nesting, no-`else`, L2 indices and claims inside branches, equal
+  and interval branch joins, a returning branch not joined, the positive
+  control, `catch` in the condition, the missing-block fallback, call
+  counting, `break` in a branch, dynamic `return`/agreeing/differing branches,
+  and the per-branch FFI move. `src/app/match_expr_wbtest.mbt`'s subject-`if`
+  test now expects 0 `if-expression` shapes; `src/app/interp_gap_test.mbt`
+  and `src/app/interp_hole_wbtest.mbt` replace an `if`-expression fixture that
+  is no longer a gap with an arrow lambda (`ok => 1`), which still is.
+  `moon test src/app` reads **547 passed, 0 failed** on native, wasm and js
+  (531 → 547). `src/app/pkg.generated.mbti` gains one line:
+  `EIf(Expr, Array<Stmt>, Array<Stmt>)`.
+
+#### MEASURED, ON ONE VARIABLE: the corpus (70 projects)
+
+The baseline binary is the round-5 tree (archived `cli-a52a46de-base.exe`,
+hash prefix `A52A46DE1B2D`); the new binary is this tree (`CA31A8A91BFA`). Both
+ran over the same corpus snapshot. **66 of the 70 projects** lowered their
+unsupported-expression count — the four that did not are the four with no
+`if-expression` at all. **33 projects' findings sidecars moved** (30 changed
+their row count: 28 up, 2 down; 3 changed rows at the same count), the other 37
+are identical:
+
+| project | statements | unsup expr | events | steps | findings |
+| --- | ---: | ---: | ---: | ---: | --- |
+| `moonbit_WireShark` | 0 | −84 | −7,493 | +64 | 199 → 215 (+19 / −3) |
+| `moonbit_VisualExpert` | 0 | −23 | +47 | +14 | 26 → 39 (+13 / −0) |
+| `moonbit_Themida` | 0 | −55 | −25,227 | +1,236 | 97 → 109 (+12 / −0) |
+| `moonbit_CFFExplorer` | 0 | −31 | +99 | +76 | 106 → 114 (+9 / −1) |
+| `moonbit_KuiwanCodeSecurity` | 0 | −184 | +12,463 | +2,174 | 185 → 192 (+34 / −27) |
+| `moonbit_TCPDump` | 0 | −53 | −6,191 | −1,640 | 56 → 63 (+9 / −2) |
+| `moonbit_Checkmarx` | 0 | −25 | +634 | +79 | 53 → 59 (+6 / −0) |
+| `moonbit_AddressSanitizer` | 0 | −12 | +4,301 | +710 | 52 → 57 (+5 / −0) |
+| `moonbit_CIG` | 0 | −31 | −5,619 | +80 | 9 → 14 (+8 / −3) |
+| `moonbit_Scudo` | 0 | −6 | +4 | +130 | 21 → 26 (+5 / −0) |
+| `moonbit_IDA` | 0 | −119 | +113 | +152 | 41 → 45 (+6 / −2) |
+| `moonbit_pefile` | 0 | −34 | −4,275 | +1,268 | 31 → 35 (+8 / −4) |
+| `moonbit_PE-bear` | 0 | −63 | −2,585 | +370 | 68 → 71 (+5 / −2) |
+| `moonbit_PIE` | 0 | −13 | +10,210 | +4,065 | 66 → 69 (+4 / −1) |
+| `moonbit_Valgrind` | 0 | −14 | +20 | +12 | 38 → 41 (+3 / −0) |
+| `moonbit_Falco` | 0 | −14 | +72 | +15 | 10 → 12 (+2 / −0) |
+| `moonbit_SeccompBPF` | 0 | −29 | −17,642 | +122 | 35 → 37 (+8 / −6) |
+| `moonbit_ShadowCallStack` | 0 | −2 | +6 | +4 | 5 → 7 (+2 / −0) |
+| `moonbit_Tracee` | 0 | −20 | +80 | +17 | 4 → 6 (+2 / −0) |
+| `moonbit_Acunetix` | 0 | −10 | +39 | +18 | 6 → 7 (+1 / −0) |
+| `moonbit_CallerCheck` | 0 | −6 | +3 | +9 | 2 → 3 (+1 / −0) |
+| `moonbit_CheatEngine` | 0 | −50 | +164 | +62 | 16 → 17 (+1 / −0) |
+| `moonbit_checksec` | 0 | −33 | +28 | +35 | 67 → 68 (+1 / −0) |
+| `moonbit_CrowdStrike` | 0 | −21 | +50 | +38 | 1 → 2 (+2 / −1) |
+| `moonbit_MicrosoftDefender` | 0 | −20 | 0 | +36 | 1 → 2 (+2 / −1) |
+| `moonbit_MicrosoftPurviewInformationProtection` | 0 | −15 | +14,302 | +1,772 | 37 → 38 (+7 / −6) |
+| `moonbit_SymantecDLP` | 0 | −9 | +187 | +30 | 5 → 6 (+1 / −0) |
+| `moonbit_Tetragon` | 0 | −2 | +6 | +7 | 5 → 6 (+1 / −0) |
+| `moonbit_EvolvedValueAnalysis` | 0 | −66 | −2,431 | +168 | 24 → 24 (+6 / −6) |
+| `moonbit_SMAP` | 0 | −2 | −1,388 | +851 | 22 → 22 (+3 / −3) |
+| `moonbit_winappdbg` | 0 | −34 | +3,783 | +1,136 | 20 → 20 (+1 / −1) |
+| `moonbit_DependencyWalker` | 0 | −39 | −4,129 | −1,423 | 35 → 34 (+0 / −1) |
+| `moonbit_ZeroPath` | 0 | −30 | −5,938 | +44 | 27 → 26 (+3 / −4) |
+
+Totals: files **1,138**, functions **11,501**, statements **79,021** and
+`unsupported_statements` **557** are unchanged on every project;
+`unsupported_expressions` **3,882 → 2,184** (−1,698; 66 down, 0 up, 4 same);
+findings **1,751 → 1,867** (+116; 28 up, 2 down, 40 same); abstract findings
+**1,135 → 1,226** (+91); dead **0**, unreachable **1**, infinite-loop **8**;
+taint sinks **324 → 342** (+18; 10 up, 0 down); trace events **3,718,037 →
+3,681,416** (−36,621; 48 up, 14 down, 8 same); steps **703,791 → 717,864**
+(+14,073; 59 up, 4 down, 7 same).
+
+Shapes: `if-expression` **1,698 → 0**; arrow lambda **330**, catch handler
+**615**, `noraise handler` **85**, string interpolation **573** and unmodelled
+expression **581** are unchanged; sum **3,882 → 2,184** =
+`unsupported_expressions`, and `unsupported_expressions == sum(shapes)` holds
+**70/70** on both sides (invariant bad 0/0). Statement shapes are unchanged:
+unmodelled expression 547, enum 1, struct 5, for-header 4 (sum 557).
+
+Findings sidecars: **37 identical, 33 different**. By method (base → now):
+L2-EVA **868 → 934** (+66: `INTEGER-OVERFLOW` +50, `INDEX-OOB` +15,
+`DIVISION-BY-ZERO` +1), L2-abstract **267 → 292** (+25: `TAINT-INDEX` +19,
+`TAINT-ALLOC` +4, `RANGE-VIOLATION` +2), L2-IPC **1 → 2** (+1,
+`IPC-VIEW-STALE`), L2-FFI **19 → 19**, dynamic+symbolic **324 → 342** (+18:
+`TAINT-INDEX` +14, `TAINT-ALLOC` +2, `TAINT-INDEX-RANGE` +2), dynamic **270 →
+276** (+6, `BUDGET-EXCEEDED`), static **2 → 2**. Rows by rule: gained
+`BUDGET-EXCEEDED` **73**, `INTEGER-OVERFLOW` **51**, `TAINT-INDEX` **34**,
+`INDEX-OOB` **19**, `TAINT-ALLOC` **6**, `RANGE-VIOLATION` **2**,
+`TAINT-INDEX-RANGE` **2**, `IPC-VIEW-STALE` **1**, `DIVISION-BY-ZERO` **1**,
+`FFI-ADDRESS-UNKNOWN` **1** (**190** rows); lost `BUDGET-EXCEEDED` **67**,
+`INDEX-OOB` **4**, `INTEGER-OVERFLOW` **1**, `TAINT-INDEX` **1**,
+`FFI-ADDRESS-UNKNOWN` **1** (**74** rows). Net **+116** = 190 − 74. Verdicts:
+dynamic+symbolic certain **78 → 85**, unknown **246 → 257**; dynamic unknown
+**268 → 274**.
+
+- **WireShark +19 / −3** (199 → 215): **12** `INTEGER-OVERFLOW`
+  (`src/app/state.mbt:218,234`, `src/decode/link.mbt:348,350`,
+  `src/decode/context.mbt:96`, `src/decode/transport.mbt:130,132,166`,
+  `src/decode/application.mbt:163,452,454,456`), **2** `TAINT-ALLOC`
+  (`src/store/store.mbt:75` `CaptureStore::new`), **1** `TAINT-INDEX` and
+  **1** `INDEX-OOB` (`src/app/state.mbt:221` `render_packet_list` on
+  `packets[?]`); **3** `BUDGET-EXCEEDED` gained and **3** lost
+  (`main.mbt:368` ↔ `:391`, `bytes.mbt` `hex2` `:77,:73` ↔ `:75,:72`).
+- **VisualExpert +13 / −0** (26 → 39): **8** `TAINT-INDEX` and **5**
+  `INDEX-OOB` in `scanner.mbt` — `span_of` (`:150,152,155,157`) and
+  `add_members` (`:208`) — indices read inside `if` branches.
+- **Themida +12 / −0** (97 → 109): **8** `TAINT-INDEX` (`src/vm/vm.mbt`
+  `run` on `regs[top]` at `:118,122,150,157`, …; `src/vm/encode.mbt:65`
+  `encode_word`; `themida_test.mbt:54` `flip`), **1** `TAINT-ALLOC`
+  (`src/vm/vm.mbt:61`), **1** `INDEX-OOB` and **1** `DIVISION-BY-ZERO`
+  (`themida_test.mbt:53,54`), and **1** `BUDGET-EXCEEDED`
+  (`src/crypto/hmac.mbt:14`).
+- **CFFExplorer +9 / −1** (106 → 114): `pe/report.mbt:207` `render_hexdump`
+  gains `TAINT-ALLOC` and `RANGE-VIOLATION` on `Array.make(?)`; **7**
+  `INTEGER-OVERFLOW`: `pe/json.mbt:70,97,101` (`render`),
+  `pe/parse.mbt:470,474` (`parse_optional_header`), `pe/report.mbt:204`
+  (`[0,4294967294]`) and `:209` — the last replaces the old evidence
+  `[0,2148483647]` at the same line with `[0,4294967293]`; the one lost row
+  is that old `INTEGER-OVERFLOW` at `:209`.
+- **KuiwanCodeSecurity +34 / −27** (185 → 192): **31** `BUDGET-EXCEEDED`
+  gained and **27** lost across `sast-mbt/grammars/mcil/src/` — `cil/check.mbt`,
+  `cil/printer.mbt`, `cil/expcompare.mbt`, `frontc/parser.mbt`,
+  `frontc/cabs2cil.mbt` — the same functions' budget rows shifting; plus
+  `TAINT-INDEX` and `INDEX-OOB` at `cil/cfg.mbt:183` and one
+  `IPC-VIEW-STALE` at `frontc/lexer.mbt:783`.
+- **TCPDump +9 / −2** (56 → 63): `src/platform/platform.mbt:345`
+  `capture_next` gains **2** `TAINT-ALLOC` and **1** `RANGE-VIOLATION`;
+  **4** `INTEGER-OVERFLOW`: `src/decode/decode.mbt:406,441,451`
+  (`decode_transport`) and `src/platform/platform.mbt:344`; the
+  `INDEX-OOB` at `platform.mbt:362` changes its length bound `[0,64]` →
+  `[0,2147483647]`; one `BUDGET-EXCEEDED` moves (`util.mbt:349` → `:708`).
+- **Checkmarx +6 / −0** (53 → 59): `flow.mbt:315,317` `brace_block_end` —
+  **3** `TAINT-INDEX`, **1** `TAINT-INDEX-RANGE` and **2** `INDEX-OOB`.
+- **AddressSanitizer +5 / −0** (52 → 57): **2** `TAINT-INDEX` (`access.mbt:29`
+  `Session::check_range`, `session.mbt:213` `Session::origin`) and **3**
+  `INDEX-OOB` (`leaks.mbt:173,175,177` `Session::check_leaks`).
+- **CIG +8 / −3** (9 → 14): `src/utc.mbt:19-24` `civil_from_days` gains **5**
+  `INTEGER-OVERFLOW`; **3** `BUDGET-EXCEEDED` moved (`collect`
+  `collector.mbt:56` ↔ `:72`, `fmt` `dashboard.mbt:243` ↔ `:246`,
+  `chart_color` `dashboard.mbt:387`, lost `series_name` `dashboard.mbt:299`).
+- **Scudo +5 / −0** (21 → 26): **5** `INTEGER-OVERFLOW` in
+  `src/sizeclass.mbt:13,15,16,18,20` `SizeClassTable::new`.
+- **IDA +6 / −2** (41 → 45): `disasm.mbt:72` `reg_name` changes rule
+  `TAINT-INDEX` → `TAINT-INDEX-RANGE`; gains `TAINT-INDEX` ×2 at
+  `disasm.mbt:465` `DState::group`; **3** `BUDGET-EXCEEDED` gained
+  (`analysis.mbt:492`, `util.mbt:7` `hex_byte`, `util.mbt:116` `bytes_str`)
+  and **1** lost (`analysis.mbt:461` `find_strings_and_data`).
+- **pefile +8 / −4** (31 → 35): **4** `INTEGER-OVERFLOW`
+  (`headers.mbt:198,200` `parse_optional_header`, `:285,297`
+  `parse_directory_records`); **4** `BUDGET-EXCEEDED` moved
+  (`long_section_name` `headers.mbt:25,29,30`, `parse_debug :122` ↔ `:148`,
+  lost `parse_sections` `:339,347,360`).
+- **PE-bear +5 / −2** (68 → 71): **3** `INTEGER-OVERFLOW`
+  (`headers/headers.mbt:308,328,330` `parse_optional`); **2**
+  `BUDGET-EXCEEDED` moved (`hexview.mbt:56` ↔ `:58`, `resources.mbt:187` ↔
+  `:183`).
+- **PIE +4 / −1** (66 → 69): **3** `BUDGET-EXCEEDED` (`eval.mbt:76,77`,
+  `types.mbt:180`) and **1** `INDEX-OOB` (`builtins.mbt:166` `bi_range`),
+  losing one at `eval.mbt:224`.
+- **Valgrind +3 / −0**: `check.mbt:222,239` `Heap::finish_access` and
+  `:728` `Heap::inspect_addr` gain `TAINT-INDEX`.
+- **Falco / Tracee / checksec / CallerCheck / SymantecDLP / Tetragon /
+  Acunetix / CheatEngine / ShadowCallStack** are single-rule moves: `Falco`
+  `event.mbt:390,393` and `Tracee` `event.mbt:661,664` gain
+  `INTEGER-OVERFLOW` in `days_from_civil`; `checksec`
+  `lib/elf/reader.mbt:116` `read_cstring`, `CallerCheck` `rules.mbt:36`
+  `parse_rule`, `SymantecDLP` `policy.mbt:85` `risk_score`, `CheatEngine`
+  `src/scan/scanner.mbt:161` `read_chunks`, `Acunetix`
+  `crawl/crawler.mbt:35` `crawl` gain `INTEGER-OVERFLOW` / `INDEX-OOB`;
+  `ShadowCallStack` `core.mbt:153,189` gains **2** `TAINT-INDEX`; `Tetragon`
+  `source/source.mbt:78` `SourceState::next` gains `TAINT-INDEX`.
+- **CrowdStrike +2 / −1, MicrosoftDefender +2 / −1, MicrosoftPurview +7 / −6**
+  are the same-site evidence changes: `stats/stats.mbt:16` `top_n` (CrowdStrike)
+  and `stats.mbt:125` `top_rules` (MicrosoftDefender) keep `INDEX-OOB` and gain
+  `TAINT-INDEX` with the index bound `[0,1000000]` → `[0,2147483646]`;
+  MicrosoftPurview `engine/crypto.mbt` gains **3** `INTEGER-OVERFLOW` and
+  **1** `TAINT-INDEX` in `gctr` (`:305,307,309`), with `INDEX-OOB` at `:307`
+  changing `[0,1000000]` → `[0,2147483646]`; its **5** lost rows are
+  `BUDGET-EXCEEDED` shifts (`aes_block`, `gctr`, `inc32`).
+- **The 3 sidecars that changed at the same row count** are row shifts, not
+  rule changes: `EvolvedValueAnalysis` (+6 / −6, all `BUDGET-EXCEEDED` in
+  `pure_eval`, `truth`, `eval_c`), `SMAP` (+3 / −3, all `BUDGET-EXCEEDED` in
+  `insert`, `height`, `mk` ↔ `rotate_left`, `height`, `remove`) and `winappdbg`
+  (+1 / −1: the `FFI-ADDRESS-UNKNOWN` at `session.mbt:188`
+  `set_kill_on_exit` now reads `c_debug_set_kill_on_exit(if kill { ... })`
+  where it read `(if-expression)`).
+- **DependencyWalker −1** (`parse_dw.mbt:69` `tokenize_line`) and
+  **ZeroPath −1** (`payloads.mbt` `collect_ticket_json` / `json_unwrap` /
+  `collect_sca_json`, +3 / −4) are `BUDGET-EXCEEDED` rows moving within their
+  functions; no rule was withdrawn on either.
+
+**The trace events fell by 36,621 and every kind of that fall is attributed**
+(`_build/qa/round6_trace_attr.txt`, 62 projects differ). By kind: `def`
+−22,998, `enter` −9,935, `call` −7,830, `cond` −4,842, `index` **+7,696**,
+`loop` +576, `return` +486, `unsupported` +196, `alloc` +12, `abort` +10,
+`budget` +8 (sum −36,621). The mechanism: a branch body is now in the AST and
+the statement index, so the dynamic layer executes it — and once the `if`
+result is concrete, the downstream `SIf`/loops take one branch instead of
+exploring both, so `def`/`enter`/`call`/`cond` fall while `index` checks on
+branch code rise. Function-level examples: ASLR `Builder::bump_down`
+1,916 → 164 and `align_down` 831 → 75; CIG `legend_html` 3,475 → 858,
+`html_escape` 1,788 → 483, `series_name` 1,292 → 239, `tokenize_line`
+(DependencyWalker) 3,044 → 839; on the other side AddressSanitizer
+`Session::check_range` 876 → 5,108 (+4,232: `def` +2,434, `call` +1,542,
+`index` +128, `cond` +128). The largest project drops are Themida −25,227,
+SeccompBPF −17,642, WireShark −7,493, Ghidra −7,286, TCPDump −6,191,
+ZeroPath −5,938, CIG −5,619, pefile −4,275, DependencyWalker −4,129,
+PE-bear −2,585, EvolvedValueAnalysis −2,431, Sentinel −1,986, ASLR −1,916,
+SMAP −1,388; the largest gains are MicrosoftPurview +14,302, Kuiwan +12,463,
+PIE +10,210, QiAnXin +7,378, AddressSanitizer +4,301, winappdbg +3,783.
+
+#### THE SELF-SCAN AND THE REGISTER
+
+On this tree: **90 files, 1,598 functions, 13,115 statements, 1,042,992 events,
+270,882 steps, 133 L2 findings, 321 findings, 0 dead, 0 unreachable, 2
+infinite-loop, 31 taint sinks, 585 range_vars**, `unsupported_statements`
+**4** (unmodelled expression 4), `unsupported_expressions` **29** (catch
+handler 19, string interpolation 4, unmodelled expression 6; sums to 29;
+`if-expression` 0 and arrow lambda 0); `match_inventory`: statements **602**,
+expressions **249**, arms **2,898**, guards 0, bindings **2,234**; VCs
+**2 / 1 / 3**. The six self-scan runs read **4,153 ms** to **4,988 ms**
+(4,693 / 4,988 / 4,707 / 4,240 / 4,174 / 4,153 ms) with identical counts.
+
+**The difference between the two binaries on this same tree is measured, and
+its 10 statements are a correction rather than a loss.** The round-5 binary on
+this tree reads **13,125** statements, **412** unsupported expressions (arrow
+lambda 6, catch handler 19, `if-expression` 376, string interpolation 5,
+unmodelled expression 6), **300** findings, **127** L2, **1,021,070** events,
+**256,752** steps, **28** sinks and **570** range_vars. The round-6 binary on
+the same tree reads **13,115** statements, **29** unsupported expressions
+(catch handler 19, string interpolation 4, unmodelled expression 6),
+**321** findings, **133** L2, **1,042,992** events, **270,882** steps, **31**
+sinks and **585** range_vars. The whole −10 statements lie in
+`src/app/abs.mbt` (`refine_into`, 841 → 831): the old binary reads the arm
+`(EInt(c), EMethod(recv, m, _)) => if m == "length" { match recv.kind { ... } }`
+out of step — a minimal probe of that shape is read by the old binary as one
+arrow lambda plus one `if-expression` with the match statements placed in the
+wrong block — and the new binary reads it as one `if` expression; no other
+file moves a statement. The old tree's own self-scan (89 files, 12,869
+statements, 987,940 events, 253,943 steps, 127 L2, 302 findings, 28 sinks,
+411 unsupported expressions) to this row is therefore two steps: the new
+source (90 files, +256 statements under the old binary from 12,869 to 13,125;
+−2 findings, events +33,130) and the parser change (the same tree reads 13,125 →
+13,115 statements, 412 → 29 unsupported expressions, +21 findings, +6 L2,
++21,922 events, +14,130 steps, +3 sinks, +15 range_vars). The string
+interpolation declaration falls 5 → 4 in
+`src/app/interp_hole_wbtest.mbt`: the hole body `if ok { "PASS" } else { "FAIL" }`
+is now modelled and read, where the old binary left it as a declared hole.
+
+`node scripts/qa/selfscan_register.mjs`: **PASS (221 passed, 0 failure(s))**.
+The register is **264** claims (**106** rows, was 245 / 97): all **136**
+`BUDGET-EXCEEDED` claims are COVERAGE claims; the other families are
+`INTEGER-OVERFLOW` 60, `TAINT-INDEX` 36, `INDEX-OOB` 26, `INVALID-CAST` 3,
+`TAINT-INDEX-RANGE` 2, `DIVISION-BY-ZERO` 1. The move **245 → 264** is
++19 = **16** new claims on the round's functions and existing walkers
+(`conc.mbt conc_last_part` 1, `ffi.mbt ffi_is_length_preserving_constructor`
+1, `ifds_spike_wbtest.mbt spike_union` 2, `spike_value_taint` 1,
+`spike_container_kind` 1, `ipc.mbt ipc_is_reader_op` 1, `ipc_is_peek_op` 1,
+`parser.mbt render_tokens` 4, `P::last_tok` 1, `P::arm_pattern` 1,
+`eva.mbt eva_check_uninit_read` 1, `report.mbt name_list` 1) + **15** more
+on ten existing rows (`abs.mbt refine_into` 1 → 3, `rel_upper` 1 → 3,
+`contract.mbt prove_expr` 1 → 4, `eva.mbt eva_refine_cond` 1 → 2,
+`interp.mbt run_function` 1 → 2, `lockstep.mbt lockstep_collect_arms`
+3 → 4, `memory.mbt mem_collect_names` 4 → 6, `parser.mbt P::arm_pattern`
+`TAINT-INDEX` 1 → 2, `pkgscope.mbt pkg_targets_map` 9 → 10, `value.mbt
+synthesize` 1 → 2) − **12** fewer on eight rows (`contract.mbt eval_tri`
+3 → 1, `ifds_spike_wbtest.mbt spike_scan_expr` 3 → 1, `spike_taint_of`
+4 → 2, `interp.mbt eval` 5 → 3, `ipc.mbt ipc_find_io_call` 3 → 2,
+`ipc_find_peek` 3 → 2, `interp.mbt unique_reads` 1 → 0,
+`relation.mbt length_bounds_of` 1 → 0). `selfscan_register_falsify.mjs`
+passes **11** assertions, 0 failures.
+
+#### ECOSYSTEM
+
+`ecosystem_regression.mjs` on the same pinned trees:
+
+- `moonbitlang/x@0.5.9`: statements **10,607** unchanged,
+  `unsupported_statements` **233** unchanged, `unsupported_expressions`
+  **912 → 778** (−134; shapes now arrow lambda 325, catch handler 123,
+  `if-expression` 1, `noraise handler` 95, string interpolation 44, unmodelled
+  expression 190), events **635,317 → 644,590** (+9,273), steps **75,782 →
+  79,066** (+3,284), taint sinks **55 → 58**, range_vars **218 → 222**,
+  abstract findings **211** unchanged, findings **299 → 303** (+4): gained
+  `TAINT-INDEX-RANGE` ×3 (`bcrypt/bcrypt.mbt:241` `timing_safe_equal`,
+  `codec/base64/decode_v128.mbt:140,142` `decode_v128`) and
+  `BUDGET-EXCEEDED` ×2 (`json5/util.mbt:21,23` `offset_to_position`), with
+  `bcrypt/blowfish.mbt` 9 → 8 and `codec/base64/decode_v128.mbt` 2 → 4
+  (`TAINT-ALLOC` at `:147`); sidecar SHA-256 `6e4320a1…` → `2d4f3e49…`.
+- `moonbitlang/async@0.22.11`: statements **7,734** unchanged,
+  `unsupported_statements` **893** unchanged, `unsupported_expressions`
+  **1,797 → 1,675** (−122; shapes now arrow lambda 331, catch handler 90,
+  `if-expression` 1, `noraise handler` 40, string interpolation 463,
+  unmodelled expression 750), events **223,144 → 272,827** (+49,683), steps
+  **23,096 → 26,219** (+3,123), taint sinks **32 → 34**, range_vars **94 →
+  97**, abstract findings **90 → 102** (+12), findings **181 → 195** (+14):
+  `src/internal/io_buffer/read_buffer.mbt` 0 → 3
+  (`Buffer::enlarge_to` `TAINT-ALLOC` `:51`, `RANGE-VIOLATION` `:51`,
+  `INTEGER-OVERFLOW` `:50`) and `src/shell/glob.mbt` 21 → 32
+  (`parse_class` `:314–333`, `compare_code_units` `:529,530`, `expand`
+  `:578–648`); sidecar SHA-256 `b8accd76…` → `daaf83d0…`.
+- `moonbitlang/lexer@0.4.5`: statements **437** unchanged,
+  `unsupported_statements` **75** unchanged, `unsupported_expressions`
+  **78 → 76** (−2; shapes now arrow lambda 4, string interpolation 7,
+  unmodelled expression 65), events **11,156** unchanged, steps **2,110 →
+  2,113** (+3), findings **4 unchanged, sidecar byte-identical**.
+
+The baseline was rewritten deliberately with `--write-baseline` on the same
+pinned versions (`measured_on` 2026-12-14, toolchain
+`moon 0.1.20261207 (454d7df 2026-12-07)`), after which
+`ecosystem_regression.mjs` reads **PASS (3 comparisons, 0 differences)** and
+`ecosystem_regression_falsify.mjs` **PASS (16 assertions, 0 failures)**.
+
+#### WHAT THIS ROUND DOES NOT CLOSE
+
+CFG does not branch on an `EIf`: it sees the branch bodies for `break`/`return`
+and gaps, not as separate nodes, so no `unreachable`/dead-code claim is made
+about an `if` branch. `eva` and `relation` keep their conservative defaults for
+`EIf`; `contract`'s `subst` and `collect_expr_vcs` treat it as opaque.
+Assignments to a local env inside an `EIf` branch are not propagated out
+through the expression value, and an expression `if` does not emit
+`FUnreachable`; its condition does not produce an `EvCond` event. An `if`
+without `{` stays a declared `if-expression` gap (`moonbitlang/x` and
+`moonbitlang/async` each still declare 1 in the ecosystem set). Each count is
+listed in `docs/qa/STATUS_2026-12-13.md` §17. No version bump was made in this
+round; the tagged `v0.1.47` is unchanged, and the next release's notes must
+name `ExprKind::EInterp`, `ExprKind::EMatch` and the new `ExprKind::EIf`.
 
 ### The QA round of 2026-12-15, fourth pass — `match` in expression position is an expression site
 

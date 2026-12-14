@@ -3,12 +3,42 @@
 /// THEM.
 ///
 /// MEASURED (2026-12-15), at level 3: the analyser over its own source
-/// reports 245 findings in `src/` and `src/command/` -- and every one of them
+/// reports 264 findings in `src/` and `src/command/` -- and every one of them
 /// is answered by something that is IN the source.  Most are MAY-claims
 /// about an index, a divisor or an arithmetic result, answered by a guard;
-/// the 55 `BUDGET-EXCEEDED` rows are COVERAGE claims, and they say
+/// the 136 `BUDGET-EXCEEDED` claims are COVERAGE claims, and they say
 /// what they do not know: the step budget ran out, so no claim about the
 /// rest of that function was decided.  None of them is a defect.
+///
+/// AND THE COUNT MOVED FROM 245 TO 264 WHEN AN `if` IN EXPRESSION POSITION
+/// BECAME AN EXPRESSION SITE, AND THE NINETEEN MORE THAT CAME ARE THE PRICE OF
+/// READING ITS BRANCHES.  MEASURED on the round that reads `if` as an
+/// expression (`ExprKind::EIf`): the then and else blocks are parsed and
+/// evaluated now, so the step budget is spent on their statements -- 136 of
+/// the 264 claims are `BUDGET-EXCEEDED`, all of them COVERAGE claims.  The
+/// move is 264 - 245 = +19: 16 new claims on functions of the round and on
+/// existing walkers that now enter the branch blocks (`conc.mbt
+/// conc_last_part` 1, `ffi.mbt ffi_is_length_preserving_constructor` 1,
+/// `ifds_spike_wbtest.mbt spike_union` 2, `spike_value_taint` 1,
+/// `spike_container_kind` 1, `ipc.mbt ipc_is_reader_op` 1, `ipc_is_peek_op`
+/// 1, `parser.mbt render_tokens` 4, `P::last_tok` 1, `P::arm_pattern` 1,
+/// `eva.mbt eva_check_uninit_read` 1, `report.mbt name_list` 1); 15 more on
+/// ten existing rows (`abs.mbt refine_into` 1 -> 3, `rel_upper` 1 -> 3,
+/// `contract.mbt prove_expr` 1 -> 4, `eva.mbt eva_refine_cond` 1 -> 2,
+/// `interp.mbt run_function` 1 -> 2, `lockstep.mbt lockstep_collect_arms` 3
+/// -> 4, `memory.mbt mem_collect_names` 4 -> 6, `parser.mbt P::arm_pattern`
+/// TAINT-INDEX 1 -> 2, `pkgscope.mbt pkg_targets_map` 9 -> 10, `value.mbt
+/// synthesize` 1 -> 2); and 12 fewer on eight existing rows (`contract.mbt
+/// eval_tri` 3 -> 1, `ifds_spike_wbtest.mbt spike_scan_expr` 3 -> 1,
+/// `spike_taint_of` 4 -> 2, `interp.mbt eval` 5 -> 3, `ipc.mbt
+/// ipc_find_io_call` 3 -> 2, `ipc_find_peek` 3 -> 2, `interp.mbt
+/// unique_reads` 1 -> 0, `relation.mbt length_bounds_of` 1 -> 0):
+/// 16 + 15 - 12 = 19.  The new arithmetic claims are the analyser's own
+/// MAY-claims on the round's new source: `k = k + 1` in `eva_check_uninit_read`
+/// under `k <= ih && k < len`, `names.length() - cap` in `name_list` under
+/// `names.length() > cap`, and `pat_len = ... guard_at - pat_from` in
+/// `P::arm_pattern`.  The two gone were COVERAGE claims whose functions were
+/// shortened by the new branches: they no longer cross the step budget.
 ///
 /// AND THE COUNT MOVED FROM 199 TO 245 WHEN A `match` IN EXPRESSION POSITION
 /// BECAME AN EXPRESSION SITE.  MEASURED on the round that reads `match` as an
@@ -339,7 +369,9 @@
 ///   abs.mbt record_range                  TAINT-INDEX           the name is the one the range
 ///                                                               was recorded for, and the
 ///                                                               caller chose it
-///   abs.mbt refine_into                   BUDGET-EXCEEDED       the recursion depth budget
+///   abs.mbt refine_into                   3 x BUDGET-EXCEEDED   the interpreter's step budget
+///                                                               and the recursion depth
+///                                                               budget: the function is recursive
 ///   abs.mbt abs_eval                      5 x BUDGET-EXCEEDED   the interpreter's step budget
 ///                                                               and the recursion depth
 ///                                                               budget: the function is
@@ -350,9 +382,10 @@
 ///                                                               expression now
 ///   abs.mbt expr_ends_the_program         BUDGET-EXCEEDED       the recursion depth budget, for
 ///                                                               the same reason
-///   abs.mbt rel_upper                     BUDGET-EXCEEDED       the recursion depth budget: the
-///                                                               call chain passes through the arm
-///                                                               walker
+///   abs.mbt rel_upper                     3 x BUDGET-EXCEEDED   the interpreter's step budget
+///                                                               and the recursion depth
+///                                                               budget: the call chain passes
+///                                                               through the arm walker
 ///   analyze.mbt count_expr_calls          3 x BUDGET-EXCEEDED   the interpreter's step budget
 ///                                                               and the recursion depth
 ///                                                               budget: the function counts
@@ -374,7 +407,7 @@
 ///                                         TAINT-INDEX           `line <= length`
 ///   util.mbt format_double                2 x INVALID-CAST      the `d.abs() < 1.0e15`
 ///                                                               guard bounds the cast
-///   value.mbt synthesize                  INDEX-OOB             `idxs` holds one
+///   value.mbt synthesize                  2 x INDEX-OOB         `idxs` holds one
 ///                                                               entry per parameter,
 ///                                                               so `k` is inside it;
 ///                                                               the analyser cannot
@@ -389,10 +422,9 @@
 ///                                                               site, and the analyser
 ///                                                               does not carry that into
 ///                                                               the callee's parameter
-///   interp.mbt run_function               BUDGET-EXCEEDED       the interpreter's step budget
-///   interp.mbt eval                       5 x BUDGET-EXCEEDED   the interpreter's step budget
-///                                                               and the recursion depth budget: the arms of a match expression are read now
-///   interp.mbt unique_reads               BUDGET-EXCEEDED       the interpreter's step budget
+///   interp.mbt run_function               2 x BUDGET-EXCEEDED   the interpreter's step budget
+///   interp.mbt eval                       3 x BUDGET-EXCEEDED   the interpreter's step budget
+///                                                               and the recursion depth budget: the arms of a match expression and the branches of an if expression are read now
 ///   conc.mbt conc_cycle_key               TAINT-INDEX           `(min+i) % len`
 ///                                         INDEX-OOB             and `len != 0`
 ///                                         INTEGER-OVERFLOW      `(min+i) % len` is one
@@ -411,13 +443,16 @@
 ///   conc.mbt conc_find_spawns_in_expr     BUDGET-EXCEEDED       the recursion depth budget: the
 ///                                                               function reads the arms of a match
 ///                                                               expression now
+///   conc.mbt conc_last_part               BUDGET-EXCEEDED       the interpreter's step budget
 ///   contract.mbt contract_above           5 x INTEGER-OVERFLOW  `k >= 0 && k < lines.len`:
 ///                                                               the line number is the index
 ///                                         2 x TAINT-INDEX       the index is derived from
 ///                                                               `start_line`, a parameter of a
 ///                                                               published function, so the
 ///                                                               taint is the caller's
-///   contract.mbt prove_expr               BUDGET-EXCEEDED       the recursion depth budget
+///   contract.mbt prove_expr               4 x BUDGET-EXCEEDED   the interpreter's step budget
+///                                                               and the recursion depth
+///                                                               budget: the function is recursive
 ///   contract.mbt bound_lo                 TAINT-INDEX           the key is a name, and the map
 ///                                                               is keyed by the name rather
 ///                                                               than by a position
@@ -426,7 +461,7 @@
 ///                                                               than by a position
 ///   contract.mbt absorb_fact              2 x BUDGET-EXCEEDED   the interpreter's step budget
 ///                                                               and the recursion depth budget
-///   contract.mbt eval_tri                 3 x BUDGET-EXCEEDED   the interpreter's step budget
+///   contract.mbt eval_tri                 BUDGET-EXCEEDED       the interpreter's step budget
 ///                                                               and the recursion depth
 ///                                                               budget: the triangle is
 ///                                                               evaluated over the expression
@@ -447,12 +482,21 @@
 ///   eva.mbt eva_width_of_expr             3 x BUDGET-EXCEEDED   the interpreter's step budget
 ///                                                               and the recursion depth
 ///                                                               budget
-///   eva.mbt eva_refine_cond               BUDGET-EXCEEDED       the recursion depth budget
+///   eva.mbt eva_refine_cond               2 x BUDGET-EXCEEDED   the interpreter's step budget
+///                                                               and the recursion depth
+///                                                               budget
 ///   eva.mbt eva_width_of_type             BUDGET-EXCEEDED       the interpreter's step budget:
 ///                                                               the type walker spends steps on
 ///                                                               arm bodies now
+///   eva.mbt eva_check_uninit_read         INTEGER-OVERFLOW      `k <= ih && k < len`: the
+///                                                               counter `k = k + 1` is bounded
+///                                                               by the range and the length
 ///   ffi.mbt ffi_signature                 2 x BUDGET-EXCEEDED   the interpreter's step budget
 ///   ffi.mbt ffi_check_signature_conflicts BUDGET-EXCEEDED       the interpreter's step budget
+///   ffi.mbt ffi_is_length_preserving_constructor
+///                                          BUDGET-EXCEEDED       the recursion depth budget: the
+///                                                               call chain passes through
+///                                                               norm_name
 ///   ffi.mbt expr_ffi_calls                4 x BUDGET-EXCEEDED   the interpreter's step budget;
 ///                                                               one more after it recursed into a
 ///                                                               hole's expressions
@@ -468,13 +512,18 @@
 ///                                                               the helper collects the statements
 ///                                                               of an expression's match arms
 ///   ifds_spike_wbtest.mbt spike_get       BUDGET-EXCEEDED       the recursion depth budget
-///   ifds_spike_wbtest.mbt spike_taint_of  4 x BUDGET-EXCEEDED   the interpreter's step budget
+///   ifds_spike_wbtest.mbt spike_taint_of  2 x BUDGET-EXCEEDED   the interpreter's step budget
+///   ifds_spike_wbtest.mbt spike_union     2 x BUDGET-EXCEEDED   the interpreter's step budget
+///   ifds_spike_wbtest.mbt spike_value_taint
+///                                         BUDGET-EXCEEDED       the interpreter's step budget
+///   ifds_spike_wbtest.mbt spike_container_kind
+///                                         BUDGET-EXCEEDED       the interpreter's step budget
 ///   ifds_spike_wbtest.mbt spike_collect_names
 ///                                         4 x BUDGET-EXCEEDED   the interpreter's step budget
 ///                                                               and the recursion depth
 ///                                                               budget: the names are collected
 ///                                                               by walking the expression
-///   ifds_spike_wbtest.mbt spike_scan_expr 3 x BUDGET-EXCEEDED   the interpreter's step budget
+///   ifds_spike_wbtest.mbt spike_scan_expr BUDGET-EXCEEDED       the interpreter's step budget
 ///                                                               and the recursion depth
 ///                                                               budget: the expression is
 ///                                                               walked for tainted names
@@ -486,11 +535,17 @@
 ///                                                               by a position
 ///   ipc.mbt ipc_last_part                 TAINT-INDEX-RANGE     `i >= 0`
 ///   ipc.mbt ipc_base_name                 2 x BUDGET-EXCEEDED   the interpreter's step budget
-///   ipc.mbt ipc_find_peek                 3 x BUDGET-EXCEEDED   the interpreter's step budget
+///   ipc.mbt ipc_find_peek                 2 x BUDGET-EXCEEDED   the interpreter's step budget
 ///                                                               and the recursion depth budget:
 ///                                                               the function reads the arms of
 ///                                                               a match expression now
-///   ipc.mbt ipc_find_io_call              3 x BUDGET-EXCEEDED   the interpreter's step budget
+///   ipc.mbt ipc_is_reader_op              BUDGET-EXCEEDED       the recursion depth budget: the
+///                                                               call chain passes through
+///                                                               ipc_reader_ops
+///   ipc.mbt ipc_is_peek_op                BUDGET-EXCEEDED       the recursion depth budget: the
+///                                                               call chain passes through
+///                                                               ipc_peek_ops
+///   ipc.mbt ipc_find_io_call              2 x BUDGET-EXCEEDED   the interpreter's step budget
 ///                                                               and the recursion depth budget:
 ///                                                               the function reads the arms of
 ///                                                               a match expression now
@@ -518,11 +573,11 @@
 ///   lexer.mbt take_double_suffix          INTEGER-OVERFLOW      the same offsets, in the
 ///                                                               suffix reader of a
 ///                                                               double literal
-///   lockstep.mbt lockstep_collect_arms    3 x BUDGET-EXCEEDED   the interpreter's step budget
+///   lockstep.mbt lockstep_collect_arms    4 x BUDGET-EXCEEDED   the interpreter's step budget
 ///                                                               and the recursion depth budget:
 ///                                                               the helper collects the statements
 ///                                                               of an expression's match arms
-///   memory.mbt mem_collect_names          4 x BUDGET-EXCEEDED   the interpreter's step budget
+///   memory.mbt mem_collect_names          6 x BUDGET-EXCEEDED   the interpreter's step budget
 ///   memory.mbt mem_expr_arm_bodies        3 x BUDGET-EXCEEDED   the interpreter's step budget
 ///                                                               and the recursion depth budget:
 ///                                                               the helper collects the statements
@@ -537,6 +592,13 @@
 ///   model.mbt Coverage::add               TAINT-INDEX           the index is the caller's
 ///   parser.mbt P::peek                    TAINT-INDEX           `i >= 0 && i < toks.len`
 ///   parser.mbt P::peek_at                 TAINT-INDEX           `j >= 0 && j < toks.len`
+///   parser.mbt P::last_tok                TAINT-INDEX           `j < self.toks.length()`, and `j`
+///                                                               is `self.i - 1` clamped at zero
+///   parser.mbt render_tokens              2 x BUDGET-EXCEEDED   the interpreter's step budget
+///                                         2 x TAINT-INDEX       `j < to && j < toks.length()`,
+///                                                               `start` clamped at zero, and
+///                                                               `toks[j - 1]` read only when
+///                                                               `j > start`
 ///   parser.mbt parse_primary              TAINT-INDEX           `at >= 0 && at < p.interp_read_at.length()`
 ///                                                               the token-position array is written
 ///                                                               once per string token whose holes
@@ -571,12 +633,13 @@
 ///                                         INTEGER-OVERFLOW      the brace that closes the block
 ///   parser.mbt P::match_arrows            TAINT-INDEX           the same counter, in the scan for
 ///                                                               the `=>`s of the match
-///   parser.mbt P::arm_pattern             TAINT-INDEX           the same counter, in the scan for
-///                                         INDEX-OOB             the pattern and its guard; the
-///                                                               index is into the pattern's
+///   parser.mbt P::arm_pattern             2 x TAINT-INDEX       the same counter, in the scan for
+///                                         INTEGER-OVERFLOW      the pattern and its guard; the
+///                                         INDEX-OOB             index is into the pattern's
 ///                                                               own token list, and the
 ///                                                               length it is compared with
-///                                                               is that list's length
+///                                                               is that list's length; `pat_len`
+///                                                               is `guard_at - pat_from`
 ///   parser.mbt P::arm_separator           TAINT-INDEX           the same counter, in the scan
 ///                                         2 x INTEGER-OVERFLOW  backwards for the separator before
 ///                                                               an arm
@@ -587,18 +650,17 @@
 ///                                         INDEX-OOB             token array, and the guard is
 ///                                         INTEGER-OVERFLOW      `j < toks.length()`: the count
 ///                                                               of tokens is the bound
-///   pkgscope.mbt pkg_targets_map          9 x TAINT-INDEX       the same counter, and every
+///   pkgscope.mbt pkg_targets_map          10 x TAINT-INDEX      the same counter, and every
 ///                                                               read of it is behind the
 ///                                                               `i < n` bound
-///   relation.mbt length_bounds_of         BUDGET-EXCEEDED       the interpreter's step budget:
-///                                                               the relation walker reads match
-///                                                               arms now
 ///   report.mbt rule_dimension_matrix      3 x INDEX-OOB         `a < len` and `b < len`
 ///   report.mbt abstract_coverage          INTEGER-OVERFLOW      `universe - analysed`, and
 ///                                                               both are counted here
 ///   report.mbt cfg_coverage               INTEGER-OVERFLOW      `total - have`, and both
 ///                                                               are counted here
 ///   report.mbt findings_table             INTEGER-OVERFLOW      `fs.length() - cap`
+///   report.mbt name_list                  INTEGER-OVERFLOW      `names.length() > cap`: the
+///                                                               subtraction runs only there
 ///   report.mbt family_table               11 x INDEX-OOB        `at < codes.length()`, and
 ///                                                               `j` and `k` walk the
 ///                                                               three arrays the

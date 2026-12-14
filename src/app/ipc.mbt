@@ -280,6 +280,34 @@ fn ipc_find_peek(e : Expr) -> String? {
           found
         }
       }
+    EIf(cond, then_body, else_body) =>
+      match ipc_find_peek(cond) {
+        Some(x) => Some(x)
+        None => {
+          let mut found : String? = None
+          match ipc_arm_value(then_body) {
+            Some(v) =>
+              match ipc_find_peek(v) {
+                Some(x) => found = Some(x)
+                None => ()
+              }
+            None => ()
+          }
+          match found {
+            Some(_) => ()
+            None =>
+              match ipc_arm_value(else_body) {
+                Some(v) =>
+                  match ipc_find_peek(v) {
+                    Some(x) => found = Some(x)
+                    None => ()
+                  }
+                None => ()
+              }
+          }
+          found
+        }
+      }
     _ => None
   }
 }
@@ -819,6 +847,34 @@ fn ipc_find_io_call(e : Expr, ctx : Int32) -> IpcCallRec? {
           found
         }
       }
+    EIf(cond, then_body, else_body) =>
+      match ipc_find_io_call(cond, 2) {
+        Some(c) => Some(c)
+        None => {
+          let mut found : IpcCallRec? = None
+          match ipc_arm_value(then_body) {
+            Some(v) =>
+              match ipc_find_io_call(v, ctx) {
+                Some(c) => found = Some(c)
+                None => ()
+              }
+            None => ()
+          }
+          match found {
+            Some(_) => ()
+            None =>
+              match ipc_arm_value(else_body) {
+                Some(v) =>
+                  match ipc_find_io_call(v, ctx) {
+                    Some(c) => found = Some(c)
+                    None => ()
+                  }
+                None => ()
+              }
+          }
+          found
+        }
+      }
     _ => None
   }
 }
@@ -882,6 +938,13 @@ fn ipc_collect_arm_bodies(e : Expr) -> Array[Array[Stmt]] {
         }
         out.push(arm.body)
       }
+    }
+    EIf(cond, then_body, else_body) => {
+      for b in ipc_collect_arm_bodies(cond) {
+        out.push(b)
+      }
+      out.push(then_body)
+      out.push(else_body)
     }
     EInterp(_, holes) | EArray(holes) | ETuple(holes) =>
       for h in holes {
@@ -1110,6 +1173,15 @@ fn ipc_exprs_in(e : Expr, out : Array[Expr]) -> Unit {
         }
       }
     }
+    EIf(cond, then_body, else_body) => {
+      ipc_exprs_in(cond, out)
+      for x in then_body {
+        ipc_exprs_in_stmt(x, out)
+      }
+      for x in else_body {
+        ipc_exprs_in_stmt(x, out)
+      }
+    }
     _ => ()
   }
 }
@@ -1209,6 +1281,15 @@ fn ipc_expr_mentions(e : Expr, name : String) -> Bool {
         }
       }
       false
+    }
+    EIf(cond, then_body, else_body) => {
+      if ipc_expr_mentions(cond, name) {
+        return true
+      }
+      if ipc_stmts_mention(then_body, name) {
+        return true
+      }
+      ipc_stmts_mention(else_body, name)
     }
     _ => false
   }

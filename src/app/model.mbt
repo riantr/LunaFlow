@@ -178,6 +178,16 @@ pub(all) enum ExprKind {
   /// The value of the expression is the join of the arms' values; an arm
   /// that returns or raises has no value and does not contribute one.
   EMatch(Expr, Array[MatchArm])
+  /// An `if` USED AS A VALUE: the condition and its two branch blocks.
+  ///
+  /// `if cond { ... } else { ... }` in expression position is ONE value: the
+  /// condition, both branches and the statements inside them belong to it.
+  /// The branches used to be parsed and THROWN AWAY, so the statements,
+  /// calls and claims inside them were invisible to every layer and were not
+  /// even counted. The value of the expression is the join of the branches'
+  /// values; a branch that returns or raises has no value and does not
+  /// contribute one, and an `if` with no `else` has an empty `else` block.
+  EIf(Expr, Array[Stmt], Array[Stmt])
   EUnknown(String)
 }
 
@@ -232,6 +242,7 @@ pub fn Expr::render(self : Expr) -> String {
       a.render() + (if inclusive { "..<=" } else { "..<" }) + b.render()
     EFn(id, _) => "fn-literal"
     EMatch(subject, _) => "match " + subject.render() + " { ... }"
+    EIf(cond, _, _) => "if " + cond.render() + " { ... }"
     EUnknown(t) => t
   }
 }

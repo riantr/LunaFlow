@@ -622,6 +622,22 @@ fn expr_mentions(e : Expr, name : String) -> Bool {
       }
       false
     }
+    EIf(cond, then_body, else_body) => {
+      if expr_mentions(cond, name) {
+        return true
+      }
+      for x in then_body {
+        if stmt_reads(x, name) {
+          return true
+        }
+      }
+      for x in else_body {
+        if stmt_reads(x, name) {
+          return true
+        }
+      }
+      false
+    }
     _ => false
   }
 }
@@ -803,6 +819,7 @@ fn expr_ffi_calls(
         }
       }
     }
+    EIf(cond, _, _) => expr_ffi_calls(cond, decls, out)
     _ => ()
   }
 }
@@ -832,6 +849,11 @@ fn ffi_collect_arm_bodies(e : Expr, out : Array[Array[Stmt]]) -> Unit {
         }
         out.push(arm.body)
       }
+    }
+    EIf(cond, then_body, else_body) => {
+      ffi_collect_arm_bodies(cond, out)
+      out.push(then_body)
+      out.push(else_body)
     }
     EInterp(_, holes) | EArray(holes) | ETuple(holes) =>
       for h in holes {

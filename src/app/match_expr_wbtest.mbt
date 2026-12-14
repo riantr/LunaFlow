@@ -250,9 +250,10 @@ test "match-expr: a subject holding an if-block brace still reads the match's bl
     sf.unsupported_expression_shapes.get_or_default("match-expression", 0),
     content="0",
   )
+  inspect(sf.unsupported_expressions, content="0")
   inspect(
     sf.unsupported_expression_shapes.get_or_default("if-expression", 0),
-    content="1",
+    content="0",
   )
   match matchexpr_first_let(sf) {
     Some(e) =>

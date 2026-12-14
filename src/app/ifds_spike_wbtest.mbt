@@ -331,6 +331,15 @@ fn spike_taint_of(st : SpikeState, e : Expr) -> Array[String] {
       }
       out
     }
+    EIf(cond, then_body, else_body) => {
+      // The condition is read first, then both branches' values: the
+      // expression's taint is the union of what it reads, the way the L2
+      // joins the branches' value cells.
+      let mut out = spike_taint_of(st, cond)
+      out = spike_union(out, spike_value_taint(st, then_body))
+      out = spike_union(out, spike_value_taint(st, else_body))
+      out
+    }
     EUnknown(_) => []
   }
 }
@@ -775,6 +784,25 @@ fn spike_scan_expr(
               spike_scan_expr(st, e, file, fn_name, sinks, mode)
             _ => ()
           }
+        }
+      }
+    }
+    EIf(cond, then_body, else_body) => {
+      spike_scan_expr(st, cond, file, fn_name, sinks, mode)
+      for s in then_body {
+        match s.kind {
+          SExpr(e) | SLet(_, _, e) | SAssign(_, e) | SAssignOp(_, _, e) =>
+            spike_scan_expr(st, e, file, fn_name, sinks, mode)
+          SReturn(Some(e)) => spike_scan_expr(st, e, file, fn_name, sinks, mode)
+          _ => ()
+        }
+      }
+      for s in else_body {
+        match s.kind {
+          SExpr(e) | SLet(_, _, e) | SAssign(_, e) | SAssignOp(_, _, e) =>
+            spike_scan_expr(st, e, file, fn_name, sinks, mode)
+          SReturn(Some(e)) => spike_scan_expr(st, e, file, fn_name, sinks, mode)
+          _ => ()
         }
       }
     }

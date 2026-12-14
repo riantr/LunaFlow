@@ -1363,6 +1363,16 @@ fn expr_diverges(e : Expr) -> Bool {
       }
       true
     }
+    EIf(cond, a, b) => {
+      if expr_diverges(cond) {
+        return true
+      }
+      // EVERY branch must leave for the expression to leave: one branch that
+      // falls through is a path on which the expression has a value. An `if`
+      // with no `else` has an empty else block, and an empty block does not
+      // leave -- the same rule an `if` statement follows.
+      branch_diverges(a) && branch_diverges(b)
+    }
     _ => false
   }
 }
@@ -1393,6 +1403,14 @@ fn expr_ends_the_program(e : Expr) -> Bool {
         }
       }
       true
+    }
+    EIf(cond, a, b) => {
+      if expr_ends_the_program(cond) {
+        return true
+      }
+      // EVERY branch must abort for the expression to end the program: one
+      // branch that continues is a path on which the expression has a value.
+      branch_aborts(a) && branch_aborts(b)
     }
     _ => false
   }
@@ -2027,6 +2045,71 @@ fn abs_eval(
           Some(c) => c
           None => AbsCell::new(ATop, [])
         }
+      }
+    }
+    EIf(cond, then_body, else_body) => {
+      // THE CONDITION is evaluated first: it may call, and the call is what
+      // the trace is about. Its abstract value says which branches can run,
+      // and each branch is refined by the condition the way an `if`
+      // statement's branches are: the then branch knows the condition holds
+      // and the else branch knows it does not.
+      let cc = abs_eval(ctx, st, eva, cond)
+      let (may_true, may_false) = bool_of_abs(cc.v)
+      let sa = refine_cond(st, cond, true)
+      let sb = refine_cond(st, cond, false)
+      let snap = eva_copy(eva)
+      let mut ca = AbsCell::new(ATop, [])
+      let mut a_taken = false
+      if may_true {
+        eva_refine_cond(eva, cond, true)
+        let (out, cell) = abs_block_value(ctx, sa, eva, then_body)
+        ignore(out)
+        ca = cell
+        a_taken = true
+      }
+      let after_a = eva_copy(eva)
+      eva_assign(eva, snap)
+      let mut cb = AbsCell::new(ATop, [])
+      let mut b_taken = false
+      if may_false {
+        eva_refine_cond(eva, cond, false)
+        let (out, cell) = abs_block_value(ctx, sb, eva, else_body)
+        ignore(out)
+        cb = cell
+        b_taken = true
+      }
+      let after_b = eva_copy(eva)
+      // THE FACTS after the `if` follow the rule an `if` statement follows:
+      // a branch that leaves the function -- returns, raises or aborts --
+      // does not reach the code after the expression, so its facts are not
+      // joined in. With no branch that leaves, the facts are joined.
+      if !b_taken || branch_diverges(then_body) || branch_aborts(then_body) {
+        eva_assign(eva, after_b)
+      } else if !a_taken ||
+        branch_diverges(else_body) ||
+        branch_aborts(else_body) {
+        eva_assign(eva, after_a)
+      } else {
+        eva_assign(eva, eva_join(after_a, after_b))
+      }
+      // THE VALUE is the join of the branches' values: a branch that leaves
+      // the function has no value and is not joined in. An `if` with no
+      // `else` joins the then branch's value with the empty else block's
+      // value, which is `ATop`.
+      let a_reaches = a_taken &&
+        !branch_diverges(then_body) &&
+        !branch_aborts(then_body)
+      let b_reaches = b_taken &&
+        !branch_diverges(else_body) &&
+        !branch_aborts(else_body)
+      if a_reaches && b_reaches {
+        AbsCell::new(abs_join_val(ca.v, cb.v), srcs_union(ca.srcs, cb.srcs))
+      } else if a_reaches {
+        ca
+      } else if b_reaches {
+        cb
+      } else {
+        AbsCell::new(ATop, [])
       }
     }
     ERange(_, _, _) =>

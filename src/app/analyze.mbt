@@ -411,6 +411,11 @@ fn index_expr_stmts(
         index_stmts(m, fn_name, arm.body)
       }
     }
+    EIf(cond, then_body, else_body) => {
+      index_expr_stmts(m, fn_name, cond)
+      index_stmts(m, fn_name, then_body)
+      index_stmts(m, fn_name, else_body)
+    }
     _ => ()
   }
 }
@@ -650,6 +655,11 @@ fn count_expr_calls(e : Expr, r : Ref[Int32]) -> Unit {
         }
         count_calls_in(arm.body, r)
       }
+    }
+    EIf(cond, then_body, else_body) => {
+      count_expr_calls(cond, r)
+      count_calls_in(then_body, r)
+      count_calls_in(else_body, r)
     }
     _ => ()
   }

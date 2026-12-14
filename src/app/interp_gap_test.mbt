@@ -56,12 +56,12 @@ test "two read holes in one literal declare nothing" {
 
 ///|
 test "a hole the parser cannot model is still declared" {
-  // An `if`-expression is an expression the parser does not model. A hole
+  // An arrow lambda is an expression the parser does not model. A hole
   // holding one stays a `string interpolation` gap: the declaration shrinks
   // by the holes READ, not by the holes a literal contains.
   let src =
     #|pub fn k(ok : Bool) -> Int32 {
-    #|  let s = "\{if ok { 1 } else { 2 }}"
+    #|  let s = "\{ok => 1}"
     #|  s.length()
     #|}
   let f = @app.parse_file("k.mbt", src)

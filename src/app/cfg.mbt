@@ -129,6 +129,10 @@ fn expr_has_break_or_return(e : Expr) -> Bool {
       }
       false
     }
+    EIf(cond, a, b) =>
+      expr_has_break_or_return(cond) ||
+      has_break_or_return(a) ||
+      has_break_or_return(b)
     _ => false
   }
 }
@@ -257,6 +261,7 @@ fn expr_has_gap(e : Expr) -> Bool {
       }
       false
     }
+    EIf(cond, a, b) => expr_has_gap(cond) || has_gap(a) || has_gap(b)
     _ => false
   }
 }

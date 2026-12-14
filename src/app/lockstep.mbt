@@ -222,6 +222,11 @@ fn lockstep_collect_arms(e : Expr, out : Array[Array[Stmt]]) -> Unit {
         out.push(arm.body)
       }
     }
+    EIf(cond, then_body, else_body) => {
+      lockstep_collect_arms(cond, out)
+      out.push(then_body)
+      out.push(else_body)
+    }
     EInterp(_, holes) | EArray(holes) | ETuple(holes) =>
       for h in holes {
         lockstep_collect_arms(h, out)

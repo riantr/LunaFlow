@@ -795,6 +795,74 @@ fn eval(p : Interp, env : Map[String, Val], e : Expr) -> Val {
         Val::new(VUnknown, taint)
       }
     }
+    EIf(cond, then_body, else_body) => {
+      // THE CONDITION decides which branch runs when its value is known: a
+      // known-true condition runs only the then branch, a known-false one
+      // only the else branch, the rule `SIf` follows. When the condition is
+      // unknown both branches are alternatives: each runs in turn and the
+      // value is the one both branches agree on, or unknown with the union
+      // of their taint. A branch that returns, breaks or continues parks its
+      // signal for the enclosing statement.
+      let cv = eval(p, env, cond)
+      match cv.v.bool_of() {
+        Some(true) => {
+          let (sig, v) = eval_arm_value(p, env, then_body, p.func_name)
+          match sig {
+            Normal => v
+            _ => {
+              match p.pending {
+                None => p.pending = Some(sig)
+                Some(_) => ()
+              }
+              clean(VUnknown)
+            }
+          }
+        }
+        Some(false) => {
+          let (sig, v) = eval_arm_value(p, env, else_body, p.func_name)
+          match sig {
+            Normal => v
+            _ => {
+              match p.pending {
+                None => p.pending = Some(sig)
+                Some(_) => ()
+              }
+              clean(VUnknown)
+            }
+          }
+        }
+        None => {
+          let (sig_a, va) = eval_arm_value(p, env, then_body, p.func_name)
+          match sig_a {
+            Normal => {
+              let (sig_b, vb) = eval_arm_value(p, env, else_body, p.func_name)
+              match sig_b {
+                Normal =>
+                  if va.v.repr() == vb.v.repr() {
+                    Val::new(va.v, va.tainted || vb.tainted)
+                  } else {
+                    Val::new(VUnknown, va.tainted || vb.tainted)
+                  }
+                _ => {
+                  match p.pending {
+                    None => p.pending = Some(sig_b)
+                    Some(_) => ()
+                  }
+                  clean(VUnknown)
+                }
+              }
+            }
+            _ => {
+              match p.pending {
+                None => p.pending = Some(sig_a)
+                Some(_) => ()
+              }
+              clean(VUnknown)
+            }
+          }
+        }
+      }
+    }
     EUnknown(_) => clean(VUnknown)
   }
 }

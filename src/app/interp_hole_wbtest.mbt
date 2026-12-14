@@ -171,11 +171,11 @@ test "the corpus shape: a subscript in a failure message is reported on the mess
 ///|
 test "a hole the parser cannot model stays a declared gap" {
   // Two holes in one literal: the first is a name and is READ; the second is
-  // an `if`-expression, which the parser does not model, so it stays a gap.
+  // an arrow lambda, which the parser does not model, so it stays a gap.
   // The declaration falls by ONE, not by two.
   let src =
     #|pub fn g(a : Int32, ok : Bool) -> String {
-    #|  let s = "\{a} \{if ok { 1 } else { 2 }}"
+    #|  let s = "\{a} \{ok => 1}"
     #|  s
     #|}
   let f = parse_file("g.mbt", src)

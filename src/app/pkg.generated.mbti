@@ -605,6 +605,7 @@ pub(all) enum ExprKind {
   ERange(Expr, Expr, Bool)
   EFn(String, Bool)
   EMatch(Expr, Array[MatchArm])
+  EIf(Expr, Array[Stmt], Array[Stmt])
   EUnknown(String)
 }
 
