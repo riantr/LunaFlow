@@ -1039,7 +1039,7 @@ fn parse_primary(p : P) -> Expr {
         p.skip_all_newlines()
         if p.at_op("->") {
           ignore(p.bump())
-          ret_ty = collect_type(p, false)
+          ret_ty = collect_type(p, false, false)
           p.skip_all_newlines()
         }
         let mut body : Array[Stmt] = []
@@ -1188,7 +1188,7 @@ fn parse_primary(p : P) -> Expr {
 }
 
 ///|
-fn collect_type(p : P, stop_at_paren : Bool) -> String {
+fn collect_type(p : P, stop_at_paren : Bool, stop_at_raise : Bool) -> String {
   let start = p.i
   let mut depth = 0
   while !p.eof() {
@@ -1203,6 +1203,14 @@ fn collect_type(p : P, stop_at_paren : Bool) -> String {
       break
     }
     if is_op(t, "{") && depth == 0 {
+      break
+    }
+    // A RETURN TYPE ENDS AT A TOP-LEVEL `raise`: `-> Int raise Error` has the
+    // return type "Int", not "Int raise Error". `stop_at_raise` is only set
+    // for the return-type position; a `raise` inside a function-typed
+    // parameter (`() -> Unit raise CfgViolation`) sits at depth > 0 and is
+    // kept there.
+    if stop_at_raise && depth == 0 && t.kind == TIdent && t.text == "raise" {
       break
     }
     // The type annotation ENDS at the `=`. Without this the type ran on
@@ -2315,7 +2323,7 @@ fn parse_let(p : P) -> StmtKind {
     let mut ty = ""
     if p.at_op(":") {
       ignore(p.bump())
-      ty = collect_type(p, false)
+      ty = collect_type(p, false, false)
     }
     if p.at_op("=") {
       ignore(p.bump())
@@ -2638,7 +2646,7 @@ fn parse_params(p : P) -> Array[Param] {
     let mut ty = ""
     if p.at_op(":") {
       ignore(p.bump())
-      ty = collect_type(p, true)
+      ty = collect_type(p, true, false)
     }
     let mut default : Expr? = None
     if p.at_op("=") {
@@ -2732,7 +2740,23 @@ fn parse_fn_head(
   p.skip_all_newlines()
   if p.at_op("->") {
     ignore(p.bump())
-    ret_ty = collect_type(p, false)
+    ret_ty = collect_type(p, false, true)
+  }
+  // A FUNCTION MAY DECLARE THE EXCEPTIONS IT RAISES:
+  // `-> T raise Error {`, `-> T raise @pkg.Error {`, or bare `raise {`.
+  // The clause is CONSUMED AND NOT MODELLED (the model tracks no exception
+  // value). Before this, the typed form was swallowed by `collect_type` into
+  // `ret_ty` ("Int raise Error") and the body still parsed; the bare form
+  // left `raise` where the body should start, so `parse_fn_body` reported
+  // "has no body" and the top-level loop skipped the whole brace block. The
+  // corpus writes a real header clause on ~250 functions across 29 projects
+  // (262 `fn`+`raise` lines; scan 2026-12-15). `collect_type` stops at `{`,
+  // `=`, `,` and a newline, so a bare `raise {` consumes nothing and a
+  // module import `=` is left alone.
+  p.skip_all_newlines()
+  if p.at("raise") {
+    ignore(p.bump())
+    ignore(collect_type(p, false, false))
   }
   Some((name, params, ret_ty))
 }
@@ -3141,7 +3165,7 @@ fn parse_global(p : P) -> Global? {
   let mut ty = ""
   if p.at_op(":") {
     ignore(p.bump())
-    ty = collect_type(p, false)
+    ty = collect_type(p, false, false)
   }
   let mut init = Expr::unknown(
     span_from(start, p.last_tok(), p.file),

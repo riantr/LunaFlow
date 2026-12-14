@@ -3975,9 +3975,9 @@ The gate, and the result it produced for this version:
 | `moon check --target native` | exit 0, 104 warnings, 0 errors |
 | `moon check --target wasm` | exit 0, 104 warnings, 0 errors |
 | `moon check --target js` | exit 0, 116 warnings, 0 errors |
-| `moon test src/app --target native` | **498 passed, 0 failed** |
-| `moon test src/app --target wasm` | **498 passed, 0 failed** |
-| `moon test src/app --target js` | **498 passed, 0 failed** |
+| `moon test src/app --target native` | **504 passed, 0 failed** |
+| `moon test src/app --target wasm` | **504 passed, 0 failed** |
+| `moon test src/app --target js` | **504 passed, 0 failed** |
 | `node scripts/qa/coverage_route.mjs` | **2 passed, 0 failed** (no reserved identifier, no stale trace) — and it reads the **whole** tree: the string-stripper it uses understands MoonBit's multi-line string, which has **no terminator**, so nothing after one is invisible to it |
 | `node scripts/qa/coverage_route_falsify.mjs` | **11 passed, 0 failed** — the coverage-route check goes red on a reserved identifier planted **after a multi-line literal**, in a file with no literal and before any literal, and names the file; and it stays green on a control (on **copies** of the tree; the tracked sources are never touched) |
 | `moon coverage report -f simp_caret` | exit 0 — `simp_caret` is the format that reads the whole tree; the reporter's own default is `bisect` |
@@ -4301,22 +4301,22 @@ traceable to a file in `reports/`:
 | `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,160 | 516,391 | 3,430 | 0 (no specs) | 0 | 78 | 13.3 s |
 | `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,354 | 675,959 | 216 | 0 (no specs) | 0 | 143 | 18.7 s |
 | `fixtures/vuln_demo` | 1 | 32 | 604 | 16 | 2 / 1 / 3 | 3 | 7 | 23 ms |
-| `LunaFlow` itself (`--dir .`) | 86 | 11,662 | 867,225 | 128 | 2 / 1 / 3 | 0 | 28 | 1,957 ms |
+| `LunaFlow` itself (`--dir .`) | 87 | 11,711 | 876,035 | 128 | 2 / 1 / 3 | 0 | 28 | 1,832 ms |
 
 The last row has no committed artefact — the self-scan is a run over this
-tree — so its time is the **minimum of five** runs, which is also how the deltas
+tree — so its time is the **minimum of six** runs, which is also how the deltas
 below are measured. The wall clock is the **one noisy cell** in that table: the
-five runs that produced this row read **1,957 ms** to **2,662 ms**, while every
+six runs that produced this row read **1,832 ms** to **2,027 ms**, while every
 count — files, statements, events, L2 findings, VCs, dead, sinks — came back
 **identical on every one of them**. The counts are the deterministic measure; the time is
 an observation of this machine under this load. **The load is stated because it
 changed:** the five runs behind the 0.1.47 row read **11,072 ms** to **15,270 ms**,
 and that set was taken with the host busy — its CPU load read **91%** across
-**16 logical cores** when the last of them finished — whereas the five runs behind
+**16 logical cores** when the last of them finished — whereas the six runs behind
 this row were taken on a quiet host. The wall clock moves with the machine's load,
-not with the change: the two rows differ by **193 statements** (1.7% of the column)
+not with the change: the two rows differ by **242 statements** (2.1% of the column)
 and every deterministic count that moved is attributed to the round's own source
-below, while the two sets' minima differ by **9,115 ms** — which is what this
+below, while the two sets' minima differ by **9,240 ms** — which is what this
 machine's wall clock does between a busy host and a quiet one.
 
 **THE JUMP FROM 1,108 ms IS THE MACHINE, MEASURED PAIRED, NOT THE CHANGE.** The same tree **without** the recursion fix — the fix is one claim and one trace event — read **2,036 ms** to **2,343 ms** over five runs on this machine minutes earlier, and the tree **with** it read **2,092 ms** to **2,168 ms** minutes later, in that session. The two ranges overlap, and the medians — **2,100 ms** without the fix, **2,142 ms** with it — differ by **42 ms**, which is smaller than the **307 ms** spread the same binary showed over its own five runs. One further run, taken **immediately after the rebuild**, read **4,687 ms**: the binary was cold, and it is not in the published set. The change costs one claim and one event, and the wall clock does not see them.
@@ -4542,7 +4542,7 @@ arrays' lengths — and they are gone: the relation is in the value domain now,
 and a paired fixture says the layer can tell that shape from the same code with
 one of the two pushes removed. The number to read is the one in the table above.
 
-On this tree the row reads **86 files, 11,662 statements, 867,225 events, 128 L2
+On this tree the row reads **87 files, 11,711 statements, 876,035 events, 128 L2
 findings, 0 dead and 28 taint sinks**, and it moved for the reasons this
 paragraph has been naming all along: the new checks are new source, and the
 analyzer is one of the modules it analyses. The **L2** column moved for a third
@@ -4631,6 +4631,23 @@ statements), the fourth being an `if`-expression in the edited source (the other
 `p.interp_read_at[at]` in `parse_primary` — the register's headline moves **198 →
 199** — and a `BUDGET-EXCEEDED` claim on the new `hole_bodies_in` in `lexer.mbt`
 (a warning, not L2).
+
+**AND THE STEP AFTER IT IS THE `raise`-CLAUSE REPAIR, WHICH MOVED THE ROW TOO.**
+The `raise` clause in a function header is consumed now (see the second QA round
+of 2026-12-15 below): **86 → 87 files** (`src/app/fn_raise_wbtest.mbt`),
+**11,662 → 11,711 statements**, **867,225 → 876,035 events**, **175,387 →
+176,752 steps**, while **L2 128**, **findings 256**, **dead 0**, **taint sinks
+28** and **`unsupported_expressions` 521** (arrow lambda 6, catch handler 19,
+if-expression 293, match-expression 192, string interpolation 5, unmodelled
+expression 6) all stay where they were. The two sides are measured apart in a
+2×2: the old binary on the new tree reads the row's new numbers exactly, and the
+new binary on the old tree reads the old numbers exactly — so the movement is
+the source, not the analyser's answer to it. The new test file alone carries
+**1 file, 9 functions, 43 statements, 68 events, 10 steps**, 0 findings and 0
+unsupported expressions; `parser.mbt` alone moves **+6 statements** (1,503 →
+1,509), **+8,566 events** (47,893 → 56,459) and **+1,320 steps** (10,873 →
+12,193) with the same **10** L2 findings (the whole-tree event delta leaves
+**176** events that are not attributed to a single file).
 
 **AND THE EVENTS COLUMN MOVED BY 25,708 IN THE FIRST PART OF THIS ROUND, AND THE
 REASON WAS MEASURED RATHER THAN GUESSED.** (The column's later movement, from
@@ -5366,6 +5383,14 @@ A per-file scan (each file alone, summed) reproduces the project table exactly:
 **850** remaining, **0** mismatch, against **5,213** raw `\{` in the corpus, in
 **194** files.
 
+**CORRECTED BY THE NEXT ROUND, MEASURED.** The **187** holes / **141** tokens
+attributed above to `raise` headers were an over-count: a typed
+`-> T raise E` header never skipped its body (it parsed, with `raise E`
+swallowed into the return type), and only the bare `fn ... raise {` headers
+with no `->` skipped — **7** functions in **4** projects, hiding **59**
+interpolation holes. The next round consumes the clause and reads those **59**
+back, leaving the residual at **791**, not 850 − 187 = **663**.
+
 #### A DEFECT FOUND BY THE INVARIANT AND FIXED
 
 The first version tracked read holes per token with a boolean and could take the
@@ -5416,12 +5441,120 @@ and `ecosystem_regression_falsify.mjs` passes **16** assertions, 0 failures.
 #### WHAT THIS ROUND DOES NOT CLOSE
 
 A function header with a `raise` clause still hides its whole body from the
-parser (**187** holes / 141 tokens); **22** holes are behind an unescaped inner
-quote; a labelled-argument call body and an `if`-expression body stay declared;
-and a hole inside a construct the parser does not model — most of why the **638**
-remain — stays declared with the construct. Each count is listed in
-`docs/qa/STATUS_2026-12-13.md` §13. No version bump was made in this round; the
-tagged `v0.1.47` is unchanged.
+parser (**187** holes / 141 tokens — **corrected by the next round**: only the
+7 bare `raise` functions skipped, hiding **59** holes, and the next round
+consumes the clause and reads them back, leaving **791**); **22** holes are
+behind an unescaped inner quote; a labelled-argument call body and an
+`if`-expression body stay declared; and a hole inside a construct the parser
+does not model — most of why the **638** remain — stays declared with the
+construct. Each count is listed in `docs/qa/STATUS_2026-12-13.md` §13. No
+version bump was made in this round; the tagged `v0.1.47` is unchanged.
+
+### The QA round of 2026-12-15, second pass — the raise clause is consumed, not the body
+
+One question, asked of the tree the previous round left: **a function header's
+`raise` clause is a declaration the parser must know how to step over — how
+much of the body was it hiding, and what does the return type say?**
+
+#### What was measured first, and what it falsified
+
+A scan of the corpus found **262** `fn` lines with `raise` in **29** projects
+(**149** typed raise, **48** bare raise, **65** other shapes). The round's own
+prediction was that a `raise` header hides the whole function body. **The
+measurement falsified that prediction for the typed form.** `fn f() -> Int
+raise Error {` had its body parsed all along: `collect_type` ran past the
+return type through `raise Error` and recorded `ret_ty` as `"Int raise
+Error"` — a string that is not a type name. Only the **bare** `fn main raise {`
+with no `->` left `raise` where `parse_fn_body` expected `{`, so it reported
+"has no body" and the top-level loop skipped the whole brace block: **7
+functions in 4 projects** (`ApplicationVerifier` 2, `KuiwanCodeSecurity` 3,
+`Scudo` 1, `pydbg` 1). The first version of the tests — body parsed, no
+`ret_ty` assertion — passed while the return type was still wrong; the `ret_ty`
+pin was added, failed on `Int raise @base.ScanError`, and the parser was fixed.
+
+#### What was repaired
+
+`collect_type` gains a `stop_at_raise` flag (set only while collecting a
+function header's return type) so a top-level `raise` ends the type;
+`parse_fn_head` then consumes the clause — `raise`, an optional type path or
+bare `raise` — and **does not model exception values**. A `raise` at depth > 0
+inside a function-typed parameter (`() -> Unit raise CfgViolation`) is still
+collected as part of the parameter type. `src/app/fn_raise_wbtest.mbt` holds
+**6** tests pinning the bare clause, the typed clause (`ret_ty` `"Int"`), the
+qualified clause (`ret_ty` `"Int"`), the generic return type (`ret_ty`
+`"Result[Int, String]"`, `async`), a `raise` inside a function-typed parameter
+(kept in the parameter's type), and a body-less declaration with a `raise`
+clause (still reported as "has no body"). `moon test src/app` reads **504
+passed, 0 failed** on native, wasm and js (498 → 504).
+
+#### MEASURED, ON ONE VARIABLE: the corpus (70 projects)
+
+The baseline binary is the tree at `ccc7a21`; the new binary is this tree. Both
+ran over the same corpus snapshot. **Only 4 of the 70 projects moved**; the
+other 66 are identical on every counter.
+
+| project | functions | statements | unsupported expr | shapes moved | events | steps | findings |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | --- |
+| `moonbit_ApplicationVerifier` | +2 | +77 | −24 | interpolation 111→83, match 27→31 | +86 | +77 | 0 |
+| `moonbit_KuiwanCodeSecurity` | +3 | +55 | +3 | if-expression 157→159, match 173→174 | +3,516 | +2,020 | +1 |
+| `moonbit_Scudo` | +1 | +25 | −13 | interpolation 13→0 | +38 | +30 | 0 |
+| `moonbit_pydbg` | +1 | +37 | −18 | interpolation 22→4 | +43 | +32 | 0 |
+
+Totals: functions **11,494 → 11,501** (+7), statements **76,956 → 77,150**
+(+194), `unsupported_statements` **870** unchanged, `unsupported_expressions`
+**5,873 → 5,821** (−52), findings **1,654 → 1,655** (+1), abstract findings
+**1,061** unchanged, dead **0**, unreachable **1**, infinite-loop **8**, taint
+sinks **324** unchanged, trace events **3,552,171 → 3,555,854** (+3,683), steps
+**660,259 → 662,418** (+2,159). Shapes: arrow lambda 301→301, catch handler
+590→590, if-expression 1,589→1,591 (+2), match-expression 1,687→1,692 (+5),
+string interpolation **850→791** (−59), unmodelled expression 856→856;
+`unsupported_expressions == sum(shapes)` holds 70/70 on both sides. Findings
+sidecars: **69 identical, 1 different** — `KuiwanCodeSecurity` gains one
+`BUDGET-EXCEEDED` at `p0-spike/moonbit-grammar/probe/main.mbt:52`, function
+`run`. After the `ret_ty` stop was added, the 70-project recount was run again:
+every total above is identical to the recount before it — the return-type
+cleanup changes no counter on this corpus.
+
+#### THE SELF-SCAN AND THE REGISTER
+
+On this tree: **87 files, 1,510 functions, 11,711 statements, 876,035 events,
+176,752 steps, 128 L2 findings, 256 findings, 0 dead, 0 unreachable, 2
+infinite-loop, 28 taint sinks, 544 range_vars**, and `unsupported_expressions`
+**521** (arrow lambda 6, catch handler 19, if-expression 293, match-expression
+192, string interpolation 5, unmodelled expression 6; sums to 521); VCs
+**2 / 1 / 3**. The **2×2** decomposition: old tree (`ccc7a21`) + old binary
+reads **86 / 1,501 / 11,662 / 867,225 / 175,387**, old tree + new binary reads
+the same on every counter, and new tree + old binary reads the row's new
+numbers — so the analyser change alone moves nothing on the old tree's own
+source and the source change alone moves the row. The new test file alone
+carries **1 file, 9 functions, 43 statements, 68 events, 10 steps, 0 findings,
+0 unsupported expressions**; `parser.mbt` alone moves **+6 statements**
+(1,503 → 1,509), **+8,566 events** (47,893 → 56,459) and **+1,320 steps**
+(10,873 → 12,193) with the same **10** L2 findings. The six self-scan runs read
+**1,832 ms** to **2,027 ms** with identical counts; `node
+scripts/qa/selfscan_register.mjs` passes **171** checks, 0 failures.
+
+#### THE ECOSYSTEM DID NOT MOVE
+
+`ecosystem_regression.mjs` on the same fetched trees reads **PASS (3
+comparisons, 0 differences)** against the unchanged baseline —
+`moonbitlang/x@0.5.9` unsupported **946**, `moonbitlang/async@0.22.11`
+**1,861**, `moonbitlang/lexer@0.4.5` **86**, findings **296 / 181 / 4**, and the
+findings sidecar SHA-256 unchanged on all three. No baseline rewrite was made;
+`ecosystem_regression_falsify.mjs` passes **16** assertions, 0 failures.
+
+#### WHAT THIS ROUND DOES NOT CLOSE
+
+Exception values are not modelled: the `raise` type is consumed and discarded,
+so an exception flow stays out of the abstract model. A body-less declaration
+with a `raise` clause (5 trait declarations in the corpus) still produces the
+parser's "has no body" issue, pinned by a test. A `raise` inside a
+function-typed parameter stays part of the parameter type (7 in the corpus).
+The interpolation residual is **791** (this round reads **59** back; the
+previous round's `raise` attribution of 187 holes was an over-count — see the
+correction above). Each count is listed in `docs/qa/STATUS_2026-12-13.md` §14.
+No version bump was made in this round; the tagged `v0.1.47` is unchanged, and
+the next release's notes must name the `ExprKind::EInterp` variant.
 
 ### The QA round of 2026-12-12 — the gap, by shape
 
