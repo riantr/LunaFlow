@@ -436,6 +436,31 @@ fn conc_expr_sub_stmts(e : Expr) -> Array[Array[Stmt]] {
       out.push(then_body)
       out.push(else_body)
     }
+    ECatch(base, catch_arms, noraise_arms) => {
+      for b in conc_expr_sub_stmts(base) {
+        out.push(b)
+      }
+      for arm in catch_arms {
+        match arm.guard_cond {
+          Some(g) =>
+            for b in conc_expr_sub_stmts(g) {
+              out.push(b)
+            }
+          None => ()
+        }
+        out.push(arm.body)
+      }
+      for arm in noraise_arms {
+        match arm.guard_cond {
+          Some(g) =>
+            for b in conc_expr_sub_stmts(g) {
+              out.push(b)
+            }
+          None => ()
+        }
+        out.push(arm.body)
+      }
+    }
     EInterp(_, holes) | EArray(holes) | ETuple(holes) =>
       for h in holes {
         for b in conc_expr_sub_stmts(h) {
@@ -995,6 +1020,23 @@ fn conc_find_spawns_in_expr(
     }
     EIf(cond, _, _) =>
       conc_find_spawns_in_expr(cond, owner, arrays, closures, out, seen)
+    ECatch(base, catch_arms, noraise_arms) => {
+      conc_find_spawns_in_expr(base, owner, arrays, closures, out, seen)
+      for arm in catch_arms {
+        match arm.guard_cond {
+          Some(g) =>
+            conc_find_spawns_in_expr(g, owner, arrays, closures, out, seen)
+          None => ()
+        }
+      }
+      for arm in noraise_arms {
+        match arm.guard_cond {
+          Some(g) =>
+            conc_find_spawns_in_expr(g, owner, arrays, closures, out, seen)
+          None => ()
+        }
+      }
+    }
     _ => ()
   }
 }
@@ -1217,6 +1259,21 @@ fn conc_collect_calls_in(e : Expr, out : Array[String]) -> Unit {
       }
     }
     EIf(cond, _, _) => conc_collect_calls_in(cond, out)
+    ECatch(base, catch_arms, noraise_arms) => {
+      conc_collect_calls_in(base, out)
+      for arm in catch_arms {
+        match arm.guard_cond {
+          Some(g) => conc_collect_calls_in(g, out)
+          None => ()
+        }
+      }
+      for arm in noraise_arms {
+        match arm.guard_cond {
+          Some(g) => conc_collect_calls_in(g, out)
+          None => ()
+        }
+      }
+    }
     _ => ()
   }
 }
@@ -1492,6 +1549,21 @@ fn conc_param_cells_in_expr(
       }
     }
     EIf(cond, _, _) => conc_param_cells_in_expr(cond, scope, params, out)
+    ECatch(base, catch_arms, noraise_arms) => {
+      conc_param_cells_in_expr(base, scope, params, out)
+      for arm in catch_arms {
+        match arm.guard_cond {
+          Some(g) => conc_param_cells_in_expr(g, scope, params, out)
+          None => ()
+        }
+      }
+      for arm in noraise_arms {
+        match arm.guard_cond {
+          Some(g) => conc_param_cells_in_expr(g, scope, params, out)
+          None => ()
+        }
+      }
+    }
     _ => ()
   }
 }

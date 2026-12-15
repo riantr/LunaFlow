@@ -247,7 +247,7 @@ test "if-expr: branch values are joined as an interval (positive control)" {
 }
 
 ///|
-test "if-expr: a catch clause in the condition is counted, the if is modelled" {
+test "if-expr: a catch clause in the condition is read, the if is modelled" {
   let src =
     #|pub fn f(x : Int) -> Int {
     #|  let y = if (parse(x) catch { e => false }) { 1 } else { 2 }
@@ -258,7 +258,7 @@ test "if-expr: a catch clause in the condition is counted, the if is modelled" {
   inspect(sf.funcs.length(), content="1")
   inspect(
     sf.unsupported_expression_shapes.get_or_default("catch handler", 0),
-    content="1",
+    content="0",
   )
   inspect(
     sf.unsupported_expression_shapes.get_or_default("if-expression", 0),

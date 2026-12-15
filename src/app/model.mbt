@@ -188,6 +188,15 @@ pub(all) enum ExprKind {
   /// values; a branch that returns or raises has no value and does not
   /// contribute one, and an `if` with no `else` has an empty `else` block.
   EIf(Expr, Array[Stmt], Array[Stmt])
+  /// A `catch` HANDLER BLOCK, READ AS ARMS: `e catch { pat => body }`.
+  ///
+  /// The base expression is evaluated on the path where nothing was raised,
+  /// and the handler arms are the alternative paths: each arm binds its
+  /// pattern's names and runs its body. A `noraise` clause that follows the
+  /// catch (`... noraise { v => v }`) carries its own arms. Before this the
+  /// handler blocks were skipped whole and their bodies were invisible to
+  /// every layer -- `catch handler` was the largest counted shape.
+  ECatch(Expr, Array[MatchArm], Array[MatchArm])
   EUnknown(String)
 }
 
@@ -243,6 +252,10 @@ pub fn Expr::render(self : Expr) -> String {
     EFn(id, _) => "fn-literal"
     EMatch(subject, _) => "match " + subject.render() + " { ... }"
     EIf(cond, _, _) => "if " + cond.render() + " { ... }"
+    ECatch(base, _, noraise_arms) =>
+      base.render() +
+      " catch { ... }" +
+      (if noraise_arms.length() > 0 { " noraise { ... }" } else { "" })
     EUnknown(t) => t
   }
 }

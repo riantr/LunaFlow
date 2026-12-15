@@ -202,7 +202,7 @@ test "match-expr: arm values are joined as an interval (positive control)" {
 }
 
 ///|
-test "match-expr: a catch clause in the subject is counted, the match is modelled" {
+test "match-expr: a catch clause in the subject is read, the match is modelled" {
   let src =
     #|pub fn f(x : Int) -> Int {
     #|  let y = match (parse(x) catch { e => 0 }) {
@@ -216,7 +216,7 @@ test "match-expr: a catch clause in the subject is counted, the match is modelle
   inspect(sf.funcs.length(), content="1")
   inspect(
     sf.unsupported_expression_shapes.get_or_default("catch handler", 0),
-    content="1",
+    content="0",
   )
   inspect(
     sf.unsupported_expression_shapes.get_or_default("match-expression", 0),

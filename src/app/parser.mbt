@@ -62,6 +62,16 @@ struct P {
   /// task body when it is handed to a spawn call, so the concurrency model
   /// needs its body -- not a marker that says "there was a closure here".
   closures : Array[Func]
+  /// The token index of the `=>` that ends the arm guard being parsed, or
+  /// -1 when no guard is being read.
+  ///
+  /// An arm guard (`e if e > 0 => body`) is an expression that ends AT the
+  /// arm's arrow. The postfix reader treats a `=>` after an expression as an
+  /// arrow lambda, so reading the guard `e > 0` past its own arrow turned
+  /// the `0` into an arrow lambda and counted a phantom `arrow lambda` gap;
+  /// stopping at this exact token keeps the guard an expression and stops
+  /// arrow-lambda parsing there.
+  mut stop_arrow_at : Int32
 }
 
 ///|
@@ -87,6 +97,7 @@ fn P::new(file : String, toks : Array[Tok]) -> P {
     unsupported_expressions: 0,
     unsupported_expression_shapes: Map([]),
     inventory: MatchInventory::new(),
+    stop_arrow_at: -1,
     holes_read: 0,
     interp_read_at: Array::make(toks.length(), 0),
     depth: 0,
@@ -643,6 +654,11 @@ fn parse_postfix(p : P) -> Expr {
       // with it, and the statements that followed a `return` were reported as
       // unreachable code.
       p.skip_all_newlines()
+    } else if p.peek().kind == TNewline && p.next_line_starts_with_catch() {
+      // A `catch` clause on the NEXT line still belongs to the expression
+      // in front of it: `try @shell.Cmd(...)\n catch { ... }`, or a call
+      // whose close paren ends a line and the clause starts the next.
+      p.skip_all_newlines()
     }
     let t = p.peek()
     if is_op(t, "(") {
@@ -808,6 +824,11 @@ fn parse_postfix(p : P) -> Expr {
         p.note_unsupported("stray operator")
       }
     } else if is_op(t, "=>") {
+      // THE GUARD'S OWN ARROW IS NOT A LAMBDA: the guard expression of an
+      // arm ends at this token, so stop reading the guard here.
+      if p.i == p.stop_arrow_at {
+        break
+      }
       // An ARROW LAMBDA: `x => body`.  The body is an expression, and the
       // lambda as a whole is one value.
       //
@@ -821,6 +842,62 @@ fn parse_postfix(p : P) -> Expr {
       ignore(body)
       p.note_unsupported_expression("arrow lambda")
       e = Expr::unknown(span_from(t, p.last_tok(), p.file), "arrow lambda")
+    } else if t.text == "catch" {
+      // A `catch` HANDLER BLOCK, READ AS ARMS.
+      //
+      // `e catch { pat => body }` is ONE expression: the base `e` and the
+      // handler's arms. Before this the clause was consumed at the statement
+      // level and its block skipped whole -- `catch handler` was the largest
+      // counted shape. Reading it HERE, where the suffix binds to the
+      // expression in front of it, attaches the arms to the expression they
+      // belong to; a `noraise` clause that follows is read the same way. A
+      // handler block that cannot be delimited stays a declared gap.
+      ignore(p.bump())
+      p.skip_all_newlines()
+      let mut catch_arms : Array[MatchArm] = []
+      if p.at_op("{") {
+        let open = p.i
+        let end = p.match_block_end(open)
+        if end >= 0 {
+          catch_arms = p.parse_handler_arms(open, end)
+        } else {
+          skip_balanced_braces(p)
+          p.note_unsupported_expression("catch handler")
+        }
+      } else {
+        p.note_unsupported_expression("catch handler")
+        ignore(parse_expr(p, 0))
+      }
+      let mut noraise_arms : Array[MatchArm] = []
+      let save_nr = p.i
+      p.skip_all_newlines()
+      if p.at("noraise") {
+        ignore(p.bump())
+        p.skip_all_newlines()
+        if p.at_op("{") {
+          let open = p.i
+          let end = p.match_block_end(open)
+          if end >= 0 {
+            noraise_arms = p.parse_handler_arms(open, end)
+          } else {
+            skip_balanced_braces(p)
+            p.note_unsupported_expression("noraise handler")
+          }
+        } else {
+          p.note_unsupported_expression("noraise handler")
+          ignore(parse_expr(p, 0))
+        }
+      } else {
+        p.i = save_nr
+      }
+      let span = Span::new(
+        p.file,
+        e.span.start_line,
+        e.span.start_col,
+        p.last_tok().line,
+        p.last_tok().col,
+      )
+      e = Expr::new(span, ECatch(e, catch_arms, noraise_arms))
     } else if t.text == "?" {
       ignore(p.bump())
     } else {
@@ -1300,6 +1377,27 @@ fn P::next_line_starts_with_dot(self : P) -> Bool {
 }
 
 ///|
+/// Does the next line start with a `catch` keyword?
+///
+/// A `catch` clause belongs to the expression in front of it, and a few are
+/// written on the line after the expression (`try ...\n catch { ... }`, a
+/// multi-line call whose closing `)` ends a line). `catch` is a keyword, so a
+/// line that starts with it cannot begin a new statement; looking past the
+/// newlines is safe.
+fn P::next_line_starts_with_catch(self : P) -> Bool {
+  let mut off = 0
+  while off < 64 {
+    let t = self.peek_at(off)
+    if t.kind == TNewline {
+      off = off + 1
+      continue
+    }
+    return t.kind == TIdent && t.text == "catch"
+  }
+  false
+}
+
+///|
 /// Fold the tail of an expression the parser does not model into the statement
 /// it belongs to, and report whether there was one.
 ///
@@ -1687,6 +1785,24 @@ fn parse_match_stmt(p : P, match_at : Int32) -> StmtKind {
 /// the next arm.  Reading them and counting them are the same pass, so the
 /// count cannot drift away from the model.
 fn P::parse_match_arms(self : P, open : Int32, end : Int32) -> Array[MatchArm] {
+  self.parse_arm_block(open, end, true)
+}
+
+///|
+/// READ THE `{ pat => body ... }` ARMS OF A BLOCK.
+///
+/// The same reader serves a `match` block (`count_inventory = true`, the
+/// arms are counted in the match inventory) and the handler blocks of a
+/// `catch` / `noraise` clause (`count_inventory = false`: those arms are not
+/// match arms, and the match inventory keeps counting what its name says).
+/// Reading them and counting them are the same pass: the count cannot drift
+/// away from the model.
+fn P::parse_arm_block(
+  self : P,
+  open : Int32,
+  end : Int32,
+  count_inventory : Bool,
+) -> Array[MatchArm] {
   let out : Array[MatchArm] = []
   let arrows = self.match_arrows(open + 1, end)
   if arrows.length() == 0 {
@@ -1716,7 +1832,12 @@ fn P::parse_match_arms(self : P, open : Int32, end : Int32) -> Array[MatchArm] {
     // THE GUARD: the `if` between the pattern and the `=>`.
     let guard_cond : Expr? = if guard_pos >= 0 {
       self.i = guard_pos + 1
+      // THE GUARD ENDS AT THIS ARM'S ARROW: stop the postfix reader there so
+      // the arrow is not read as an arrow lambda inside the guard.
+      let save_stop = self.stop_arrow_at
+      self.stop_arrow_at = arrow
       let g = parse_expr(self, 0)
+      self.stop_arrow_at = save_stop
       if self.i > arrow {
         self.i = arrow + 1
       }
@@ -1762,23 +1883,53 @@ fn P::parse_match_arms(self : P, open : Int32, end : Int32) -> Array[MatchArm] {
     }
     out.push(MatchArm::new(pattern_binding_names(pattern), guard_cond, body))
     // THE COUNTS: the numbers the scan counted, counted as the arms are read.
-    let n = self.inventory.shapes.get_or_default(shape, 0) + 1
-    self.inventory.shapes[shape] = n
-    let m = self.inventory.bodies.get_or_default(kind, 0) + 1
-    self.inventory.bodies[kind] = m
-    if guard_pos >= 0 {
-      self.inventory.guards = self.inventory.guards + 1
+    if count_inventory {
+      let n = self.inventory.shapes.get_or_default(shape, 0) + 1
+      self.inventory.shapes[shape] = n
+      let m = self.inventory.bodies.get_or_default(kind, 0) + 1
+      self.inventory.bodies[kind] = m
+      if guard_pos >= 0 {
+        self.inventory.guards = self.inventory.guards + 1
+      }
+      if alternatives > 0 {
+        self.inventory.alternatives = self.inventory.alternatives + 1
+      }
+      self.inventory.bindings = self.inventory.bindings + binds
+      self.inventory.arms = self.inventory.arms + 1
     }
-    if alternatives > 0 {
-      self.inventory.alternatives = self.inventory.alternatives + 1
-    }
-    self.inventory.bindings = self.inventory.bindings + binds
-    self.inventory.arms = self.inventory.arms + 1
     prev_arrow = arrow
   }
   // THE STREAM: the match is consumed, the block with it.
   self.i = end + 1
   out
+}
+
+///|
+/// THE ARMS OF A `catch` / `noraise` HANDLER BLOCK, READ AS ARMS.
+///
+/// `catch { e => Err(e) }` and `noraise { v => v }` are arm blocks written
+/// the same way a `match` block is: a pattern, an optional guard and a body
+/// per arm. A block with NO `=>` at the top level is not arm-shaped -- an
+/// empty `catch { }` or an ordinary block body -- and is read as one arm
+/// with no bindings (or no arms at all when it is empty), so its statements
+/// are not lost either. The handler arms are NOT counted in the match
+/// inventory: they are not match arms.
+fn P::parse_handler_arms(
+  self : P,
+  open : Int32,
+  end : Int32,
+) -> Array[MatchArm] {
+  let arrows = self.match_arrows(open + 1, end)
+  if arrows.length() == 0 {
+    self.i = open
+    let body = parse_block(self)
+    if body.length() == 0 {
+      self.i = end + 1
+      return []
+    }
+    return [MatchArm::new([], None, body)]
+  }
+  self.parse_arm_block(open, end, false)
 }
 
 ///|

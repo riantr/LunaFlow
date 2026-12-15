@@ -216,12 +216,9 @@ test "the match arm binds the names its pattern binds" {
 /// the corpus (2026-12-12): 22 match statements, every one of them written
 /// this way, every one of them refused whole.
 ///
-/// The handler is not read, and the test says so: the clause is COUNTED as an
-/// unmodelled expression, so the gap is named rather than silently skipped,
-/// and the expression it hangs from KEEPS ITS OWN VALUE -- the value of
-/// `e catch {h}` is the value of `e`, because the analyser does not model
-/// exceptions at all, so the path that continues is the one where nothing was
-/// raised.
+/// The handler is now read as an `ECatch` arm block (round 7); the value of
+/// `e catch {h}` still joins the value of `e` with the catch arms, and the
+/// expression it hangs from keeps its own value.
 test "a catch clause in a match subject does not make the match unmodelled" {
   let src =
     #|///|
@@ -246,11 +243,11 @@ test "a catch clause in a match subject does not make the match unmodelled" {
   inspect(f.unsupported_stmts, content="0")
   inspect(f.inventory.statements, content="2")
   inspect(f.inventory.arms, content="4")
-  // THE HANDLER IS COUNTED, BY NAME.  Two matches, two clauses, two notes.
-  inspect(f.unsupported_expressions, content="2")
+  // THE HANDLER IS READ: the catch arm block is an ECatch, not a counted gap.
+  inspect(f.unsupported_expressions, content="0")
   inspect(
     f.unsupported_expression_shapes.get_or_default("catch handler", 0),
-    content="2",
+    content="0",
   )
   // AND EACH ONE IS STILL A MATCH: the subject keeps the value of the
   // expression the clause hangs from, and the arms around it are modelled.

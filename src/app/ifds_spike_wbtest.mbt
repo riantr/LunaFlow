@@ -340,6 +340,19 @@ fn spike_taint_of(st : SpikeState, e : Expr) -> Array[String] {
       out = spike_union(out, spike_value_taint(st, else_body))
       out
     }
+    ECatch(base, catch_arms, noraise_arms) => {
+      // The base is read first, then every handler arm's value: the
+      // expression's taint is the union of what it reads, the way the L2
+      // joins the handler arms' value cells.
+      let mut out = spike_taint_of(st, base)
+      for arm in catch_arms {
+        out = spike_union(out, spike_value_taint(st, arm.body))
+      }
+      for arm in noraise_arms {
+        out = spike_union(out, spike_value_taint(st, arm.body))
+      }
+      out
+    }
     EUnknown(_) => []
   }
 }
@@ -803,6 +816,39 @@ fn spike_scan_expr(
             spike_scan_expr(st, e, file, fn_name, sinks, mode)
           SReturn(Some(e)) => spike_scan_expr(st, e, file, fn_name, sinks, mode)
           _ => ()
+        }
+      }
+    }
+    ECatch(base, catch_arms, noraise_arms) => {
+      spike_scan_expr(st, base, file, fn_name, sinks, mode)
+      for arm in catch_arms {
+        match arm.guard_cond {
+          Some(g) => spike_scan_expr(st, g, file, fn_name, sinks, mode)
+          None => ()
+        }
+        for s in arm.body {
+          match s.kind {
+            SExpr(e) | SLet(_, _, e) | SAssign(_, e) | SAssignOp(_, _, e) =>
+              spike_scan_expr(st, e, file, fn_name, sinks, mode)
+            SReturn(Some(e)) =>
+              spike_scan_expr(st, e, file, fn_name, sinks, mode)
+            _ => ()
+          }
+        }
+      }
+      for arm in noraise_arms {
+        match arm.guard_cond {
+          Some(g) => spike_scan_expr(st, g, file, fn_name, sinks, mode)
+          None => ()
+        }
+        for s in arm.body {
+          match s.kind {
+            SExpr(e) | SLet(_, _, e) | SAssign(_, e) | SAssignOp(_, _, e) =>
+              spike_scan_expr(st, e, file, fn_name, sinks, mode)
+            SReturn(Some(e)) =>
+              spike_scan_expr(st, e, file, fn_name, sinks, mode)
+            _ => ()
+          }
         }
       }
     }

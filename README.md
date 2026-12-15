@@ -3975,9 +3975,9 @@ The gate, and the result it produced for this version:
 | `moon check --target native` | exit 0, 105 warnings, 0 errors |
 | `moon check --target wasm` | exit 0, 105 warnings, 0 errors |
 | `moon check --target js` | exit 0, 117 warnings, 0 errors |
-| `moon test src/app --target native` | **547 passed, 0 failed** |
-| `moon test src/app --target wasm` | **547 passed, 0 failed** |
-| `moon test src/app --target js` | **547 passed, 0 failed** |
+| `moon test src/app --target native` | **561 passed, 0 failed** |
+| `moon test src/app --target wasm` | **561 passed, 0 failed** |
+| `moon test src/app --target js` | **561 passed, 0 failed** |
 | `node scripts/qa/coverage_route.mjs` | **2 passed, 0 failed** (no reserved identifier, no stale trace) — and it reads the **whole** tree: the string-stripper it uses understands MoonBit's multi-line string, which has **no terminator**, so nothing after one is invisible to it |
 | `node scripts/qa/coverage_route_falsify.mjs` | **11 passed, 0 failed** — the coverage-route check goes red on a reserved identifier planted **after a multi-line literal**, in a file with no literal and before any literal, and names the file; and it stays green on a control (on **copies** of the tree; the tracked sources are never touched) |
 | `moon coverage report -f simp_caret` | exit 0 — `simp_caret` is the format that reads the whole tree; the reporter's own default is `bisect` |
@@ -4301,21 +4301,21 @@ traceable to a file in `reports/`:
 | `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,160 | 516,391 | 3,430 | 0 (no specs) | 0 | 78 | 13.3 s |
 | `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,354 | 675,959 | 216 | 0 (no specs) | 0 | 143 | 18.7 s |
 | `fixtures/vuln_demo` | 1 | 32 | 604 | 16 | 2 / 1 / 3 | 3 | 7 | 23 ms |
-| `LunaFlow` itself (`--dir .`) | 90 | 13,115 | 1,042,992 | 133 | 2 / 1 / 3 | 0 | 31 | 4,153 ms |
+| `LunaFlow` itself (`--dir .`) | 91 | 13,590 | 1,002,604 | 135 | 2 / 1 / 3 | 0 | 31 | 2,215 ms |
 
 The last row has no committed artefact — the self-scan is a run over this
 tree — so its time is the **minimum of six** runs, which is also how the deltas
 below are measured. The wall clock is the **one noisy cell** in that table: the
-six runs that produced this row read **4,153 ms** to **4,988 ms** (4,693 / 4,988 /
-4,707 / 4,240 / 4,174 / 4,153 ms), while every count — files, statements, events,
+six runs that produced this row read **2,215 ms** to **2,270 ms** (2,215 / 2,224 /
+2,270 / 2,259 / 2,246 / 2,229 ms), while every count — files, statements, events,
 L2 findings, VCs, dead, sinks — came back **identical on every one of them**.
 The counts are the deterministic measure; the time is an observation of this
-machine under this load. The previous row's six runs read **3,477 ms** to
-**4,402 ms** (3,477 / 3,805 / 3,883 / 3,904 / 3,987 / 4,402 ms); this row's six
-runs include the new `if`-expression support and its tests: **383** fewer
-declared expression gaps on this same source (**412 → 29**, measured with the
-previous binary on this tree and this binary on it), **246** more statements of
-source (**12,869 → 13,115**) and `events +55,052`, `steps +16,939` against the
+machine under this load. The previous row's six runs read **4,153 ms** to
+**4,988 ms** (4,693 / 4,988 / 4,707 / 4,240 / 4,174 / 4,153 ms); this row's six
+runs include the new `catch`/`noraise` handler support and its tests: **19**
+fewer declared expression gaps on this same source (**29 → 10**, measured with
+the previous binary on this tree and this binary on it), **475** more statements
+of source (**13,115 → 13,590**) and `events −40,388`, `steps −1,513` against the
 previous published row, so the time cell moved with the work as well as the
 machine. The counts that moved are attributed to the rounds' own source below.
 
@@ -4542,7 +4542,7 @@ arrays' lengths — and they are gone: the relation is in the value domain now,
 and a paired fixture says the layer can tell that shape from the same code with
 one of the two pushes removed. The number to read is the one in the table above.
 
-On this tree the row reads **90 files, 13,115 statements, 1,042,992 events, 133 L2
+On this tree the row reads **91 files, 13,590 statements, 1,002,604 events, 135 L2
 findings, 0 dead and 31 taint sinks**, and it moved for the reasons this
 paragraph has been naming all along: the new checks are new source, and the
 analyzer is one of the modules it analyses. The **QA round of 2026-12-15, fourth
@@ -4559,7 +4559,15 @@ new test file and the `EIf` walkers are new source (**89 → 90 files**, **12,86
 findings and **133** L2 where the previous binary reports **300** and **127**,
 and the previous binary counted **10** statements more than the new one — all
 in `src/app/abs.mbt`, where it read a `=> if … { match … }` arm body out of step — so
-the statement column carries both a new source file and that correction. The **L2** column moved for a third
+the statement column carries both a new source file and that correction. And the
+**QA round of 2026-12-15, sixth pass** moved it once more: `catch` / `noraise`
+handler blocks are an `ExprKind::ECatch` now, so the **19** `catch handler` gaps
+the previous binary declared on this tree are gone — the same tree reads **29 →
+10** unsupported expressions across the two binaries — and the handler arms are
+evaluated; the new test file is new source (**90 → 91 files**), the previous
+binary on the same tree reads **13,581** statements where the new one reads
+**13,590** (+9 statement arm bodies now parsed), and the two binaries agree on
+**325** findings and **135** L2. The **L2** column moved for a third
 reason — the layer's blanket taint rule was replaced, and the five findings it
 had invented on this tree (four in `src/app/interp.mbt`, one in the fixture) are
 not in the count — and for a fourth: the value domain now relates two arrays'
@@ -5639,6 +5647,366 @@ a declared gap (`unmodelled expression`); only the `try e` form has an inner
 expression value. Each count is listed in `docs/qa/STATUS_2026-12-13.md` §15.
 No version bump was made in this round; the tagged `v0.1.47` is unchanged, and
 the next release's notes must name the `ExprKind::EInterp` variant.
+
+### The QA round of 2026-12-15, sixth pass — the catch handler block is read as arms
+
+One question, asked of the tree the previous round left: **when `catch` or
+`noraise` carries a handler block (`e catch { err => ... }`,
+`e noraise { b => ... }`), the parser declared one `catch handler` /
+`noraise handler` shape and skipped the whole block — how much code was
+under that gap, what do the handler arms hold, and does the analysis read
+them?**
+
+#### What was measured first, and what it falsified
+
+On the 70-project corpus snapshot, the previous binary declares **615**
+`catch handler` shapes and **85** `noraise handler` shapes across **43**
+projects; the 27 projects with neither are unchanged on every counter. The
+largest are `moonbit_KuiwanCodeSecurity` 139 `catch`, `moonbit_QiAnXin` 51
+`catch` + 54 `noraise`, `moonbit_Acunetix` 65, `moonbit_EDR` 23 + 23,
+`moonbit_MicrosoftPurviewInformationProtection` 40, `moonbit_ProcMon` 33,
+`moonbit_PE-bear` 32, `moonbit_pefile` 24,
+`moonbit_BurpSuiteProfessional` 23 and `moonbit_pydbg` 19 — the top five
+carry **395** of the 700 (56.4 %) and the top ten **526** (75.1 %). A raw
+text scan of the same snapshot (`_build/qa/scan_catch.mjs`) finds **699**
+`catch` occurrences followed by a block (697 with `=>` arms, 2 without)
+and **89** `noraise` blocks (88 with arms, 1 without), besides 13 `catch`
+and 1 `noraise` without a block or unclosed; the binary declares 615
+because the old parser never reaches blocks nested inside regions it
+already skips, and a statement-form `STry` skips its `catch` without a
+shape count. What the handler bodies hold is what the gap hid: pattern
+arms whose bodies are blocks carrying statements, calls and checks — for
+example Kuiwan's
+`@taint.TaintSpecError(message~) => { caught = true; assert_true(message.contains("not valid")) } _ => ()`
+and `@orchestrator.ScanError(message~) => { println("error: \{message}") @env.exit(2) } e => ...`.
+
+#### What was repaired
+
+- `ExprKind::ECatch(Expr, Array[MatchArm], Array[MatchArm])`
+  (`src/app/model.mbt`; rendered `"<base> catch { ... }"`, with
+  `" noraise { ... }"` appended when the `noraise` list is non-empty).
+  `parse_match_arms` is a wrapper over a shared
+  `parse_arm_block(open, end, true)` (`src/app/parser.mbt`); the shared
+  helper counts the `match_inventory` only when its `count_inventory`
+  flag is set, so handler arms never enter the `match` inventory. A new
+  `parse_handler_arms(open, end)` reads a handler block: with no top-level
+  `=>` it is `parse_block`'d into one arm with no bindings (or empty
+  arms), otherwise `parse_arm_block(..., false)`; `parse_postfix` (with
+  `next_line_starts_with_catch()` swallowing a line break before
+  `catch`) bumps `catch`, skips newlines, finds the block end, calls
+  `parse_handler_arms`, notes a `catch handler` gap when the block is
+  missing or unclosed, reads an optional `noraise` the same way and
+  builds the ECatch. The old `catch_clauses()` / `try_catch_tail` /
+  `noraise_tail` stay as the fallback for the block-form `try`
+  expression, the statement `STry` and the swallow tail.
+- Arm guards: a new `P` field `mut stop_arrow_at : Int32` (initial −1)
+  stops `parse_postfix` from reading an arm guard's closing `=>` as an
+  arrow lambda, and `parse_arm_block` saves, sets to the arm's arrow and
+  restores it around the guard. This removes the phantom `arrow lambda`
+  shape one per guarded arm, and the double-parsed guard body (an `if`
+  inside a guard was counted both as guard and as statement).
+- L2 (`src/app/abs.mbt`): `abs_eval` evaluates the base first; `catch`
+  arms start from the state and value before the handler
+  (`st_before` / `eva_before`) with bindings `ATop` and guard refinement,
+  `abs_block_value` runs the arm, an arm that diverges or aborts
+  contributes neither state nor value; `noraise` arms start from the
+  base's state and value, a single binding takes the base cell and the
+  others are `ATop`; the reaching arms join (`abs_join_val` +
+  `srcs_union`); when no arm reaches the join, `eva_before` is restored
+  and `ATop` returned. `expr_diverges` / `expr_ends_the_program` cover
+  ECatch: base not diverging → false; empty catch arms → true; otherwise
+  only when every arm diverges or aborts.
+- Interpreter (`src/app/interp.mbt`): the base is evaluated first;
+  `catch` arms run in order with bindings `VUnknown`, guards evaluated
+  and the arm value read (`eval_arm_value`); a normal end takes
+  `all_same` / taint merge, a signal parks `p.pending`, sets `stopped`
+  and breaks; `noraise` arms bind a single binding to the base value;
+  at the end `stopped` → `clean(VUnknown)`, `all_same` →
+  `Val::new(first_val, taint)`, otherwise `VUnknown` with the union of
+  taints.
+- Every walker that already walked expressions sees the handler arms:
+  `analyze.mbt` (`index_expr_stmts`, `count_expr_calls`), `cfg.mbt`
+  (`expr_has_break_or_return`, `expr_has_gap`), `conc.mbt`
+  (`conc_expr_sub_stmts`, `conc_find_spawns_in_expr`,
+  `conc_collect_calls_in`, `conc_param_cells_in_expr`), `contract.mbt`
+  (`contract_collect_arms`; `subst` / `collect_expr_vcs` stay opaque),
+  `ffi.mbt` (`expr_mentions`, `expr_ffi_calls`, `ffi_collect_arm_bodies`),
+  `ipc.mbt` (`ipc_find_peek`, `ipc_find_io_call`, `ipc_collect_arm_bodies`,
+  `ipc_exprs_in`, `ipc_expr_mentions`), `lockstep.mbt`, `memory.mbt`,
+  `ifds_spike_wbtest.mbt` (`spike_taint_of`, `spike_scan_expr`). CFG does
+  not turn an ECatch into branch nodes, `stmt_always_exits` is unchanged,
+  and `eva` / `relation` / `report` keep their conservative defaults.
+- Tests: `src/app/catch_handler_wbtest.mbt` holds **14** tests (**5**
+  helpers; 19 functions in the file) pinning the AST shape, a multi-arm
+  handler with a guard and a block body, a next-line `catch`, an empty
+  handler block, the `noraise` tail, L2 claims inside a handler arm, a
+  returning arm not joined, the positive join control, the `noraise`
+  single-binding identity, a constant `noraise` arm still joining, and
+  the dynamic agree / differ / return / identity cases.
+  `src/app/try_catch_wbtest.mbt`'s helper reads `ECatch` and its six
+  tests expect 0 gap; `parser_test.mbt`, `match_expr_wbtest.mbt` and
+  `if_expr_wbtest.mbt` update the old expectation that a handler is a
+  gap. `moon test src/app` reads **561 passed, 0 failed** on native,
+  wasm and js (547 → 561). `src/app/pkg.generated.mbti` gains one line:
+  `ECatch(Expr, Array<MatchArm>, Array<MatchArm>)`.
+
+#### MEASURED, ON ONE VARIABLE: the corpus (70 projects)
+
+The baseline binary is the round-6 tree (archived `cli-ca31a8a9-base.exe`,
+hash prefix `CA31A8A91BFA`); the new binary is this tree (`209338C5FD2049DB`).
+Both ran over the same corpus snapshot. **43 of the 70 projects** lowered
+their unsupported-expression count — the 27 that did not are the 27 with
+no `catch` / `noraise` handler block — and **9 projects' findings sidecars
+moved** (6 changed their row count: 4 up, 2 down; 3 changed rows at the
+same count), the other 61 are identical:
+
+| project | statements | unsup expr | events | steps | findings |
+| --- | ---: | ---: | ---: | ---: | --- |
+| `moonbit_MicrosoftPurviewInformationProtection` | 0 | −54 | −5,978 | +51 | 38 → 41 (+7 / −4) |
+| `moonbit_Checkmarx` | +2 | −11 | +9 | +2 | 59 → 60 (+2 / −1) |
+| `moonbit_pefile` | +37 | −34 | +381 | +360 | 35 → 36 (+5 / −4) |
+| `moonbit_ZeroPath` | 0 | −1 | −84 | +5 | 26 → 27 (+4 / −3) |
+| `moonbit_Acunetix` | +1 | −75 | −109 | +98 | 7 → 7 (+1 / −1) |
+| `moonbit_KuiwanCodeSecurity` | +60 | −160 | −4,068 | −2,252 | 192 → 192 (+6 / −6) |
+| `moonbit_PE-bear` | +12 | −29 | +82 | +29 | 71 → 71 (+1 / −1) |
+| `moonbit_BurpSuiteProfessional` | +31 | −35 | −5,175 | −672 | 11 → 10 (−1) |
+| `moonbit_WireShark` | 0 | −16 | +4,350 | +4 | 215 → 214 (−1) |
+
+Totals: files **1,138** and functions **11,501** are unchanged; statements
+**79,021 → 79,286** (+265; 20 up, 1 down, 49 same) and
+`unsupported_statements` **557** unchanged on every project;
+`unsupported_expressions` **2,184 → 1,313** (−871; 43 down, 0 up, 27
+same); findings **1,867 → 1,871** (+4; 4 up, 2 down, 64 same); abstract
+findings **1,226 → 1,227** (+1); dead **0**, unreachable **1**,
+infinite-loop **8 → 7** (−1); taint sinks **342** unchanged; trace events
+**3,681,416 → 3,670,618** (−10,798; 18 up, 14 down, 38 same); steps
+**717,864 → 715,766** (−2,098; 28 up, 8 down, 34 same).
+
+Shapes: `catch handler` **615 → 35** and `noraise handler` **85 → 12**;
+the arrow lambda **330 → 216** (−114), string interpolation **573 → 468**
+(−105) and unmodelled expression **581 → 582** (+1) move with them; sum
+**2,184 → 1,313** = `unsupported_expressions`, and
+`unsupported_expressions == sum(shapes)` holds **70/70** on both sides
+(invariant bad 0/0). Statement shapes are unchanged: unmodelled
+expression 547, enum 1, struct 5, for-header 4 (sum 557).
+
+- The **35** remaining `catch handler` shapes are block-form `try`
+  expressions in expression position — 34 of them across
+  `moonbit_AppContainer` 1, `moonbit_BurpSuiteProfessional` 3,
+  `moonbit_CFFExplorer` 2, `moonbit_CIG` 3, `moonbit_EDR` 5,
+  `moonbit_Intune` 1, `moonbit_KuiwanCodeSecurity` 10,
+  `moonbit_PE-bear` 3, `moonbit_QiAnXin` 1, `moonbit_ShadowCallStack` 2,
+  `moonbit_Topsec` 1 and `moonbit_checksec` 2 — plus one match-arm body
+  (`moonbit_XFG` `builder.mbt:28`, `None =>` followed by `try { ... } catch`).
+  The **12** remaining `noraise handler` shapes are 7 in block-form `try`
+  expressions (`moonbit_EDR` 5, `moonbit_Intune` 1, `moonbit_QiAnXin` 1)
+  and 5 statement-level `STry` tails (`moonbit_Intune` 2,
+  `moonbit_QiAnXin` 3), which the statement form has always skipped
+  without a shape count.
+- The **arrow lambda −114** is the guard fix: the old parser read each
+  guarded arm's closing `=>` as an arrow lambda. The match inventory
+  counts **118** guards; per project the arrow drop equals the guard
+  count except `moonbit_Ghidra` (4 guards, drop 0 — those 4 are `;`-separated
+  same-line arms where the previous arm's `if` body is taken for a guard
+  whose expression stops at `{` before the `=>`), and 114 = 118 − 4. A
+  minimal probe (`_build/qa/probe_guard_1`) reads `{"arrow lambda":1}` with
+  the old binary and none with the new one.
+- The **statements +265** are handler arm block bodies, which `parse_block`
+  now reads (20 projects up); the single drop is `moonbit_ProcMon` **−2**
+  (`engine/engine.mbt:134`), where the guard body of an arm is an `if`
+  expression that the old parser counted twice — a probe
+  (`_build/qa/probe_guard_2`) reads 5 statements before and 3 after.
+- The **string interpolation −105** is the `\{...}` holes inside handler
+  bodies, now read: `moonbit_KuiwanCodeSecurity` 28,
+  `moonbit_QiAnXin` 23, `moonbit_BurpSuiteProfessional` 15,
+  `moonbit_Checkmarx` 7, `moonbit_pefile` 7, `moonbit_CheatEngine` 6,
+  `moonbit_MicrosoftPurviewInformationProtection` 4,
+  `moonbit_DependencyWalker` 3, `moonbit_EDR` 3, `moonbit_checksec` 3,
+  `moonbit_AppContainer` 2, `moonbit_ExploitProtection` 2,
+  `moonbit_Tetragon` 2 (sum 105).
+- The **unmodelled expression +1** is `moonbit_AppContainer` 1 → 2:
+  `container.mbt:379`, a nested `let _rollback : String? = try { ... } catch { ... }`
+  inside an outer catch handler that is now reached, and is itself a
+  block-form `try` expression (declared `unmodelled expression` gap plus
+  `catch handler`). A probe over `container.mbt` (`_build/qa/probe_ac_1`)
+  reads `{"catch handler":4,"string interpolation":6}` with the old
+  binary and `{"catch handler":1,"string interpolation":6,"unmodelled expression":1}`
+  with the new one.
+
+Findings sidecars: **61 identical, 9 different**. By method (base → now):
+L2-abstract **292 → 293** (+1, `RANGE-VIOLATION`), dynamic **276 → 279**
+(+3), and L2-EVA **934**, dynamic+symbolic **342**, L2-FFI **19**, static
+**2**, L2-IPC **2** are unchanged. Rows by rule: gained `BUDGET-EXCEEDED`
+**30** (dynamic) and `RANGE-VIOLATION` **1** (L2-abstract), **31** rows;
+lost `BUDGET-EXCEEDED` **26** (dynamic) and `INFINITE-LOOP` **1**
+(dynamic), **27** rows. Net **+4** = 31 − 27. Verdicts: gained unknown 30
+and certain 1; lost unknown 26 and certain 1.
+
+- **MicrosoftPurviewInformationProtection +3** (38 → 41): all budget rows
+  in `engine/crypto.mbt` — 7 `BUDGET-EXCEEDED` gained (`gf_mul`
+  `:240,:241,:249`, `aes_block` `:220,:223,:224`, `inc32` `:283`) and 4
+  lost (`inc32` `:280,:284,:285`, `gctr` `:304`).
+- **Checkmarx +1** (59 → 60): 2 `BUDGET-EXCEEDED` gained (`scan.mbt:14`
+  `ascii_lower`, `interproc.mbt:118` `body_end`) and 1 lost
+  (`scan.mbt:17` `ascii_lower`).
+- **pefile +1** (35 → 36): 5 `BUDGET-EXCEEDED` gained (`headers.mbt:335,362`
+  `parse_sections`, `layout.mbt:4` `u32_to_i64`, `directories.mbt:123`
+  `parse_exports`, `directories_misc.mbt:133` `parse_debug`) and 4 lost
+  (`headers.mbt:25,29,30` `long_section_name`, `directories_misc.mbt:122`
+  `parse_debug`).
+- **ZeroPath +1** (26 → 27): 4 `BUDGET-EXCEEDED` gained (`payloads.mbt:80`
+  `jfirst`, `:669` `cdx_push_component`, `:704,:708` `cdx_collect_components`)
+  and 3 lost (`:705,:709,:715` `cdx_collect_components`).
+- **KuiwanCodeSecurity 0** (192 → 192, +6 / −6): 5 `BUDGET-EXCEEDED`
+  gained in `sast-mbt/grammars/mcil/src/frontc/cabs2cil.mbt`
+  (`conv_exp_impl` `:1095,:1382,:1386,:1410`, `eval_const_int64` `:862`),
+  6 `BUDGET-EXCEEDED` lost (`cabs2cil.mbt` `conv_unop` `:419`,
+  `conv_decl_type` `:599,:604,:614`, `eval_const_int64` `:824`, and
+  `p0-spike/moonbit-grammar/probe/main.mbt:52` `run`), plus **1**
+  `RANGE-VIOLATION` (L2-abstract, certain):
+  `sast-mbt/libs/taint/taint_spec_test.mbt:34` `expect_spec_error` —
+  `assert_true(message.contains(want))` sits in the
+  `@taint.TaintSpecError(message~) => { caught = true; assert_true(message.contains("not valid")) }`
+  arm, and was invisible until the handler body was read.
+- **PE-bear 0** (71 → 71, +1 / −1): one `BUDGET-EXCEEDED` moved
+  `resources/resources.mbt:187` → `:186` in `parse_dir`.
+- **Acunetix 0** (7 → 7, +1 / −1): one `BUDGET-EXCEEDED` moved
+  `cmd/scan/main.mbt:143` → `:127` in `parse_args`.
+- **BurpSuiteProfessional −1** (11 → 10): the `INFINITE-LOOP` at
+  `cmd/burp/main.mbt:210` `auto_export` (dynamic, certain,
+  `iterations=64`) is gone. The catch handler before the loop
+  (`:202–207`, `err => { println(...); return }`) now runs in the dynamic
+  layer and returns, so the loop is not entered; a probe over that module
+  (`_build/qa/probe_loop_2`) reads 4 findings with the old binary and 3
+  with the new one, the same three lines remaining.
+- **WireShark −1** (215 → 214): budget rows in `src/filter/expr.mbt`
+  moved — 5 `BUDGET-EXCEEDED` gained (`parse_not` `:288` depth,
+  `parse_primary` `:301,:303`, `parse_or` `:255`, `parse_and` `:279`) and
+  6 lost (`parse_not` `:290` depth and step, `parse_primary` `:309`,
+  `parse_or` `:258`, `parse_and` `:277`, `parse_term` `:317`).
+
+**The trace events fell by 10,798 and every kind of that fall is attributed**
+(`_build/qa/round7_trace_attr.txt`, 32 projects differ). By kind: `enter`
++896, `return` +550, `abort` +58, `budget` 0, `index` −1,367, `loop`
+−1,498, `cond` −1,888, `call` −2,369, `def` −5,180 (sum −10,798). The
+mechanism: the handler arms enter the dynamic stream, an arm that
+`return`s ends the function where the old binary explored the rest of it,
+and the arms' own `def`/`call`/`index` checks move the rest. Function
+examples: BurpSuite `auto_export` 4,672 → 56 (−4,616: `call` −2,048,
+`def` −1,552, `cond` −512, `loop` −512), `flag` 453 → 210; Kuiwan `run`
+4,356 → 111 (−4,245) and `read_line` 644 → 965 (+321, `return` +321);
+Purview `aes_block` 143,509 → 140,348 and `inc32` 105,027 → 102,838;
+AppContainer `AppContainer::stop_all` 523 → 651 (+128). Largest project
+drops: MicrosoftPurview −5,978, BurpSuite −5,175, Kuiwan −4,068,
+DependencyWalker −216, CheatEngine −140, PlatformIO −113, Acunetix −109,
+ZeroPath −84, QiAnXin −76, WDAC −63; largest gains: WireShark +4,350,
+pefile +381, AppContainer +214, WindowsSandbox +119, PE-bear +82,
+ProcMon +45, dmalloc +40, TCPDump +32.
+
+#### THE SELF-SCAN AND THE REGISTER
+
+On this tree: **91 files, 1,620 functions, 13,590 statements, 1,002,604
+events, 269,369 steps, 135 L2 findings, 325 findings, 0 dead, 0
+unreachable, 2 infinite-loop, 31 taint sinks, 588 range_vars**,
+`unsupported_statements` **4** (unmodelled expression 4),
+`unsupported_expressions` **10** (string interpolation 4, unmodelled
+expression 6; sums to 10; catch handler 0, `noraise handler` 0, arrow
+lambda 0, `if-expression` 0); `match_inventory`: statements **670**,
+expressions **264**, arms **3,097**, guards 0, alternatives 119, bindings
+**2,417**; VCs **2 / 1 / 3**. The six self-scan runs read **2,215 ms** to
+**2,270 ms** (2,215 / 2,224 / 2,270 / 2,259 / 2,246 / 2,229 ms) with
+identical counts.
+
+**The difference between the two binaries on this same tree is measured,
+and its 19 gone gaps and 9 added statements are accounted for.** The
+round-6 binary on this tree reads **91 files, 1,620 functions, 13,581
+statements, 29 unsupported expressions (catch handler 19, string
+interpolation 4, unmodelled expression 6), 325 findings, 135 L2,
+1,031,668 events, 271,239 steps, 31 sinks and 588 range_vars**, with the
+same `match_inventory` and VCs 2 / 1 / 3. This binary on the same tree
+reads the row above: statements **13,581 → 13,590** (+9), unsupported
+expressions **29 → 10** (−19, all `catch handler`), findings 325 → 325,
+L2 135 → 135, events **1,031,668 → 1,002,604** (−29,064), steps
+**271,239 → 269,369** (−1,870), sinks 31, range_vars 588. The +9
+statements are the statements of handler arm block bodies, which the old
+binary skipped with the block — the same 19 declarations account for the
+19 gone gaps. The round-6 published row (90 files, 13,115 statements,
+1,042,992 events, 270,882 steps, 133 L2, 321 findings, 31 sinks, 585
+range_vars, 29 unsupported expressions) to this row is therefore two
+steps: the new source (under the round-6 binary: 90 → 91 files, 13,115 →
+13,581 statements (+466), findings 321 → 325 (+4), L2 133 → 135 (+2),
+events −11,324, steps +357, range_vars 585 → 588 (+3), the same 29
+unsupported expressions) and the parser change (the same tree above).
+
+`node scripts/qa/selfscan_register.mjs`: **PASS (219 passed, 0 failure(s))**.
+The register is **268** claims (**105** rows, was 264 / 106): all **138**
+`BUDGET-EXCEEDED` claims are COVERAGE claims; the other families are
+`INTEGER-OVERFLOW` 62, `TAINT-INDEX` 36, `INDEX-OOB` 26, `INVALID-CAST` 3,
+`TAINT-INDEX-RANGE` 2, `DIVISION-BY-ZERO` 1. The move 264 → 268 (+4) is
+two families: `INTEGER-OVERFLOW` +2 (the three of `parser.mbt
+P::parse_match_arms` are `P::parse_arm_block`'s now, and the new
+`P::parse_handler_arms` adds two of its own) and `BUDGET-EXCEEDED` +2
+(`interp.mbt eval` 3 → 4, `ifds_spike_wbtest.mbt spike_taint_of` 2 → 5
+and `spike_scan_expr` 1 → 3, `try_catch_wbtest.mbt trycatch_expr_code`
+0 → 1; `memory.mbt mem_collect_names` 6 → 5, `spike_union` 2 → 0,
+`spike_value_taint` 1 → 0, `spike_container_kind` 1 → 0).
+`selfscan_register_falsify.mjs` passes **11** assertions, 0 failures.
+
+#### ECOSYSTEM
+
+`ecosystem_regression.mjs` on the same pinned trees:
+
+- `moonbitlang/x@0.5.9`: statements **10,607 → 10,632** (+25),
+  `unsupported_statements` **233 → 235** (+2), `unsupported_expressions`
+  **778 → 540** (−238; shapes now arrow lambda 313, catch handler 2,
+  `if-expression` 1, string interpolation 32, unmodelled expression 192;
+  `noraise handler` 0), events **644,590 → 644,770** (+180), steps
+  **79,066 → 79,093** (+27), taint sinks **58** and range_vars **222**
+  unchanged, abstract findings **211 → 214** (+3), findings **303 → 306**
+  (+3): `RANGE-VIOLATION` ×3, all in `jwt/jwt_wbtest.mbt` 0 → 3; sidecar
+  SHA-256 `2d4f3e49…` → `09544f7a…`.
+- `moonbitlang/async@0.22.11`: statements **7,734 → 7,786** (+52),
+  `unsupported_statements` **893 → 894** (+1), `unsupported_kinds`
+  144 → 145, `unsupported_expressions` **1,675 → 1,518** (−157; shapes now
+  arrow lambda 312, catch handler 5, `if-expression` 1, string
+  interpolation 450, unmodelled expression 750; `noraise handler` 0),
+  events **272,827 → 273,255** (+428), steps **26,219 → 26,317** (+98),
+  taint sinks **34** unchanged, range_vars **97 → 98** (+1), abstract
+  findings **102 → 104** (+2), findings **195 → 197** (+2): `UNSUPPORTED`
+  ×2, both in `src/internal/test_util/test_util.mbt` 0 → 2; sidecar
+  SHA-256 `daaf83d0…` → `b9e1ef75…`.
+- `moonbitlang/lexer@0.4.5`: statements **437**, `unsupported_statements`
+  **75**, events **11,156**, steps **2,113**, taint sinks **1**,
+  range_vars **7**, abstract findings **3** and findings **4** unchanged;
+  `unsupported_expressions` **76 → 75** (−1; shapes now arrow lambda 3,
+  string interpolation 7, unmodelled expression 65); sidecar
+  byte-identical `05ca1f32…`.
+
+The baseline was rewritten deliberately with `--write-baseline` on the same
+pinned versions (`measured_on` 2026-12-15, toolchain
+`moon 0.1.20261207 (454d7df 2026-12-07)`), after which
+`ecosystem_regression.mjs` reads **PASS (3 comparisons, 0 differences)** and
+`ecosystem_regression_falsify.mjs` **PASS (16 assertions, 0 failures)**.
+
+#### WHAT THIS ROUND DOES NOT CLOSE
+
+Exception flow is still not modelled as control flow: CFG does not branch
+on an ECatch, `stmt_always_exits` is unchanged, and `eva` / `relation` /
+`report` keep their conservative defaults for it; `contract`'s `subst` and
+`collect_expr_vcs` treat it as opaque. Assignments to a local env inside a
+handler arm are not propagated out through the expression value, and no
+`EvCond` event is emitted. A block-form `try { ... } catch { ... }` in
+expression position remains a declared gap: **35** `catch handler` and
+**12** `noraise handler` shapes remain on the corpus, the `catch` ones
+being 34 block-form `try` expressions plus one match-arm body
+(`moonbit_XFG` `builder.mbt:28`), the `noraise` ones 7 in block-form `try`
+expressions and 5 statement-level `STry` tails; the statement-form `STry`
+still skips its `catch` handler without a shape count. The guard reader
+still takes 4 `;`-separated same-line arms in `moonbit_Ghidra` for guards.
+Each count is listed in `docs/qa/STATUS_2026-12-13.md` §18. No version
+bump was made in this round; the tagged `v0.1.47` is unchanged, and the
+next release's notes must name `ExprKind::EInterp`, `ExprKind::EMatch`,
+`ExprKind::EIf` and the new `ExprKind::ECatch`.
 
 ### The QA round of 2026-12-15, fifth pass — `if` in expression position is an expression site
 

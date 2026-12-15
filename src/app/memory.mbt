@@ -134,6 +134,23 @@ fn mem_collect_names(e : Expr, out : Array[String]) -> Unit {
       mem_collect_names_stmts(then_body, out)
       mem_collect_names_stmts(else_body, out)
     }
+    ECatch(base, catch_arms, noraise_arms) => {
+      mem_collect_names(base, out)
+      for arm in catch_arms {
+        match arm.guard_cond {
+          Some(g) => mem_collect_names(g, out)
+          None => ()
+        }
+        mem_collect_names_stmts(arm.body, out)
+      }
+      for arm in noraise_arms {
+        match arm.guard_cond {
+          Some(g) => mem_collect_names(g, out)
+          None => ()
+        }
+        mem_collect_names_stmts(arm.body, out)
+      }
+    }
     _ => ()
   }
 }
@@ -210,6 +227,31 @@ fn mem_expr_arm_bodies(e : Expr) -> Array[Array[Stmt]] {
       }
       out.push(then_body)
       out.push(else_body)
+    }
+    ECatch(base, catch_arms, noraise_arms) => {
+      for b in mem_expr_arm_bodies(base) {
+        out.push(b)
+      }
+      for arm in catch_arms {
+        match arm.guard_cond {
+          Some(g) =>
+            for b in mem_expr_arm_bodies(g) {
+              out.push(b)
+            }
+          None => ()
+        }
+        out.push(arm.body)
+      }
+      for arm in noraise_arms {
+        match arm.guard_cond {
+          Some(g) =>
+            for b in mem_expr_arm_bodies(g) {
+              out.push(b)
+            }
+          None => ()
+        }
+        out.push(arm.body)
+      }
     }
     EInterp(_, holes) | EArray(holes) | ETuple(holes) =>
       for h in holes {
@@ -895,6 +937,21 @@ fn escaping_names(e : Expr, out : Array[String]) -> Unit {
       }
     }
     EIf(cond, _, _) => escaping_names(cond, out)
+    ECatch(base, catch_arms, noraise_arms) => {
+      escaping_names(base, out)
+      for arm in catch_arms {
+        match arm.guard_cond {
+          Some(g) => escaping_names(g, out)
+          None => ()
+        }
+      }
+      for arm in noraise_arms {
+        match arm.guard_cond {
+          Some(g) => escaping_names(g, out)
+          None => ()
+        }
+      }
+    }
     _ => ()
   }
 }
@@ -939,6 +996,21 @@ fn nested_escaping(e : Expr, out : Array[String]) -> Unit {
       }
     }
     EIf(cond, _, _) => nested_escaping(cond, out)
+    ECatch(base, catch_arms, noraise_arms) => {
+      nested_escaping(base, out)
+      for arm in catch_arms {
+        match arm.guard_cond {
+          Some(g) => nested_escaping(g, out)
+          None => ()
+        }
+      }
+      for arm in noraise_arms {
+        match arm.guard_cond {
+          Some(g) => nested_escaping(g, out)
+          None => ()
+        }
+      }
+    }
     _ => ()
   }
 }
@@ -1373,6 +1445,21 @@ fn growth_expr(e : Expr, unbounded : Bool, out : GrowthOps) -> Unit {
       }
     }
     EIf(cond, _, _) => growth_expr(cond, unbounded, out)
+    ECatch(base, catch_arms, noraise_arms) => {
+      growth_expr(base, unbounded, out)
+      for arm in catch_arms {
+        match arm.guard_cond {
+          Some(g) => growth_expr(g, unbounded, out)
+          None => ()
+        }
+      }
+      for arm in noraise_arms {
+        match arm.guard_cond {
+          Some(g) => growth_expr(g, unbounded, out)
+          None => ()
+        }
+      }
+    }
     _ => ()
   }
 }

@@ -6,7 +6,9 @@
 /// Before this round `try` was a NAME: in `let x = try f(args[i]) catch {..}`
 /// the `f(args[i])` was swallowed as an unmodelled tail, the initializer
 /// became unknown, and every claim inside the argument was invisible.
-/// The catch handler stays declared and is still not read.
+/// A `try` whose target is a bare expression is read as an `ECatch` over the
+/// target with its catch/noraise arms; only the block form `try { ... }`
+/// keeps a declared `unmodelled expression` gap.
 fn trycatch_ast(src : String) -> ModuleAst {
   {
     coord: "trycatch/local",
@@ -56,12 +58,20 @@ fn trycatch_expr_code(e : Expr) -> String {
     EName(n) => "name:" + n
     EIndex(_, _) => "index"
     EUnknown(reason) => "unknown:" + reason
+    ECatch(base, catch_arms, noraise_arms) =>
+      "catch[" +
+      trycatch_expr_code(base) +
+      "](" +
+      catch_arms.length().to_string() +
+      "," +
+      noraise_arms.length().to_string() +
+      ")"
     _ => "other"
   }
 }
 
 ///|
-test "a try expression keeps its inner call and declares only the catch handler" {
+test "a try expression keeps its inner call and reads the catch arm" {
   let src =
     #|pub fn f(args : Array[Int], i : Int32) -> Int {
     #|  let v = try parse_int(args[i]) catch {
@@ -72,17 +82,18 @@ test "a try expression keeps its inner call and declares only the catch handler"
   let sf = parse_file("t.mbt", src)
   inspect(sf.funcs.length(), content="1")
   inspect(sf.issues.length(), content="0")
-  inspect(sf.unsupported_expressions, content="1")
+  inspect(sf.unsupported_expressions, content="0")
   inspect(
     sf.unsupported_expression_shapes.get_or_default("catch handler", 0),
-    content="1",
+    content="0",
   )
   inspect(
     sf.unsupported_expression_shapes.get_or_default("unmodelled expression", 0),
     content="0",
   )
   match trycatch_first_let(sf) {
-    Some(e) => inspect(trycatch_expr_code(e), content="call:parse_int")
+    Some(e) =>
+      inspect(trycatch_expr_code(e), content="catch[call:parse_int](1,0)")
     None => inspect("none", content="some")
   }
   inspect(trycatch_oob_lines(trycatch_l2(src)), content="2")
@@ -97,7 +108,7 @@ test "a try expression inside a call argument is parsed, not swallowed as a tail
   let sf = parse_file("t.mbt", src)
   inspect(sf.funcs.length(), content="1")
   inspect(sf.issues.length(), content="0")
-  inspect(sf.unsupported_expressions, content="1")
+  inspect(sf.unsupported_expressions, content="0")
   inspect(
     sf.unsupported_expression_shapes.get_or_default("unmodelled expression", 0),
     content="0",
@@ -117,10 +128,10 @@ test "a statement-level try expression is one statement, not an empty try plus a
   inspect(sf.funcs.length(), content="1")
   inspect(sf.issues.length(), content="0")
   inspect(sf.funcs[0].body.length(), content="1")
-  inspect(sf.unsupported_expressions, content="1")
+  inspect(sf.unsupported_expressions, content="0")
   inspect(
     sf.unsupported_expression_shapes.get_or_default("catch handler", 0),
-    content="1",
+    content="0",
   )
   inspect(
     sf.unsupported_expression_shapes.get_or_default("unmodelled expression", 0),
@@ -138,13 +149,14 @@ test "a return try expression keeps its inner call" {
   let sf = parse_file("t.mbt", src)
   inspect(sf.funcs.length(), content="1")
   inspect(sf.issues.length(), content="0")
-  inspect(sf.unsupported_expressions, content="1")
+  inspect(sf.unsupported_expressions, content="0")
   inspect(
     sf.unsupported_expression_shapes.get_or_default("unmodelled expression", 0),
     content="0",
   )
   match sf.funcs[0].body[0].kind {
-    SReturn(Some(e)) => inspect(trycatch_expr_code(e), content="call:get")
+    SReturn(Some(e)) =>
+      inspect(trycatch_expr_code(e), content="catch[call:get](1,0)")
     _ => inspect("not-return", content="SReturn")
   }
   inspect(trycatch_oob_lines(trycatch_l2(src)), content="2")
@@ -164,13 +176,13 @@ test "a plain multiline try expression keeps its inner expression" {
   let sf = parse_file("t.mbt", src)
   inspect(sf.funcs.length(), content="1")
   inspect(sf.issues.length(), content="0")
-  inspect(sf.unsupported_expressions, content="1")
+  inspect(sf.unsupported_expressions, content="0")
   inspect(
     sf.unsupported_expression_shapes.get_or_default("catch handler", 0),
-    content="1",
+    content="0",
   )
   match trycatch_first_let(sf) {
-    Some(e) => inspect(trycatch_expr_code(e), content="call:Ok")
+    Some(e) => inspect(trycatch_expr_code(e), content="catch[call:Ok](1,0)")
     None => inspect("none", content="some")
   }
   inspect(trycatch_oob_lines(trycatch_l2(src)), content="3")
@@ -206,17 +218,18 @@ test "a try over a parenthesized type ascription keeps both the value and the ca
   let sf = parse_file("t.mbt", src)
   inspect(sf.funcs.length(), content="1")
   inspect(sf.issues.length(), content="0")
-  inspect(sf.unsupported_expressions, content="1")
+  inspect(sf.unsupported_expressions, content="0")
   inspect(
     sf.unsupported_expression_shapes.get_or_default("catch handler", 0),
-    content="1",
+    content="0",
   )
   inspect(
     sf.unsupported_expression_shapes.get_or_default("unmodelled expression", 0),
     content="0",
   )
   match trycatch_first_let(sf) {
-    Some(e) => inspect(trycatch_expr_code(e), content="call:parse_int")
+    Some(e) =>
+      inspect(trycatch_expr_code(e), content="catch[call:parse_int](1,0)")
     None => inspect("none", content="some")
   }
   inspect(trycatch_oob_lines(trycatch_l2(src)), content="2")
@@ -247,7 +260,7 @@ test "a block-form try in expression position stays one declared gap plus the ca
 }
 
 ///|
-test "a try expression with a noraise handler counts both handlers and keeps the value" {
+test "a try expression with a noraise handler reads both arms and keeps the value" {
   let src =
     #|pub fn f(args : Array[Int], i : Int32) -> Int {
     #|  let v = try parse_int(args[i]) catch {
@@ -260,21 +273,22 @@ test "a try expression with a noraise handler counts both handlers and keeps the
   let sf = parse_file("t.mbt", src)
   inspect(sf.funcs.length(), content="1")
   inspect(sf.issues.length(), content="0")
-  inspect(sf.unsupported_expressions, content="2")
+  inspect(sf.unsupported_expressions, content="0")
   inspect(
     sf.unsupported_expression_shapes.get_or_default("catch handler", 0),
-    content="1",
+    content="0",
   )
   inspect(
     sf.unsupported_expression_shapes.get_or_default("noraise handler", 0),
-    content="1",
+    content="0",
   )
   inspect(
     sf.unsupported_expression_shapes.get_or_default("unmodelled expression", 0),
     content="0",
   )
   match trycatch_first_let(sf) {
-    Some(e) => inspect(trycatch_expr_code(e), content="call:parse_int")
+    Some(e) =>
+      inspect(trycatch_expr_code(e), content="catch[call:parse_int](1,1)")
     None => inspect("none", content="some")
   }
   inspect(trycatch_oob_lines(trycatch_l2(src)), content="2")

@@ -732,6 +732,23 @@ fn contract_collect_arms(e : Expr, out : Array[Array[Stmt]]) -> Unit {
       out.push(then_body)
       out.push(else_body)
     }
+    ECatch(base, catch_arms, noraise_arms) => {
+      contract_collect_arms(base, out)
+      for arm in catch_arms {
+        match arm.guard_cond {
+          Some(g) => contract_collect_arms(g, out)
+          None => ()
+        }
+        out.push(arm.body)
+      }
+      for arm in noraise_arms {
+        match arm.guard_cond {
+          Some(g) => contract_collect_arms(g, out)
+          None => ()
+        }
+        out.push(arm.body)
+      }
+    }
     EInterp(_, holes) | EArray(holes) | ETuple(holes) =>
       for h in holes {
         contract_collect_arms(h, out)

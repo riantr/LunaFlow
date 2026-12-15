@@ -638,6 +638,34 @@ fn expr_mentions(e : Expr, name : String) -> Bool {
       }
       false
     }
+    ECatch(base, catch_arms, noraise_arms) => {
+      if expr_mentions(base, name) {
+        return true
+      }
+      for arm in catch_arms {
+        match arm.guard_cond {
+          Some(g) => if expr_mentions(g, name) { return true }
+          None => ()
+        }
+        for x in arm.body {
+          if stmt_reads(x, name) {
+            return true
+          }
+        }
+      }
+      for arm in noraise_arms {
+        match arm.guard_cond {
+          Some(g) => if expr_mentions(g, name) { return true }
+          None => ()
+        }
+        for x in arm.body {
+          if stmt_reads(x, name) {
+            return true
+          }
+        }
+      }
+      false
+    }
     _ => false
   }
 }
@@ -820,6 +848,21 @@ fn expr_ffi_calls(
       }
     }
     EIf(cond, _, _) => expr_ffi_calls(cond, decls, out)
+    ECatch(base, catch_arms, noraise_arms) => {
+      expr_ffi_calls(base, decls, out)
+      for arm in catch_arms {
+        match arm.guard_cond {
+          Some(g) => expr_ffi_calls(g, decls, out)
+          None => ()
+        }
+      }
+      for arm in noraise_arms {
+        match arm.guard_cond {
+          Some(g) => expr_ffi_calls(g, decls, out)
+          None => ()
+        }
+      }
+    }
     _ => ()
   }
 }
@@ -854,6 +897,23 @@ fn ffi_collect_arm_bodies(e : Expr, out : Array[Array[Stmt]]) -> Unit {
       ffi_collect_arm_bodies(cond, out)
       out.push(then_body)
       out.push(else_body)
+    }
+    ECatch(base, catch_arms, noraise_arms) => {
+      ffi_collect_arm_bodies(base, out)
+      for arm in catch_arms {
+        match arm.guard_cond {
+          Some(g) => ffi_collect_arm_bodies(g, out)
+          None => ()
+        }
+        out.push(arm.body)
+      }
+      for arm in noraise_arms {
+        match arm.guard_cond {
+          Some(g) => ffi_collect_arm_bodies(g, out)
+          None => ()
+        }
+        out.push(arm.body)
+      }
     }
     EInterp(_, holes) | EArray(holes) | ETuple(holes) =>
       for h in holes {

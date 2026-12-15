@@ -1373,6 +1373,23 @@ fn expr_diverges(e : Expr) -> Bool {
       // leave -- the same rule an `if` statement follows.
       branch_diverges(a) && branch_diverges(b)
     }
+    ECatch(base, catch_arms, _) => {
+      // The normal path yields a value unless the base itself leaves.
+      if !expr_diverges(base) {
+        return false
+      }
+      // If the base always raises, the expression leaves only when EVERY
+      // catch arm leaves too (a `noraise` arm never runs when the base raised).
+      if catch_arms.length() == 0 {
+        return true
+      }
+      for arm in catch_arms {
+        if !branch_diverges(arm.body) {
+          return false
+        }
+      }
+      true
+    }
     _ => false
   }
 }
@@ -1411,6 +1428,20 @@ fn expr_ends_the_program(e : Expr) -> Bool {
       // EVERY branch must abort for the expression to end the program: one
       // branch that continues is a path on which the expression has a value.
       branch_aborts(a) && branch_aborts(b)
+    }
+    ECatch(base, catch_arms, _) => {
+      if !expr_ends_the_program(base) {
+        return false
+      }
+      if catch_arms.length() == 0 {
+        return true
+      }
+      for arm in catch_arms {
+        if !branch_aborts(arm.body) {
+          return false
+        }
+      }
+      true
     }
     _ => false
   }
@@ -2110,6 +2141,106 @@ fn abs_eval(
         cb
       } else {
         AbsCell::new(ATop, [])
+      }
+    }
+    ECatch(base, catch_arms, noraise_arms) => {
+      // THE BASE is evaluated first: on the path where nothing was raised
+      // its value is the value of the whole expression. The handler arms
+      // are ALTERNATIVE paths, the rule an `if` expression and a `match`
+      // arm follow: each arm starts from the state before the base, with
+      // its pattern's bindings shadowed, its guard refined to hold, and its
+      // body read for what it contains. The states and the values that come
+      // out are JOINED -- an arm that RETURNS or ABORTS does not reach the
+      // value, so neither its state nor its value is joined in.
+      let st_before = copy_state(st)
+      let eva_before = eva_copy(eva)
+      let base_cell = abs_eval(ctx, st, eva, base)
+      let base_state = copy_state(st)
+      let base_eva = eva_copy(eva)
+      let mut joined_state = base_state
+      let mut joined_eva = base_eva
+      let mut joined_cell = base_cell
+      let mut first = expr_diverges(base) || expr_ends_the_program(base)
+      // THE `catch` ARMS: each one is a path taken when the base raised.
+      for arm in catch_arms {
+        eva_assign(eva, eva_before)
+        let arm_state = copy_state(st_before)
+        for name in arm.bindings {
+          arm_state.env[name] = AbsCell::new(ATop, [])
+          eva.none.remove(name)
+        }
+        match arm.guard_cond {
+          Some(g) => {
+            eva_refine_cond(eva, g, true)
+            ignore(abs_eval(ctx, arm_state, eva, g))
+          }
+          None => ()
+        }
+        let (out, cell) = abs_block_value(ctx, arm_state, eva, arm.body)
+        if branch_diverges(arm.body) || branch_aborts(arm.body) {
+          continue
+        }
+        if first {
+          joined_state = out
+          joined_eva = eva_copy(eva)
+          joined_cell = cell
+          first = false
+        } else {
+          joined_state = abs_join_state(joined_state, out)
+          joined_eva = eva_join(joined_eva, eva_copy(eva))
+          joined_cell = AbsCell::new(
+            abs_join_val(joined_cell.v, cell.v),
+            srcs_union(joined_cell.srcs, cell.srcs),
+          )
+        }
+      }
+      // THE `noraise` ARMS run on the normal path: a single-binding pattern
+      // (`v => v`) stands for the base's value itself; any other pattern
+      // gets unknown bindings.
+      for arm in noraise_arms {
+        eva_assign(eva, base_eva)
+        let arm_state = copy_state(base_state)
+        if arm.bindings.length() == 1 {
+          arm_state.env[arm.bindings[0]] = base_cell
+        } else {
+          for name in arm.bindings {
+            arm_state.env[name] = AbsCell::new(ATop, [])
+            eva.none.remove(name)
+          }
+        }
+        match arm.guard_cond {
+          Some(g) => {
+            eva_refine_cond(eva, g, true)
+            ignore(abs_eval(ctx, arm_state, eva, g))
+          }
+          None => ()
+        }
+        let (out, cell) = abs_block_value(ctx, arm_state, eva, arm.body)
+        if branch_diverges(arm.body) || branch_aborts(arm.body) {
+          continue
+        }
+        if first {
+          joined_state = out
+          joined_eva = eva_copy(eva)
+          joined_cell = cell
+          first = false
+        } else {
+          joined_state = abs_join_state(joined_state, out)
+          joined_eva = eva_join(joined_eva, eva_copy(eva))
+          joined_cell = AbsCell::new(
+            abs_join_val(joined_cell.v, cell.v),
+            srcs_union(joined_cell.srcs, cell.srcs),
+          )
+        }
+      }
+      if first {
+        // NOTHING REACHES THE VALUE: the base leaves (raise/return/abort)
+        // and every handler arm leaves too.
+        eva_assign(eva, eva_before)
+        AbsCell::new(ATop, [])
+      } else {
+        eva_assign(eva, joined_eva)
+        joined_cell
       }
     }
     ERange(_, _, _) =>

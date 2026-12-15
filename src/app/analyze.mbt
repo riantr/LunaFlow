@@ -416,6 +416,23 @@ fn index_expr_stmts(
       index_stmts(m, fn_name, then_body)
       index_stmts(m, fn_name, else_body)
     }
+    ECatch(base, catch_arms, noraise_arms) => {
+      index_expr_stmts(m, fn_name, base)
+      for arm in catch_arms {
+        match arm.guard_cond {
+          Some(g) => index_expr_stmts(m, fn_name, g)
+          None => ()
+        }
+        index_stmts(m, fn_name, arm.body)
+      }
+      for arm in noraise_arms {
+        match arm.guard_cond {
+          Some(g) => index_expr_stmts(m, fn_name, g)
+          None => ()
+        }
+        index_stmts(m, fn_name, arm.body)
+      }
+    }
     _ => ()
   }
 }
@@ -660,6 +677,23 @@ fn count_expr_calls(e : Expr, r : Ref[Int32]) -> Unit {
       count_expr_calls(cond, r)
       count_calls_in(then_body, r)
       count_calls_in(else_body, r)
+    }
+    ECatch(base, catch_arms, noraise_arms) => {
+      count_expr_calls(base, r)
+      for arm in catch_arms {
+        match arm.guard_cond {
+          Some(g) => count_expr_calls(g, r)
+          None => ()
+        }
+        count_calls_in(arm.body, r)
+      }
+      for arm in noraise_arms {
+        match arm.guard_cond {
+          Some(g) => count_expr_calls(g, r)
+          None => ()
+        }
+        count_calls_in(arm.body, r)
+      }
     }
     _ => ()
   }

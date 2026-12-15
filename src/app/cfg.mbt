@@ -133,6 +133,30 @@ fn expr_has_break_or_return(e : Expr) -> Bool {
       expr_has_break_or_return(cond) ||
       has_break_or_return(a) ||
       has_break_or_return(b)
+    ECatch(base, catch_arms, noraise_arms) => {
+      if expr_has_break_or_return(base) {
+        return true
+      }
+      for arm in catch_arms {
+        match arm.guard_cond {
+          Some(g) => if expr_has_break_or_return(g) { return true }
+          None => ()
+        }
+        if has_break_or_return(arm.body) {
+          return true
+        }
+      }
+      for arm in noraise_arms {
+        match arm.guard_cond {
+          Some(g) => if expr_has_break_or_return(g) { return true }
+          None => ()
+        }
+        if has_break_or_return(arm.body) {
+          return true
+        }
+      }
+      false
+    }
     _ => false
   }
 }
@@ -262,6 +286,30 @@ fn expr_has_gap(e : Expr) -> Bool {
       false
     }
     EIf(cond, a, b) => expr_has_gap(cond) || has_gap(a) || has_gap(b)
+    ECatch(base, catch_arms, noraise_arms) => {
+      if expr_has_gap(base) {
+        return true
+      }
+      for arm in catch_arms {
+        match arm.guard_cond {
+          Some(g) => if expr_has_gap(g) { return true }
+          None => ()
+        }
+        if has_gap(arm.body) {
+          return true
+        }
+      }
+      for arm in noraise_arms {
+        match arm.guard_cond {
+          Some(g) => if expr_has_gap(g) { return true }
+          None => ()
+        }
+        if has_gap(arm.body) {
+          return true
+        }
+      }
+      false
+    }
     _ => false
   }
 }

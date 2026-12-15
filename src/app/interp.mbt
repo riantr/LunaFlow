@@ -863,6 +863,86 @@ fn eval(p : Interp, env : Map[String, Val], e : Expr) -> Val {
         }
       }
     }
+    ECatch(base, catch_arms, noraise_arms) => {
+      // THE BASE is evaluated first: on the path where nothing was raised
+      // its value is the value of the expression. THE ARMS are alternatives,
+      // the rule `EMatch` follows: the catch arms are executed in turn with
+      // their pattern's bindings unknown, and a `noraise` arm gets the
+      // base's value in its single binding (`v => v` is the identity). The
+      // value is the one every path agrees on, or unknown with the union of
+      // their taint; an arm that returns, breaks or continues parks its
+      // signal for the enclosing statement and stops the handler.
+      let bv = eval(p, env, base)
+      let first_val = bv.v
+      let mut taint = bv.tainted
+      let mut all_same = true
+      let mut stopped = false
+      for arm in catch_arms {
+        for name in arm.bindings {
+          env[name] = clean(VUnknown)
+        }
+        match arm.guard_cond {
+          Some(g) => ignore(eval(p, env, g))
+          None => ()
+        }
+        let (sig, v) = eval_arm_value(p, env, arm.body, p.func_name)
+        match sig {
+          Normal => {
+            if v.v.repr() != first_val.repr() {
+              all_same = false
+            }
+            taint = taint || v.tainted
+          }
+          _ => {
+            match p.pending {
+              None => p.pending = Some(sig)
+              Some(_) => ()
+            }
+            stopped = true
+            break
+          }
+        }
+      }
+      if !stopped {
+        for arm in noraise_arms {
+          if arm.bindings.length() == 1 {
+            env[arm.bindings[0]] = bv
+          } else {
+            for name in arm.bindings {
+              env[name] = clean(VUnknown)
+            }
+          }
+          match arm.guard_cond {
+            Some(g) => ignore(eval(p, env, g))
+            None => ()
+          }
+          let (sig, v) = eval_arm_value(p, env, arm.body, p.func_name)
+          match sig {
+            Normal => {
+              if v.v.repr() != first_val.repr() {
+                all_same = false
+              }
+              taint = taint || v.tainted
+            }
+            _ => {
+              match p.pending {
+                None => p.pending = Some(sig)
+                Some(_) => ()
+              }
+              stopped = true
+              break
+            }
+          }
+        }
+      }
+      if stopped {
+        clean(VUnknown)
+      } else if all_same {
+        Val::new(first_val, taint)
+      } else {
+        Val::new(VUnknown, taint)
+      }
+    }
     EUnknown(_) => clean(VUnknown)
   }
 }
