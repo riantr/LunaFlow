@@ -28,6 +28,10 @@ extend-exclude = [
 # "commit" field wherever the citation is checked.
 extend-ignore-re = [
   '"commit":\s*"[0-9a-f]{7,40}"',
+  # A binary hash quoted in the docs (e.g. `11B9DFB5E851CAF6`) is hex, not
+  # English: the substring "CAF" inside it was read as a misspelling of
+  # "CALF".  The same goes for the uppercase hex prefix quoted next to it.
+  '`[0-9A-F]{8,64}`',
 ]
 
 [default.extend-words]

@@ -3995,9 +3995,9 @@ The gate, and the result it produced for this version:
 | `moon check --target native` | exit 0, 105 warnings, 0 errors |
 | `moon check --target wasm` | exit 0, 105 warnings, 0 errors |
 | `moon check --target js` | exit 0, 117 warnings, 0 errors |
-| `moon test src/app --target native` | **566 passed, 0 failed** |
-| `moon test src/app --target wasm` | **566 passed, 0 failed** |
-| `moon test src/app --target js` | **566 passed, 0 failed** |
+| `moon test src/app --target native` | **577 passed, 0 failed** |
+| `moon test src/app --target wasm` | **577 passed, 0 failed** |
+| `moon test src/app --target js` | **577 passed, 0 failed** |
 | `node scripts/qa/coverage_route.mjs` | **2 passed, 0 failed** (no reserved identifier, no stale trace) — and it reads the **whole** tree: the string-stripper it uses understands MoonBit's multi-line string, which has **no terminator**, so nothing after one is invisible to it |
 | `node scripts/qa/coverage_route_falsify.mjs` | **11 passed, 0 failed** — the coverage-route check goes red on a reserved identifier planted **after a multi-line literal**, in a file with no literal and before any literal, and names the file; and it stays green on a control (on **copies** of the tree; the tracked sources are never touched) |
 | `moon coverage report -f simp_caret` | exit 0 — `simp_caret` is the format that reads the whole tree; the reporter's own default is `bisect` |
@@ -4321,25 +4321,25 @@ traceable to a file in `reports/`:
 | `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,160 | 516,391 | 3,430 | 0 (no specs) | 0 | 78 | 13.3 s |
 | `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,354 | 675,959 | 216 | 0 (no specs) | 0 | 143 | 18.7 s |
 | `fixtures/vuln_demo` | 1 | 32 | 604 | 16 | 2 / 1 / 3 | 3 | 7 | 23 ms |
-| `LunaFlow` itself (`--dir .`) | 92 | 13,647 | 1,003,433 | 137 | 2 / 1 / 3 | 0 | 31 | 2,404 ms |
+| `LunaFlow` itself (`--dir .`) | 93 | 13,761 | 1,012,245 | 137 | 2 / 1 / 3 | 0 | 31 | 4,141 ms |
 
 The last row has no committed artefact — the self-scan is a run over this
 tree — so its time is the **minimum of six** runs, which is also how the deltas
 below are measured. The wall clock is the **one noisy cell** in that table: the
-six runs that produced this row read **2,404 ms** to **3,056 ms** (3,056 / 2,886 /
-2,456 / 2,483 / 2,404 / 2,552 ms), while every count — files, statements, events,
+six runs that produced this row read **4,141 ms** to **5,685 ms** (4,141 / 5,685 /
+4,202 / 4,245 / 4,395 / 4,388 ms), while every count — files, statements, events,
 L2 findings, VCs, dead, sinks — came back **identical on every one of them**.
 The counts are the deterministic measure; the time is an observation of this
-machine under this load. The previous row's six runs read **2,215 ms** to
-**2,270 ms** (2,215 / 2,224 / 2,270 / 2,259 / 2,246 / 2,229 ms); this row's six
-runs include the `UL` and hex-`_` literal fix and its tests: the source grew by
-one test file and three statements in the edited lexer/parser (**91 → 92 files**,
-**13,590 → 13,647** statements, +57), `events +829` and `steps +468` against the
-previous published row, and the previous binary on this same source reads the
-same counts as this binary (the tree holds no `UL` literal in code — the new
-test file's literals are inside its test strings — so the fix moves the corpus,
-not the self-scan). The counts that moved are attributed to the rounds' own
-source below.
+machine under this load. The previous row's six runs read **2,404 ms** to
+**3,056 ms** (3,056 / 2,886 / 2,456 / 2,483 / 2,404 / 2,552 ms); this row's six
+runs include the pipe-operator fix and its tests: the source grew by one test
+file and the edited parser (**92 → 93 files**, **13,647 → 13,761** statements,
++114: 92 in the new file and 22 in `parser.mbt`), `events +8,812` and
+`steps +1,639` against the previous published row, and the previous binary on
+this same source reads the same counts as this binary (the tree holds no `|>`
+operator in its own code — the new test file's pipes sit inside its test
+strings — so the fix moves the corpus, not the self-scan). The counts that moved
+are attributed to the rounds' own source below.
 
 **THE JUMP FROM 1,108 ms IS THE MACHINE, MEASURED PAIRED, NOT THE CHANGE.** The same tree **without** the recursion fix — the fix is one claim and one trace event — read **2,036 ms** to **2,343 ms** over five runs on this machine minutes earlier, and the tree **with** it read **2,092 ms** to **2,168 ms** minutes later, in that session. The two ranges overlap, and the medians — **2,100 ms** without the fix, **2,142 ms** with it — differ by **42 ms**, which is smaller than the **307 ms** spread the same binary showed over its own five runs. One further run, taken **immediately after the rebuild**, read **4,687 ms**: the binary was cold, and it is not in the published set. The change costs one claim and one event, and the wall clock does not see them.
 
@@ -4564,7 +4564,7 @@ arrays' lengths — and they are gone: the relation is in the value domain now,
 and a paired fixture says the layer can tell that shape from the same code with
 one of the two pushes removed. The number to read is the one in the table above.
 
-On this tree the row reads **92 files, 13,647 statements, 1,003,433 events, 137 L2
+On this tree the row reads **93 files, 13,761 statements, 1,012,245 events, 137 L2
 findings, 0 dead and 31 taint sinks**, and it moved for the reasons this
 paragraph has been naming all along: the new checks are new source, and the
 analyzer is one of the modules it analyses. The **QA round of 2026-12-15, fourth
@@ -4597,7 +4597,18 @@ separators stay inside a hex literal, so the new test file is new source
 `INTEGER-OVERFLOW` claims (**135 → 137** L2, **325 → 327** findings, both in
 `src/app/lexer.mbt take_int_suffix`), events **1,002,604 → 1,003,433** (+829),
 steps **269,369 → 269,837** (+468), sinks 31 and range_vars 588 unchanged; the
-previous binary on this same tree reads the same counts as this binary. The
+previous binary on this same tree reads the same counts as this binary. And the
+**QA round of 2026-12-15, eighth pass** moved it once more: `|>` is a call now
+(`left |> f` is `f(left)`, `left |> f(a)` is `f(left, a)`, a line starting with
+`|>` continues the expression), so the new test file and the edited parser are
+new source (**92 → 93 files**, **13,647 → 13,761** statements, +114: 92 in the
+new file and 22 in `parser.mbt`), events **1,003,433 → 1,012,245** (+8,812),
+steps **269,837 → 271,476** (+1,639), range_vars **588 → 591** (+3, all in
+`parser.mbt`), and the parser's one `BUDGET-EXCEEDED` claim on
+`swallow_expr_tail` is gone (**327 → 326** findings, L2 137 unchanged): the new
+continuation condition's `||` folds the branch away before the loop can exhaust
+its budget, and the previous binary on this same tree reads the same counts as
+this binary. The
 **L2** column moved for a third
 reason — the layer's blanket taint rule was replaced, and the five findings it
 had invented on this tree (four in `src/app/interp.mbt`, one in the fixture) are
@@ -5928,6 +5939,296 @@ holds **368** `unmodelled expression` gaps, **220** `arrow lambda`, **35**
 shapes, and **343** unsupported statements (333 unmodelled expression, 5
 struct, 4 for-header, 1 enum). Each count is listed in
 `docs/qa/STATUS_2026-12-13.md` §19. No version bump was made in this round;
+the tagged `v0.1.48` is unchanged, and no public interface changed (so the
+next release's notes carry no new `ExprKind` variant from this pass).
+
+### The QA round of 2026-12-15, eighth pass — the pipe operator is a call
+
+One question, asked of the tree 0.1.48 shipped: **MoonBit spells a pipeline as
+`x |> f` — where did the parser stop short of the language it reads?**
+
+#### What was measured first
+
+MEASURED with the toolchain (`moon 0.1.20261207`, `454d7df 2026-12-07`,
+`moonc v1.0.0-rc2+ca74ebe6d`, 2026-12-04): `1 |> twice` is `2`; `1 |> twice |>
+twice` is `4` (left-associative); `1 + 2 |> twice` is `6` (`(1 + 2) |> twice`,
+the pipe binds below every binary operator); `1 |> mix(5)` is `15` (the piped
+value is the FIRST argument); `1 |> (twice)` compiles and is `2`; `1 |> twice
+== 2` and `1 |> twice + 1` are both rejected — `Error: [4101] ... Unsupported
+expression after the pipe operator.`; `1 |> twice(2)` is read as `twice(1, 2)`
+and fails on arity (`[4080]`); `1 |> @builtin.ignore` is syntactically
+accepted (it fails only on the missing import of `builtin`), so a qualified
+name can sit after the pipe even though the parser does not model that shape
+here.
+
+The lexer already produced `|>` as one `TOp` token (`lexer.mbt:447`); the
+parser had no rule for it, so the statement level's tail swallow folded the
+whole statement into one `unmodelled expression` gap, and the value that
+crossed the pipe was never evaluated and the call after it never seen.
+
+On the 70-project corpus snapshot (1,138 files) the source holds **102** `|>`
+operators in **23 files** across **5 projects**: `moonbit_EvolvedValueAnalysis`
+37, `moonbit_ThreadSanitizer` 35, `moonbit_AddressSanitizer` 22,
+`moonbit_Falco` 6, `moonbit_ApplicationVerifier` 2. **89** sit on the same line
+as both operands, **13** start a line (a multi-line call whose closing `)` ends
+the line before `|>`, all in `ThreadSanitizer`: `sync.mbt:106,274,380,502,590,651`,
+`thread.mbt:112,137,343`, `channel.mbt:62`, `deadlock.mbt:37`,
+`memory.mbt:181`, `replay.mbt:222`), and **0** end a line. Every right-hand
+side is a plain function name: `ignore` 96, `map_optional_bool_to_json` 2,
+`map_bool_to_json` 2, `and_unknown_to_json` 1, `or_unknown_to_json` 1.
+
+#### What was repaired
+
+- `src/app/parser.mbt`, `parse_expr` (at `min_prec == 0` only): a `|>` is read
+  as a call — `left |> f` becomes `ECall(f, [left])`, `left |> f(a)` becomes
+  `ECall(f, [left, a])` (the toolchain's argument order), the right-hand side
+  is one `parse_unary`, and the loop's `continue` makes a chain
+  left-associative. An operand that is neither a name nor a call is declared:
+  `note_unsupported_expression("unmodelled expression")` and
+  `EUnknown("pipe")` (the toolchain rejects such operands; a qualified
+  `@pkg.f` parses as a field and is declared the same way). A newline
+  continues the expression when the next line starts with `|>`
+  (`P::next_line_starts_with_pipe`, the same 64-token look-ahead as
+  `next_line_starts_with_dot`), and `swallow_expr_tail`'s continuation check
+  became `dot || pipe` so an unmodelled tail stays one statement. The doc
+  comment's unruled-operator list is now `as`, `..`.
+- `src/app/pipe_operator_wbtest.mbt` (new, **11** tests, 3 helpers; 14
+  functions, 92 statements): the simple call, the call with arguments and its
+  argument order, a two-link chain, the precedence over `+`, a multi-line call
+  followed by a line-start `|>`, a pipe inside an interpolation hole, a pipe
+  in a `match` arm body and in a guard (0 gaps, arm and guard rendered as
+  calls), `x |> (twice)`, the negative controls `a | b` and `a || b` (still
+  `EBin`), the declared gap for `x |> @builtin.ignore` (1 unmodelled
+  expression, 0 statement gap, no parse issues), and `let x = v as Int\n |>
+  ignore` (a tail continuing on a `|>` line still ends as 2 statements, 1
+  statement gap and 1 expression gap).
+- `src/app/qoder_round_wbtest.mbt` F5 and `src/app/repair_test.mbt` pin the
+  unmodelled-tail property with `as` now (`|>` is a call), and the comments
+  say so.
+- `src/app/selfscan_guards_wbtest.mbt`: the register headline is **269**
+  claims (was 270) and `BUDGET-EXCEEDED` **137** (was 138). The one removed row
+  is `parser.mbt P::swallow_expr_tail`: with the new `&& (dot || pipe)`
+  condition the abstract interpreter folds the `||` of two unknown guards to
+  `false`, the branch is not taken and the loop no longer exhausts its
+  2,000-step budget, so the claim the old source produced is gone; the new
+  source (`P::next_line_starts_with_pipe`, the new file) adds no claim. The
+  narrative section at the top of the file records this.
+- `src/app/pkg.generated.mbti` does not change: no public signature moves
+  (`moon info` run). `moon test src/app` reads **577 passed, 0 failed** on
+  native, wasm and js (**566 → 577**); `moon check` warnings are unchanged
+  (105 / 105 / 117, 0 errors).
+- The binary that made the measurements below is `_build/qa/selfR9/cli.exe`,
+  SHA-256 prefix `11B9DFB5E851CAF6` (full
+  `11B9DFB5E851CAF6D92C38C76732ED72D5A29A7066962CE4F53C6FB9AE019E02`). **The
+  same source relinks to a different hash**: rebuilding after a touch of
+  `parser.mbt` produced different hashes on each relink (observed prefixes
+  `11B9DFB5`, `7483F2B0`, `04CFCD6A`, `526C83D6`, `500F8251`, `0ED86569`),
+  always at 2,412,544 bytes, while a no-op rebuild keeps the file. The
+  published hash names the binary that was measured, not a reproducible
+  property of the source tree.
+
+#### MEASURED, ON ONE VARIABLE: the corpus (70 projects)
+
+The baseline binary is the round-8 binary (`_build/qa/selfR8/cli.exe`, SHA-256
+prefix `F4AA6E26B8D892FF`), built from the 0.1.48 tree with the `UL`/hex-`_`
+fix; the new binary is this tree (`11B9DFB5E851CAF6`). Both ran over the same
+corpus snapshot `corpus-snap-2026-12-12`. **5 of the 70 projects** lowered
+`unsupported_expressions` (the other 65 unchanged on every counter), and **2
+findings sidecars differ**, the other 68 identical:
+
+| project | statements | unsup stmts | unsup expr | events | steps | findings |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `moonbit_AddressSanitizer` | 0 | −22 | −22 | +42 | 0 | 0 |
+| `moonbit_ApplicationVerifier` | 0 | −2 | −2 | 0 | 0 | 12 → 13 (+1) |
+| `moonbit_EvolvedValueAnalysis` | 0 | −37 | −37 | +462 | 0 | 0 |
+| `moonbit_Falco` | 0 | −1 | −1 | +523 | 0 | 12 → 12 (0; +2 / −2) |
+| `moonbit_ThreadSanitizer` | −13 | −26 | −26 | +43 | −1 | 0 |
+
+Totals: files **1,138** and functions **11,501** unchanged; statements
+**79,205 → 79,192** (−13; 0 up, 1 down, 69 same); `unsupported_statements`
+**343 → 255** (−88; 0 up, 5 down, 65 same); `unsupported_expressions`
+**1,103 → 1,015** (−88; 0 up, 5 down, 65 same); findings **1,877 → 1,878**
+(+1); abstract findings **1,230 → 1,231** (+1); dead **0**, unreachable **1**,
+infinite-loop **7** and taint sinks **345** unchanged; trace events **3,690,071
+→ 3,692,141** (+1,070; 4 up, 0 down, 66 same); steps **716,066 → 716,065** (−1;
+0 up, 1 down, 69 same).
+
+Shapes: `unmodelled expression` **368 → 280** (−88); `arrow lambda` 220,
+`catch handler` 35, `noraise handler` 12, `string interpolation` 468 unchanged.
+Sum **1,015** = `unsupported_expressions`, and `unsupported_expressions ==
+sum(shapes)` holds **70/70** on both sides. Statement shapes: unmodelled
+expression **333 → 245** (−88), enum 1, struct 5, for-header 4 (sum **255**).
+
+- **The 88 removed `unmodelled expression` gaps, attributed line by line.** A
+  probe that prints every expression gap was run with both binaries
+  (`_build/qa/r8_gaps_new.txt` for the baseline and `_build/qa/r9_gaps_new.txt`
+  for this tree): **removed 88, added 0**, all `unmodelled expression`, and
+  every removed row lies within 2 lines of a `|>` (0 outside). By project:
+  `EvolvedValueAnalysis` 37, `ThreadSanitizer` 26, `AddressSanitizer` 22,
+  `ApplicationVerifier` 2, `Falco` 1.
+- **The 102 pipe sites are fully accounted for: 88 removed gaps + 14 the old
+  parser never counted.** 9 in `ThreadSanitizer` sit inside arrow-lambda block
+  bodies the parser skips whole (7 in `mbtsan_test.mbt:166,170,344,349,390,394,430`,
+  whose tests use `t => { ... }`; 2 in `cmd/demo/main.mbt:106,112` in spawn
+  closures) and 5 in `Falco` are `match` arm expression bodies
+  (`expr.mbt:109,111,119,121,143`): the arm reader calls `parse_expr` and
+  clamps the cursor to the arm body's end, so the tokens after `|>` were
+  silently dropped with no gap row. The 6th Falco pipe (`expr.mbt:160`, inside
+  a block arm) is the project's one removed gap.
+- **The statement column moves only in `ThreadSanitizer`, and only by the 13
+  line-start pipes.** Each `|>` on a line of its own used to be a statement of
+  its own (`parse_stmt` read the `|>` as an unknown expression and swallowed
+  the rest as an `unmodelled expression` tail), and it is the continuation of
+  the statement above now: −1 per site, net −13; the 13 same-line pipes in
+  `ThreadSanitizer` were already one statement. The 9 skipped `ThreadSanitizer`
+  pipes and the 5 silent `Falco` arm-expression pipes change nothing.
+- **In `ThreadSanitizer` the old gaps came in pairs.** Each pipe that the old
+  parser read also added one statement-level `note_unsupported` (the gap
+  above), so its 26 removed expression gaps = 13 from the line-start pipe
+  statements + 13 same-line pipes whose tail swallow closed their statement's
+  call; `unsupported_statements` falls by the same 26.
+
+Findings sidecars: **68 identical, 2 different**. Gained rows by rule:
+`BUDGET-EXCEEDED` **2**, `INTEGER-OVERFLOW` **1** (**3** rows); lost:
+`BUDGET-EXCEEDED` **2** (**2** rows). Net **+1** = 3 − 2.
+
+- **`moonbit_ApplicationVerifier` +1** (12 → 13): `INTEGER-OVERFLOW` (L2-EVA,
+  certain, `result [-2147483648,4294967293] vs type
+  [-2147483648,2147483647]`) on `Arena::fill` `heap.mbt:241` — the line is
+  `self.raw_write(start + i, value) |> ignore` inside `for i in 0..<length`.
+  The call is modelled now, so `start + i` is evaluated for the first time and
+  enters the range analysis; `abstract_findings` +1.
+- **`moonbit_Falco` net 0** (12 → 12, +2 / −2): +1 `BUDGET-EXCEEDED` on
+  `eval_expr` `expr.mbt:116` and +1 on `expr.mbt:117`; −1 `BUDGET-EXCEEDED` on
+  `eval_bool_operand` `expr.mbt:232` and −1 on `expr.mbt:237`. The five
+  arm-expression pipes (the `And`/`Or`/`Compare` arms) are modelled now and
+  their calls are entered, so the step budget is reached in `eval_expr`
+  instead of in `eval_bool_operand`; project events +523.
+
+#### THE SELF-SCAN AND THE REGISTER
+
+On this tree: **93 files, 1,643 functions, 13,761 statements, 1,012,245
+events, 271,476 steps, 137 L2 findings, 326 findings, 0 dead, 0 unreachable,
+2 infinite-loop, 31 taint sinks, 591 range_vars**, `unsupported_statements`
+**4** (unmodelled expression 4), `unsupported_expressions` **10** (string
+interpolation 4, unmodelled expression 6; sums to 10; catch handler 0,
+`noraise handler` 0, arrow lambda 0, `if-expression` 0); `match_inventory`:
+statements **685**, expressions **274**, arms **3,153**, guards 0, alternatives
+119, bindings **2,447**; VCs **2 / 1 / 3**. The six self-scan runs read **4,141
+ms** to **5,685 ms** (4,141 / 5,685 / 4,202 / 4,245 / 4,395 / 4,388 ms) with
+identical counts.
+
+**The difference is the round's own source, and both binaries agree on this
+tree.** The previous binary (`_build/qa/selfR8/cli.exe`) on this same tree
+reads every count above identically (the tree holds no `|>` operator in its own
+code; the new test file's pipes sit inside its test strings), so the move from
+the previous row (92 files, 13,647 statements, 1,003,433 events, 269,837 steps,
+137 L2, 327 findings) is new source only: **+1 file, +15 functions, +114
+statements** — **92 statements and 14 functions** and a match inventory of 11
+statements, 7 expressions, 37 arms, 20 bindings in
+`src/app/pipe_operator_wbtest.mbt` scanned alone (1 file, 14 functions, 92
+statements, 81 events, 13 steps, 0 findings) plus **22 statements, 1 function
+(`P::next_line_starts_with_pipe`), 1 expression, 3 arms, 3 bindings, range_vars
+59 → 62 and findings 28 → 27** in `src/app/parser.mbt` scanned alone (**1,580 →
+1,602** statements, 90 → 91 functions); **+8,812 events, +1,639 steps, −1
+finding** (the `swallow_expr_tail` budget claim), L2 **137** unchanged; sinks
+31 unchanged.
+
+`node scripts/qa/selfscan_register.mjs`: **PASS (217 passed, 0 failure(s))**.
+The register is **269** claims (was 270; `BUDGET-EXCEEDED` 138 → 137, the other
+families unchanged: `INTEGER-OVERFLOW` 64, `TAINT-INDEX` 36, `INDEX-OOB` 26,
+`INVALID-CAST` 3, `TAINT-INDEX-RANGE` 2, `DIVISION-BY-ZERO` 1), **104** rows.
+`selfscan_register_falsify.mjs` passes **11** assertions, 0 failures.
+
+#### ECOSYSTEM
+
+`ecosystem_regression.mjs` on the same pinned trees: all three move, each
+attributed by a per-file statement probe (`_build/qa/r9_stmt_x_diff.txt`,
+`r9_stmt_async_diff.txt`, `r9_stmt_lexer_diff.txt`) and a gap-row diff
+(`_build/qa/eco_old_gaps.txt` vs `eco_new_gaps.txt`).
+
+- `moonbitlang/x@0.5.9`: statements **10,618 → 10,616** (−2),
+  `unsupported_statements` **199 → 196** (−3), `unsupported_expressions`
+  **504 → 506** (+2; shapes now arrow lambda 314, catch handler 2,
+  `if-expression` 1, string interpolation 32, unmodelled expression 157),
+  events **644,882 → 643,858** (−1,024), steps **79,093 → 78,837** (−256),
+  findings 306, abstract 214, sinks 58 and range_vars 222 unchanged (sidecar
+  byte-identical). The tree holds 5 code pipe sites: `crypto/simd.mbt:148,149`
+  (a three-statement chain becomes one statement, −2 statements; −2 statement
+  gaps; the first right-hand side is `@v128.v128_xor(vector_mask)` — a method,
+  declared gap at :148 — the second is `value => { ... }` — arrow lambda gap
+  at :149 plus a pipe gap at :149: the two old unmodelled rows become
+  unmodelled :148, arrow lambda :149, unmodelled :149, +1 gap),
+  `crypto/utils.mbt:54` (`... |> Int32::unsafe_to_char` inside a call
+  argument: the old reader hit `|>` and skipped to the closing `)` silently,
+  the new one declares 1 gap, +1), `stack/deprecated.mbt:48` (`|> @list.from_iter()`:
+  the same single gap row at :48, one fewer statement gap), and
+  `path/posix/path.mbt:222` (inside a `{ ... }` block that `parse_primary`
+  skips whole as a struct literal, unchanged in both binaries).
+- `moonbitlang/async@0.22.11`: statements **7,786 → 7,776** (−10),
+  `unsupported_statements` **894 → 877** (−17), `unsupported_expressions`
+  **1,518 → 1,504** (−14; shapes now arrow lambda 312, catch handler 1,
+  `if-expression` 1, string interpolation 450, unmodelled expression 740),
+  events **273,255 → 273,631** (+376), steps **26,317 → 26,354** (+37),
+  findings 197, abstract 104, sinks 34 and range_vars 98 unchanged (sidecar
+  byte-identical). The 10 removed statements are in 5 files: 6 line-start
+  pipes in ordinary statements become continuations (`run_test.mbt:142,144,148`
+  −3; `fs/utils.mbt:26` −1; `internal/event_loop/process.mbt:51` −1;
+  `socket/udp.mbt:568` −1) and 2 line-start pipes in `try` statements
+  (`shell/pipeline_test.mbt:162,171`) lose 2 statements each (−4): there the
+  old parse read three statements (`...output()`, `|> ignore`, `catch {...}
+  noraise {...}`) where the new one reads one. The 14 removed expression gaps
+  are 10 unmodelled — the line-start pipes in `run_test.mbt:142,144,148`,
+  `pipeline_test.mbt:162,171`, `socket/udp.mbt:568`,
+  `internal/event_loop/process.mbt:51` (7 rows) plus same-line pipes in
+  `io/writer_test.mbt:97`, `internal/event_loop/fs.mbt:327,338` (3 rows) — and
+  **4 catch handler** gaps (`shell/glob_test.mbt:182,193`,
+  `shell/lines_test.mbt:50,62`). In `try e |> ignore catch { ... }` the pipe's
+  right-hand side is read by `parse_postfix`, which reads the `catch` /
+  `noraise` clauses as arms (`ECatch`, no gap); because that right-hand side
+  is an `ECatch` and not a name or a call, the pipe declares one unmodelled
+  expression row at the end of the handler block — the same row the old
+  tail-swallow produced at that line. `fs/utils.mbt:26` keeps its row at the
+  same line for the same reason (its right-hand side is a qualified name,
+  `FileKind::from_fd_util_file_kind`, read as a field). The other line-start
+  pipes in the tree (`examples/http_file_server/main.mbt:97,105`,
+  `group_defer_test.mbt:120`, `process/cancel_test.mbt:164,185`,
+  `process/redirect_test.mbt:29,37`, `protect_from_cancel_test.mbt:107,173,210`)
+  sit inside arrow-lambda block bodies the parser skips whole, so they move
+  nothing.
+- `moonbitlang/lexer@0.4.5`: statements 437, `unsupported_statements` 75,
+  events 11,156, steps 2,113 unchanged; `unsupported_expressions` **75 → 77**
+  (+2; unmodelled expression **65 → 67**), findings 4, sinks 1 and range_vars 7
+  unchanged (sidecar byte-identical). Both new gaps are global `let`
+  initialisers whose `[...] |> @hashmap.from_array()` / `|> @hashset.from_array()`
+  sits on the continuation line (`keywords.mbt:62,70`): the old parser stopped
+  at the newline and the top-level loop skipped the pipe tokens silently, the
+  new one reads the continuation and declares the pipe's right-hand side (a
+  method) as 1 gap each.
+
+The baseline was rewritten deliberately with `--write-baseline` on the same
+pinned versions (`measured_on` 2026-12-15, toolchain `moon 0.1.20261207
+(454d7df 2026-12-07)`), after which `ecosystem_regression.mjs` reads **PASS
+(3 comparisons, 0 differences)** and `ecosystem_regression_falsify.mjs`
+**PASS (16 assertions, 0 failures)**.
+
+#### WHAT THIS ROUND DOES NOT CLOSE
+
+A pipe whose right-hand side is a qualified name or method (`x |> @pkg.f`,
+`x |> @list.from_iter()`, `x |> Int32::unsafe_to_char`) is **not** modelled:
+the parser reads the right-hand side with `parse_unary`, and a field/method is
+not a name or a call, so it stays a declared `unmodelled expression` gap with
+an `EUnknown("pipe")` value (the toolchain accepts `1 |> @builtin.ignore`
+syntactically; the semantics of those shapes were not measured). A line that
+ENDS with `|>` (the operator at the end of a line, operand on the next) is not
+treated as a continuation; the corpus has 0 such sites. `|>` inside a construct
+the parser already declines to read (arrow-lambda block bodies, struct-literal
+blocks) stays unread with the rest of that construct. The corpus still holds
+**280** `unmodelled expression` gaps, **220** `arrow lambda`, **35** `catch
+handler`, **12** `noraise handler` and **468** `string interpolation` shapes,
+and **255** unsupported statements (245 unmodelled expression, 5 struct, 4
+for-header, 1 enum). Each count is listed in
+`docs/qa/STATUS_2026-12-13.md` §20. No version bump was made in this round;
 the tagged `v0.1.48` is unchanged, and no public interface changed (so the
 next release's notes carry no new `ExprKind` variant from this pass).
 

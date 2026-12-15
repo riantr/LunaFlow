@@ -192,8 +192,10 @@ test "a named argument keeps the call whole" {
 
 ///|
 test "an unmodelled operator is folded into its statement" {
-  // `|>`, `as` and `..` have no rule in the parser. The right-hand side used
+  // `as` and `..` have no rule in the parser. The right-hand side used
   // to be left behind, and each fragment became a statement of its own.
+  // `|>` used to be one of these; it is a call now (see
+  // `pipe_operator_wbtest.mbt`), and the two-statement pin still holds.
   let pipe = stmts_of(
     (
       #|fn f(v : Int) -> Int {

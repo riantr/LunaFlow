@@ -3,12 +3,24 @@
 /// THEM.
 ///
 /// MEASURED (2026-12-15), at level 3: the analyser over its own source
-/// reports 270 findings in `src/` and `src/command/` -- and every one of them
+/// reports 269 findings in `src/` and `src/command/` -- and every one of them
 /// is answered by something that is IN the source.  Most are MAY-claims
 /// about an index, a divisor or an arithmetic result, answered by a guard;
-/// the 138 `BUDGET-EXCEEDED` claims are COVERAGE claims, and they say
+/// the 137 `BUDGET-EXCEEDED` claims are COVERAGE claims, and they say
 /// what they do not know: the step budget ran out, so no claim about the
 /// rest of that function was decided.  None of them is a defect.
+///
+/// AND THE COUNT MOVED FROM 270 TO 269 WHEN THE PIPE OPERATOR BECAME A CALL.
+/// MEASURED on the round that reads `|>`: the new `&& (dot || pipe)` condition
+/// in `parser.mbt P::swallow_expr_tail` is folded to a known `false` by the
+/// interpreter's `||` rule when both sides are unknown (its right operand
+/// defaults to false), so the branch that kept the abstract loop running is
+/// jumped over under the synthesized input and the function no longer
+/// exhausts its 2,000-step budget; its one `BUDGET-EXCEEDED` claim is the
+/// claim that leaves (`BUDGET-EXCEEDED` 138 -> 137).  The round's new source
+/// -- the helper `parser.mbt P::next_line_starts_with_pipe` and the file
+/// `pipe_operator_wbtest.mbt` -- adds no claim: the move is 269 - 270 = -1,
+/// and every other row is where it was.
 ///
 /// AND THE COUNT MOVED FROM 268 TO 270 WHEN THE `UL` SUFFIX AND HEX `_`
 /// SEPARATORS BECAME PART OF ONE LITERAL TOKEN.  MEASURED on the round that
@@ -630,24 +642,6 @@
 ///                                                               once per string token whose holes
 ///                                                               were read, so the same token is not
 ///                                                               taken back twice
-///   parser.mbt P::swallow_expr_tail       BUDGET-EXCEEDED       a coverage claim, and its wording
-///                                                               is weaker than it sounds: `p.steps`
-///                                                               is the *trial's* counter, and the
-///                                                               check that reports it runs inside
-///                                                               whichever function is executing, so
-///                                                               the claim names the innermost callee
-///                                                               and not the budget's owner.  Measured
-///                                                               three times in one round: this claim
-///                                                               sat on `skip_balanced_braces`, then
-///                                                               on `is_op` -- a two-line predicate --
-///                                                               and then here, while none of those
-///                                                               three functions changed.  One
-///                                                               claim that moves without its
-///                                                               function changing is about the
-///                                                               *trial*, not about the function it
-///                                                               names.  It says the trial did not
-///                                                               finish; it does not say this function
-///                                                               is hard.
 ///   parser.mbt parse_attr                 BUDGET-EXCEEDED       the interpreter's step budget
 ///   parser.mbt parse_if                   BUDGET-EXCEEDED       the recursion depth budget
 ///   parser.mbt P::match_block_at          TAINT-INDEX           the index is a counter into the

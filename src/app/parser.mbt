@@ -561,8 +561,55 @@ fn parse_expr(p : P, min_prec : Int32) -> Expr {
   while true {
     if p.paren > 0 {
       p.skip_all_newlines()
+    } else if min_prec == 0 &&
+      p.peek().kind == TNewline &&
+      p.next_line_starts_with_pipe() {
+      // A PIPE CONTINUES ON THE NEXT LINE when that line starts with `|>`.
+      // MEASURED in the corpus: 13 of its 102 pipe sites start a line after
+      // the closing `)` of a multi-line call (`ThreadSanitizer/sync.mbt:106`,
+      // `channel.mbt:62`, ...). Without this the continuation line was left
+      // behind as a statement of its own. Only the outermost loop reads it:
+      // an inner operand loop leaves the newline to it.
+      p.skip_all_newlines()
     }
     let t = p.peek()
+    // THE PIPE OPERATOR `|>`: below every binary operator, and its operand is
+    // a name or a call.
+    //
+    // MEASURED with the toolchain (2026-12-15): `1 + 2 |> twice` is
+    // `twice(3)`; `1 |> twice |> twice` is `twice(twice(1))`; `1 |> mix(5)` is
+    // `mix(1, 5)` -- the piped value is the FIRST argument; `1 |> (twice)` is
+    // accepted; `1 |> twice == 2` and `1 |> twice + 1` are both rejected as
+    // "Unsupported expression after the pipe operator.".
+    //
+    // Before this the operator had no rule, so the statement-level tail
+    // swallow turned the whole statement into an `unmodelled expression`: the
+    // value that crossed the pipe was never evaluated and the call after it
+    // was never seen.
+    if min_prec == 0 && t.kind == TOp && t.text == "|>" {
+      ignore(p.bump())
+      p.skip_all_newlines()
+      let right = parse_unary(p)
+      let span = left.span.merge(right.span)
+      left = match right.kind {
+        EName(n) => Expr::new(span, ECall(n, [left]))
+        ECall(n, args) => {
+          let all : Array[Expr] = [left]
+          for a in args {
+            all.push(a)
+          }
+          Expr::new(span, ECall(n, all))
+        }
+        _ => {
+          // The toolchain rejects an operand other than a name or a call, so
+          // a shape that reaches this branch is not modelled and is declared
+          // as a gap instead of being guessed at.
+          p.note_unsupported_expression("unmodelled expression")
+          Expr::new(span, EUnknown("pipe"))
+        }
+      }
+      continue
+    }
     // THE PATTERN TEST: `x is None`.
     //
     // The lexer reads `is` as an IDENTIFIER -- `is` starts with a letter,
@@ -1400,10 +1447,29 @@ fn P::next_line_starts_with_catch(self : P) -> Bool {
 }
 
 ///|
+/// Does the next line start with the `|>` operator?
+///
+/// A pipe continues on the next line when that line starts with `|>`. The
+/// token is a two-character operator and cannot begin a statement, so looking
+/// past the newlines is safe.
+fn P::next_line_starts_with_pipe(self : P) -> Bool {
+  let mut off = 0
+  while off < 64 {
+    let t = self.peek_at(off)
+    if t.kind == TNewline {
+      off = off + 1
+      continue
+    }
+    return t.kind == TOp && t.text == "|>"
+  }
+  false
+}
+
+///|
 /// Fold the tail of an expression the parser does not model into the statement
 /// it belongs to, and report whether there was one.
 ///
-/// An operator with no rule -- `|>`, `as`, `..`, the body of an arrow lambda --
+/// An operator with no rule -- `as`, `..`, the body of an arrow lambda --
 /// used to leave its right-hand side behind, and each leftover fragment became
 /// a statement of its own. A fragment that followed a `return` was then
 /// reported as unreachable code, and a fragment that closed a block ended the
@@ -1495,7 +1561,8 @@ fn P::swallow_expr_tail(self : P, stop_at_brace : Bool) -> Bool {
     // The check comes BEFORE the `!swallowed` return below: when the
     // expression filled the line exactly, there is nothing left to swallow ON
     // that line, and the chain still continues on the next one.
-    if self.peek().kind == TNewline && self.next_line_starts_with_dot() {
+    if self.peek().kind == TNewline &&
+      (self.next_line_starts_with_dot() || self.next_line_starts_with_pipe()) {
       self.skip_all_newlines()
       swallowed = true
       continue

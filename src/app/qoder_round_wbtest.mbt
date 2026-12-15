@@ -375,19 +375,18 @@ test "a module-level binding is a module-level binding" {
 ///|
 /// F5: an UNMODELLED TAIL still closes the call it opened.
 ///
-/// `|>` is a legal MoonBit operator -- MEASURED with the toolchain
-/// (2026-12-12): `a |> f(b)` compiles -- but it is not one of the binary
-/// operators the analyser models, so the right-hand side is swallowed as an
-/// unmodelled tail.  The tail opens the call's `(` and owes its `)`, and
+/// The shape was first measured with `|>`, which was not one of the binary
+/// operators the analyser models then: the right-hand side was swallowed as
+/// an unmodelled tail.  The tail opens the call's `(` and owes its `)`, and
 /// before the fix the `)` was left behind as a statement of its own: three
 /// statements where there are two.
 ///
-/// The corpus has the shape: seven of the 863 files the analyser reads hold
-/// a `|>`, among them `moonbit_SnappyTick/timing.mbt:227`.
+/// `|>` is a call now (see `pipe_operator_wbtest.mbt`), so the pin uses `as`,
+/// which the parser still does not model, to keep this property exercised.
 test "an unmodelled tail closes the call it opened" {
   let src =
     #|pub fn f(a : Int, b : Int) -> Int {
-    #|  let x = a |> g(b)
+    #|  let x = a as g(b)
     #|  x
     #|}
   inspect(qr_body_count(src), content="2")
