@@ -272,7 +272,7 @@ artefact: counters a CI gate can read without parsing prose.
 ## Install
 
 ```sh
-moon add riantr/LunaFlow@0.1.47
+moon add riantr/LunaFlow@0.1.48
 ```
 
 That is a **module** dependency, and it belongs in the consumer's `moon.mod`.
@@ -280,7 +280,7 @@ That is a **module** dependency, and it belongs in the consumer's `moon.mod`.
 
 ```toml
 import {
-  "riantr/LunaFlow@0.1.47",
+  "riantr/LunaFlow@0.1.48",
 }
 ```
 
@@ -331,7 +331,7 @@ declaration here. Move this declaration to `moon.pkg`."*
 
 `src/cli` is the executable in the same module — the command line over the same
 library. Registry entry:
-[mooncakes.io/docs/riantr/LunaFlow@0.1.47](https://mooncakes.io/docs/riantr/LunaFlow@0.1.47).
+[mooncakes.io/docs/riantr/LunaFlow@0.1.48](https://mooncakes.io/docs/riantr/LunaFlow@0.1.48).
 
 From a checkout of the module directory, the same executable runs directly:
 
@@ -674,6 +674,26 @@ every package that uses it says so in
 `options("allow-experimental-packages": ...)`. And the minimum host toolchain
 moved up with the swap, because the artifact now asks the host for more symbols
 than the standalone module provided.
+
+### What changed in 0.1.48
+
+**SIX QA PASSES READ CODE THE PARSER USED TO DECLARE AND SKIP. 0.1.48 IS THE RELEASE THAT READS INTERPOLATION HOLES, A FUNCTION HEADER'S `raise` AND `noraise` CLAUSES, `try` EXPRESSIONS, `match` AND `if` IN EXPRESSION POSITION, AND `catch` / `noraise` HANDLER BLOCKS AS ARMS — and the 70-project corpus's unsupported expressions fall from 10,228 to 1,313.**
+
+**THE PUBLISHED INTERFACE CHANGES, AND THESE NOTES DECLARE IT.** `pub(all) enum ExprKind` gains four variants — `EInterp(String, Array[Expr])`, `EMatch(Expr, Array[MatchArm])`, `EIf(Expr, Array[Stmt], Array[Stmt])` and `ECatch(Expr, Array[MatchArm], Array[MatchArm])` — so a consumer that matches `ExprKind` exhaustively has to name the four new arms. `Tok` gains `hole_bodies : Array[(String, Int32)]`, a field of a plain `pub struct`, which a consumer cannot see, so it is not a break. `scripts/qa/release_interface.mjs` finds **1** break a consumer can see, `ExprKind`, and it is named here.
+
+**THE FIRST PASS: THE HOLES ARE READ.** `"v=\{xs[i]}"` arrived as one `TString` whose text held the interpolation, and nothing downstream parsed it. The lexer now hands over each hole's body and source line, and `parse_primary` reads hole bodies as expressions: a token with modelled holes becomes `EInterp(String, Array[Expr])`; a hole that is not modelled stays declared. MEASURED on the corpus: `string interpolation` declarations **5,205 → 850** (−4,355), `unsupported_expressions` **10,228 → 5,873** (−4,355), findings **1,634 → 1,654** (+20), tests **488 → 498**.
+
+**THE SECOND PASS: THE `raise` CLAUSE IS CONSUMED.** A typed `fn f() -> Int raise Error {` had its return type read as `"Int raise Error"`, and a bare `fn main raise {` skipped its whole body. `collect_type` stops a return type at a top-level `raise`, and `parse_fn_head` consumes the clause without modelling exception values. MEASURED: functions **11,494 → 11,501** (+7), statements **76,956 → 77,150** (+194), `unsupported_expressions` **5,873 → 5,821** (−52), findings **1,654 → 1,655** (+1), tests **498 → 504**.
+
+**THE THIRD PASS: `try` IS AN EXPRESSION.** `try e catch { ... }` has the value of `e`, `(e : T)` is consumed as a type ascription, and a header `noraise` clause is consumed; skipped handler bodies are declared under the new shape `noraise handler` instead of turning into a garbage statement. MEASURED: statements **77,150 → 76,857** (−293), `unsupported_statements` **870 → 545** (−325), `unsupported_expressions` **5,821 → 5,630** (−191), findings **1,655 → 1,663** (+8), `noraise handler` **0 → 85**, tests **504 → 516**.
+
+**THE FOURTH PASS: `match` IN EXPRESSION POSITION IS AN `EMatch`.** The **1,692** `match-expression` gaps — whose blocks carried 16,909 arms and 8,233 pattern bindings that no layer read — are parsed into `EMatch(Expr, Array[MatchArm])`, with L2 and the interpreter joining the arms and every expression walker entering them; FFI move tracking is per arm. MEASURED: `match-expression` **1,692 → 0**, statements **76,857 → 79,021** (+2,164), `unsupported_expressions` **5,630 → 3,882** (−1,748), findings **1,663 → 1,751** (+88), tests **516 → 531**.
+
+**THE FIFTH PASS: `if` IN EXPRESSION POSITION IS AN `EIf`.** The **1,698** `if-expression` gaps become `EIf(Expr, Array[Stmt], Array[Stmt])`: the condition is refined true and false in L2, the branch values are joined, and the interpreter runs the taken branch or both when the condition is unknown. MEASURED: `if-expression` **1,698 → 0**, statements **79,021** unchanged, `unsupported_expressions` **3,882 → 2,184** (−1,698), findings **1,751 → 1,867** (+116), tests **531 → 547**.
+
+**THE SIXTH PASS: THE CATCH HANDLER BLOCK IS READ AS ARMS.** `e catch { err => ... }` and `e noraise { b => ... }` were one declared `catch handler` / `noraise handler` shape and a skipped block. They are `ECatch(Expr, Array[MatchArm], Array[MatchArm])` now; a shared `parse_arm_block` reads handler arms without counting them in the `match` inventory, a new `P::stop_arrow_at` stops an arm guard's closing `=>` from being read as an arrow lambda, and the handler arms enter L2, the interpreter and every expression walker. MEASURED: `catch handler` **615 → 35** and `noraise handler` **85 → 12**, `arrow lambda` **330 → 216** (−114; the 118 guards less 4 same-line arms in `moonbit_Ghidra`), string interpolation **573 → 468** (−105), `unmodelled expression` **581 → 582** (+1), statements **79,021 → 79,286** (+265), `unsupported_expressions` **2,184 → 1,313** (−871), findings **1,867 → 1,871** (+4), tests **547 → 561**.
+
+**THE TOTALS ACROSS THE SIX PASSES.** On the same 70-project corpus snapshot: `unsupported_expressions` **10,228 → 1,313** (−8,915), findings **1,634 → 1,871** (+237) — each pass attributed line by line in the QA sections below. `moon test src/app` reads **561 passed, 0 failed** on native, wasm and js (488 at v0.1.47; six new test files: `interp_hole_wbtest.mbt`, `fn_raise_wbtest.mbt`, `try_catch_wbtest.mbt`, `match_expr_wbtest.mbt`, `if_expr_wbtest.mbt`, `catch_handler_wbtest.mbt`). The self-scan row reads **91 files, 1,620 functions, 13,590 statements, 1,002,604 events, 269,369 steps, 135 L2 findings, 325 findings, 0 dead, 0 unreachable, 2 infinite-loop, 31 taint sinks and 588 range_vars** (85 files / 11,469 statements / 851,067 events / 128 L2 / 27 taint sinks at v0.1.47). The ecosystem baselines (measured on 2026-12-15) read `moonbitlang/x@0.5.9` unsupported **1,068 → 540**, findings **296 → 306**; `moonbitlang/async@0.22.11` **2,089 → 1,518**, findings **181 → 197**; `moonbitlang/lexer@0.4.5` **103 → 75**, findings **4** — `ecosystem_regression.mjs` **PASS (3 comparisons, 0 differences)**, `ecosystem_regression_falsify.mjs` 16 assertions, 0 failures.
 
 ### What changed in 0.1.47
 
