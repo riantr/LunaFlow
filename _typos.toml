@@ -21,6 +21,15 @@ extend-exclude = [
   "*.jsonl",
 ]
 
+[default]
+# The gate-table citation names a git commit by its hash; a hex hash is not
+# English, and a 7-digit hash can split into letters that look like a typo
+# (commit 4ba9887 was read as the word "ba"). Ignore the quoted hash in a
+# "commit" field wherever the citation is checked.
+extend-ignore-re = [
+  '"commit":\s*"[0-9a-f]{7,40}"',
+]
+
 [default.extend-words]
 # The project, the registry and the ecosystem around them.
 moonbit = "moonbit"
