@@ -3995,9 +3995,9 @@ The gate, and the result it produced for this version:
 | `moon check --target native` | exit 0, 105 warnings, 0 errors |
 | `moon check --target wasm` | exit 0, 105 warnings, 0 errors |
 | `moon check --target js` | exit 0, 117 warnings, 0 errors |
-| `moon test src/app --target native` | **561 passed, 0 failed** |
-| `moon test src/app --target wasm` | **561 passed, 0 failed** |
-| `moon test src/app --target js` | **561 passed, 0 failed** |
+| `moon test src/app --target native` | **566 passed, 0 failed** |
+| `moon test src/app --target wasm` | **566 passed, 0 failed** |
+| `moon test src/app --target js` | **566 passed, 0 failed** |
 | `node scripts/qa/coverage_route.mjs` | **2 passed, 0 failed** (no reserved identifier, no stale trace) — and it reads the **whole** tree: the string-stripper it uses understands MoonBit's multi-line string, which has **no terminator**, so nothing after one is invisible to it |
 | `node scripts/qa/coverage_route_falsify.mjs` | **11 passed, 0 failed** — the coverage-route check goes red on a reserved identifier planted **after a multi-line literal**, in a file with no literal and before any literal, and names the file; and it stays green on a control (on **copies** of the tree; the tracked sources are never touched) |
 | `moon coverage report -f simp_caret` | exit 0 — `simp_caret` is the format that reads the whole tree; the reporter's own default is `bisect` |
@@ -4321,23 +4321,25 @@ traceable to a file in `reports/`:
 | `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,160 | 516,391 | 3,430 | 0 (no specs) | 0 | 78 | 13.3 s |
 | `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,354 | 675,959 | 216 | 0 (no specs) | 0 | 143 | 18.7 s |
 | `fixtures/vuln_demo` | 1 | 32 | 604 | 16 | 2 / 1 / 3 | 3 | 7 | 23 ms |
-| `LunaFlow` itself (`--dir .`) | 91 | 13,590 | 1,002,604 | 135 | 2 / 1 / 3 | 0 | 31 | 2,215 ms |
+| `LunaFlow` itself (`--dir .`) | 92 | 13,647 | 1,003,433 | 137 | 2 / 1 / 3 | 0 | 31 | 2,404 ms |
 
 The last row has no committed artefact — the self-scan is a run over this
 tree — so its time is the **minimum of six** runs, which is also how the deltas
 below are measured. The wall clock is the **one noisy cell** in that table: the
-six runs that produced this row read **2,215 ms** to **2,270 ms** (2,215 / 2,224 /
-2,270 / 2,259 / 2,246 / 2,229 ms), while every count — files, statements, events,
+six runs that produced this row read **2,404 ms** to **3,056 ms** (3,056 / 2,886 /
+2,456 / 2,483 / 2,404 / 2,552 ms), while every count — files, statements, events,
 L2 findings, VCs, dead, sinks — came back **identical on every one of them**.
 The counts are the deterministic measure; the time is an observation of this
-machine under this load. The previous row's six runs read **4,153 ms** to
-**4,988 ms** (4,693 / 4,988 / 4,707 / 4,240 / 4,174 / 4,153 ms); this row's six
-runs include the new `catch`/`noraise` handler support and its tests: **19**
-fewer declared expression gaps on this same source (**29 → 10**, measured with
-the previous binary on this tree and this binary on it), **475** more statements
-of source (**13,115 → 13,590**) and `events −40,388`, `steps −1,513` against the
-previous published row, so the time cell moved with the work as well as the
-machine. The counts that moved are attributed to the rounds' own source below.
+machine under this load. The previous row's six runs read **2,215 ms** to
+**2,270 ms** (2,215 / 2,224 / 2,270 / 2,259 / 2,246 / 2,229 ms); this row's six
+runs include the `UL` and hex-`_` literal fix and its tests: the source grew by
+one test file and three statements in the edited lexer/parser (**91 → 92 files**,
+**13,590 → 13,647** statements, +57), `events +829` and `steps +468` against the
+previous published row, and the previous binary on this same source reads the
+same counts as this binary (the tree holds no `UL` literal in code — the new
+test file's literals are inside its test strings — so the fix moves the corpus,
+not the self-scan). The counts that moved are attributed to the rounds' own
+source below.
 
 **THE JUMP FROM 1,108 ms IS THE MACHINE, MEASURED PAIRED, NOT THE CHANGE.** The same tree **without** the recursion fix — the fix is one claim and one trace event — read **2,036 ms** to **2,343 ms** over five runs on this machine minutes earlier, and the tree **with** it read **2,092 ms** to **2,168 ms** minutes later, in that session. The two ranges overlap, and the medians — **2,100 ms** without the fix, **2,142 ms** with it — differ by **42 ms**, which is smaller than the **307 ms** spread the same binary showed over its own five runs. One further run, taken **immediately after the rebuild**, read **4,687 ms**: the binary was cold, and it is not in the published set. The change costs one claim and one event, and the wall clock does not see them.
 
@@ -4562,7 +4564,7 @@ arrays' lengths — and they are gone: the relation is in the value domain now,
 and a paired fixture says the layer can tell that shape from the same code with
 one of the two pushes removed. The number to read is the one in the table above.
 
-On this tree the row reads **91 files, 13,590 statements, 1,002,604 events, 135 L2
+On this tree the row reads **92 files, 13,647 statements, 1,003,433 events, 137 L2
 findings, 0 dead and 31 taint sinks**, and it moved for the reasons this
 paragraph has been naming all along: the new checks are new source, and the
 analyzer is one of the modules it analyses. The **QA round of 2026-12-15, fourth
@@ -4587,7 +4589,16 @@ the previous binary declared on this tree are gone — the same tree reads **29 
 evaluated; the new test file is new source (**90 → 91 files**), the previous
 binary on the same tree reads **13,581** statements where the new one reads
 **13,590** (+9 statement arm bodies now parsed), and the two binaries agree on
-**325** findings and **135** L2. The **L2** column moved for a third
+**325** findings and **135** L2. And the **QA round of 2026-12-15, seventh pass**
+moved it once more: `0UL` is one `UInt64` literal token now and hex `_`
+separators stay inside a hex literal, so the new test file is new source
+(**91 → 92 files**, **13,590 → 13,647** statements, +57: 54 in the new file and
+3 in the edited lexer/parser), the lexer's `take_int_suffix` gains two
+`INTEGER-OVERFLOW` claims (**135 → 137** L2, **325 → 327** findings, both in
+`src/app/lexer.mbt take_int_suffix`), events **1,002,604 → 1,003,433** (+829),
+steps **269,369 → 269,837** (+468), sinks 31 and range_vars 588 unchanged; the
+previous binary on this same tree reads the same counts as this binary. The
+**L2** column moved for a third
 reason — the layer's blanket taint rule was replaced, and the five findings it
 had invented on this tree (four in `src/app/interp.mbt`, one in the fixture) are
 not in the count — and for a fourth: the value domain now relates two arrays'
@@ -5667,6 +5678,258 @@ a declared gap (`unmodelled expression`); only the `try e` form has an inner
 expression value. Each count is listed in `docs/qa/STATUS_2026-12-13.md` §15.
 No version bump was made in this round; the tagged `v0.1.47` is unchanged, and
 the next release's notes must name the `ExprKind::EInterp` variant.
+
+### The QA round of 2026-12-15, seventh pass — the `UL` suffix and hex `_` separators belong to the literal
+
+One question, asked of the tree 0.1.48 shipped: **MoonBit spells the type of an
+integer literal in the literal itself (`15L` Int64, `15U` UInt, `0UL` UInt64)
+and lets a hex literal carry `_` separators — where did the lexer stop short of
+the language it reads?**
+
+#### What was measured first
+
+MEASURED with the toolchain (`moon 0.1.20261207`, `454d7df 2026-12-07`,
+`moonc v1.0.0-rc2+ca74ebe6d`, 2026-12-04): `15L`, `15U`, `0UL` and
+`0xFFFF_FFFF_FFFF_FFFFUL` are accepted, while lowercase `15l`, `15u` and `0ul`
+are rejected. The lexer's `take_int_suffix` took only ONE character of suffix,
+so `0UL` became the number `0U` and the identifier `L`; its hex scan did not
+accept `_`, so every hex literal with a separator split at the first `_`; and
+`int_literal_type` tested only the last character, so even a whole `0UL` token
+would have been read as an `Int64`. The rest of the expression was left behind
+as statements of its own and counted as an `unmodelled expression` gap.
+
+On the 70-project corpus snapshot (1,138 files) the source holds **767** `UL`
+literals in **83 files** across **16 projects**: **595** decimal (582 plain, 13
+with `_`) and **172** hexadecimal (109 plain, 63 with `_`); all 767 are
+uppercase `UL` (an earlier decimal-only text probe reported 595 because its
+pattern stopped at the `x` of a hex literal). A probe over the tree
+(`_build/qa/r8_ul_probes`) reads `let x = 0UL` as 2 statements, 1
+`unmodelled expression` statement gap and 1 expression gap, while `15L` and
+`15U` already read as one token.
+
+#### What was repaired
+
+- `src/app/lexer.mbt`: `take_int_suffix` accepts the two-character `UL` suffix
+  in one step (`i + 2`, `col + 2`); the single-character `L` / `l` / `u` / `U`
+  path is unchanged; and the hex-digit scan accepts `_` separators.
+- `src/app/parser.mbt`: `int_literal_type` checks the two-character `UL` BEFORE
+  the last-character tests and returns `Some("UInt64")`; `15L` still names
+  `Int64` and `15U` `UInt`; `parse_primary` seeds a suffixed literal as
+  `EUnknown("<type> literal")` as before. The doc comments of `take_int_suffix`,
+  `int_literal_type` and `parse_primary` now carry the toolchain measurement
+  above (the old comment said `15u` was accepted; the toolchain rejects it).
+- `src/app/uint64_literal_wbtest.mbt` (new, 5 tests): one token for `0UL`,
+  `1_000UL`, `0xFFFF_FFFF_FFFF_FFFFUL` and a `0UL..5UL` range; `UInt64 literal`
+  for the three spellings with `15L` → `Int64 literal` and `15U` → `UInt
+  literal` as negative controls; a condition `n == 0xFFFF_FFFF_FFFF_FFFFUL`
+  leaves 0 gaps; a match with `0UL` / `1UL` patterns counts 2 literal arms and
+  0 bindings; a `for i in 0UL..<10UL` range is one `ERange` with both ends read
+  as `UInt64 literal`.
+- `src/app/pkg.generated.mbti` does not change: no public signature moves.
+  `moon test src/app` reads **566 passed, 0 failed** on native, wasm and js
+  (561 → 566).
+
+#### MEASURED, ON ONE VARIABLE: the corpus (70 projects)
+
+The baseline binary is the round-7 binary (`_build/qa/selfR7/cli.exe`, SHA-256
+prefix `209338C5FD2049DB`), whose source is the 0.1.48 tree (the release commit
+changed only `README.md` and `moon.mod`); the new binary is this tree
+(`F4AA6E26B8D892FF`). Both ran over the same corpus snapshot. **16 of the 70
+projects** lowered their `unsupported_expressions` — the other 54 are
+unchanged on every counter — and **6 projects' findings sidecars differ**, the
+other 64 identical:
+
+| project | statements | unsup expr | events | steps | findings |
+| --- | ---: | ---: | ---: | ---: | --- |
+| `moonbit_ASLR` | −11 | −59 | +17,283 | +3,015 | 6 → 7 (+1) |
+| `moonbit_CFFExplorer` | +3 | −10 | 0 | 0 | 0 |
+| `moonbit_CIG` | 0 | −1 | +168 | 0 | 0 |
+| `moonbit_KuiwanCodeSecurity` | 0 | −2 | 0 | 0 | 0 |
+| `moonbit_MicrosoftDefender` | −2 | −9 | +1 | 0 | 2 → 3 (+1) |
+| `moonbit_ProcMon` | 0 | −6 | 0 | 0 | 0 |
+| `moonbit_SeccompBPF` | −8 | −23 | +464 | −2,336 | 37 → 36 (−1) |
+| `moonbit_ShadowCallStack` | 0 | −10 | +10 | 0 | 7 → 9 (+2) |
+| `moonbit_StackCanary` | −6 | −10 | +576 | −514 | 9 → 10 (+1) |
+| `moonbit_SymantecDLP` | 0 | −2 | +82 | 0 | 0 |
+| `moonbit_Topsec` | 0 | −3 | 0 | 0 | 0 |
+| `moonbit_Tracee` | 0 | −1 | 0 | 0 | 0 |
+| `moonbit_WriteProcessMemory_DebugActiveProcess` | 0 | −10 | 0 | 0 | 0 |
+| `moonbit_checksec` | +1 | −5 | 0 | +1 | 0 |
+| `moonbit_pefile` | −56 | −30 | +1,776 | +166 | 36 → 38 (+2) |
+| `moonbit_x64dbg` | −2 | −29 | +93 | −32 | 0 |
+
+Totals: files **1,138** and functions **11,501** are unchanged; statements
+**79,286 → 79,205** (−81; 2 up, 6 down, 62 same) and `unsupported_statements`
+**557 → 343** (−214; 0 up, 16 down, 54 same); `unsupported_expressions`
+**1,313 → 1,103** (−210; 0 up, 16 down, 54 same); findings **1,871 → 1,877**
+(+6; 5 up, 1 down, 64 same); abstract findings **1,227 → 1,230** (+3); dead
+**0**, unreachable **1**, infinite-loop **7** unchanged; taint sinks **342 →
+345** (+3); trace events **3,670,618 → 3,691,071** (+20,453; 9 up, 0 down, 61
+same); steps **715,766 → 716,066** (+300; 3 up, 3 down, 64 same).
+
+Shapes: `unmodelled expression` **582 → 368** (−214) and `arrow lambda`
+**216 → 220** (+4); `catch handler` 35, `noraise handler` 12 and `string
+interpolation` 468 are unchanged. Sum **1,313 → 1,103** =
+`unsupported_expressions`, and `unsupported_expressions == sum(shapes)` holds
+**70/70** on both sides. Statement shapes: unmodelled expression **547 → 333**
+(−214), enum 1, struct 5, for-header 4 (sum **557 → 343**).
+
+- **The 214 removed `unmodelled expression` gaps, attributed line by line.**
+  A probe that prints every expression gap was run with both binaries
+  (`_build/qa/r8_gaps.txt` over the corpus for the baseline and
+  `_build/qa/r8_gaps_new.txt` for this tree); the only removed rows are **214
+  `unmodelled expression`** and no unmodelled row was added. **183** come from
+  the `UL` suffix — **121** decimal, **41** plain hex, **21** underscore hex —
+  and **31** from the hex `_` separator without a `UL` suffix (`moonbit_checksec`
+  5, `moonbit_pefile` 26). Of the 214 lines, 178 hold the literal on the gap's
+  own line, 27 hold a hex-`_` literal without `UL`, and 9 are the `}` or
+  `} else {` continuation of a statement whose literal sits on an earlier line
+  (5 resolve to `UL` — ASLR 3, CFFExplorer 2 — and 4 to hex `_` in
+  `moonbit_pefile` `resource.mbt`:136,138,152,182).
+- **The 4 added `arrow lambda` shapes are exposed, not new code.** All four are
+  in `moonbit_ShadowCallStack` `scs_test.mbt:90,99,127,215`:
+  `s.call(11UL, () => 40 + 2)` and its siblings. The old binary swallowed the
+  second argument inside the split literal's unmodelled tail; the new one
+  reaches the `() =>` and counts it as `arrow lambda` (still a declared gap).
+  `moonbit_ShadowCallStack` therefore reads `unmodelled expression` **16 → 2**
+  and `arrow lambda` **24 → 28**, `unsupported_expressions` −10 net.
+- **The match inventory moved in two places.** `moonbit_CFFExplorer` arms
+  **518 → 520** (+2), bindings **358 → 360** (+2), expressions **159 → 160**
+  (+1), constructor shapes **411 → 413**: the `match` at `pe/parse.mbt:664`
+  (`Ok(v) => v`, `Err(err) => return Err(err)`) sat behind the
+  `0x8000000000000000UL` / `0xffffUL` / `0xffffffffUL` gaps and is now reached.
+  `moonbit_pefile` keeps its arms and shapes but bindings go **88 → 85** (−3):
+  three patterns held underscore hex literals inside a constructor and the old
+  lexer counted the stray `_3344`, `_FFF0` and `_0000UL` identifiers as
+  bindings (`pefile_test.mbt:292,299`, `pefile_wbtest.mbt:52`); as one literal
+  token each binds nothing.
+- **The statement column** counts *understood* statements (`parsed_stmts`); a
+  statement that used to be split around an unsupported literal, or absorbed
+  into one, moves with the repair. Six projects drop (ASLR −11, Defender −2,
+  SeccompBPF −8, StackCanary −6, pefile −56, x64dbg −2) and two rise
+  (CFFExplorer +3, checksec +1), net −81.
+
+Findings sidecars: **64 identical, 6 different**. Gained rows by rule:
+`TAINT-INDEX` **4**, `BUDGET-EXCEEDED` **2**, `INTEGER-OVERFLOW` **2**,
+`UNREACHABLE` **1** (**9** rows); lost: `BUDGET-EXCEEDED` **2**,
+`INTEGER-OVERFLOW` **1** (**3** rows). Net **+6** = 9 − 3.
+
+- **`moonbit_ASLR` +1** (6 → 7): `BUDGET-EXCEEDED` (dynamic, unknown) on
+  `cmd_verify` `cmd/main/main.mbt:265`, `function step budget max_steps=2000`.
+  More statements are modelled and executed now (project steps +3,015), so
+  the function reaches its 2,000-step budget.
+- **`moonbit_MicrosoftDefender` +1** (2 → 3): `TAINT-INDEX` (L2-abstract,
+  certain, `digits[top]`) on `hex64` `utils.mbt:83`. `0UL` and `16UL` are read
+  now, so parameter `n`'s unknown value flows through `idx = (x % 16UL).to_int()`
+  into `digits[idx]`.
+- **`moonbit_SeccompBPF` −1** (37 → 36): +1 `BUDGET-EXCEEDED` on `restrict_domain`
+  `rules.mbt:466`; −2 `BUDGET-EXCEEDED` on `find_min_with_masks` `rules.mbt:406`
+  and `bit_is_set` `rules.mbt:390`. `0UL` / `1UL` in those two helpers are read
+  now; project steps fall **−2,336** and the budget cross moves from the two
+  helpers to their caller.
+- **`moonbit_ShadowCallStack` +2** (7 → 9): `TAINT-INDEX` (dynamic+symbolic,
+  unknown) on `ShadowStack::unsafe_flip_token` `core.mbt:315`
+  (`self.tokens[depth] = -1 (synthesized input)`) and `unsafe_flip_tag`
+  `core.mbt:327` (`self.tags[depth] = -1 (synthesized input)`). The `^ 1UL`
+  assignment is a modelled statement now, so the array write's index is
+  analysed for the first time; taint sinks **+2**.
+- **`moonbit_StackCanary` +1** (9 → 10): `TAINT-INDEX` (dynamic+symbolic,
+  unknown, `digits[nibble] = ? (synthesized input; array length 16 as
+  modelled)`) on `hex_word` `canary.mbt:84`. The `& 0xFUL` mask is read now,
+  so the unknown `word` reaches the nibble index; taint sinks **+1**.
+- **`moonbit_pefile` +2** (36 → 38, +3 / −1): +1 `UNREACHABLE` (L2-abstract,
+  certain, `else-branch is unreachable for the abstract input set`,
+  `(((base < 0) || (delta < 0)) || (base > (max_int_value - delta)))`) and +1
+  `INTEGER-OVERFLOW` (L2-EVA, `result [-2148466688,-983041] vs type
+  [-2147483648,2147483647]`) both on `add_offset` `reader.mbt:23`; −1
+  `INTEGER-OVERFLOW` on `add_offset` `reader.mbt:29` (old `result
+  [0,4294967294]`); +1 `INTEGER-OVERFLOW` on `walk_resource_entry`
+  `resource.mbt:146` (`result [-2147483647,2147483648]`). The root is
+  `reader.mbt:4` `let max_int_value : Int32 = 0x7FFF_FFFF`: the old lexer split
+  it at `_` and read `0x7FFF` (32767); it is now `0x7FFFFFFF`, and the
+  `0x8000_0000` / `0x7FFF_FFFF` masks in the resource walk parse too, moving the
+  ranges and the abstract branch condition.
+
+#### THE SELF-SCAN AND THE REGISTER
+
+On this tree: **92 files, 1,628 functions, 13,647 statements, 1,003,433
+events, 269,837 steps, 137 L2 findings, 327 findings, 0 dead, 0 unreachable,
+2 infinite-loop, 31 taint sinks, 588 range_vars**, `unsupported_statements`
+**4** (unmodelled expression 4), `unsupported_expressions` **10** (string
+interpolation 4, unmodelled expression 6; sums to 10; catch handler 0,
+`noraise handler` 0, arrow lambda 0, `if-expression` 0); `match_inventory`:
+statements **674**, expressions **266**, arms **3,113**, guards 0, alternatives
+119, bindings **2,424**; VCs **2 / 1 / 3**. The six self-scan runs read
+**2,404 ms** to **3,056 ms** (3,056 / 2,886 / 2,456 / 2,483 / 2,404 / 2,552 ms)
+with identical counts.
+
+**The difference is the round's own source, and both binaries agree on this
+tree.** The previous binary on this same tree reads every count above
+identically (the tree holds no `UL` literal in code; the new test file's
+literals are inside its test strings), so the move from the previous row (91
+files, 13,590 statements, 1,002,604 events, 269,369 steps, 135 L2, 325
+findings) is new source only: **+1 file, +8 functions, +57 statements** —
+**54** statements and **8** functions in `src/app/uint64_literal_wbtest.mbt`
+scanned alone (1 file, 8 functions, 54 statements, 36 events, 12 steps, 0
+findings, match inventory statements 4, expressions 2, arms 16, bindings 7 —
+exactly the whole-tree inventory delta) plus **3** statements in the edited
+`lexer.mbt` (2: the new `if` and its `return`) and `parser.mbt` (1: the new
+`if`); **+829 events, +468 steps, +2 findings and +2 L2**, the two findings
+being the two new `INTEGER-OVERFLOW` claims in `lexer.mbt take_int_suffix`
+(`i + 1` in the look-ahead and the returned `(i + 2, col + 2)` pair; the old
+single-character offset is the third claim). Sinks 31 and range_vars 588 are
+unchanged.
+
+`node scripts/qa/selfscan_register.mjs`: **PASS (219 passed, 0 failure(s))**.
+The register is **270** claims (was 268): the move **268 → 270 (+2)** is
+`INTEGER-OVERFLOW` only, both on `lexer.mbt take_int_suffix` (**1 → 3**);
+the other families are unchanged (`BUDGET-EXCEEDED` 138, `INTEGER-OVERFLOW` 64,
+`TAINT-INDEX` 36, `INDEX-OOB` 26, `INVALID-CAST` 3, `TAINT-INDEX-RANGE` 2,
+`DIVISION-BY-ZERO` 1). `selfscan_register_falsify.mjs` passes **11**
+assertions, 0 failures.
+
+#### ECOSYSTEM
+
+`ecosystem_regression.mjs` on the same pinned trees: only
+`moonbitlang/x@0.5.9` moves; `moonbitlang/async@0.22.11` and
+`moonbitlang/lexer@0.4.5` agree with the baseline.
+
+- `moonbitlang/x@0.5.9`: statements **10,632 → 10,618** (−14),
+  `unsupported_statements` **235 → 199** (−36), `unsupported_expressions`
+  **540 → 504** (−36; shapes now arrow lambda 313, catch handler 2,
+  `if-expression` 1, string interpolation 32, unmodelled expression **192 →
+  156**), events **644,770 → 644,882** (+112), steps **79,093** unchanged,
+  taint sinks 58 and range_vars 222 unchanged, abstract findings 214 and
+  findings **306** unchanged (sidecar byte-identical, SHA-256 `09544f7a…`).
+  A probe diff over the same tree (`_build/qa/xprobe_old.txt` vs
+  `_build/qa/xprobe_new.txt`) removes **36** `unmodelled expression` gaps and
+  adds none outside the probe's interpolation accounting: all 36 sit on a
+  line with a `UL` literal — 23 decimal, 11 plain hex, and 2 continuation
+  lines (`time/internal/tzif/parse.mbt:66` after `6UL` at :62;
+  `crypto/sha512.mbt:70` after the `UL` table at :64-69). The tree holds
+  **146** `UL` literals (29 decimal, 115 plain hex, 2 underscore hex).
+
+The baseline was rewritten deliberately with `--write-baseline` on the same
+pinned versions (`measured_on` 2026-12-15, toolchain `moon 0.1.20261207
+(454d7df 2026-12-07)`), after which `ecosystem_regression.mjs` reads **PASS
+(3 comparisons, 0 differences)** and `ecosystem_regression_falsify.mjs`
+**PASS (16 assertions, 0 failures)**.
+
+#### WHAT THIS ROUND DOES NOT CLOSE
+
+Lowercase `ul` stays unaccepted (the toolchain rejects `0ul` too); the lexer's
+lenient single-character `l` / `u` suffix paths still accept `15l` / `15u`
+even though the toolchain rejects them — the comments now record that
+measurement, the behaviour was not changed in this round. A suffixed integer
+stays an `EUnknown("<type> literal")` seed: the abstract domain has no 64-bit
+interval, so `0UL` carries no range and no constant fold. The corpus still
+holds **368** `unmodelled expression` gaps, **220** `arrow lambda`, **35**
+`catch handler`, **12** `noraise handler` and **468** `string interpolation`
+shapes, and **343** unsupported statements (333 unmodelled expression, 5
+struct, 4 for-header, 1 enum). Each count is listed in
+`docs/qa/STATUS_2026-12-13.md` §19. No version bump was made in this round;
+the tagged `v0.1.48` is unchanged, and no public interface changed (so the
+next release's notes carry no new `ExprKind` variant from this pass).
 
 ### The QA round of 2026-12-15, sixth pass — the catch handler block is read as arms
 

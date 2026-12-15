@@ -3,12 +3,21 @@
 /// THEM.
 ///
 /// MEASURED (2026-12-15), at level 3: the analyser over its own source
-/// reports 268 findings in `src/` and `src/command/` -- and every one of them
+/// reports 270 findings in `src/` and `src/command/` -- and every one of them
 /// is answered by something that is IN the source.  Most are MAY-claims
 /// about an index, a divisor or an arithmetic result, answered by a guard;
 /// the 138 `BUDGET-EXCEEDED` claims are COVERAGE claims, and they say
 /// what they do not know: the step budget ran out, so no claim about the
 /// rest of that function was decided.  None of them is a defect.
+///
+/// AND THE COUNT MOVED FROM 268 TO 270 WHEN THE `UL` SUFFIX AND HEX `_`
+/// SEPARATORS BECAME PART OF ONE LITERAL TOKEN.  MEASURED on the round that
+/// reads `0UL` as one `UInt64` literal: `take_int_suffix` gained the
+/// two-character branch, so the offsets it adds carry two more
+/// `INTEGER-OVERFLOW` claims (`i + 1` in the look-ahead at line 80 and the
+/// returned `(i + 2, col + 2)` pair at line 81; the old single-character
+/// offset is the third).  The move is 270 - 268 = +2, both in
+/// `lexer.mbt take_int_suffix` (1 -> 3).
 ///
 /// AND THE COUNT MOVED FROM 264 TO 268 WHEN `catch` / `noraise` HANDLER
 /// BLOCKS BECAME ARMS (`ExprKind::ECatch`).  MEASURED on the round that reads
@@ -579,10 +588,14 @@
 ///                                                               `i + 1` are offsets
 ///   lexer.mbt read_unicode_escape         2 x INTEGER-OVERFLOW  `code * 16 + v`, and both
 ///                                                               are counted here
-///   lexer.mbt take_int_suffix             INTEGER-OVERFLOW      the index is an offset into
+///   lexer.mbt take_int_suffix             3 x INTEGER-OVERFLOW  the index is an offset into
 ///                                                               the source, and the
 ///                                                               function advances it by
-///                                                               one
+///                                                               one or two: the look-ahead
+///                                                               `i + 1`, the returned
+///                                                               `(i + 2, col + 2)`, and the
+///                                                               single-character
+///                                                               `(i + 1, col + 1)`
 ///   lexer.mbt take_double_suffix          INTEGER-OVERFLOW      the same offsets, in the
 ///                                                               suffix reader of a
 ///                                                               double literal

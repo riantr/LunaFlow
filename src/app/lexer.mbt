@@ -64,17 +64,22 @@ pub fn Tok::is_ident(self : Tok) -> Bool {
 /// The TYPE SUFFIX of an INTEGER literal, when it has one.
 ///
 /// MoonBit spells the type of a literal in the literal itself: `15L` is an
-/// `Int64` and `15u` a `UInt`.  MEASURED with the toolchain (2026-12-12):
-/// `15L`, `15u`, `0x1FL` and `0xFFu` are all accepted, and the lexer used to
-/// split `15L` into the number `15` and the identifier `L`.  The parser then
-/// left the closing delimiter of the expression that held the literal behind:
-/// the stray `)` became a statement of its own, and the CFG reported it as
-/// unreachable code.  The suffix belongs to the literal.
+/// `Int64`, `15U` a `UInt`, and `0UL` a `UInt64`.  MEASURED with the
+/// toolchain (moon 0.1.20261207): `15L`, `15U`, `0UL` and
+/// `0xFFFF_FFFF_FFFF_FFFFUL` are accepted; lowercase `15l`, `15u` and `0ul`
+/// are rejected.  The lexer used to take only ONE character of suffix, so
+/// `0UL` was split into the number `0U` and the identifier `L`: the rest of
+/// the expression that held the literal was left behind as statements of its
+/// own, and the literal was never seen as a `UInt64`.  The suffix belongs to
+/// the literal.
 fn take_int_suffix(src : String, i : Int32, col : Int32) -> (Int32, Int32) {
   if i >= src.length() {
     return (i, col)
   }
   let d = src.get_char(i).unwrap_or(' ')
+  if d == 'U' && i + 1 < src.length() && src.get_char(i + 1) == Some('L') {
+    return (i + 2, col + 2)
+  }
   if d == 'L' || d == 'l' || d == 'u' || d == 'U' {
     (i + 1, col + 1)
   } else {
@@ -249,11 +254,17 @@ pub fn lex_at(src : String, base_line : Int32) -> Array[Tok] {
       if c == '0' &&
         i + 1 < n &&
         (src.get_char(i + 1) == Some('x') || src.get_char(i + 1) == Some('X')) {
+        // A hex literal may carry `_` separators: MEASURED with the toolchain
+        // (moon 0.1.20261207), `0xFFFF_FFFF_FFFF_FFFFUL` is one accepted
+        // literal.  Without `_` in this scan the literal split at the first
+        // separator, and the identifier-shaped tail was never read as part
+        // of it.
         i = i + 2
         col = col + 2
         while i < n {
           let d = src.get_char(i).unwrap_or(' ')
           if is_digit(d) ||
+            d == '_' ||
             (d.to_int() >= 97 && d.to_int() <= 102) ||
             (d.to_int() >= 65 && d.to_int() <= 70) {
             i = i + 1

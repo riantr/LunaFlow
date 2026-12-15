@@ -381,18 +381,20 @@ fn render_tokens(toks : Array[Tok], from : Int32, to : Int32) -> String {
 ///|
 /// The type an INTEGER literal names, when it names one.
 ///
-/// `15L` is an `Int64` and `15u` a `UInt`.  The suffix is part of the
-/// literal: MEASURED with the toolchain (2026-12-12), `15L`, `15u`, `0x1FL`
-/// and `0xFFu` are all accepted spellings, and the lexer used to split `15L`
-/// into the number `15` and the identifier `L` -- which left the closing
-/// delimiter of the expression that held the literal behind as a statement of
-/// its own.
+/// `15L` is an `Int64`, `15U` a `UInt` and `0UL` a `UInt64`.  The suffix is
+/// part of the literal: MEASURED with the toolchain (moon 0.1.20261207),
+/// `15L`, `15U`, `0UL` and `0xFFFF_FFFF_FFFF_FFFFUL` are accepted spellings
+/// while `15l`, `15u` and `0ul` are rejected.  The two-character suffix is
+/// checked first: `UL` ends in `L`, so testing only the last character would
+/// misread a `UInt64` literal as an `Int64` one.
 fn int_literal_type(s : String) -> String? {
   if s.length() < 2 {
     return None
   }
   let last = s.get_char(s.length() - 1).unwrap_or(' ')
-  if last == 'L' || last == 'l' {
+  if s.length() >= 3 && s.get_char(s.length() - 2) == Some('U') && last == 'L' {
+    Some("UInt64")
+  } else if last == 'L' || last == 'l' {
     Some("Int64")
   } else if last == 'u' || last == 'U' {
     Some("UInt")
@@ -1002,11 +1004,11 @@ fn parse_primary(p : P) -> Expr {
     TInt => {
       ignore(p.bump())
       // A literal with a TYPE SUFFIX names a type the abstract domain does
-      // not have: `15L` is an Int64 and `15u` a UInt, and the domain's
-      // integer interval is 32 bits wide.  The honest seed for such a value
-      // is the one an Int64 PARAMETER already gets -- TOP -- because a range
-      // claimed for it would be a range of the wrong type, and the check on
-      // it would be a check the contract says is not made.
+      // not have: `15L` is an Int64, `15U` a UInt and `0UL` a UInt64, and
+      // the domain's integer interval is 32 bits wide.  The honest seed for
+      // such a value is the one an Int64 PARAMETER already gets -- TOP --
+      // because a range claimed for it would be a range of the wrong type,
+      // and the check on it would be a check the contract says is not made.
       match int_literal_type(t.text) {
         Some(ty) => Expr::unknown(span_from(t, t, p.file), ty + " literal")
         None =>
