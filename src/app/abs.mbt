@@ -208,6 +208,9 @@ fn abs_join_state(a : AbsState, b : AbsState) -> AbsState {
   // The same is true of a length EQUALITY: two arrays that grew together on
   // one side may not have on the other.
   prune_length_eq(out, a, b)
+  // The same is true of the product and non-zero relations: one side of a
+  // branch (or the zero-iteration entry of a loop) may not carry them.
+  prune_product_facts(out, a, b)
   out
 }
 
@@ -247,6 +250,15 @@ fn abs_widen(old : AbsState, next : AbsState) -> AbsState {
   for pair in next.env.to_array() {
     let name = pair.0
     let cn = pair.1
+    // A relation is not an interval and cannot be widened: a product or
+    // non-zero fact survives only when the two sides state it identically.
+    if name.has_prefix(PROD_PREFIX) || name.has_prefix(NONZERO_PREFIX) {
+      match old.env.get(name) {
+        Some(co) => if abs_val_equal(co.v, cn.v) { out.env[name] = cn }
+        None => ()
+      }
+      continue
+    }
     match old.env.get(name) {
       Some(co) =>
         match (co.v, cn.v) {
@@ -306,6 +318,15 @@ pub struct AbsContext {
   /// The module's GLOBAL REGION: the abstract value of each top-level
   /// binding. A name that is not local may still be a global.
   globals : Map[String, AbsCell]
+  /// THE CALL-SITE PREMISES: for every call `f(a0, a1, ...)` the analysis
+  /// saw, the abstract value of argument `i` under the key `f#i`. A function
+  /// that is not exported is re-analysed on the meet of its call sites
+  /// (`premise_seed`), so a precondition the callers always satisfy is not
+  /// lost the way a standalone-entry analysis loses it. MEASURED on
+  /// `moonbit_causalnex`: `array_split` is only called from `gp_index`
+  /// with `n_splits = n / max_chunk_size + 1 >= 2`, after the early return
+  /// that requires `max_chunk_size > 0` and `n > max_chunk_size`.
+  premises : Map[String, AbsCell]
   mut steps : Int32
   max_steps : Int32
 }
@@ -464,6 +485,7 @@ fn abs_cmp(
 ///|
 fn abs_binop(
   ctx : AbsContext,
+  st : AbsState,
   eva : EvaState,
   op : BinOp,
   a_expr : Expr,
@@ -472,6 +494,15 @@ fn abs_binop(
   b : AbsCell,
 ) -> AbsCell {
   let t = srcs_union(a.srcs, b.srcs)
+  // A divisor the state knows to be NON-ZERO cannot divide by zero.  The
+  // loop-bound facts (`relation.mbt`) record that a divisor is a factor of a
+  // bound the loop body only runs under while the bound is positive; the
+  // interval still contains zero, because the interval cannot carry that
+  // correlation, and this is the relation that can.
+  let divisor_safe = match b_expr.kind {
+    EName(n) => is_known_nonzero(st, n)
+    _ => false
+  }
   match (a.v, b.v) {
     (AInt(al, ah), AInt(bl, bh)) =>
       match op {
@@ -504,22 +535,42 @@ fn abs_binop(
           AbsCell::new(AInt(lo, hi), t)
         }
         OpDiv => {
-          eva_check_divzero(ctx, al, ah, bl, bh, a_expr.span.start_line)
+          if !divisor_safe {
+            eva_check_divzero(ctx, al, ah, bl, bh, a_expr.span.start_line)
+          }
           if bl <= 0 && bh >= 0 {
             AbsCell::new(ATop, t)
           } else {
             // The division is done in 64 bits: -2147483648 / -1 overflows in
             // 32 bits, and the parameter SEEDING puts the lower bound
             // exactly there.
-            let (lo, hi) = eva_clamp32(
-              al.to_int64() / bl.to_int64(),
-              ah.to_int64() / bh.to_int64(),
-            )
+            //
+            // For a NON-NEGATIVE dividend and a POSITIVE divisor the
+            // quotient's bounds are al / bh (smallest dividend over largest
+            // divisor) and ah / bl (largest over smallest). Dividing like by
+            // like instead gave [2/1, max/max] = [2, 1] for `n [2,max] /
+            // d [1,max]` -- an INVERTED interval, which then turned
+            // `n_splits = n / max_chunk_size + 1` into an empty premise and
+            // lost the caller precondition `n_splits >= 1` that keeps
+            // `array_split`'s `/` and `%` safe.
+            let q_lo = if al >= 0 && bl > 0 {
+              al.to_int64() / bh.to_int64()
+            } else {
+              al.to_int64() / bl.to_int64()
+            }
+            let q_hi = if al >= 0 && bl > 0 {
+              ah.to_int64() / bl.to_int64()
+            } else {
+              ah.to_int64() / bh.to_int64()
+            }
+            let (lo, hi) = eva_clamp32(q_lo, q_hi)
             AbsCell::new(AInt(lo, hi), t)
           }
         }
         OpMod => {
-          eva_check_divzero(ctx, al, ah, bl, bh, a_expr.span.start_line)
+          if !divisor_safe {
+            eva_check_divzero(ctx, al, ah, bl, bh, a_expr.span.start_line)
+          }
           // THE REMAINDER IS BOUNDED BY THE DIVISOR, not by the dividend.
           //
           // MEASURED on the toolchain (2026-12-06): `-7 % 3 = -1`,
@@ -816,6 +867,45 @@ fn abs_magnitude(lo : Int32, hi : Int32) -> Int64 {
 }
 
 ///|
+/// Propagate a LOWER BOUND on a name to the arrays whose length is known to
+/// be at least that name plus a margin.
+///
+/// `record_length_bound(st, n, arr, m)` records `n <= len(arr) - m`, so a
+/// refinement that proves `n >= lb` also proves `len(arr) >= lb + m`.  This
+/// is what makes an early return on a length ALIAS narrow the array:
+///
+///     let n = x.length()
+///     if n == 0 { return [] }
+///     x[0]          // n >= 1, so len(x) >= 1
+///
+/// MEASURED on `moonbit_causalnex` (2026-12-15): `gp_index` reads
+/// `let n = x.length(); if n == 0 { return [] }; if x[0].is_empty() ...`
+/// and the second `if` reported `x[0]` out of bounds because the length
+/// alias was not propagated to `x`'s length.
+fn refine_length_aliases(st : AbsState, name : String, lb : Int32) -> Unit {
+  for b in length_bounds_of(st, name) {
+    let m = bound_margin(b)
+    let arr = bound_array(b)
+    let need = lb.to_int64() + m.to_int64()
+    if need > 2147483647L {
+      continue
+    }
+    let nl = need.to_int()
+    match st.env.get(arr) {
+      Some(cell) =>
+        match cell.v {
+          AArr(l, h, sz) =>
+            if nl > l && nl <= h {
+              st.env[arr] = AbsCell::new(AArr(nl, h, sz), cell.srcs)
+            }
+          _ => ()
+        }
+      None => ()
+    }
+  }
+}
+
+///|
 fn refine_into(st : AbsState, cond : Expr, truth : Bool) -> Unit {
   match cond.kind {
     EBin(OpAnd, a, b) =>
@@ -868,10 +958,31 @@ fn refine_into(st : AbsState, cond : Expr, truth : Bool) -> Unit {
                         nh = c
                       }
                     }
+                    // `n != 0` — the false side of `if n == 0 { return }` —
+                    // excludes the one value at an interval END.  A hole in
+                    // the middle cannot be represented by an interval, and is
+                    // left as it was.
+                    OpNe => {
+                      if c == l {
+                        nl = sat_inc(l)
+                      }
+                      if c == h {
+                        nh = sat_dec(h)
+                      }
+                    }
                     _ => ()
                   }
                   if nl <= nh {
                     st.env[n] = AbsCell::new(AInt(nl, nh), cell.srcs)
+                    // ONLY a lower bound that the comparison actually
+                    // RAISED may narrow an array. `refine_cond` is called on
+                    // arbitrary binary operands too (e.g. `i + 1` before
+                    // evaluating the other operand of `%`), and propagating
+                    // an unchanged lower bound there invented `len(cyc) >= 1`
+                    // from `i >= 0` alone.
+                    if nl > l {
+                      refine_length_aliases(st, n, nl)
+                    }
                   } else {
                     st.env[n] = AbsCell::new(ABottom, cell.srcs)
                   }
@@ -945,6 +1056,9 @@ fn refine_into(st : AbsState, cond : Expr, truth : Bool) -> Unit {
                         AInt(nlo.to_int(), nhi.to_int()),
                         cn.srcs,
                       )
+                      if nlo > nl.to_int64() {
+                        refine_length_aliases(st, n, nlo.to_int())
+                      }
                     } else {
                       st.env[n] = AbsCell::new(ABottom, cn.srcs)
                     }
@@ -1608,7 +1722,7 @@ fn abs_eval(
     EBin(op, a, b) => {
       let ca = abs_eval(ctx, st, eva, a)
       let cb = abs_eval(ctx, refine_cond(st, a, true), eva, b)
-      abs_binop(ctx, eva, op, a, b, ca, cb)
+      abs_binop(ctx, st, eva, op, a, b, ca, cb)
     }
     EUn(UnNeg, a) => {
       let ca = abs_eval(ctx, st, eva, a)
@@ -1662,7 +1776,11 @@ fn abs_eval(
         _ => false
       }
       if srcs_tainted(ci.srcs) && is_array && !bounded {
-        add_finding(
+        // A MAY-CLAIM, not a witnessed defect: the abstract layer says the
+        // index MAY be tainted somewhere in the input set, and it never saw
+        // an execution reach the site.  The verdict is the policy's word for
+        // that distinction -- `VerdictUnknown` -- not "certain".
+        add_undecided_finding(
           ctx,
           FTaintIndex,
           e.span.start_line,
@@ -1713,6 +1831,10 @@ fn abs_eval(
         cells.push(c)
         t = srcs_union(t, c.srcs)
       }
+      // Record what the caller passed. The second pass (`run_abstract`)
+      // joins these over every call site and re-analyses a private callee
+      // with the hull as its parameter seed.
+      record_call_premise(ctx, f, cells)
       // The PARSER renders a qualified path with a DOT -- `Array::make(n)`
       // becomes the call name `Array.make` -- so the `::` spelling never
       // arrives here, and a rule that matches only that spelling is DEAD.
@@ -1770,7 +1892,7 @@ fn abs_eval(
             // ("synthesized input"), and the two layers' findings are read
             // side by side, so the marker has to be in both. Without it,
             // "Array.make([0,64])" reads as a number the program wrote.
-            add_finding(
+            add_undecided_finding(
               ctx,
               FTaintAlloc,
               e.span.start_line,
@@ -1784,7 +1906,9 @@ fn abs_eval(
           match size.v {
             AInt(l, h) => {
               if l < 0 {
-                add_finding(
+                // The interval is over the abstract input set: "may be
+                // negative" is what the layer says, not a witnessed call.
+                add_undecided_finding(
                   ctx,
                   FRangeViolation,
                   e.span.start_line,
@@ -1820,8 +1944,10 @@ fn abs_eval(
           AbsCell::new(AArr(0, 0, []), [])
         }
       } else if f == "abort" || f == "panic" || f == "fail" {
-        if srcs_tainted(t) {
-          add_finding(
+        // In a TEST file these are the test's own assertions: an abort that
+        // MAY fire is the test speaking, not a defect in the module.
+        if srcs_tainted(t) && !is_test_helper_file(ctx.file) {
+          add_undecided_finding(
             ctx,
             FUnsupported,
             e.span.start_line,
@@ -1834,8 +1960,8 @@ fn abs_eval(
       } else if f == "require" || f == "assert_true" {
         if cells.length() > 0 {
           let (ct, cf) = bool_of_abs(cells[0].v)
-          if cf {
-            add_finding(
+          if cf && !is_test_helper_file(ctx.file) {
+            add_undecided_finding(
               ctx,
               FRangeViolation,
               e.span.start_line,
@@ -2359,6 +2485,10 @@ fn abs_stmt(
       // The array may grow together with another one, and then the two have
       // the same length.
       relate_lockstep(eva, out, n, c.v)
+      // A product of plain names is kept as its own relation: the loop-bound
+      // facts derived from it (`@nonzero`) need the factors, not the value.
+      drop_product_facts(out, n)
+      record_product_fact(out, n, e)
       record_abs_range(ctx, n, c)
       // The EVA facts for a binding. The declared type wins over the
       // expression's own type, because the annotation is what the author
@@ -2388,6 +2518,8 @@ fn abs_stmt(
           // The array may grow together with another one, and then the two
           // have the same length.
           relate_lockstep(eva, out, n, c.v)
+          drop_product_facts(out, n)
+          record_product_fact(out, n, e)
           record_abs_range(ctx, n, c)
           eva_bind(eva, n, "", e)
           out
@@ -2404,6 +2536,7 @@ fn abs_stmt(
           }
           let c = abs_binop(
             ctx,
+            st,
             eva,
             op,
             lhs,
@@ -2413,6 +2546,7 @@ fn abs_stmt(
           )
           let out = copy_state(st)
           out.env[n] = c
+          drop_product_facts(out, n)
           record_abs_range(ctx, n, c)
           out
         }
@@ -2706,6 +2840,7 @@ fn abs_stmt(
       let c = abs_eval(ctx, st, eva, init)
       let mut cur = copy_state(st)
       cur.env[n] = c
+      drop_product_facts(cur, n)
       let mut iter = 0
       let outer_depth = eva.loop_depth
       eva.loop_depth = outer_depth + 1
@@ -2717,6 +2852,10 @@ fn abs_stmt(
           break
         }
         let body_in = refine_cond(cur, cond, true)
+        // `for i = 0; i < bound; i = i + 1`: the body runs only while
+        // `i < bound` and the counter starts non-negative and only increases,
+        // so the bound (and its factors) are non-zero inside the body.
+        inject_for_nonzero(body_in, n, c, cond, step)
         let after = abs_block(ctx, body_in, eva, body)
         let stepped = copy_state(after)
         ignore(abs_eval(ctx, stepped, eva, step))
@@ -2822,6 +2961,13 @@ fn abs_stmt(
             // did to it does not carry over.
             for n in names {
               body_in.env[n] = binder
+            }
+            // `for i in start..<bound` with a non-negative start: the body
+            // runs only while the counter is below the bound, so the bound
+            // -- and every factor of a product it was bound to -- is
+            // non-zero inside the body.
+            if !inclusive {
+              inject_range_nonzero(body_in, cs, end_e, names)
             }
             let after = abs_block(ctx, body_in, eva, body)
             let next = abs_join_state(cur, after)
@@ -3001,6 +3147,7 @@ fn eval_globals_abs(
   findings : Array[Finding],
   ranges : Map[String, AbsRange],
   rets : Map[String, String],
+  premises : Map[String, AbsCell],
   ast : ModuleAst,
   max_steps : Int32,
 ) -> Map[String, AbsCell] {
@@ -3022,6 +3169,7 @@ fn eval_globals_abs(
             findings,
             ranges,
             globals: out,
+            premises,
             steps: 0,
             max_steps,
           }
@@ -3036,6 +3184,129 @@ fn eval_globals_abs(
 }
 
 ///|
+/// Combine two argument values observed at call sites of the same callee.
+///
+/// The join is computed ONLY when both sides are integer intervals; any
+/// other combination is TOP, which says "the call sites do not agree on an
+/// interval" and leaves the callee at its standalone parameter seed. A
+/// premise may narrow the seed, never widen it.
+fn join_premise(a : AbsVal, b : AbsVal) -> AbsVal {
+  // The JOIN (hull), not the intersection: the callee may be entered with
+  // any argument that ANY call site passes. An intersection can be empty
+  // when callers pass disjoint ranges, and seeding ABottom from that would
+  // make real branches look unreachable.
+  match (a, b) {
+    (AInt(al, ah), AInt(bl, bh)) => {
+      let lo = if al < bl { al } else { bl }
+      let hi = if ah > bh { ah } else { bh }
+      AInt(lo, hi)
+    }
+    (ABottom, x) => x
+    (x, ABottom) => x
+    _ => ATop
+  }
+}
+
+///|
+/// Record one call site's arguments in the shared premise table.
+fn record_call_premise(
+  ctx : AbsContext,
+  f : String,
+  cells : Array[AbsCell],
+) -> Unit {
+  if f.length() == 0 {
+    return
+  }
+  for i = 0; i < cells.length(); i = i + 1 {
+    let key = f + "#" + i.to_string()
+    let v = match ctx.premises.get(key) {
+      None => cells[i].v
+      Some(prev) => join_premise(prev.v, cells[i].v)
+    }
+    ctx.premises[key] = AbsCell::new(v, [])
+  }
+}
+
+///|
+/// Whether the function can be called from outside its package.
+///
+/// The AST does not carry the `pub` flag, so it is read from the source line
+/// the function starts on. A declaration line that begins with `pub` is
+/// exported; a line that begins with `fn` / `async fn` / `priv fn` is
+/// private. Any other shape -- or a missing source line -- is treated as
+/// exported, because narrowing the parameters of a function that outside
+/// callers can reach would be unsound.
+fn is_exported_func(ast : ModuleAst, f : Func) -> Bool {
+  for sf in ast.files {
+    if sf.path == f.file {
+      let idx = f.start_line.to_int() - 1
+      if idx >= 0 && idx < sf.lines.length() {
+        let s = sf.lines[idx].trim()
+        if s.has_prefix("pub") {
+          return true
+        }
+        if s.has_prefix("fn ") ||
+          s.has_prefix("fn(") ||
+          s.has_prefix("fn[") ||
+          s.has_prefix("async fn ") ||
+          s.has_prefix("priv fn ") {
+          return false
+        }
+        return true
+      }
+    }
+  }
+  true
+}
+
+///|
+/// The narrowed seed for a parameter whose call sites agree on an interval.
+///
+/// `None` means the premise does not narrow the standalone seed (or there is
+/// no premise); the caller then keeps `initial_cell`. An empty intersection
+/// (every call site would have to pass a value no call site can) also keeps
+/// the seed: the interval abstraction loses correlations, so disjoint call
+/// sites are not evidence that the function is unreachable.
+fn premise_seed(init : AbsCell, premise : AbsCell) -> AbsCell? {
+  match (init.v, premise.v) {
+    (AInt(il, ih), AInt(pl, ph)) => {
+      let lo = if pl > il { pl } else { il }
+      let hi = if ph < ih { ph } else { ih }
+      if lo <= hi && (lo > il || hi < ih) {
+        Some(AbsCell::new(AInt(lo, hi), init.srcs))
+      } else {
+        // Either the premise does not narrow the standalone seed, or the
+        // call sites carry an interval disjoint from the type's range --
+        // the latter is not evidence that the function is unreachable (the
+        // interval abstraction loses correlations), so keep the seed.
+        None
+      }
+    }
+    _ => None
+  }
+}
+
+///|
+/// Drop the findings an earlier analysis of one function filed, so the
+/// narrowed second pass replaces them instead of adding to them.
+fn drop_function_findings(
+  findings : Array[Finding],
+  file : String,
+  fn_name : String,
+) -> Unit {
+  let kept : Array[Finding] = []
+  for fd in findings {
+    if !(fd.file == file && fd.fn_name == fn_name) {
+      kept.push(fd)
+    }
+  }
+  findings.clear()
+  for fd in kept {
+    findings.push(fd)
+  }
+}
+
+///|
 pub fn run_abstract(
   ast : ModuleAst,
   max_functions : Int32,
@@ -3043,18 +3314,30 @@ pub fn run_abstract(
 ) -> AbsResult {
   let findings : Array[Finding] = []
   let ranges : Map[String, AbsRange] = Map([])
+  let premises : Map[String, AbsCell] = Map([])
   let mut steps = 0
   let mut count = 0
   // The function table, so the EVOLVED VALUE ANALYSIS knows the width and
   // the Option-ness of what a call returns.
   let rets : Map[String, String] = Map([])
+  // The premise table is keyed by the bare callee name: a call site does
+  // not say which package its callee lives in. Two functions of one module
+  // can share a name across packages, and narrowing one of them on the
+  // other's call sites would be unsound, so a shared name is never narrowed.
+  let name_counts : Map[String, Int32] = Map([])
   for f in ast.all_funcs() {
     rets[f.name] = f.ret_ty
+    match name_counts.get(f.name) {
+      None => name_counts[f.name] = 1
+      Some(n) => name_counts[f.name] = n + 1
+    }
   }
   // The GLOBAL REGION is computed once, before the functions are analysed:
   // the top-level bindings are constants of the module, and their abstract
   // values are what a function that reads a global sees.
-  let global_cells = eval_globals_abs(findings, ranges, rets, ast, max_steps)
+  let global_cells = eval_globals_abs(
+    findings, ranges, rets, premises, ast, max_steps,
+  )
   // The TOTAL step budget. `max_steps` bounds ONE function's analysis, and
   // the caller hands this layer the WHOLE module rather than the
   // interpreter's entry-point cap: without a total bound, a module with a
@@ -3064,6 +3347,7 @@ pub fn run_abstract(
   // count in the result says how far it got, so a truncated analysis is
   // visible in the report rather than silent.
   let total_budget = max_steps * 20
+  let analysed : Array[Func] = []
   for f in ast.all_funcs() {
     if count >= max_functions {
       break
@@ -3080,6 +3364,7 @@ pub fn run_abstract(
       findings,
       ranges,
       globals: global_cells,
+      premises,
       steps: 0,
       max_steps,
     }
@@ -3107,6 +3392,79 @@ pub fn run_abstract(
     ignore(abs_block(ctx, st, eva, f.body))
     steps = steps + ctx.steps
     count = count + 1
+    analysed.push(f)
+  }
+  // THE CALL-SITE PREMISE PASS. The first pass analysed every function on
+  // the standalone-entry seed, and recorded what each call site passed. A
+  // PRIVATE function whose call sites all agree on a narrower interval is
+  // re-analysed on that intersection: the premise its callers enforce is
+  // part of the function's reachable inputs, and a claim that only exists
+  // for values no caller passes is not a claim about this program.
+  //
+  // Exported functions are excluded: an outside caller may pass anything.
+  // Functions with no call site in this module keep the standalone seed.
+  for f in analysed {
+    if is_exported_func(ast, f) {
+      continue
+    }
+    // A name shared by two functions of the module (across packages) is
+    // never narrowed: the premise table cannot tell the two apart.
+    match name_counts.get(f.name) {
+      Some(n) => if n > 1 { continue }
+      None => continue
+    }
+    let seeds : Map[String, AbsCell] = Map([])
+    let mut has_seed = false
+    for i = 0; i < f.params.length(); i = i + 1 {
+      let p = f.params[i]
+      let key = f.name + "#" + i.to_string()
+      match premises.get(key) {
+        Some(pc) =>
+          match premise_seed(initial_cell(p.ty, p.name), pc) {
+            Some(sc) => {
+              seeds[key] = sc
+              has_seed = true
+            }
+            None => ()
+          }
+        None => ()
+      }
+    }
+    if !has_seed {
+      continue
+    }
+    drop_function_findings(findings, f.file, f.name)
+    let ctx : AbsContext = {
+      fn_name: f.name,
+      file: f.file,
+      findings,
+      ranges,
+      globals: global_cells,
+      premises,
+      steps: 0,
+      max_steps,
+    }
+    let st = AbsState::new()
+    let eva = EvaState::new(rets)
+    eva.lockstep = lockstep_pairs(f.body)
+    for i = 0; i < f.params.length(); i = i + 1 {
+      let p = f.params[i]
+      let key = f.name + "#" + i.to_string()
+      match seeds.get(key) {
+        Some(sc) => st.env[p.name] = sc
+        None => st.env[p.name] = initial_cell(p.ty, p.name)
+      }
+      record_abs_range(ctx, p.name, st.env[p.name])
+      let w = eva_width_of_type(p.ty)
+      if w != 0 {
+        eva.width[p.name] = w
+      }
+      if eva_type_is_option(p.ty) {
+        eva.none[p.name] = true
+      }
+    }
+    ignore(abs_block(ctx, st, eva, f.body))
+    steps = steps + ctx.steps
   }
   { findings, ranges, functions: count, steps, iterations: 6, }
 }

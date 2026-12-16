@@ -103,6 +103,15 @@ struct Interp {
   /// the signal is parked here and the enclosing `exec_block` hands it to the
   /// statement loop.
   mut pending : Signal?
+  /// How many loop bodies were SKIPPED because the collection the loop walks
+  /// was not modelled as a concrete array.  A `for x in xs` whose `xs`
+  /// evaluates to `?` runs zero times in the model, and zero times is not
+  /// "the body ran and changed nothing": it is "the body did not run, and
+  /// the model does not know what it would have done".  The counter is what
+  /// lets the iteration cap tell a loop the body proved infinite apart from a
+  /// loop whose exit could have been inside the unmodelled body -- the
+  /// second is a claim the analyser could NOT DECIDE, not a witnessed loop.
+  mut unmodelled_skips : Int32
 }
 
 ///|
@@ -131,6 +140,7 @@ fn Interp::new(
     global_values: Map([]),
     expr_values: Map([]),
     pending: None,
+    unmodelled_skips: 0,
   }
 }
 
@@ -257,6 +267,18 @@ fn int_of_value(v : Value) -> Int32 {
     VInt(n) => n
     VDouble(d) => d.to_int()
     _ => 0
+  }
+}
+
+///|
+/// Whether a value is a NUMBER the range loop can walk.  `int_of_value`
+/// reads anything else as 0, and a range whose bound is 0 runs zero times --
+/// which would be indistinguishable from a range that really is empty.
+fn is_numeric_value(v : Value) -> Bool {
+  match v {
+    VInt(_) => true
+    VDouble(_) => true
+    _ => false
   }
 }
 
@@ -1696,6 +1718,7 @@ fn exec_stmt(
     SWhile(cond, body) => {
       let mut iterations = 0
       let mut result = Normal
+      let skips_before = p.unmodelled_skips
       while iterations < 64 && p.steps < p.max_steps {
         let cv = eval(p, env, cond)
         p.events.push(
@@ -1774,18 +1797,42 @@ fn exec_stmt(
               // understands proves the loop is infinite. A body with an
               // unmodelled construct in it may break out of the loop, and
               // then the cap says nothing about the program.
-              p.findings.push(
-                Finding::new(
-                  FInfinite,
-                  p.file,
-                  s.span.start_line,
-                  fn_name,
-                  "loop did not terminate within the iteration cap (possible infinite loop)",
-                  "dynamic",
-                  0.7,
-                  "iterations=64",
-                ),
-              )
+              //
+              // A body that RAN to the cap can still hold a loop whose
+              // collection was not modelled: `for x in xs` with `xs = ?`
+              // executes zero times in the model (each time through the
+              // outer loop), and the exit it never got to execute may be
+              // the exit the real program takes.  The cap is then a fact
+              // about the MODEL, not about the program, and the finding
+              // says so by carrying the undecided verdict the policy
+              // already knows how to report.
+              if p.unmodelled_skips > skips_before {
+                p.findings.push(
+                  Finding::undecided(
+                    FInfinite,
+                    p.file,
+                    s.span.start_line,
+                    fn_name,
+                    "loop reached the iteration cap, but part of its body was not modelled so it may terminate",
+                    "dynamic",
+                    0.7,
+                    "iterations=64; unmodelled loop body skipped",
+                  ),
+                )
+              } else {
+                p.findings.push(
+                  Finding::new(
+                    FInfinite,
+                    p.file,
+                    s.span.start_line,
+                    fn_name,
+                    "loop did not terminate within the iteration cap (possible infinite loop)",
+                    "dynamic",
+                    0.7,
+                    "iterations=64",
+                  ),
+                )
+              }
             }
           }
         }
@@ -1852,21 +1899,44 @@ fn exec_stmt(
           let sv = eval(p, env, start_e)
           let ev = eval(p, env, end_e)
           let range_reads = unique_reads(p)
-          let lo = int_of_value(sv.v)
-          let hi = int_of_value(ev.v)
-          let tainted = sv.tainted || ev.tainted
-          let mut i = lo
-          while (if inclusive { i <= hi } else { i < hi }) &&
-                p.steps < p.max_steps {
-            seed_reads(p, range_reads)
-            bind_for_binders(p, env, names, VInt(i), tainted, s.span, s.id)
-            let sig = exec_block(p, env, body, fn_name)
-            match sig {
-              BreakLoop => break
-              Returned(v) => return Returned(v)
-              _ => ()
+          // A range whose bound is not a number the model knows is not a
+          // range over zero elements: `int_of_value` would read `?` as 0 and
+          // run the body zero times, which is the same silent skip a
+          // non-array iterable gets below.  It is recorded as an unmodelled
+          // region so the iteration cap can tell the two apart.
+          if !is_numeric_value(sv.v) || !is_numeric_value(ev.v) {
+            p.events.push(
+              TraceEvent::new(
+                EvUnsupported,
+                fn_name,
+                p.file,
+                s.span.start_line,
+                s.id,
+                "for-in",
+                sv.v.repr() + ".." + ev.v.repr(),
+                sv.tainted || ev.tainted,
+                p.trial,
+                "unmodelled range bound: loop body not executed; " + s.text,
+              ),
+            )
+            p.unmodelled_skips = p.unmodelled_skips + 1
+          } else {
+            let lo = int_of_value(sv.v)
+            let hi = int_of_value(ev.v)
+            let tainted = sv.tainted || ev.tainted
+            let mut i = lo
+            while (if inclusive { i <= hi } else { i < hi }) &&
+                  p.steps < p.max_steps {
+              seed_reads(p, range_reads)
+              bind_for_binders(p, env, names, VInt(i), tainted, s.span, s.id)
+              let sig = exec_block(p, env, body, fn_name)
+              match sig {
+                BreakLoop => break
+                Returned(v) => return Returned(v)
+                _ => ()
+              }
+              i = i + 1
             }
-            i = i + 1
           }
         }
         _ => {
@@ -1895,7 +1965,28 @@ fn exec_stmt(
                 i = i + 1
               }
             }
-            _ => ()
+            _ => {
+              // THE ITERABLE IS NOT A CONCRETE ARRAY.  Running the body
+              // zero times would say the loop did nothing; the truth is the
+              // model does not know what the body would have done.  The
+              // trace records the skipped region and the decision the
+              // iteration cap reads is recorded by the counter.
+              p.events.push(
+                TraceEvent::new(
+                  EvUnsupported,
+                  fn_name,
+                  p.file,
+                  s.span.start_line,
+                  s.id,
+                  "for-in",
+                  src.v.repr(),
+                  src.tainted,
+                  p.trial,
+                  "unmodelled iterable: loop body not executed; " + s.text,
+                ),
+              )
+              p.unmodelled_skips = p.unmodelled_skips + 1
+            }
           }
         }
       }

@@ -120,6 +120,8 @@ pub fn funcs_with_contracts(ModuleAst) -> Array[String]
 
 pub fn functions_by_package(ModuleAst) -> Map[String, Array[Func]]
 
+pub fn functions_with_unsupported(ModuleAst) -> Int32
+
 pub fn global_deps(Expr) -> Array[String]
 
 pub fn global_order(Map[String, Global]) -> (Array[String], Array[String])
@@ -301,6 +303,7 @@ pub struct AbsContext {
   findings : Array[Finding]
   ranges : Map[String, AbsRange]
   globals : Map[String, AbsCell]
+  premises : Map[String, AbsCell]
   mut steps : Int32
   max_steps : Int32
 }

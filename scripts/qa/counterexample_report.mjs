@@ -92,8 +92,38 @@ export function nonInputSites(findings) {
   return out;
 }
 
+/// The findings ROWS whose method says an execution produced them.  The
+/// sidecar is already deduplicated the way §5.12 counts rows -- family,
+/// place, function and message -- so the partition is over rows, not sites:
+/// two rows at one site with different messages are two rows in the sidecar
+/// and two findings in the partition.
+export function dynamicRows(findings) {
+  return findings.filter((f) => String(f.method ?? '').startsWith('dynamic'));
+}
+
+/// The findings rows that are not claims about an input.
+export function nonDynamicRows(findings) {
+  return findings.filter((f) => !String(f.method ?? '').startsWith('dynamic'));
+}
+
+/// The execution-produced rows the minimiser does NOT attempt: the claim was
+/// undecided, or it is the budget report itself.
+export function notMinimisedRows(findings) {
+  return dynamicRows(findings).filter(
+    (f) => f.verdict === 'unknown' || f.rule === 'BUDGET-EXCEEDED',
+  );
+}
+
 /// The counts the section states in prose.  They are claims about the
 /// minimisation, and they have to be measurable.
+///
+/// `notMinimised` is `null` when the section has no not-minimised sentence
+/// at all: that is an artefact produced by an analyser that predates the
+/// not-minimised accounting -- the published 0.1.48 report attempted every
+/// dynamic claim, the undecided ones included -- and it is NOT the same as
+/// a count of zero.  The checker reads a `null` as the OLD contract (every
+/// requested finding is minimised, without a counterexample, or left out)
+/// instead of as a zero the prose never stated.
 export function parseProseCounts(section) {
   const covered = section.match(
     /The minimisation covered \*\*(\d+)\*\* of the \*\*(\d+)\*\* findings an execution produced\./,
@@ -105,12 +135,14 @@ export function parseProseCounts(section) {
     /\*\*(\d+)\*\* findings in this report are not claims about an input/,
   );
   const skipped = section.match(/\*\*(\d+)\*\* findings were left out by the limit\./);
+  const notMinimised = section.match(/\*\*(\d+)\*\* findings were not minimised/);
   const runs = section.match(/The minimisation tried \*\*(\d+)\*\* inputs in total\./);
   if (!covered || !without || !notInput || !skipped || !runs) return null;
   return {
     minimised: Number(covered[1]),
     requested: Number(covered[2]),
     without: Number(without[1]),
+    notMinimised: notMinimised ? Number(notMinimised[1]) : null,
     notInput: Number(notInput[1]),
     skipped: Number(skipped[1]),
     tried: Number(runs[1]),

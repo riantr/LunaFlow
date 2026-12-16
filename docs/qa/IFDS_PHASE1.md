@@ -276,7 +276,7 @@ like any other, and Phase 1 shows up in it.
 | the 0.1.29 release (`8e50769`) | 51 | 6,388 | 9,903 | 46 | 7 |
 | the D1+D2 tree (`7e35063`) | 53 | 6,579 | 9,903 | **59** | 7 |
 | the Phase-1 tree | 54 | 6,644 | 10,198 | **54** | 8 |
-| the repaired tree | 93 | 13,761 | 1,012,245 | **137** | 31 |
+| the repaired tree | 94 | 14,396 | 1,137,282 | **136** | 31 |
 
 The **59 → 54** is Phase 1: the blanket rule invented **five** findings on this
 tree — four in `src/app/interp.mbt` and one in `fixtures/vuln_demo` — and they
@@ -310,6 +310,14 @@ has the measurement.
 **AND IT MOVED AGAIN FOR THE QA ROUND OF 2026-12-06**: the tree that reads the
 markdown corpus added three files, and the abstract layer's gap guard took one
 false claim away. `docs/qa/MARKDOWN_REPORT.md` §4.1 has the measurement.
+
+**AND THE LIVE ROW IS THIS TREE** (`94 files, 14,396 statements, 1,137,282 L1
+events, 136 L2 findings, 31 taint sinks`): the round that answers the
+causalnex QA added one test file, the relation helpers, the call-site premise
+summary and the §5.10 bound with its wbtest, and the L2 count did not move —
+the round changes verdicts and suppression, not how many L2 claims the
+abstract layer makes on this source. `docs/qa/STATUS_2026-12-13.md` §21 has the
+measurement.
 
 The `git worktree` of the 0.1.29 release also **reproduced the README's
 committed self-scan row exactly** — 51 files, 6,388 statements, 9,903 events,

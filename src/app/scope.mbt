@@ -63,3 +63,24 @@ pub fn scope_of(file : String) -> String {
     "project"
   }
 }
+
+///|
+/// Is this a TEST file -- `*_test.mbt` or `*_wbtest.mbt`?
+///
+/// The toolchain's own convention names a test file by its suffix, and the
+/// analyser follows the same convention for the same reason the project does:
+/// a test's assertions are not a signal about the production code's runtime
+/// inputs.  `require`/`assert_true`/`abort`/`panic`/`fail` are the assertion
+/// vocabulary, and in a test file an assertion that MAY fail is what a test
+/// SAYS on purpose -- it is not a defect in the module.
+///
+/// MEASURED on `moonbit_causalnex` (2026-12-15): every one of the 23 L2
+/// RANGE-VIOLATION findings and all 4 L2 UNSUPPORTED findings sat in a
+/// `*_test.mbt` assertion helper (`assert_close`, `assert_err_contains`,
+/// `assert_weighted_edges`): 27 claims that are the tests speaking, not the
+/// library.  A file named `*_test.mbt` or `*_wbtest.mbt` is the same
+/// convention this repository's own `src/app/*_test.mbt` uses.
+fn is_test_helper_file(file : String) -> Bool {
+  let f = file.replace_all(old="\\", new="/").to_string()
+  f.has_suffix("_test.mbt") || f.has_suffix("_wbtest.mbt")
+}

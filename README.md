@@ -239,7 +239,7 @@ The module is a library plus an executable, so "what you get" is a set of
 | `LunaFlow analyze --slice "<crit>"` | dynamic backward/forward slice | Mermaid graph + statement table |
 | `LunaFlow analyze --coverage cov.xml` | compiled-suite coverage mapped onto CFG nodes | report §4.4 |
 | `LunaFlow analyze --list-functions` | function, file, statement count | `FUNCTION<TAB>FILE<TAB>STATEMENTS` |
-| `LunaFlow analyze --max-cfg-functions <n>` | how many functions the CFG pass covers (default 600) | report §2 states what was not covered |
+| `LunaFlow analyze --max-cfg-functions <n>` | how many functions the CFG pass covers (default 600; `0` = every function) | the console and summary state `cfg_functions=<covered>/<universe>`, and report §2 states what was not covered |
 | `LunaFlow analyze --max-findings <n>` | how many rows a findings table may show (default 300) | the rest are in `_findings.jsonl`, and the table states the family mix of the whole set |
 | `LunaFlow analyze --families <codes>` | only the finding families named, by code | the same report, filtered |
 | `LunaFlow analyze --exclude-families <codes>` | everything *except* the families named | the same report, filtered |
@@ -272,7 +272,7 @@ artefact: counters a CI gate can read without parsing prose.
 ## Install
 
 ```sh
-moon add riantr/LunaFlow@0.1.48
+moon add riantr/LunaFlow@0.1.49
 ```
 
 That is a **module** dependency, and it belongs in the consumer's `moon.mod`.
@@ -280,7 +280,7 @@ That is a **module** dependency, and it belongs in the consumer's `moon.mod`.
 
 ```toml
 import {
-  "riantr/LunaFlow@0.1.48",
+  "riantr/LunaFlow@0.1.49",
 }
 ```
 
@@ -331,7 +331,7 @@ declaration here. Move this declaration to `moon.pkg`."*
 
 `src/cli` is the executable in the same module — the command line over the same
 library. Registry entry:
-[mooncakes.io/docs/riantr/LunaFlow@0.1.48](https://mooncakes.io/docs/riantr/LunaFlow@0.1.48).
+[mooncakes.io/docs/riantr/LunaFlow@0.1.49](https://mooncakes.io/docs/riantr/LunaFlow@0.1.49).
 
 From a checkout of the module directory, the same executable runs directly:
 
@@ -389,7 +389,7 @@ local path needs the `./`.
 
 ### What the release was checked on
 
-`moon 0.1.20261126` (ccd306a, 2026-11-26), carrying `moonc v1.0.0-rc1+3c0520448`
+`moon 0.1.20261207` (454d7df, 2026-12-07), carrying `moonc v1.0.0-rc2+ca74ebe6d`
 — the toolchain the numbers in [Verification](#verification) were measured on,
 and the one the whole gate was run against for this release. The CI runner
 installs whatever the CDN serves as `latest` on the day it runs, so this row is
@@ -397,10 +397,10 @@ a measurement of a moving target, and it is kept honest by re-running the whole
 gate against the newest toolchain before every release.
 
 **AND THE CORE-COMPATIBILITY CONTRACT IS MEASURED AGAINST WHATEVER CORES THE
-MACHINE AND THE REGISTRY HAVE, NOT AGAINST A FIXED ONE.** MEASURED 2026-12-02:
+MACHINE AND THE REGISTRY HAVE, NOT AGAINST A FIXED ONE.** MEASURED 2026-12-17:
 the check compares **two** cores — the registry's newest
-(`moonbitlang/core@0.1.20261126+3c0520448`) and the one the machine has
-installed (`moonc v1.0.0-rc1+3c0520448`, the same build the toolchain above
+(`moonbitlang/core@0.1.20261207+ca74ebe6d`) and the one the machine has
+installed (`moonc v1.0.0-rc2+ca74ebe6d`, the same build the toolchain above
 carries) — and the older `moon 0.1.20261102` / `moonc v0.10.19+bee578715` is
 **not among them any more**, because it is not on this machine and the
 registry has moved past it. The contract is therefore about the cores a user
@@ -461,16 +461,16 @@ alike. So wasm-gc stays out of the published set, and it is upstream's to fix.
 
 ### The host contract
 
-The published wasm is not self-contained. It imports **107 host symbols**, and
+The published wasm is not self-contained. It imports **100 host symbols**, and
 the HOST has to provide every one of them when the module is instantiated:
 `moonx` supplies them from the async runtime bundled with the *user's*
 MoonBit toolchain.
 
 | Import module | Symbols | Served by |
 |---|---:|---|
-| `moonbitlang/async` | 94 | the toolchain's bundled core |
-| `__moonbit_fs_unstable` | 12 | the toolchain's bundled core |
-| `wasi_snapshot_preview1` | 1 | the host runtime's WASI |
+| `moonbitlang/async` | 96 | the toolchain's bundled core |
+| `moonbitlang/core` | 1 | the toolchain's bundled core |
+| `wasi_snapshot_preview1` | 3 | the host runtime's WASI |
 
 The ABI module name is still `"moonbitlang/async"` even though the package
 path is now `moonbitlang/core/async`: a wasm import's module name comes from
@@ -480,9 +480,9 @@ What changed is the SET of symbols, and the set grew — so the floor is a
 standalone `moonbitlang/async` module cannot instantiate this artifact.
 
 MEASURED against the toolchain this release was verified on:
-`moonbitlang/core` 0.1.20261126+3c0520448 declares **271** host symbols in
-**13** modules and covers **106 of 106** of the artifact's core-extern
-imports; the **one** remaining import is `wasi_snapshot_preview1`, which the
+`moonbitlang/core` 0.1.20261207+ca74ebe6d declares **276** host symbols in
+**14** modules and covers **97 of 97** of the artifact's core-extern
+imports; the **three** remaining imports are `wasi_snapshot_preview1`, which the
 host runtime serves through WASI. The contract is measured from the artifact's
 own import section by `scripts/qa/host_requirements.mjs` and recorded in
 `docs/host_requirements.txt`.
@@ -493,7 +493,8 @@ WRITTEN DOWN.** The record was written on **2026-11-12**, against
 `moonbitlang/async`, and two thread-pool jobs the current core does not
 declare — `thread_pool/make_fsync_job` and `thread_pool/make_open_stat_job` —
 while the current core declares `thread_pool/make_openat_job` instead. The
-artifact's own import section therefore reads **107** now, and the check
+artifact's own import section therefore reads **100** now (96 `moonbitlang/async`,
+1 `moonbitlang/core`, 3 `wasi_snapshot_preview1`), and the check
 prints the difference rather than the old number: the contract is read out of
 the artifact every run, so a toolchain that changes the floor changes the
 floor, and the record that is committed follows it.
@@ -577,7 +578,7 @@ finds every core on the machine, and compares the declarations this module
 actually uses — the parameters it passes and the return type, because a
 parameter it does not pass may change shape without breaking anything, while
 a return type that changes always does. MEASURED: **15 declarations, identical in
-every core compared** — the registry's newest (`moonbitlang/core@0.1.20261126+3c0520448`
+every core compared** — the registry's newest (`moonbitlang/core@0.1.20261207+ca74ebe6d`
 at the time of writing) plus every core on the machine. **The count of cores is the
 machine's, and it moves**; the invariant is the 15 declarations, all of them
 identical.
@@ -674,6 +675,20 @@ every package that uses it says so in
 `options("allow-experimental-packages": ...)`. And the minimum host toolchain
 moved up with the swap, because the artifact now asks the host for more symbols
 than the standalone module provided.
+
+### What changed in 0.1.49
+
+**THREE QA PASSES: THE LITERAL SUFFIX, THE PIPE, AND THE CAUSALNEX QA. 0.1.49 IS THE RELEASE THAT READS THE `UL` SUFFIX AND HEX `_` SEPARATORS AS PART OF THE LITERAL, READS `x |> f` AS A CALL, AND MAKES THE ANALYSER'S VERDICTS HONEST — an unmodelled loop body makes the iteration cap undecided, the abstract layer's may-claims are `unknown` not `certain`, a product relation suppresses the loop-bound divisor, test assertion helpers are not findings, §5.12 states its full partition, and the console and summary publish `contracts_found`, `vcs_status`, `cfg_functions`, the per-family confidence split and the counterexample counts — and the 70-project corpus's unsupported expressions fall from 1,313 to 1,015 while its findings fall from 1,871 to 1,797.**
+
+**THE PUBLISHED INTERFACE GAINS, AND NO CONSUMER BREAKS.** The `.mbti` gains `functions_with_unsupported` (a new public function) and `AbsContext.premises` (a field of a plain `pub struct`, private outside the package). `scripts/qa/release_interface.mjs` finds **0** breaks a consumer can see against `v0.1.48`, so these notes declare none.
+
+**THE SEVENTH PASS: THE `UL` SUFFIX AND HEX `_` SEPARATORS BELONG TO THE LITERAL.** `take_int_suffix` takes the two-character `UL` in one step, the hex scan accepts `_` separators, and `int_literal_type` returns `UInt64` for a `UL` literal. MEASURED on the corpus: `unsupported_statements` **557 → 343** (−214), `unsupported_expressions` **1,313 → 1,103** (−210), findings **1,871 → 1,877** (+6), abstract findings **1,227 → 1,230** (+3), statements **79,286 → 79,205** (−81), events **3,670,618 → 3,691,071** (+20,453), steps **715,766 → 716,066** (+300), tests **561 → 566**.
+
+**THE EIGHTH PASS: THE PIPE OPERATOR IS A CALL.** `left |> f` becomes `ECall(f, [left])`, `left |> f(a)` becomes `ECall(f, [left, a])`, the chain is left-associative, a line starting with `|>` continues the expression, and any other right-hand side is declared as an `unmodelled expression` gap with `EUnknown("pipe")`. MEASURED: `unsupported_statements` **343 → 255** (−88), `unsupported_expressions` **1,103 → 1,015** (−88), statements **79,205 → 79,192** (−13), findings **1,877 → 1,878** (+1), abstract findings **1,230 → 1,231** (+1), events **3,691,071 → 3,692,141** (+1,070), steps **716,066 → 716,065** (−1), tests **566 → 577**.
+
+**THE NINTH PASS: THE CAUSALNEX QA — A MAY-CLAIM IS NOT A CERTAIN CLAIM.** The seven suggestions: a `for ... in` whose range bound or iterable is not modelled records one `EvUnsupported` "for-in" event and makes a capped loop's `INFINITE-LOOP` undecided instead of certain (S1); the five L2 may-claim sources carry verdict `unknown` (S2), call-site premise summaries narrow a private callee's parameters and an early return on a length alias bounds the array; `@prod:` / `@nonzero:` facts from `for` and `for-in` bounds suppress `DIVISION-BY-ZERO` when the divisor is a known-nonzero name (S3); assertion helpers in `_test.mbt` / `_wbtest.mbt` are not findings (S4); `l3_status_of` and `contracts_found` / `vcs_status` say when L3 had no contracts (S5); unknown and budget rows are not minimised and §5.12 states its full partition and reconciliation table (S6); §2.1's column is `Finding observations`, the console prints the findings total, severity and verdict distributions, per-family confidence and counterexample counts, and `--contracts-template` writes starting contracts (S7). The gate also found and fixed two things: §5.10's undecided table is bounded by `--max-findings` (the doubleML module report went **410,818 B → 734,240 B** when S2 made the may-claims undecided, and **445,944 B** after the bound; the full run **933,275 → 603,824 B**), and the counterexample checker reads an old §5.12 with no not-minimised sentence as its own contract, so published 0.1.48 stays green. MEASURED on causalnex (level 2, one variable): findings **472 → 409** (−63), abstract **312 → 249** (−63), error / warning / info **364 / 104 / 4 → 327 / 82 / 0**, certain / unknown **341 / 131 → 209 / 200**, events **1,454,130 → 1,500,841** (+46,711), steps **215,521 → 215,697** (+176), `contracts_found` 0 / `vcs_status` `not_run` at level 2 and `skipped_no_contracts` at level 3; §5.12 reads **28** minimised of **160** execution findings, **4** unreproduced, **128** not minimised, **249** not claims about an input, **0** left out, **155** inputs tried (28 + 4 + 128 + 0 = 160; 160 + 249 = 409). On the corpus: findings **1,878 → 1,797** (−81), abstract **1,231 → 1,151** (−80), events **3,692,141 → 3,716,755** (+24,614), steps **716,065 → 715,361** (−704); files, functions, statements and the unsupported counts unchanged; tests **577 → 592**.
+
+**THE TOTALS ACROSS THE THREE PASSES.** On the same 70-project corpus snapshot: `unsupported_statements` **557 → 255** (−302), `unsupported_expressions` **1,313 → 1,015** (−298), findings **1,871 → 1,797** (−74), abstract findings **1,227 → 1,151** (−76), statements **79,286 → 79,192** (−94), events **3,670,618 → 3,716,755** (+46,137), steps **715,766 → 715,361** (−405). `moon test src/app` reads **592 passed, 0 failed** on native, wasm and js (**561 → 592**; three new test files: `uint64_literal_wbtest.mbt`, `pipe_operator_wbtest.mbt` and `qa_round10_wbtest.mbt`, plus one wbtest in `verdict_wbtest.mbt` for the §5.10 bound). The self-scan row reads **94 files, 1,693 functions, 14,396 statements, 1,137,282 events, 285,124 steps, 136 L2 findings, 333 findings, 0 dead, 0 unreachable, 2 infinite-loop, 31 taint sinks and 615 range_vars** (91 files / 1,620 functions / 13,590 statements / 1,002,604 events / 135 L2 findings / 325 findings / 588 range_vars at v0.1.48); its six runs read **2,489 ms to 5,413 ms**. The ecosystem baselines (measured on 2026-12-16) read `moonbitlang/x@0.5.9` findings **306 → 295**, `moonbitlang/async@0.22.11` **197 → 173**, `moonbitlang/lexer@0.4.5` **4 → 3** — `ecosystem_regression.mjs` **PASS (3 comparisons, 0 differences)**, `ecosystem_regression_falsify.mjs` 16 assertions, 0 failures.
 
 ### What changed in 0.1.48
 
@@ -3635,7 +3650,7 @@ moonx riantr/moonbit_static_analysis@latest <target> [flags]
 | `--backward` | the slice direction: backward to the criterion (the default). |
 | `--coverage <path>` | a compiled-coverage file to bridge in. |
 | `--max-cfg <n>` | how many CFG diagrams the report renders (default `8`), taken by cyclomatic complexity. |
-| `--max-cfg-functions <n>` | how many functions get a CFG (default `600`). |
+| `--max-cfg-functions <n>` | how many functions get a CFG (default `600`; `0` means every function). The console and summary state `cfg_functions` as `<covered>/<universe>`, so a capped run says how many functions had no CFG. |
 | `--max-taint <n>` | how many taint sinks are rendered (default `40`). |
 | `--max-slice <n>` | how many slice rows are rendered (default `40`). |
 | `--max-findings <n>` | how many rows a findings table may show (default `300`). The findings the table does not show are in the report's `_findings.jsonl` sidecar, and a truncated table states the family mix of the whole set, so the bound costs no finding. |
@@ -3653,6 +3668,7 @@ moonx riantr/moonbit_static_analysis@latest <target> [flags]
 | `--stability` | re-run the analysis at several sample sizes and report which findings depend on the sample. |
 | `--counterexamples` | re-run each finding an execution produced on its own input, and shrink that input to the smallest one that still reproduces it — report §5.12. It re-runs the analyser, so it is opt-in. |
 | `--counterexample-limit <n>` | how many findings the counterexample minimisation may cover (default `64`). The findings it leaves out are counted in the report. |
+| `--contracts-template` | write `//@ requires` / `//@ ensures` templates for the highest-risk contract-less functions to `<out>/<stem>_contracts_template.txt` (ranked by error-finding count, at most 20). Off by default; L3 behaviour is unchanged. |
 | `--quiet` | print less. |
 
 The **self-check** is the target slot pointed at this module itself, and it is
@@ -3785,7 +3801,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\qa\gate.ps1
 
 It runs the **81** steps in `scripts/qa/gate-steps.json` and prints one line per
 step — `ok`, `FAIL(n)` or `UNKNOWN(2)` — and then the totals. MEASURED on
-`moon 0.1.20261126` (ccd306a, 2026-11-26), native backend, Windows 11, warm
+`moon 0.1.20261207` (454d7df, 2026-12-07), native backend, Windows 11, warm
 `.repos` cache:
 
 ```text
@@ -3829,7 +3845,7 @@ these the hard way has been told a falsehood by omission:
   and the truth runs the other way — the file does not cost six tests, it costs
   the whole target.
 * **NO MINIMUM TOOLCHAIN IS PUBLISHED, BECAUSE THE FLOOR IS A TOOLCHAIN AND NOT A
-  VERSION.** The published wasm asks its host for **107** symbols under the ABI
+  VERSION.** The published wasm asks its host for **100** symbols under the ABI
   module name `moonbitlang/async`, and that set **grows** with the core — so the
   oldest toolchain that can instantiate this artifact moves with the toolchain's
   own history, and this project **measures** that coverage instead of pinning it.
@@ -3838,11 +3854,12 @@ these the hard way has been told a falsehood by omission:
   fields (identity, dependencies, publishing metadata, targets, source layout,
   build settings) says which toolchain a consumer must have — **and the registry
   entry carries no such field either**;
-  `docs/host_requirements.txt` records the artifact's 107 imports and nothing
+  `docs/host_requirements.txt` records the artifact's 100 imports and nothing
   else, and this page does not invent a floor. What IS measured is stated: the
-  release is verified against `moon 0.1.20261126`
-  (core `0.1.20261126+3c0520448`), which declares **271** host symbols and covers
-  **106 of 106** of the artifact's core-extern imports. **A reader on an older
+  release is verified against `moon 0.1.20261207`
+  (core `0.1.20261207+ca74ebe6d`), which declares **276** host symbols and covers
+  **97 of 97** of the artifact's core-extern imports (the other **3** are WASI
+  imports). **A reader on an older
   toolchain gets the answer by running the check** — `moon build . --target wasm`,
   then `node scripts/qa/host_requirements.mjs` — which names the symbols their own
   core does not declare, and the failure mode on a toolchain that is too old is
@@ -3982,7 +3999,8 @@ these the hard way has been told a falsehood by omission:
   whatever is newest (**0.1.20261207** on the last run) and compares it with
   its own policy floor **0.1.20261102**: it **fails** if the installed one is
   *older* and only **warns** if it is *newer*. The local gate is verified
-  against **0.1.20261126** (`ccd306a`, 2026-11-26), so the two run against
+  against **0.1.20261207** (`454d7df`, 2026-12-07), the same version the last
+  CI run installed; when the CDN serves a newer `latest`, the two run against
   different toolchains and a difference between them is not automatically a
   defect in this tree.
 ### The gate, step by step
@@ -3995,9 +4013,9 @@ The gate, and the result it produced for this version:
 | `moon check --target native` | exit 0, 105 warnings, 0 errors |
 | `moon check --target wasm` | exit 0, 105 warnings, 0 errors |
 | `moon check --target js` | exit 0, 117 warnings, 0 errors |
-| `moon test src/app --target native` | **577 passed, 0 failed** |
-| `moon test src/app --target wasm` | **577 passed, 0 failed** |
-| `moon test src/app --target js` | **577 passed, 0 failed** |
+| `moon test src/app --target native` | **592 passed, 0 failed** |
+| `moon test src/app --target wasm` | **592 passed, 0 failed** |
+| `moon test src/app --target js` | **592 passed, 0 failed** |
 | `node scripts/qa/coverage_route.mjs` | **2 passed, 0 failed** (no reserved identifier, no stale trace) — and it reads the **whole** tree: the string-stripper it uses understands MoonBit's multi-line string, which has **no terminator**, so nothing after one is invisible to it |
 | `node scripts/qa/coverage_route_falsify.mjs` | **11 passed, 0 failed** — the coverage-route check goes red on a reserved identifier planted **after a multi-line literal**, in a file with no literal and before any literal, and names the file; and it stays green on a control (on **copies** of the tree; the tracked sources are never touched) |
 | `moon coverage report -f simp_caret` | exit 0 — `simp_caret` is the format that reads the whole tree; the reporter's own default is `bisect` |
@@ -4057,10 +4075,10 @@ The gate, and the result it produced for this version:
 | `node scripts/qa/dimension_matrix.mjs` | **every check agrees** — the rule × dimension matrix counts the findings the tables show: every row adds up to its own total, every column to its own, and every cell is the count of the findings of that family that that method found — over the three committed artefacts and over a live run |
 | `node scripts/qa/counterexamples.mjs` | **every check agrees** — the counterexamples say what the report says: the table and the `_counterexamples.jsonl` sidecar agree row by row, every counterexample names a finding the report SHOWS, every argument IS the candidate its index points at, and the prose counts are the counts the sidecars imply — over the fixture and over a live self-scan of this tree |
 | `node scripts/qa/counterexamples_falsify.mjs` | **every check agrees** — the counterexample check goes red when an argument is not its candidate, when a counterexample names a finding the report does not show, when a row disagrees with the sidecar and when a prose count is unsupported (on **copies** of the artefacts; the tracked files are never touched), and it stays green on a rewording it must not notice |
-| `node scripts/qa/host_requirements.mjs` | **107 imports, 106/106 covered** (+1 WASI import served by the host runtime) |
+| `node scripts/qa/host_requirements.mjs` | **100 imports, 97/97 covered** (+3 WASI imports served by the host runtime) |
 | `node scripts/qa/core_compat.mjs` | **15 library + 1 test-only declaration(s) identical in every core compared** |
 | `node scripts/qa/verify_published.mjs` | **4 passed, 0 failed** — the published module from a **clean consumer**: `moon add` fetches the registry's current version, the consumer's build resolves the coordinate, and the consumer calls the published library API. A `moon add` that cannot fetch the module is an **UNKNOWN** (exit 2), not a failure that accuses the published module of being broken; a `moon run` that fails **is** a failure — the module was fetched and a consumer could not build it |
-`moon 0.1.20261126` (ccd306a, 2026-11-26), native backend, Windows 11, warm `.repos` cache.
+`moon 0.1.20261207` (454d7df, 2026-12-07), native backend, Windows 11, warm `.repos` cache.
 
 **The gate has THREE verdicts, not two.** A check can end in three ways, and
 the difference between them is the difference between *"the tree is broken"*
@@ -4321,25 +4339,30 @@ traceable to a file in `reports/`:
 | `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,160 | 516,391 | 3,430 | 0 (no specs) | 0 | 78 | 13.3 s |
 | `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,354 | 675,959 | 216 | 0 (no specs) | 0 | 143 | 18.7 s |
 | `fixtures/vuln_demo` | 1 | 32 | 604 | 16 | 2 / 1 / 3 | 3 | 7 | 23 ms |
-| `LunaFlow` itself (`--dir .`) | 93 | 13,761 | 1,012,245 | 137 | 2 / 1 / 3 | 0 | 31 | 4,141 ms |
+| `LunaFlow` itself (`--dir .`) | 94 | 14,396 | 1,137,282 | 136 | 2 / 1 / 3 | 0 | 31 | 2,489 ms |
 
 The last row has no committed artefact — the self-scan is a run over this
 tree — so its time is the **minimum of six** runs, which is also how the deltas
 below are measured. The wall clock is the **one noisy cell** in that table: the
-six runs that produced this row read **4,141 ms** to **5,685 ms** (4,141 / 5,685 /
-4,202 / 4,245 / 4,395 / 4,388 ms), while every count — files, statements, events,
+six runs that produced this row read **2,489 ms** to **5,413 ms** (5,413 / 2,489 /
+3,670 / 2,494 / 2,511 / 4,251 ms), while every count — files, statements, events,
 L2 findings, VCs, dead, sinks — came back **identical on every one of them**.
 The counts are the deterministic measure; the time is an observation of this
-machine under this load. The previous row's six runs read **2,404 ms** to
-**3,056 ms** (3,056 / 2,886 / 2,456 / 2,483 / 2,404 / 2,552 ms); this row's six
-runs include the pipe-operator fix and its tests: the source grew by one test
-file and the edited parser (**92 → 93 files**, **13,647 → 13,761** statements,
-+114: 92 in the new file and 22 in `parser.mbt`), `events +8,812` and
-`steps +1,639` against the previous published row, and the previous binary on
-this same source reads the same counts as this binary (the tree holds no `|>`
-operator in its own code — the new test file's pipes sit inside its test
-strings — so the fix moves the corpus, not the self-scan). The counts that moved
-are attributed to the rounds' own source below.
+machine under its load — the previous published row's six runs read **4,141 ms**
+to **5,685 ms** (4,141 / 5,685 / 4,202 / 4,245 / 4,395 / 4,388 ms). This row's
+six runs include the round that answers the causalnex QA, which also bounded
+§5.10 and added its test: the source grew by one test file, the round's new
+relation helpers, the call-site premise pass, the counterexample candidate
+change and the §5.10 bound and its wbtest (**93 → 94 files**, **13,761 →
+14,396** statements, +635; **1,643 → 1,693** functions, +50), `events
++125,037` (1,012,245 → 1,137,282: the skipped `for-in` bodies now record one
+`EvUnsupported` event each, and the round's new code is read and run), `steps
++13,648` (271,476 → 285,124), `range_vars 591 → 615` (+24), `findings 326 →
+333` (+7: two step-budget claims from `relation.mbt`'s `collect_prod_factors` /
+`prod_is_pure_names`, plus the new `cfg.mbt` and `value.mbt` helpers'
+`BUDGET-EXCEEDED` claims against the removed `abs.mbt sat_inc` overflow) and
+`L2 137 → 136`. The counts that moved are attributed to the round's own
+source below.
 
 **THE JUMP FROM 1,108 ms IS THE MACHINE, MEASURED PAIRED, NOT THE CHANGE.** The same tree **without** the recursion fix — the fix is one claim and one trace event — read **2,036 ms** to **2,343 ms** over five runs on this machine minutes earlier, and the tree **with** it read **2,092 ms** to **2,168 ms** minutes later, in that session. The two ranges overlap, and the medians — **2,100 ms** without the fix, **2,142 ms** with it — differ by **42 ms**, which is smaller than the **307 ms** spread the same binary showed over its own five runs. One further run, taken **immediately after the rebuild**, read **4,687 ms**: the binary was cold, and it is not in the published set. The change costs one claim and one event, and the wall clock does not see them.
 
@@ -4564,7 +4587,7 @@ arrays' lengths — and they are gone: the relation is in the value domain now,
 and a paired fixture says the layer can tell that shape from the same code with
 one of the two pushes removed. The number to read is the one in the table above.
 
-On this tree the row reads **93 files, 13,761 statements, 1,012,245 events, 137 L2
+On this tree the row reads **94 files, 14,396 statements, 1,137,282 events, 136 L2
 findings, 0 dead and 31 taint sinks**, and it moved for the reasons this
 paragraph has been naming all along: the new checks are new source, and the
 analyzer is one of the modules it analyses. The **QA round of 2026-12-15, fourth
@@ -4608,7 +4631,26 @@ steps **269,837 → 271,476** (+1,639), range_vars **588 → 591** (+3, all in
 `swallow_expr_tail` is gone (**327 → 326** findings, L2 137 unchanged): the new
 continuation condition's `||` folds the branch away before the loop can exhaust
 its budget, and the previous binary on this same tree reads the same counts as
-this binary. The
+this binary. And the
+**QA round of 2026-12-16, ninth pass** moved it once more: the round answers
+the causalnex QA (an unmodelled loop body makes the iteration cap undecided,
+the abstract layer's may-claims are `unknown` not `certain`, a product relation
+suppresses the loop-bound divisor, call-site premise summaries narrow a
+private callee's parameters, an early return on a length alias bounds the
+array, test assertion helpers are not findings, §5.12 states its full partition
+and reconciliation, the console and summary publish `contracts_found`,
+`vcs_status`, `cfg_functions`, the per-family confidence split and the
+unsupported coverage counts, `--contracts-template` writes starting contracts,
+and §5.10's undecided table is bounded by the same `--max-findings` cap as
+every other findings table), so the new test file, the new `relation.mbt`
+helpers, the premise pass and the new console/report code are new source
+(**93 → 94 files**, **13,761 → 14,396** statements, +635), events **1,012,245
+→ 1,137,282** (+125,037: every skipped `for-in` body records one `EvUnsupported`
+event now, and the round's source reads and runs the new code), steps
+**271,476 → 285,124** (+13,648), range_vars **591 → 615** (+24, the round's
+new numeric locals and tests), and findings **326 → 333** (+7: the
+`BUDGET-EXCEEDED` claims of the new `cfg.mbt` and `value.mbt` helpers against
+the removed `abs.mbt` `sat_inc` overflow), L2 **137 → 136**. The
 **L2** column moved for a third
 reason — the layer's blanket taint rule was replaced, and the five findings it
 had invented on this tree (four in `src/app/interp.mbt`, one in the fixture) are
@@ -5941,6 +5983,366 @@ struct, 4 for-header, 1 enum). Each count is listed in
 `docs/qa/STATUS_2026-12-13.md` §19. No version bump was made in this round;
 the tagged `v0.1.48` is unchanged, and no public interface changed (so the
 next release's notes carry no new `ExprKind` variant from this pass).
+
+### The QA round of 2026-12-16, ninth pass — the causalnex QA: a may-claim is not a certain claim
+
+The round before left the tree with `|>` read as a call. This round answers a
+QA of `D:/src/MiniMax/Projects/MoonBit/moonbit_causalnex` run with this tool:
+**seven** suggestions, each measured on that module before anything was
+changed.
+
+#### What was measured first
+
+Baseline = round-9 binary (`_build/qa/selfR9/cli.exe`, prefix
+`11B9DFB5E851CAF6`) on `moonbit_causalnex@0.1.1` with
+`analyze --dir ... --out ... --level 2 --counterexamples`: **114 files,
+1,975 functions, 13,961 statements, 1,454,130 trace events, 215,521 steps,
+312 abstract findings, 472 findings** (error 364 / warning 104 / info 4;
+certain 341 / unknown 131). **160** of the 472 are execution findings; 312
+are not claims about an input. Rule|verdict:
+`BUDGET-EXCEEDED` 72 unknown, `INFINITE-LOOP` 1 certain, `TAINT-INDEX` 96
+certain + 59 unknown, `TAINT-INDEX-RANGE` 7 certain, `RANGE-VIOLATION` 23
+certain, `UNSUPPORTED` 4 certain, `INTEGER-OVERFLOW` 71, `INDEX-OOB` 126,
+`DIVISION-BY-ZERO` 12, `INVALID-CAST` 1.
+
+- **The one `INFINITE-LOOP`** (`src/datagen/core.mbt:477` `sample_poisson`, the
+  only one) was `certain` although the `for c in count` loop
+  (`count = @util.zeros_int(n)` -> `?`) ran zero times in the model: the exit
+  `max_seen >= max_count` was never reached, the outer loop reached the
+  64-iteration cap, and the cap was read as a fact about the program.
+- **75 L2-abstract `TAINT-INDEX` rows** carried verdict `certain` from a layer
+  whose own message is "may reach": the abstract layer is a may-analysis and
+  its claims shared the verdict of a witnessed defect. `TAINT-INDEX` was 155
+  rows (96 certain + 59 unknown).
+- **4 `DIVISION-BY-ZERO` are loops whose bound is zero when the divisor is
+  zero**: `src/datagen/wrappers.mbt:387,414,415`
+  (`generate_inter_structure_with_rng`, `n_rows = p * num_nodes`) and
+  `src/notears/notears.mbt:281` (`lasso_matrix`, `d2 = d * d`). The widening
+  forgot that the loop bound carries the divisor as a factor. The remaining
+  12 -> 6 include `src/datagen/kernel.mbt:525,526` (`array_split`), which the
+  call-site premise pass now removes too; the six left are in `*_test.mbt`.
+- **27 of the 472 are test-helper noise**: 23 `RANGE-VIOLATION` ("assertion
+  may fail on some inputs") and 4 `UNSUPPORTED` all sit in `*_test.mbt`
+  assertion helpers (`assert_close`, `assert_...`).
+- **L3 read as zeros**: the console printed `vcs_proved=0 / vcs_failed=0 /
+  vcs_unknown=0` where the analyser had not run at all (0 contracts), and the
+  summary JSON had no `contracts_found` or `vcs_status`.
+- **§5.12 did not close**: 126 minimised + 34 unreproduced + 309 not claims
+  about an input = 469, three short of 472 (the QA report read 473 and 470 —
+  the same three-row gap, a site carrying two rows with different messages
+  counted once in the partition and twice in the findings sidecar). 132 of the
+  160 execution findings are `unknown` or the budget report, all of them
+  minimised: 723 inputs tried for 126 counterexamples. A minimal input could
+  contain `?` without a word of explanation.
+- **The console had no findings total and no severity counts** (`findings`
+  was not a console line at all), and §2.1's packages table titled a column
+  "Findings" whose cell is the count of finding OBSERVATIONS before
+  de-duplication (thousands, where the family table says 472).
+
+#### What was repaired
+
+- `src/app/interp.mbt` (S1): `Interp` carries `unmodelled_skips`;
+  `is_numeric_value`; a `for ... in` whose range bound or iterable is not
+  modelled pushes a `TraceEvent::new(EvUnsupported, ..., "for-in", ...,
+  "unmodelled range bound: loop body not executed; ..."` (or "unmodelled
+  iterable: ...") and bumps the counter; `SWhile`'s iteration-cap finding is
+  `Finding::undecided` ("loop reached the iteration cap, but part of its body
+  was not modelled so it may terminate", evidence "iterations=64; unmodelled
+  loop body skipped") when a skip happened since the loop was entered --
+  otherwise the `certain` finding is unchanged.
+- `src/app/abs.mbt` + `src/app/scope.mbt` (S2, S4): the five L2 may-claim
+  sources (`FTaintIndex` at `EIndex`, `FTaintAlloc` at `ECall`, negative
+  allocation size, `abort`/`panic`/`fail`, `require`/`assert_true`) use
+  `add_undecided_finding` (verdict `unknown`) -- severity is unchanged for the
+  error families, and `FUnsupported` undecided is `warning` where it was
+  `info`. `is_test_helper_file` (`_test.mbt` / `_wbtest.mbt`, backslashes
+  normalised) excludes those two sources when the file is a test helper (S4);
+  other finding kinds in test files stay.
+- `src/app/abs.mbt` (S2, path sensitivity): **call-site premise summaries**.
+  `ECall` records each argument's abstract value in a shared
+  `AbsContext.premises` table keyed by `callee#index`; `join_premise` joins
+  (hulls, never intersects) the intervals seen at every call site;
+  `premise_seed` intersects the hull with the parameter's standalone seed; a
+  second pass re-analyses a **private** function (`is_exported_func` reads the
+  declaration line; a function whose name is shared with another function of
+  the module is skipped because the table is keyed by bare name) on the
+  narrowed seed, dropping its first-pass findings first
+  (`drop_function_findings`). Early returns on a length alias bound the array:
+  `refine_length_aliases` propagates a raised lower bound through
+  `record_length_bound` (`if n == 0 { return }` then `x[0]`), and it runs only
+  when the comparison actually raises the lower bound (an unconditional
+  propagation invented `len(cyc) >= 1` out of `i >= 0`). `refine_into` handles
+  `OpNe` at an interval end (`if n == 0 { return }`), and `OpDiv` uses
+  `[al/bh, ah/bl]` when the dividend is non-negative and the divisor's lower
+  bound is positive (the old formula flipped the interval for
+  `n[2,max] / d[1,max]`, losing the premise).
+- `src/app/relation.mbt` + `src/app/abs.mbt` (S3): `@prod:` and `@nonzero:`
+  relations. `SLet`/`SAssign`/`SAssignOp` record the product of purely-name
+  factors (`collect_prod_factors`, `prod_is_pure_names`,
+  `record_product_fact`) and drop facts about the assigned name;
+  `abs_join_state` prunes and `abs_widen` drops product/nonzero keys whose
+  cell values differ; `SFor` (`for i = init; i < bound; i = i + k`, `init >= 0`,
+  `k` a positive literal) and `SForIn` (`for i in start..<b`, `start >= 0`)
+  inject `@nonzero` for the bound name and every factor of its product
+  (`inject_for_nonzero`, `inject_range_nonzero`, `for_step_increases`,
+  `step_rhs_adds_binder`, `is_positive_int_literal`); `abs_binop` takes its
+  two operand expressions and skips `eva_check_divzero` for `/` and `%` when
+  the divisor is a name with `is_known_nonzero`.
+- `src/app/value.mbt` (S3, counterexamples): `array_candidates` tries
+  **`[-1, 0, 1, 5]`** for an integer array (the negative index comes first, so
+  a minimal input for a guarded or unguarded index is `indices = [-1, 0, 1]`
+  rather than a value that cannot show the negative-index defect), and a
+  nested array synthesises its candidate elements recursively from the inner
+  type (dropping empty inner arrays). `array_element_type` reads the inner
+  type.
+- `src/app/minimize.mbt` + `src/app/report.mbt` +
+  `scripts/qa/counterexample_report.mjs`, `counterexamples.mjs`,
+  `selfscan_register.mjs` (S6): `requested` is the number of dynamic rows
+  (`unique_findings_exact`, deduplicated by family, place, function AND
+  message, the way the findings sidecar is); a row whose verdict is `unknown`
+  or whose kind is `FBudget` is not attempted (counted apart as
+  `not_minimised = requested - minimised - without - skipped`); §5.12 states
+  the not-minimised count and adds the `?` note; the check scripts assert
+  `minimised + without + notMinimised + skipped == requested` and
+  `requested + notInput == findings.length`, and a zero-without report is
+  read as the empty list it is. The now-unused private `site_key` is deleted.
+- `src/command/command.mbt` (S5, S7): `l3_status_of` (`not_run`, `failed`,
+  `unknown`, `skipped_no_contracts`, `proved`, `no_verification_conditions`);
+  the summary JSON gains `contracts_found` and `vcs_status` (renamed from the
+  draft's `contracts` / `l3_status`), `findings_error`, `findings_warning`,
+  `findings_info`, `findings_certain`, `findings_unknown`, `findings_dynamic`,
+  `findings_abstract`, `findings_budget`, `cfg_functions`, `cfg_universe`,
+  `unsupported_functions`, a `families` object (`total` / `certain` /
+  `unknown` per rule) and a `counterexamples` object (`requested`,
+  `reproduced`, `unreproduced`, `not_minimised`, `not_input`, `skipped`,
+  `tried`); the console prints `findings`, the severity and verdict
+  distributions, one `family\t<CODE>\ttotal=<n>\tcertain=<c>\tunknown=<u>`
+  line per family, `cfg_functions\t<covered>/<universe>`,
+  `unsupported_statements` / `unsupported_expressions` /
+  `unsupported_functions`, the counterexample counts, `contracts_found` and
+  `vcs_status`; `--contracts-template` writes
+  `<out>/<stem>_contracts_template.txt` (a `#`-headed `//@ requires true` /
+  `//@ ensures true` block per function, ranked by error-finding count, at
+  most 20, skipping functions that already carry a `//@` contract);
+  `--max-cfg-functions 0` means every function; the findings JSONL gains
+  `"entry": "executed" | "standalone_synthesized"` and the counterexamples
+  JSONL gains `"unknown_args"`; `report.mbt` §2.1 renames the column
+  `Finding observations` and its note says the column counts observations
+  before de-duplication; §5.12 gains a two-column `Reconciliation` table
+  (findings in the report, execution findings requested, not claims about an
+  input, minimised, unreproduced, not minimised, skipped, with two `Check`
+  rows) so the partition adds up in the report itself.
+- `src/app/cfg.mbt`: `functions_with_unsupported` counts the functions whose
+  body contains an `SUnsupported` statement or an `EUnknown` expression
+  (610 on causalnex, against 16 unsupported statements and 37 unsupported
+  expressions).
+- `src/app/report.mbt` (§5.10 bound, found by the gate): `undecided_section`
+  takes `cap~` (default 300) and bounds its table the way every other
+  findings table is bounded: the count line stays the whole set, a marker
+  row `(truncated: showing the first N of M claims)` and a note say the
+  `_findings.jsonl` sidecar holds the rest. S2 turned the L2 may-claims
+  `unknown`, and listing every undecided claim unbounded took the doubleML
+  module report from **410,818 B** (round-9 binary) to **734,240 B**, 323,743
+  B of it §5.10 alone, over the 512 KB A12 ceiling. After the bound:
+  **445,944 B**, and the full run **933,275 -> 603,824 B**; `e2e.mjs` 70/70.
+- `scripts/qa/counterexample_report.mjs` + `counterexamples.mjs` (published
+  compatibility, found by the gate): `parseProseCounts` reads an absent
+  "findings were not minimised" sentence as `null` -- an artefact from before
+  the not-minimised accounting -- and the checker validates such an artefact
+  against its own contract (site counts, `notMinimised` 0, the row-sum check
+  skipped), so the published 0.1.48 report passes 17 checks and the new
+  report 19; `published_items.mjs --registry-only` PASS (16 passed).
+- `src/app/qa_round10_wbtest.mbt` (new, **14** tests): S1 two, S2 three (two
+  of them the follow-up: an early return on a length alias bounds the array,
+  and a private callee narrows to its call-site premise), S3 five (the
+  follow-up adds a guard on `row.length()` that observes the read inside),
+  S4 two, S6 two. `verdict_wbtest.mbt`'s "certain" pin uses a certain division
+  by zero now (`x / (2 - 2)`), and the file gains one wbtest for the §5.10
+  bound.
+- `src/app/selfscan_guards_wbtest.mbt`: the register headline is **276**
+  claims (was 269), `BUDGET-EXCEEDED` **145** (was 137), rows 106 (was 104):
+  `cfg.mbt expr_has_unknown` adds 5 `BUDGET-EXCEEDED` claims, `value.mbt
+  array_candidates` adds 1, and `abs.mbt sat_inc`'s `INTEGER-OVERFLOW` row is
+  gone; the narrative paragraph records the move.
+- `src/app/pkg.generated.mbti` gains `functions_with_unsupported` (`moon info`
+  run); the `AbsContext` row also lists `premises`. `moon test src/app` reads
+  **592 passed, 0 failed** on native, wasm and js (**577 -> 592**); `moon
+  check` warnings **105 / 105 / 117**, 0 errors (unchanged).
+- Measurement binary `_build/native/debug/build/src/cli/cli.exe`, SHA-256
+  `21F3C68F2EB3A76ECEB503EFF740BEB85B191D862571FB4D56396D687FDCF5E6`
+  (2,483,712 bytes).
+
+#### MEASURED, ON ONE VARIABLE: causalnex, after
+
+Same command, same tree, the round-10 binary against the round-9 binary:
+
+| what | before | after |
+| --- | ---: | ---: |
+| findings | 472 | 409 (-63) |
+| of which abstract (L2) | 312 | 249 (-63) |
+| error / warning / info | 364 / 104 / 4 | 327 / 82 / 0 |
+| certain / unknown | 341 / 131 | 209 / 200 |
+| trace events | 1,454,130 | 1,500,841 (+46,711) |
+| steps | 215,521 | 215,697 (+176) |
+| files / functions / statements | 114 / 1,975 / 13,961 | unchanged |
+| `contracts_found` / `vcs_status` | (absent) | 0 / `not_run` at level 2; 0 / `skipped_no_contracts` at level 3 |
+| `cfg_functions` / unsupported statements / expressions / functions | not printed | 600 / 1,427; 16 / 37 / 610 |
+
+Rule|verdict after: `BUDGET-EXCEEDED` 71 unknown, `INFINITE-LOOP` 1 unknown,
+`TAINT-INDEX` 23 certain + 128 unknown, `TAINT-INDEX-RANGE` 9 certain
+(warning), `INTEGER-OVERFLOW` 64 certain, `INDEX-OOB` 106 certain,
+`DIVISION-BY-ZERO` 6 certain, `INVALID-CAST` 1 certain (warning).
+
+- **S1**: `INFINITE-LOOP` `src/datagen/core.mbt:477` certain -> unknown, the
+  message "loop reached the iteration cap, but part of its body was not
+  modelled so it may terminate"; the `for-in` skip events account for the
+  trace-event rise.
+- **S2**: 75 L2-abstract `TAINT-INDEX` rows certain -> unknown (`TAINT-INDEX`
+  certain 96 -> 23; unknown 59 -> 128; 151 rows in total). The path-sensitive
+  part removes the `gp_index` false claims (`x[0]` after `if n == 0 { return }`
+  is no longer `INDEX-OOB`), and the guarded read in `select_columns`
+  (`ix >= 0 && ix < row.length()`) is a **warning** `TAINT-INDEX-RANGE` whose
+  message says the observed index was inside the array, not an error; the
+  counterexample for it is `data=[[0]]`, `indices=[-1, 0, 1]`. The
+  `array_split` `DIVISION-BY-ZERO` at `kernel.mbt:525,526` is gone too (the
+  call-site premise gives `n_splits >= 1`); the sound `OpDiv` interval adds
+  four interval may-claims (`gp_index:363`, `array_split:530,532,536`
+  `INTEGER-OVERFLOW`), because it no longer assumes the divisor's lower bound
+  equals its upper bound.
+- **S3**: 4 `DIVISION-BY-ZERO` gone (`wrappers.mbt:387,414,415`,
+  `notears.mbt:281`); 12 -> 6, and all six left are in `*_test.mbt`.
+- **S4**: 27 rows gone -- 23 `RANGE-VIOLATION` and 4 `UNSUPPORTED`, all in
+  `*_test.mbt`; `RANGE-VIOLATION` 23 -> 0 and `UNSUPPORTED` 4 -> 0.
+- **S6**: §5.12 reads **28** minimised of **160** execution findings, **4**
+  unreproduced, **128** not minimised, **249** not claims about an input,
+  **0** left out by the limit, **155** inputs tried. 28 + 4 + 128 + 0 = 160;
+  160 + 249 = 409; the sidecar has 28 rows, and four of them carry
+  `unknown_args` where an argument is `?`.
+- **S5 / S7**: the summary carries `contracts_found: 0`, `vcs_status:
+  "not_run"` at level 2 (`skipped_no_contracts` at level 3), `findings_error:
+  327`, `findings_warning: 82`, `findings_info: 0`, `findings_certain: 209`,
+  `findings_unknown: 200`, `findings_dynamic: 160`, `findings_abstract: 249`,
+  `findings_budget: 71`, `cfg_functions: 600`, `cfg_universe: 1427`,
+  `unsupported_functions: 610`, a `families` object with each rule's
+  `total` / `certain` / `unknown`, and `counterexamples: {requested: 160,
+  reproduced: 28, unreproduced: 4, not_minimised: 128, not_input: 249,
+  skipped: 0, tried: 155}`; the console prints them plus one
+  `family` line per rule, the three unsupported counts and `cfg_functions`;
+  §2.1's column is `Finding observations` with its note; §5.12 carries the
+  reconciliation table. `--contracts-template` wrote a template file with
+  both `//@ requires` and `//@ ensures` for the top 20 error-bearing
+  functions.
+
+#### Self-scan and register
+
+New tree + new binary (`_build/qa/r10_v4_self2/*_summary.json`, level 3):
+**94 files, 1,693 functions, 14,396 statements, 1,137,282 trace events,
+285,124 steps, L2 136, findings 333, dead 0, unreachable 0, infinite-loop 2,
+taint sinks 31, range_vars 615**, VCs **2 / 1 / 3**, `unsupported_statements`
+**4** (unmodelled expression 4), `unsupported_expressions` **12** (string
+interpolation 4, unmodelled expression 8), `unsupported_functions` **323**,
+`cfg_functions` **600 / 1,101**; findings error 171 / warning 160 / info 2,
+certain 143 / unknown 190, `contracts_found` 4, `vcs_status` `failed`. Six
+runs read **5,413 / 2,489 / 3,670 / 2,494 / 2,511 / 4,251 ms** -> range
+**2,489-5,413 ms**, min **2,489 ms**, identical counts on all six (the clock
+is the noisy cell, not a count).
+
+The move from the previous row (93 files, 13,761 statements, 1,012,245
+events, 271,476 steps, 137 L2, 326 findings) is the round's own source:
+**+1 file, +50 functions, +635 statements**, events **+125,037** (the skipped
+`for-in` bodies now record one `EvUnsupported` event each, and the new code
+is read and run), steps **+13,648**, range_vars **591 -> 615** (+24),
+findings **326 -> 333** (+7: two step-budget claims from `relation.mbt` and
+the new `cfg.mbt` / `value.mbt` helpers' `BUDGET-EXCEEDED` claims against the
+removed `abs.mbt sat_inc` overflow), L2 **137 -> 136**.
+
+`node scripts/qa/selfscan_register.mjs`: **PASS (221 passed, 0 failure(s))**;
+register **276** claims (was 269; `BUDGET-EXCEEDED` 137 -> 145, the removed
+`abs.mbt sat_inc` `INTEGER-OVERFLOW` row and the new `cfg.mbt` /
+`value.mbt` rows), **106** rows (was 104). `selfscan_register_falsify.mjs`:
+**PASS (11 passed, 0 failures)**. `counterexamples.mjs`: **PASS (50 passed,
+0 failure(s))**; `counterexamples_falsify.mjs`: **PASS (17 passed, 0
+failures)**.
+
+#### Corpus measurement, single variable (70 projects)
+
+Baseline = round-9 binary (`_build/qa/selfR9/cli.exe`, prefix
+`11B9DFB5E851CAF6`); new = the final this-tree binary, same snapshot
+`corpus-snap-2026-12-12`, same `--funnel` command. The final recount
+(`_build/qa/round10_v4_final.txt`) was measured after the follow-up changes.
+
+- files **1,138**, functions **11,501**, statements **79,192**,
+  `unsupported_statements` **255**, `unsupported_expressions` **1,015**
+  unchanged on all 70 projects.
+- findings **1,878 -> 1,797** (-81; 23 projects differ, 47 same); abstract
+  findings **1,231 -> 1,151** (-80); dead 0, unreachable 1, infinite-loop 7,
+  taint sinks 345 unchanged.
+- trace events **3,692,141 -> 3,716,755** (+24,614; 66 up, 4 same); steps
+  **716,065 -> 715,361** (-704; 4 projects differ). The counterexample
+  candidate change also moves the L1 dynamic layer on five projects (the
+  negative integer candidate is tried; `moonbit_WireShark` accounts for the
+  -700 steps).
+- Against the round-10 draft (before the follow-up changes: findings 1,865,
+  abstract 1,218, events 3,724,267, steps 716,061) the follow-up removes a
+  net **68** findings in 23 projects and adds one (`moonbit_Valgrind`
+  40 -> 41), with **-7,512** events on five projects and **-700** steps on
+  one. The losses are the call-site premise and early-return refinements
+  (23 projects, net -68); the 47 other projects read the same findings as
+  the draft.
+
+#### Ecosystem baseline rewrite
+
+`ecosystem_regression.mjs --write-baseline` on the same pinned versions
+(`measured_on` 2026-12-16, toolchain `moon 0.1.20261207 (454d7df 2026-12-07)`),
+then `ecosystem_regression.mjs` **PASS (3 comparisons, 0 differences)** and
+`ecosystem_regression_falsify.mjs` **PASS (16 assertions, 0 failures)**.
+
+- `moonbitlang/x@0.5.9`: findings **306 -> 295** (-11: `RANGE-VIOLATION`
+  6 -> 2, `INTEGER-OVERFLOW` 55 -> 48), abstract findings 214 -> 203, error
+  260 / warning 33 / info 2, events **643,858 -> 643,696** (-162), steps
+  **78,837 -> 78,778** (-59), range_vars **222 -> 220**; `TAINT-INDEX` 76,
+  `TAINT-ALLOC` 24 and `INDEX-OOB` 103 unchanged in count.
+- `moonbitlang/async@0.22.11`: findings **197 -> 173** (-24: `RANGE-VIOLATION`
+  16 -> 8, `INDEX-OOB` 14 -> 8, `INTEGER-OVERFLOW` 33 -> 26, `TAINT-ALLOC`
+  36 -> 35, `TAINT-INDEX` 31 -> 29), abstract 104 -> 81, error 111 / warning
+  58 / info 4, events **273,631 -> 274,312** (+681), steps **26,354 ->
+  26,200** (-154), range_vars 98 -> 96, taint sinks 34 -> 33.
+- `moonbitlang/lexer@0.4.5`: findings **4 -> 3** (`RANGE-VIOLATION` 1 -> 0),
+  abstract 3 -> 2, error 2 / warning 0 / info 1, events **11,156 -> 11,161**
+  (+5), steps 2,113 and range_vars 7 unchanged.
+
+#### WHAT THIS ROUND DOES NOT CLOSE
+
+Caller linkage (a tainted parameter that every call site passes a legal
+value for, e.g. `drop_program_path` called only with `count = 1`) is not
+implemented: the L2 claims are still per-function may-claims, now with the
+`unknown` verdict. The call-site premise pass narrows only a **private**
+function whose name is unique in the module and whose call sites are direct
+`ECall`s — a method call, a callback or a test block is not sampled — and a
+shared name is never narrowed. `TAINT-INDEX` stays an error family -- the
+fail-closed policy is unchanged -- so an undecided index still reads as an
+error with `verdict: unknown`. `--contracts-template` writes starting
+contracts only; it does not generate VCs automatically, and a contract-less
+module at L3 reads `contracts_found: 0` / `vcs_status: skipped_no_contracts`.
+The six `DIVISION-BY-ZERO` left in `*_test.mbt` stay because S4 filters only
+the two assertion-helper sources. `array_split` no longer divides-by-zero at
+`kernel.mbt:525,526`, but its `chunk.push(data[j])` still carries a
+`TAINT-INDEX unknown` and an `INDEX-OOB certain` (`j` `[0,2147483646]` against
+length `[0,2147483647]`), and the four `INTEGER-OVERFLOW` may-claims the
+sound `OpDiv` interval adds at `gp_index:363` and `array_split:530,532,536`
+stay because the correlation `n_splits = n / max_chunk_size + 1` is not
+modelled. S4 is a file-suffix filter: other families in test files are still
+reported. S1 records the skipped `for-in` body but does not model it; the
+iteration cap stays 64. S6 minimises each minimisable row on its own (no
+grouping by site) and does not bundle `not_minimised` into the
+`MinimizeResult` struct (it is derived: `requested - minimised - without -
+skipped`, so the published struct does not change). The self-scan still reads
+`vcs_status: failed` (1 failed VC: `get_negative` index-bounds in the fixture;
+`contracts_found` 4); that is the fixture's deliberate failure, now visible in
+the console instead of three zeros. No version bump was made in this round;
+`v0.1.48` stays tagged; the generated interface gains
+`functions_with_unsupported` and `AbsContext.premises`. Every count is in
+`docs/qa/STATUS_2026-12-13.md` §21.
 
 ### The QA round of 2026-12-15, eighth pass — the pipe operator is a call
 

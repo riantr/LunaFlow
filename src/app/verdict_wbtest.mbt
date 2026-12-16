@@ -96,22 +96,27 @@ test "the verdict: the budget finding is a claim the analyser could not decide" 
 
 ///|
 test "the verdict: a claim the analyser DID decide is a certain claim" {
+  // A DEFINITE division by zero: the divisor's interval is exactly [0,0], so
+  // the abstract layer decided the claim -- it is not a MAY-claim, and the
+  // verdict stays certain.  (An `Array::make(n, 0)` taint claim is a
+  // MAY-claim now: the abstract layer says the size MAY be tainted, it did
+  // not witness an execution reach the site, and its verdict is unknown.)
   let src =
-    #|pub fn make_window(n : Int32) -> Array[Int32] {
-    #|  Array::make(n, 0)
+    #|pub fn bad_div(x : Int32) -> Int32 {
+    #|  x / (2 - 2)
     #|}
   let abs = run_abstract(verdict_ast(src), 10, 1000)
-  let mut tainted = 0
+  let mut divzero = 0
   let mut decided = 0
   for f in abs.findings {
-    if f.kind == FTaintAlloc {
-      tainted = tainted + 1
+    if f.kind == FDivZero {
+      divzero = divzero + 1
       if f.verdict == VerdictCertain {
         decided = decided + 1
       }
     }
   }
-  inspect(tainted, content="1")
+  inspect(divzero, content="1")
   inspect(decided, content="1")
 }
 
@@ -287,4 +292,53 @@ test "the verdict: a finding in two tables is counted once" {
     "e",
   )
   inspect(count_undecided([decided, one]), content="1")
+}
+
+///|
+test "the verdict: the undecided table is bounded and the sidecar holds the rest" {
+  // The §5.10 table follows the same bound as every other findings table:
+  // once the L2 may-claims carry the `unknown` verdict, a large module has
+  // thousands of undecided claims, and listing every one of them unbounded
+  // put the doubleML report over the 512 KB acceptance ceiling.
+  let fs : Array[Finding] = []
+  for i in 0..<5 {
+    fs.push(
+      Finding::undecided(
+        FBudget,
+        "t.mbt",
+        10 + i,
+        "f",
+        "the rest of this function was not analysed",
+        "static",
+        0.5,
+        "e",
+      ),
+    )
+  }
+  let md = undecided_section(fs, cap=2)
+  // The count is the WHOLE set, not the rows the table shows.
+  inspect(md.contains("5 claim(s) could not be decided"), content="true")
+  inspect(
+    md.contains(
+      "| ... | ... | ... | ... | (truncated: showing the first 2 of 5 claims) |",
+    ),
+    content="true",
+  )
+  inspect(md.contains("t.mbt:10 |"), content="true")
+  inspect(md.contains("t.mbt:11 |"), content="true")
+  inspect(md.contains("t.mbt:12 |"), content="false")
+  inspect(
+    md.contains("This table shows the first 2 of 5 undecided claims"),
+    content="true",
+  )
+  inspect(
+    md.contains(
+      "every finding -- the 3 not shown here among them -- is in the report's `_findings.jsonl` sidecar",
+    ),
+    content="true",
+  )
+  // Within the cap the section says nothing about truncation.
+  let small = undecided_section(fs, cap=5)
+  inspect(small.contains("truncated"), content="false")
+  inspect(small.contains("t.mbt:14 |"), content="true")
 }

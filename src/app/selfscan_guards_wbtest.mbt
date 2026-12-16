@@ -2,13 +2,35 @@
 /// THE SELF-SCAN'S CLAIMS ABOUT THIS SOURCE, AND THE GUARDS THAT ANSWER
 /// THEM.
 ///
-/// MEASURED (2026-12-15), at level 3: the analyser over its own source
-/// reports 269 findings in `src/` and `src/command/` -- and every one of them
+/// MEASURED (2026-12-16), at level 3: the analyser over its own source
+/// reports 276 findings in `src/` and `src/command/` -- and every one of them
 /// is answered by something that is IN the source.  Most are MAY-claims
 /// about an index, a divisor or an arithmetic result, answered by a guard;
-/// the 137 `BUDGET-EXCEEDED` claims are COVERAGE claims, and they say
+/// the 145 `BUDGET-EXCEEDED` claims are COVERAGE claims, and they say
 /// what they do not know: the step budget ran out, so no claim about the
 /// rest of that function was decided.  None of them is a defect.
+///
+/// AND THE COUNT MOVED FROM 271 TO 276 IN THE FOLLOW-UP TO THE CAUSALNEX
+/// QA.  MEASURED on this tree: the early-return refinement of `if v ==
+/// 2147483647 { return ... }` narrows the false branch to `v <= 2147483646`,
+/// so `sat_inc`'s `v + 1` can no longer overflow -- that row leaves
+/// (`abs.mbt sat_inc INTEGER-OVERFLOW` 1 -> 0).  The new unsupported-shape
+/// walker adds five step-budget claims (`cfg.mbt expr_has_unknown` 5 x
+/// BUDGET-EXCEEDED) and the nested-array candidate walk adds one
+/// (`value.mbt array_candidates` 1 x BUDGET-EXCEEDED): +6 - 1 = +5,
+/// 271 -> 276.  The new `qa_round10_wbtest.mbt` tests make no claim of their
+/// own.
+///
+/// AND THE COUNT MOVED FROM 269 TO 271 IN THE ROUND THAT ANSWERS THE
+/// CAUSALNEX QA.  MEASURED on 2026-12-16: the two new helpers in
+/// `relation.mbt` that walk a product's factors make one step-budget claim
+/// each (`collect_prod_factors` and `prod_is_pure_names`), and the two
+/// `eva.mbt` rows moved with the walkers `abs_binop` drives
+/// (`eva_width_of_expr` 3 -> 4, `eva_width_of_type` 1 -> 0).  The new
+/// `qa_round10_wbtest.mbt` file makes no claim of its own.  The move is
+/// 271 - 269 = +2.  The round also makes the 15 L2-abstract `TAINT-INDEX`
+/// claims `unknown` instead of `certain`; the register counts claims, not
+/// verdicts.
 ///
 /// AND THE COUNT MOVED FROM 270 TO 269 WHEN THE PIPE OPERATOR BECAME A CALL.
 /// MEASURED on the round that reads `|>`: the new `&& (dot || pipe)` condition
@@ -400,7 +422,6 @@
 ///
 ///   site                                  claims                the guard
 ///   ------------------------------------------------------------
-///   abs.mbt sat_inc                       INTEGER-OVERFLOW      `v == 2147483647`
 ///   abs.mbt sat_dec                       INTEGER-OVERFLOW      `v == -2147483647 - 1`
 ///   abs.mbt run_abstract                  INTEGER-OVERFLOW      the step budget is twenty
 ///                                                               times a count the tool
@@ -442,10 +463,17 @@
 ///                                                               enters each arm's body
 ///   cfg.mbt expr_has_gap                  4 x BUDGET-EXCEEDED   the same walk, for a gap that
 ///                                                               ends a block
+///   cfg.mbt expr_has_unknown              5 x BUDGET-EXCEEDED   the interpreter's step budget:
+///                                                               the walker recurses into
+///                                                               every expression shape
 ///   util.mbt read_line_at                 TAINT-INDEX-RANGE     `line >= 1 &&`
 ///                                         TAINT-INDEX           `line <= length`
 ///   util.mbt format_double                2 x INVALID-CAST      the `d.abs() < 1.0e15`
 ///                                                               guard bounds the cast
+///   value.mbt array_candidates            BUDGET-EXCEEDED       the interpreter's step budget:
+///                                                               the function walks a
+///                                                               nested array type's
+///                                                               element candidates
 ///   value.mbt synthesize                  2 x INDEX-OOB         `idxs` holds one
 ///                                                               entry per parameter,
 ///                                                               so `k` is inside it;
@@ -518,15 +546,12 @@
 ///                                                               that now reads match arms
 ///   command.mbt arg_value                 TAINT-INDEX           `i >= 0 &&`
 ///                                         2 x INTEGER-OVERFLOW  `i >= 0 &&`
-///   eva.mbt eva_width_of_expr             3 x BUDGET-EXCEEDED   the interpreter's step budget
+///   eva.mbt eva_width_of_expr             4 x BUDGET-EXCEEDED   the interpreter's step budget
 ///                                                               and the recursion depth
 ///                                                               budget
 ///   eva.mbt eva_refine_cond               2 x BUDGET-EXCEEDED   the interpreter's step budget
 ///                                                               and the recursion depth
 ///                                                               budget
-///   eva.mbt eva_width_of_type             BUDGET-EXCEEDED       the interpreter's step budget:
-///                                                               the type walker spends steps on
-///                                                               arm bodies now
 ///   eva.mbt eva_check_uninit_read         INTEGER-OVERFLOW      `k <= ih && k < len`: the
 ///                                                               counter `k = k + 1` is bounded
 ///                                                               by the range and the length
@@ -676,6 +701,8 @@
 ///   pkgscope.mbt pkg_targets_map          10 x TAINT-INDEX      the same counter, and every
 ///                                                               read of it is behind the
 ///                                                               `i < n` bound
+///   relation.mbt collect_prod_factors     BUDGET-EXCEEDED       the interpreter's step budget
+///   relation.mbt prod_is_pure_names       BUDGET-EXCEEDED       the interpreter's step budget
 ///   report.mbt rule_dimension_matrix      3 x INDEX-OOB         `a < len` and `b < len`
 ///   report.mbt abstract_coverage          INTEGER-OVERFLOW      `universe - analysed`, and
 ///                                                               both are counted here

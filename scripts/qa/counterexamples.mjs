@@ -45,8 +45,11 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:f
 import { join, resolve } from 'node:path';
 import { requireCli } from './cli_bin.mjs';
 import {
+  dynamicRows,
   dynamicSites,
+  nonDynamicRows,
   nonInputSites,
+  notMinimisedRows,
   parseCounterexampleSection,
   parseCounterexampleSidecar,
   parseFindingsSidecar,
@@ -156,25 +159,55 @@ function checkArtefacts(dir, label, stem = STEM) {
     badIndex ? `${badIndex} mismatch(es)` : `${sidecar.length} counterexample(s)`,
   );
 
-  // The counts in prose, measured against the sidecars.
+  // The counts in prose, measured against the sidecars.  The partition is
+  // over the findings ROWS -- the sidecar's own deduplication -- so that
+  // minimised + without + notMinimised + skipped == requested, and
+  // requested + notInput == the findings count, with nothing dropped.
+  //
+  // AN ARTEFACT FROM BEFORE THE NOT-MINIMISED ACCOUNTING HAS NO SENTENCE FOR
+  // IT (`notMinimised === null`).  The published 0.1.48 report is one: it
+  // attempted every dynamic claim, the undecided ones included, and counted
+  // its partition over SITES.  That report is checked against ITS OWN
+  // contract -- requested/notInput against the sites, notMinimised as the 0
+  // it states by omitting -- while an artefact that DOES state the sentence
+  // is checked against the row partition.  The row-sum check ("requested +
+  // notInput == the findings count") is skipped for the legacy shape: its
+  // two counts are over sites and a site can carry both an execution claim
+  // and an L2 may-claim, so the sum is not the findings count.  A new report
+  // that dropped the sentence while it still had not-minimised claims goes
+  // red on the partition and on the uncovered count either way.
   const prose = parseProseCounts(parsed.section);
   check(`${label}: the section states its counts`, prose !== null);
   if (prose) {
+    const dyn = dynamicRows(findings);
+    const nonDyn = nonDynamicRows(findings);
+    const notMin = notMinimisedRows(findings);
+    const legacy = prose.notMinimised === null;
+    const notMinimised = legacy ? 0 : prose.notMinimised;
+    const dynSites = dynamicSites(findings);
+    const nonDynSites = nonInputSites(findings);
     check(
       `${label}: the count of minimised findings is the number of counterexamples`,
       prose.minimised === sidecar.length,
       `prose ${prose.minimised} vs sidecar ${sidecar.length}`,
     );
     check(
-      `${label}: the count of findings an execution produced is the number of dynamic sites in the findings`,
-      prose.requested === dynamicSites(findings).size,
-      `prose ${prose.requested} vs findings ${dynamicSites(findings).size}`,
+      `${label}: the count of findings an execution produced is the number of ${legacy ? 'distinct dynamic sites' : 'dynamic findings'}`,
+      prose.requested === (legacy ? dynSites.size : dyn.length),
+      `prose ${prose.requested} vs findings ${legacy ? dynSites.size : dyn.length}`,
     );
     check(
-      `${label}: the count of findings that are not claims about an input is the number of the other sites`,
-      prose.notInput === nonInputSites(findings).size,
-      `prose ${prose.notInput} vs findings ${nonInputSites(findings).size}`,
+      `${label}: the count of findings that are not claims about an input is the number of the other ${legacy ? 'sites' : 'findings'}`,
+      prose.notInput === (legacy ? nonDynSites.size : nonDyn.length),
+      `prose ${prose.notInput} vs findings ${legacy ? nonDynSites.size : nonDyn.length}`,
     );
+    if (!legacy) {
+      check(
+        `${label}: the count of findings not minimised is the number of undecided or budget findings`,
+        prose.notMinimised === notMin.length,
+        `prose ${prose.notMinimised} vs findings ${notMin.length}`,
+      );
+    }
     const tried = sidecar.reduce((a, cx) => a + cx.tried, 0);
     check(
       `${label}: the count of inputs tried covers the counterexamples' own`,
@@ -182,10 +215,17 @@ function checkArtefacts(dir, label, stem = STEM) {
       `prose ${prose.tried} vs sidecar ${tried}`,
     );
     check(
-      `${label}: every requested finding is minimised, without a counterexample, or left out`,
-      prose.minimised + prose.without + prose.skipped === prose.requested,
-      `${prose.minimised} + ${prose.without} + ${prose.skipped} vs ${prose.requested}`,
+      `${label}: every requested finding is minimised, without a counterexample, ${legacy ? '' : 'not minimised, '}or left out`,
+      prose.minimised + prose.without + notMinimised + prose.skipped === prose.requested,
+      `${prose.minimised} + ${prose.without} + ${notMinimised} + ${prose.skipped} vs ${prose.requested}`,
     );
+    if (!legacy) {
+      check(
+        `${label}: the partition of the section adds up to the findings sidecar`,
+        prose.requested + prose.notInput === findings.length,
+        `${prose.requested} + ${prose.notInput} vs findings ${findings.length}`,
+      );
+    }
     // The findings no input reproduced are LISTED, not only counted, and the
     // list has to be the count.
     const withoutRows = parseWithoutRows(parsed.section);
@@ -194,13 +234,16 @@ function checkArtefacts(dir, label, stem = STEM) {
       withoutRows.length === prose.without,
       `${withoutRows.length} listed vs ${prose.without} counted`,
     );
-    // And they are the dynamic sites the counterexamples do NOT cover.
-    const covered = new Set(sidecar.map((cx) => [cx.rule, cx.file, cx.line, cx.fn].join('|')));
-    const uncovered = [...dynamicSites(findings)].filter((k) => !covered.has(k));
+    // And they are the dynamic claims the counterexamples do NOT cover, less
+    // the ones not attempted and the ones the limit left out.
+    const coveredSites = new Set(sidecar.map((cx) => [cx.rule, cx.file, cx.line, cx.fn].join('|')));
+    const uncovered = legacy
+      ? [...dynSites].filter((k) => !coveredSites.has(k)).length
+      : dyn.filter((f) => !coveredSites.has(siteKey(f))).length;
     check(
       `${label}: the findings without a counterexample are the ones the counterexamples do not cover`,
-      uncovered.length === prose.without,
-      `${uncovered.length} uncovered vs ${prose.without} counted`,
+      uncovered === prose.without + notMinimised + prose.skipped,
+      `${uncovered} uncovered vs ${prose.without} + ${notMinimised} + ${prose.skipped} counted`,
     );
   }
 

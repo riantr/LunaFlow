@@ -1697,6 +1697,18 @@ fn rule_dimension_matrix(fs : Array[Finding]) -> String {
 /// place and the function it was raised in -- and not against its message or
 /// its evidence, because the evidence carries the observed value and the
 /// observed value is exactly what the smaller input changes.
+
+///|
+/// The findings an execution produced that the minimiser did NOT attempt:
+/// the claim was undecided, or it is the budget report itself.  Derived from
+/// the partition's own terms, so §5.12 adds up: `minimised + without +
+/// not_minimised + skipped == requested`, and `requested + not_input` is the
+/// finding set.
+fn not_minimised_of(r : MinimizeResult) -> Int32 {
+  r.requested - r.minimised - r.without - r.skipped
+}
+
+///|
 fn counterexample_section(res : MinimizeResult?) -> String {
   let out = StringBuilder()
   out.write_string(
@@ -1772,12 +1784,53 @@ fn counterexample_section(res : MinimizeResult?) -> String {
         "** findings an execution produced. **" +
         r.without.to_string() +
         "** had no single input in the analyser's candidate set that reproduced them. **" +
+        not_minimised_of(r).to_string() +
+        "** findings were not minimised: the claim was undecided, or it is the budget report itself, so no input is expected to reproduce it. **" +
         r.not_input.to_string() +
         "** findings in this report are not claims about an input -- the CFG families are claims about the program's shape and the L2 families are may-claims over the whole input set -- and they have no counterexample to minimise. **" +
         r.skipped.to_string() +
         "** findings were left out by the limit. The minimisation tried **" +
         r.tried.to_string() +
         "** inputs in total.\n\n",
+      )
+      out.write_string(
+        "An argument rendered `?` is a value the analyser did not model: an input that contains `?` is not a concrete input, and the counterexample is a witness over the modelled part only.\n\n",
+      )
+      // THE RECONCILIATION TABLE: every term of the partition, so a reader
+      // can add the rows up themselves. The prose above states the same
+      // numbers; this table makes the two identities checkable in one place:
+      //   minimised + unreproduced + not_minimised + skipped == requested
+      //   requested + not_input == findings in this report
+      let not_min = not_minimised_of(r)
+      let total = r.requested + r.not_input
+      let partition_ok = r.minimised + r.without + not_min + r.skipped ==
+        r.requested
+      let total_mark = if total == r.requested + r.not_input {
+        "OK"
+      } else {
+        "MISMATCH"
+      }
+      let partition_mark = if partition_ok { "OK" } else { "MISMATCH" }
+      out.write_string(
+        "| Reconciliation | Count |\n| --- | ---: |\n| Findings in this report (final, de-duplicated) | " +
+        total.to_string() +
+        " |\n| Execution findings (requested) | " +
+        r.requested.to_string() +
+        " |\n| Not claims about an input | " +
+        r.not_input.to_string() +
+        " |\n| Minimised (reproduced) | " +
+        r.minimised.to_string() +
+        " |\n| Unreproduced | " +
+        r.without.to_string() +
+        " |\n| Not minimised | " +
+        not_min.to_string() +
+        " |\n| Skipped by the limit | " +
+        r.skipped.to_string() +
+        " |\n| Check: execution findings + not claims about an input = findings | " +
+        total_mark +
+        " |\n| Check: minimised + unreproduced + not minimised + skipped = execution findings | " +
+        partition_mark +
+        " |\n\n",
       )
       if r.truncated {
         out.write_string(
@@ -1797,7 +1850,16 @@ fn counterexample_section(res : MinimizeResult?) -> String {
 /// row that is not there.  The count is taken over the findings the report
 /// actually RENDERED -- the tables overlap, and a count recomputed from a
 /// second source could drift from the rows a reader can see.
-fn undecided_section(findings : Array[Finding]) -> String {
+///
+/// THE TABLE IS BOUNDED LIKE EVERY OTHER FINDINGS TABLE, by the same `cap`
+/// (`--max-findings`): once the L2 may-claims carry the `unknown` verdict,
+/// a large module has thousands of undecided claims, and listing every one
+/// of them unbounded put the doubleML report over the 512 KB acceptance
+/// ceiling (410,818 B -> 734,240 B, 323,743 B of it this section).  The
+/// count line stays the WHOLE set, the marker row says how many were shown,
+/// and every finding -- the ones not shown here among them -- is in the
+/// report's `_findings.jsonl` sidecar.
+fn undecided_section(findings : Array[Finding], cap~ : Int32 = 300) -> String {
   let out = StringBuilder()
   out.write_string("\n### 5.10 Claims that could not be decided\n\n")
   let undecided = undecided_findings(findings)
@@ -1813,7 +1875,18 @@ fn undecided_section(findings : Array[Finding]) -> String {
     out.write_string(
       "| Family | Severity | Function | Location | What could not be decided |\n| --- | --- | --- | --- | --- |\n",
     )
+    let mut shown = 0
     for f in undecided {
+      if shown >= cap {
+        out.write_string(
+          "| ... | ... | ... | ... | (truncated: showing the first " +
+          cap.to_string() +
+          " of " +
+          undecided.length().to_string() +
+          " claims) |\n",
+        )
+        break
+      }
       out.write_string(
         "| " +
         f.kind.code() +
@@ -1828,6 +1901,18 @@ fn undecided_section(findings : Array[Finding]) -> String {
         " | " +
         md_escape(f.message) +
         " |\n",
+      )
+      shown = shown + 1
+    }
+    if undecided.length() > cap {
+      out.write_string(
+        "\n_This table shows the first " +
+        cap.to_string() +
+        " of " +
+        undecided.length().to_string() +
+        " undecided claims, in the order the analysis produced them. The count above is the whole set, and every finding -- the " +
+        (undecided.length() - cap).to_string() +
+        " not shown here among them -- is in the report's `_findings.jsonl` sidecar._\n",
       )
     }
     out.write_string("\n")
@@ -2016,10 +2101,10 @@ pub fn render_report(
     // two apart.
     out.write_string("\n### 2.1 The packages\n\n")
     out.write_string(
-      "The scan ran package by package, and each package was a run of its own with its own step budget. The table says what each one cost.\n\n",
+      "The scan ran package by package, and each package was a run of its own with its own step budget. The table says what each one cost. The `Finding observations` column counts every finding the package's executions reported, BEFORE de-duplication across trials and layers -- it is a measure of how much the scan observed, not the number of distinct findings. The distinct count is the family table (§5.11 / §10.1) and the `_findings.jsonl` sidecar; the two are different quantities and are not comparable.\n\n",
     )
     out.write_string(
-      "| Package | Functions entered | Functions skipped | Steps | Trace events | Findings | Its own package step budget |\n",
+      "| Package | Functions entered | Functions skipped | Steps | Trace events | Finding observations | Its own package step budget |\n",
     )
     out.write_string("| --- | --- | --- | --- | --- | --- | --- |\n")
     for p in packages {
@@ -2403,7 +2488,7 @@ pub fn render_report(
   // The claims that could not be decided.  This is where the verdict becomes
   // visible to a reader, and it is rendered HERE, after every findings
   // table, because the tables are what FILL the sink.
-  out.write_string(undecided_section(findings_out))
+  out.write_string(undecided_section(findings_out, cap~))
   // WHICH DIMENSION FOUND WHICH RULE.  Every other findings table says WHAT
   // was found; this one says WHO found it, so a reader can tell a claim with
   // one kind of evidence behind it from one with two -- and it reads the same

@@ -134,11 +134,58 @@ pub fn string_candidates() -> Array[Value] {
 }
 
 ///|
+/// The ELEMENT type of an array type: `Array[Array[Double]]` -> `Array[Double]`,
+/// `Array[Int]` -> `Int`.  Empty when the spelling is not an array type.
+fn array_element_type(ty : String) -> String {
+  match ty.find("[") {
+    Some(i) =>
+      if ty.has_suffix("]") && i + 1 < ty.length() {
+        ty[i + 1:ty.length() - 1].to_owned()
+      } else {
+        ""
+      }
+    None => ""
+  }
+}
+
+///|
 pub fn array_candidates(ty : String) -> Array[Value] {
-  let ints : Array[Value] = [VInt(0), VInt(1), VInt(-1), VInt(5)]
+  // `-1` FIRST among the integer elements: a negative index is the value that
+  // WITNESSES an index defect, and the minimiser walks the candidate list in
+  // this order.  MEASURED on `moonbit_causalnex` (2026-12-15): the minimal
+  // counterexample for an unguarded `row[ix]` over `for ix in indices` was
+  // `indices = [0]` when `0` came first, which does not show the negative
+  // index the finding is about; with `-1` first it is `indices = [-1]`.
+  let ints : Array[Value] = [VInt(-1), VInt(0), VInt(1), VInt(5)]
   let doubles : Array[Value] = [VDouble(0.0), VDouble(1.5), VDouble(-2.0)]
   let strs : Array[Value] = [VStr(""), VStr("x")]
-  let elems = if ty.contains("Double") {
+  let inner = array_element_type(ty)
+  let elems : Array[Value] = if inner != "" && is_array_type(inner) {
+    // A NESTED array parameter: its elements are ARRAYS, not numbers.
+    // `Array[Array[Double]]` used to be read as an array of Doubles -- the
+    // type contains "Double" -- so `for row in data` bound `row` to a
+    // DOUBLE, `row.length()` was unknown, and the guarded read
+    // `if ix >= 0 && ix < row.length() { row[ix] }` was executed on a value
+    // that is not an array at all.  MEASURED on `moonbit_causalnex`
+    // `select_columns` (2026-12-15): two TAINT-INDEX rows from that shape.
+    //
+    // The EMPTY inner array is dropped from the element list: an outer
+    // candidate whose rows are all empty never reaches a guarded `row[ix]`,
+    // so the first few trials would never exercise the body.
+    let sub = array_candidates(inner)
+    let nonempty : Array[Value] = []
+    for v in sub {
+      match v {
+        VArr(xs) => if xs.length() > 0 { nonempty.push(v) }
+        _ => nonempty.push(v)
+      }
+    }
+    if nonempty.length() > 0 {
+      nonempty
+    } else {
+      sub
+    }
+  } else if ty.contains("Double") {
     doubles
   } else if ty.contains("String") {
     strs

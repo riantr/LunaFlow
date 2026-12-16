@@ -1111,7 +1111,7 @@ reaches the reader.
 | `Finding.verdict` | `VerdictCertain` or `VerdictUnknown`. `Finding::new` makes a decided claim; `Finding::undecided` makes one that could not be decided. |
 | the findings table | a **Verdict** column, next to the severity. |
 | the `_findings.jsonl` sidecar | a `verdict` key per finding. |
-| report §5.10 | **Claims that could not be decided** — the count, and each one with its reason. |
+| report §5.10 | **Claims that could not be decided** — the count (the whole set), and the first `--max-findings` (default 300) with their reason; the marker row and note name the `_findings.jsonl` sidecar for the rest. The table is bounded like every other findings table because the L2 may-claims now carry the `unknown` verdict and a large module has thousands of them. |
 
 **WHAT AN UNDECIDED CLAIM MEANS IS A POLICY, AND THE POLICY IS FAIL-CLOSED.**
 An undecided claim about a **safety** property is an **error**: the module's
@@ -1495,6 +1495,7 @@ Labels are sanitized: quotes → `#quot;`, angle brackets → `#lt;`/`#gt;`, pip
 | Observed path events | 24 | shows the shape without the full 1000-event stream |
 | Per-point range rows | 300 | bounded table |
 | Findings rows | 300 | bounded table; the count table above it states the family mix of the WHOLE set, and the findings the table does not show are in the report's `_findings.jsonl` sidecar, so the bound costs no finding |
+| Undecided-claim rows (§5.10) | `--max-findings` (300) | bounded table; the count line states the WHOLE set and the rest are in the `_findings.jsonl` sidecar — without the bound a module whose L2 may-claims are `unknown` (doubleML: 2,602) put the report over the 512 KB acceptance ceiling |
 | Files walked | 2,000 | stated in the report if the cap is hit |
 | Syntactic nesting depth | 256 | beyond this the construct is a recorded parse gap; protects the native stack on hostile input |
 | CFG window | 600 functions, in file order | disclosed and configurable (`--max-cfg-functions`); the report states how many functions the flow pass was given and how many it could not reach, and the denominator is the **analysable** universe — the functions that are not test blocks — not the scanner's count, which includes them |

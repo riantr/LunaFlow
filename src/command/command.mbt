@@ -108,6 +108,9 @@ struct Opts {
   mut counterexamples : Bool
   /// How many findings the counterexample minimisation may cover.
   mut counterexample_limit : Int32
+  /// Emit `//@ requires` / `//@ ensures` templates for the highest-risk
+  /// functions that have no contract yet.
+  mut contracts_template : Bool
 }
 
 ///|
@@ -165,6 +168,7 @@ fn Opts::default() -> Opts {
     // minimisation used 395 of them, so the finding limit is the one that has
     // to stop binding.
     counterexample_limit: 256,
+    contracts_template: false,
   }
 }
 
@@ -208,7 +212,8 @@ fn usage() -> String {
     #|  --max-cfg-functions <n>
     #|                      functions the CFG pass covers (default: 600; the
     #|                      FIRST ones in file order, so a larger module
-    #|                      leaves the rest with no CFG and no CFG finding)
+    #|                      leaves the rest with no CFG and no CFG finding;
+    #|                      pass 0 for ALL functions)
     #|  --exclude <name>    a directory name to skip, repeatable
     #|  --max-findings <n>  rows a findings table may show (default: 300); the
     #|                      findings it does not show are in the report's
@@ -235,6 +240,10 @@ fn usage() -> String {
     #|  --counterexample-limit <n>
     #|                      how many findings the minimisation may cover
     #|                      (default 64)
+    #|  --contracts-template
+    #|                      write //@ requires / //@ ensures templates for the
+    #|                      highest-risk contract-less functions to
+    #|                      <out>/<stem>_contracts_template.txt
     #|  --quiet             only print the report path
   )
 }
@@ -481,6 +490,9 @@ fn parse_args(args : Array[String]) -> (String, Opts)? {
         o.counterexample_limit,
       )
       i = i + 2
+    } else if a == "--contracts-template" {
+      o.contracts_template = true
+      i = i + 1
     } else if a.has_prefix("--") {
       i = i + 1
     } else {
@@ -796,6 +808,25 @@ fn counterexamples_jsonl(res : @app.MinimizeResult) -> String {
       out.write_string("\"")
       j = j + 1
     }
+    out.write_string("],\"unknown_args\":[")
+    let mut u = 0
+    let mut first_u = true
+    while u < cx.args.length() {
+      if cx.args[u].contains("?") {
+        if !first_u {
+          out.write_string(",")
+        }
+        out.write_string("\"")
+        if u < cx.params.length() {
+          out.write_string(@app.json_escape(cx.params[u]))
+        } else {
+          out.write_string("arg" + u.to_string())
+        }
+        out.write_string("\"")
+        first_u = false
+      }
+      u = u + 1
+    }
     out.write_string("],\"indices\":[")
     let mut k = 0
     while k < cx.indices.length() {
@@ -847,6 +878,17 @@ fn findings_jsonl(fs : Array[@app.Finding]) -> String {
     out.write_string(@app.json_escape(f.message))
     out.write_string("\",\"method\":\"")
     out.write_string(@app.json_escape(f.mode))
+    // THE ENTRY: an execution finding is a real reachable path in the
+    // interpreter; an L2 claim comes from the standalone-entry analysis over
+    // synthesized parameters (with call-site premise narrowing where the
+    // private callee had call sites). The tag states which one this row is.
+    let entry_tag = if f.mode.has_prefix("dynamic") {
+      "executed"
+    } else {
+      "standalone_synthesized"
+    }
+    out.write_string("\",\"entry\":\"")
+    out.write_string(entry_tag)
     out.write_string("\",\"confidence\":")
     out.write_string(@app.format_double(f.confidence))
     out.write_string(",\"evidence\":\"")
@@ -958,11 +1000,264 @@ fn json_inventory(inv : @app.MatchInventory) -> String {
 }
 
 ///|
+/// THE L3 VERDICT IN ONE WORD.  `not_run` when the layer did not run;
+/// `skipped_no_contracts` when it ran and no function carries a contract --
+/// the case where the three `vcs_*` zeroes are the whole console story and
+/// read like "nothing failed"; `failed` / `unknown` / `proved` over the VCs
+/// otherwise; `no_verification_conditions` when contracts exist but produced
+/// none.
+fn l3_status_of(proof : @app.ProofResult?) -> String {
+  match proof {
+    None => "not_run"
+    Some(p) => {
+      let (pv, pfl, punk) = @app.proof_counts(p.vcs)
+      if pfl > 0 {
+        "failed"
+      } else if punk > 0 {
+        "unknown"
+      } else if p.functions_with_contract == 0 {
+        "skipped_no_contracts"
+      } else if pv > 0 {
+        "proved"
+      } else {
+        "no_verification_conditions"
+      }
+    }
+  }
+}
+
+///|
+fn family_counts_json(fs : Array[@app.Finding]) -> String {
+  let total : Map[String, Int32] = Map([])
+  let certain : Map[String, Int32] = Map([])
+  for f in fs {
+    let k = f.kind.code()
+    total[k] = total.get_or_default(k, 0) + 1
+    if f.verdict == @app.VerdictCertain {
+      certain[k] = certain.get_or_default(k, 0) + 1
+    }
+  }
+  let out = StringBuilder()
+  out.write_string("{")
+  let keys = @app.sort_strings(total.keys().to_array())
+  for i in 0..<keys.length() {
+    if i > 0 {
+      out.write_string(",")
+    }
+    let k = keys[i]
+    let t = total.get_or_default(k, 0)
+    let c = certain.get_or_default(k, 0)
+    out.write_string(
+      "\"" +
+      @app.json_escape(k) +
+      "\":{\"total\":" +
+      t.to_string() +
+      ",\"certain\":" +
+      c.to_string() +
+      ",\"unknown\":" +
+      (t - c).to_string() +
+      "}",
+    )
+  }
+  out.write_string("}")
+  out.to_string()
+}
+
+///|
+/// The per-family counts and confidence split, one console line per family:
+/// `family\tCODE\ttotal=N\tcertain=C\tunknown=U`.
+fn family_confidence_lines(fs : Array[@app.Finding]) -> Array[String] {
+  let total : Map[String, Int32] = Map([])
+  let certain : Map[String, Int32] = Map([])
+  for f in fs {
+    let k = f.kind.code()
+    total[k] = total.get_or_default(k, 0) + 1
+    if f.verdict == @app.VerdictCertain {
+      certain[k] = certain.get_or_default(k, 0) + 1
+    }
+  }
+  let lines : Array[String] = []
+  for k in @app.sort_strings(total.keys().to_array()) {
+    let t = total.get_or_default(k, 0)
+    let c = certain.get_or_default(k, 0)
+    lines.push(
+      "family\t" +
+      k +
+      "\ttotal=" +
+      t.to_string() +
+      "\tcertain=" +
+      c.to_string() +
+      "\tunknown=" +
+      (t - c).to_string(),
+    )
+  }
+  lines
+}
+
+///|
+/// A suggested precondition skeleton for one finding family. It is a HINT
+/// for the developer to replace the angle-bracket placeholders, never a fact
+/// the analyser proved.
+fn contract_tip(code : String) -> String {
+  if code == "DIVISION-BY-ZERO" {
+    "requires <divisor> != 0"
+  } else if code == "INDEX-OOB" ||
+    code == "TAINT-INDEX" ||
+    code == "TAINT-INDEX-RANGE" {
+    "requires 0 <= <index> && <index> < <array>.length()"
+  } else if code == "INTEGER-OVERFLOW" || code == "INVALID-CAST" {
+    "requires <value> lies within the arithmetic range of its type"
+  } else if code == "TAINT-ALLOC" || code == "RANGE-VIOLATION" {
+    "requires <size> >= 0"
+  } else if code == "INFINITE-LOOP" {
+    "requires <bound> decreases on every iteration"
+  } else {
+    "requires <precondition the callers satisfy>"
+  }
+}
+
+///|
+/// The `--contracts-template` output: one block per high-risk function that
+/// has no contract, with the finding evidence that put it on the list and a
+/// `//@ requires` / `//@ ensures` skeleton that parses. Ranked by error
+/// finding count (ties broken by file|function name), capped at `limit`.
+fn contracts_template_text(
+  ast : @app.ModuleAst,
+  findings : Array[@app.Finding],
+  limit : Int32,
+) -> String {
+  let risk : Map[String, Int32] = Map([])
+  let files : Map[String, String] = Map([])
+  let names : Map[String, String] = Map([])
+  let at_lines : Map[String, Int32] = Map([])
+  let samples : Map[String, Array[String]] = Map([])
+  let tips : Map[String, Array[String]] = Map([])
+  let has_contract : Map[String, Bool] = Map([])
+  for fd in ast.all_funcs() {
+    if fd.contract.has_spec() {
+      has_contract[fd.file + "|" + fd.name] = true
+    }
+  }
+  for f in findings {
+    if f.severity() != "error" {
+      continue
+    }
+    let key = f.file + "|" + f.fn_name
+    if has_contract.get_or_default(key, false) {
+      continue
+    }
+    risk[key] = risk.get_or_default(key, 0) + 1
+    files[key] = f.file
+    names[key] = f.fn_name
+    if !at_lines.contains(key) {
+      at_lines[key] = f.line
+    }
+    let sample = match samples.get(key) {
+      Some(a) => a
+      None => {
+        let a : Array[String] = []
+        samples[key] = a
+        a
+      }
+    }
+    if sample.length() < 3 {
+      sample.push(
+        f.kind.code() +
+        " at " +
+        f.file +
+        ":" +
+        f.line.to_string() +
+        ": " +
+        f.message,
+      )
+    }
+    let tip = match tips.get(key) {
+      Some(a) => a
+      None => {
+        let a : Array[String] = []
+        tips[key] = a
+        a
+      }
+    }
+    let t = contract_tip(f.kind.code())
+    if !tip.contains(t) {
+      tip.push(t)
+    }
+  }
+  let out = StringBuilder()
+  out.write_string(
+    "# Contract templates generated by LunaFlow (--contracts-template)\n",
+  )
+  out.write_string(
+    "# Each block is a function with error findings and no `//@` contract.\n",
+  )
+  out.write_string(
+    "# Replace the placeholder `true` with a real precondition/postcondition,\n",
+  )
+  out.write_string(
+    "# then paste the //@ lines immediately above the function in its source file.\n\n",
+  )
+  let keys = @app.sort_strings(risk.keys().to_array())
+  let chosen : Array[String] = []
+  let used : Map[String, Bool] = Map([])
+  while chosen.length() < limit && chosen.length() < keys.length() {
+    let mut best = ""
+    let mut best_n = -1
+    for k in keys {
+      if used.get_or_default(k, false) {
+        continue
+      }
+      let n = risk.get_or_default(k, 0)
+      if n > best_n {
+        best_n = n
+        best = k
+      }
+    }
+    if best == "" {
+      break
+    }
+    used[best] = true
+    chosen.push(best)
+  }
+  for key in chosen {
+    out.write_string(
+      "# " +
+      files.get_or_default(key, "") +
+      ":" +
+      at_lines.get_or_default(key, 0).to_string() +
+      " " +
+      names.get_or_default(key, "") +
+      " - " +
+      risk.get_or_default(key, 0).to_string() +
+      " error finding(s)\n",
+    )
+    match samples.get(key) {
+      Some(a) =>
+        for s in a {
+          out.write_string("#   - " + s + "\n")
+        }
+      None => ()
+    }
+    match tips.get(key) {
+      Some(a) =>
+        for t in a {
+          out.write_string("# Suggested: " + t + "\n")
+        }
+      None => ()
+    }
+    out.write_string("//@ requires true\n//@ ensures true\n\n")
+  }
+  out.to_string()
+}
+
+///|
 fn summary_json(
   input : @app.ReportInput,
   report_path : String,
   findings_path : String,
   findings : Array[@app.Finding],
+  counterexamples : @app.MinimizeResult?,
+  unsupported_functions : Int32,
 ) -> String {
   let out = StringBuilder()
   out.write_string("{\n")
@@ -1008,6 +1303,16 @@ fn summary_json(
     "  \"unsupported_expression_shapes\": " +
     json_counts(input.unsupported_expression_shapes) +
     ",\n",
+  )
+  // THE COVERAGE BOUNDARY, BESIDE THE COUNTS IT BOUNDS.
+  out.write_string(
+    "  \"cfg_functions\": " + input.cfgs.length().to_string() + ",\n",
+  )
+  out.write_string(
+    "  \"cfg_universe\": " + input.cfg_universe.to_string() + ",\n",
+  )
+  out.write_string(
+    "  \"unsupported_functions\": " + unsupported_functions.to_string() + ",\n",
   )
   // WHAT THE MATCHES LOOK LIKE.
   //
@@ -1074,24 +1379,124 @@ fn summary_json(
   out.write_string("  \"vcs_proved\": " + proved.to_string() + ",\n")
   out.write_string("  \"vcs_failed\": " + failed.to_string() + ",\n")
   out.write_string("  \"vcs_unknown\": " + unknown.to_string() + ",\n")
+  // THE CONTRACTS AND THE L3 VERDICT.
+  //
+  // `vcs_proved = 0 / vcs_failed = 0 / vcs_unknown = 0` is what an L3 run
+  // prints on a project with NO contracts -- and read alone it looks like
+  // "nothing failed".  `contracts` says how many functions carry one, and
+  // `l3_status` says in one word whether the layer ran, was skipped for want
+  // of contracts, or produced a result.  MEASURED on `moonbit_causalnex`
+  // (2026-12-15): L3 produced 0 / 0 / 0 and the report said "Functions with a
+  // contract: 0" -- the three zeroes were the whole console story.
+  let contracts = match input.proof {
+    Some(p) => p.functions_with_contract
+    None => 0
+  }
+  let l3_status = l3_status_of(input.proof)
+  out.write_string("  \"contracts_found\": " + contracts.to_string() + ",\n")
+  out.write_string("  \"vcs_status\": \"" + l3_status + "\",\n")
   out.write_string("  \"slices\": " + input.slices.length().to_string() + ",\n")
   // The SCOPE SPLIT of the finding set: the analysed module's own code
   // against a vendored dependency's.  The total is the same number the
   // sidecar holds, because it is counted with the same rule.
   let mut project_n = 0
   let mut dependency_n = 0
+  // The SEVERITY DISTRIBUTION, on the same deduplicated set, through the
+  // same `Finding::severity` the tables and the sidecar use -- so a CI reader
+  // gets the headline verdict without parsing the Markdown.
+  let mut err_n = 0
+  let mut warn_n = 0
+  let mut info_n = 0
+  let mut certain_n = 0
   for f in findings {
     if @app.is_dependency_file(f.file) {
       dependency_n = dependency_n + 1
     } else {
       project_n = project_n + 1
     }
+    let sev = f.severity()
+    if sev == "error" {
+      err_n = err_n + 1
+    } else if sev == "warning" {
+      warn_n = warn_n + 1
+    } else {
+      info_n = info_n + 1
+    }
+    if f.verdict == @app.VerdictCertain {
+      certain_n = certain_n + 1
+    }
   }
   out.write_string("  \"findings\": " + findings.length().to_string() + ",\n")
   out.write_string("  \"findings_project\": " + project_n.to_string() + ",\n")
   out.write_string(
-    "  \"findings_dependency\": " + dependency_n.to_string() + "\n",
+    "  \"findings_dependency\": " + dependency_n.to_string() + ",\n",
   )
+  out.write_string("  \"findings_error\": " + err_n.to_string() + ",\n")
+  out.write_string("  \"findings_warning\": " + warn_n.to_string() + ",\n")
+  out.write_string("  \"findings_info\": " + info_n.to_string() + ",\n")
+  out.write_string("  \"findings_certain\": " + certain_n.to_string() + ",\n")
+  out.write_string(
+    "  \"findings_unknown\": " +
+    (findings.length() - certain_n).to_string() +
+    ",\n",
+  )
+  // THE LAYERS AND THE PER-FAMILY CONFIDENCE SPLIT. L2 abstract claims
+  // (`method` begins with "L2"), dynamic execution claims (`method` begins
+  // with "dynamic"), and the budget reports sit beside the total so a
+  // reader can see how much of it is observed and how much is a may-claim.
+  let mut dynamic_n = 0
+  let mut budget_n = 0
+  for f in findings {
+    if f.mode.has_prefix("dynamic") {
+      dynamic_n = dynamic_n + 1
+    }
+    if f.kind == @app.FBudget {
+      budget_n = budget_n + 1
+    }
+  }
+  out.write_string("  \"findings_dynamic\": " + dynamic_n.to_string() + ",\n")
+  out.write_string(
+    "  \"findings_abstract\": " +
+    (findings.length() - dynamic_n).to_string() +
+    ",\n",
+  )
+  out.write_string("  \"findings_budget\": " + budget_n.to_string() + ",\n")
+  out.write_string("  \"families\": " + family_counts_json(findings) + ",\n")
+  // THE COUNTEREXAMPLES, AS COUNTS.
+  //
+  // The partition §5.12 states in prose, as machine-readable fields: the
+  // findings a single input reproduced (`reproduced`), the ones no input in
+  // the candidate set reproduced (`unreproduced`), the ones the minimiser
+  // did NOT attempt because the claim is undecided or budget-exhausted
+  // (`not_minimised`), the ones that are not claims about an input
+  // (`not_input`), and the ones left out by the limit (`skipped`).  `null`
+  // when `--counterexamples` was not passed.
+  match counterexamples {
+    Some(res) => {
+      out.write_string("  \"counterexamples\": {\n")
+      out.write_string(
+        "    \"requested\": " + res.requested.to_string() + ",\n",
+      )
+      out.write_string(
+        "    \"reproduced\": " + res.minimised.to_string() + ",\n",
+      )
+      out.write_string(
+        "    \"unreproduced\": " + res.without.to_string() + ",\n",
+      )
+      out.write_string(
+        "    \"not_minimised\": " +
+        (res.requested - res.minimised - res.without - res.skipped).to_string() +
+        ",\n",
+      )
+      out.write_string(
+        "    \"not_input\": " + res.not_input.to_string() + ",\n",
+      )
+      out.write_string("    \"skipped\": " + res.skipped.to_string() + ",\n")
+      out.write_string("    \"tried\": " + res.tried.to_string() + "\n")
+      out.write_string("  }\n")
+    }
+    None => out.write_string("  \"counterexamples\": null\n")
+  }
   out.write_string("}\n")
   out.to_string()
 }
@@ -1225,8 +1630,14 @@ async fn analyze(opts : Opts) -> Unit {
   let funcs = ast.all_funcs()
   let cfgs : Array[@app.Cfg] = []
   let cfg_findings : Array[@app.Finding] = []
+  // `--max-cfg-functions 0` (or negative) means ALL functions.
+  let cfg_cap = if opts.max_cfg_functions <= 0 {
+    funcs.length()
+  } else {
+    opts.max_cfg_functions
+  }
   let mut i = 0
-  while i < funcs.length() && i < opts.max_cfg_functions {
+  while i < funcs.length() && i < cfg_cap {
     let c = @app.build_cfg(funcs[i])
     cfgs.push(c)
     for f in @app.cfg_findings(c) {
@@ -1627,9 +2038,19 @@ async fn analyze(opts : Opts) -> Unit {
     trace_paths.push(trace_path)
   }
   let uniq = @app.unique_findings_exact(rendered)
+  let unsupported_funcs = @app.functions_with_unsupported(ast)
+  if opts.contracts_template {
+    let tpl_path = @app.path_join(opts.out, stem + "_contracts_template.txt")
+    let _ = write_text(tpl_path, contracts_template_text(ast, uniq, 20)) catch {
+      _ => false
+    }
+    println("CONTRACTS_TEMPLATE\t" + tpl_path)
+  }
   let _ = write_text(
     summary_path,
-    summary_json(input, report_path, findings_path, uniq),
+    summary_json(
+      input, report_path, findings_path, uniq, minimize_result, unsupported_funcs,
+    ),
   ) catch {
     _ => false
   }
@@ -1657,6 +2078,20 @@ async fn analyze(opts : Opts) -> Unit {
   println("functions\t" + stats.funcs.to_string())
   println("statements\t" + stats.stmts.to_string())
   println("unsupported\t" + stats.unsupported.to_string())
+  // THE COVERAGE BOUNDARY, ON THE CONSOLE SUMMARY. A count that reads 600 of
+  // 1427 is not a silent sample; the reader sees the denominator, the
+  // unsupported statements / expressions, and how many functions they touch.
+  println(
+    "cfg_functions\t" +
+    input.cfgs.length().to_string() +
+    "/" +
+    cfg_universe.to_string(),
+  )
+  println("unsupported_statements\t" + stats.unsupported.to_string())
+  println(
+    "unsupported_expressions\t" + stats.unsupported_expressions.to_string(),
+  )
+  println("unsupported_functions\t" + unsupported_funcs.to_string())
   println("trace_events\t" + input.run.events.length().to_string())
   println("steps\t" + input.run.steps.to_string())
   println("dead_code\t" + count_kind(cfg_findings, @app.FDead).to_string())
@@ -1672,6 +2107,50 @@ async fn analyze(opts : Opts) -> Unit {
     }
   }
   println("infinite_loop\t" + infinite_n.to_string())
+  // THE FINDINGS, AND HOW LOUD THEY ARE.  The deduplicated finding set --
+  // the same set the sidecar and the summary carry -- with the policy's
+  // severity distribution, so the console headline does not stop at the
+  // rule counters and leave the reader to parse the Markdown.
+  let mut err_n = 0
+  let mut warn_n = 0
+  let mut info_n = 0
+  let mut certain_n = 0
+  for f in uniq {
+    let sev = f.severity()
+    if sev == "error" {
+      err_n = err_n + 1
+    } else if sev == "warning" {
+      warn_n = warn_n + 1
+    } else {
+      info_n = info_n + 1
+    }
+    if f.verdict == @app.VerdictCertain {
+      certain_n = certain_n + 1
+    }
+  }
+  println("findings\t" + uniq.length().to_string())
+  println("findings_error\t" + err_n.to_string())
+  println("findings_warning\t" + warn_n.to_string())
+  println("findings_info\t" + info_n.to_string())
+  println("findings_certain\t" + certain_n.to_string())
+  println("findings_unknown\t" + (uniq.length() - certain_n).to_string())
+  for line in family_confidence_lines(uniq) {
+    println(line)
+  }
+  match minimize_result {
+    Some(res) => {
+      println("counterexamples_requested\t" + res.requested.to_string())
+      println("counterexamples_reproduced\t" + res.minimised.to_string())
+      println("counterexamples_unreproduced\t" + res.without.to_string())
+      println(
+        "counterexamples_not_minimised\t" +
+        (res.requested - res.minimised - res.without - res.skipped).to_string(),
+      )
+      println("counterexamples_not_input\t" + res.not_input.to_string())
+      println("counterexamples_skipped\t" + res.skipped.to_string())
+    }
+    None => ()
+  }
   println("taint_sinks\t" + input.taint.sinks.length().to_string())
   println("level\t" + level.to_string())
   match input.abstract_result {
@@ -1687,6 +2166,15 @@ async fn analyze(opts : Opts) -> Unit {
     }
     None => ()
   }
+  // Printed ALWAYS: an L3 run with no contracts prints three zeroes above,
+  // and `contracts 0` + `l3_status skipped_no_contracts` is what says those
+  // zeroes mean "nothing was checked", not "nothing failed".
+  let contracts_n = match input.proof {
+    Some(p) => p.functions_with_contract
+    None => 0
+  }
+  println("contracts_found\t" + contracts_n.to_string())
+  println("vcs_status\t" + l3_status_of(input.proof))
   println("elapsed_ms\t" + elapsed.to_string())
   println("REPORT\t" + report_path)
   for p in trace_paths {

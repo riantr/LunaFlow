@@ -598,3 +598,302 @@ fn prune_length_eq(out : AbsState, a : AbsState, b : AbsState) -> Unit {
     }
   }
 }
+
+///|
+/// THE PRODUCT RELATION: `let n_rows = p * num_nodes` says the bound is a
+/// product of plain names, and the names are what a divisor may be.
+///
+/// The interval domain loses the CORRELATION between a loop's bound and the
+/// divisor inside its body.  Measured on `moonbit_causalnex` (2026-12-15):
+///
+///     let n_rows = p * num_nodes
+///     for i in 0..<n_rows { let lag = i / num_nodes ... }
+///     let d2 = d * d
+///     for i = 0; i < d2; i = i + 1 { out.set(i / d, i % d, ...) }
+///
+/// In both the loop body is entered ONLY when the bound is positive -- the
+/// loop starts at a non-negative value and runs while the counter is below
+/// the bound -- and a positive product of integers has NO zero factor (if a
+/// factor were zero the product would be exactly zero, even under wrapping).
+/// The interval of `num_nodes` is still widened to contain zero, so the
+/// division rule fires on a divisor that cannot be zero where it runs.
+///
+/// `@prod:<name>` holds the factor names.  It is stored in the state's
+/// environment under a key no source name can have, and it is invalidated
+/// when the name, or any factor, is bound again.
+const PROD_PREFIX : String = "@prod:"
+
+///|
+/// THE NON-ZERO FACT: `@nonzero:<name>` holds the names the fact depends on.
+/// It is recorded inside a loop body for the bound (and the bound's factors)
+/// and dropped when any of those names is assigned.
+const NONZERO_PREFIX : String = "@nonzero:"
+
+///|
+/// The plain-name factors of a product expression, or an empty list when the
+/// expression is not a product of names.  `d * d` gives `["d", "d"]`.
+fn prod_factors_of_expr(e : Expr) -> Array[String] {
+  let out : Array[String] = []
+  collect_prod_factors(e, out)
+  out
+}
+
+///|
+fn collect_prod_factors(e : Expr, out : Array[String]) -> Unit {
+  match e.kind {
+    EName(n) => out.push(n)
+    EBin(OpMul, a, b) => {
+      collect_prod_factors(a, out)
+      collect_prod_factors(b, out)
+    }
+    _ => ()
+  }
+}
+
+///|
+/// Whether every leaf of the expression is a plain name -- a sum or a call
+/// is not a product of names and must contribute no factors.
+fn prod_is_pure_names(e : Expr) -> Bool {
+  match e.kind {
+    EName(_) => true
+    EBin(OpMul, a, b) => prod_is_pure_names(a) && prod_is_pure_names(b)
+    _ => false
+  }
+}
+
+///|
+/// Record that `name` was bound to a product of plain names.
+fn record_product_fact(st : AbsState, name : String, e : Expr) -> Unit {
+  match e.kind {
+    EBin(OpMul, _, _) =>
+      if prod_is_pure_names(e) {
+        let fs = prod_factors_of_expr(e)
+        if fs.length() > 0 {
+          st.env[PROD_PREFIX + name] = AbsCell::new(AStr(fs), [])
+        }
+      }
+    _ => ()
+  }
+}
+
+///|
+/// Drop every product and non-zero fact that mentions `name`: the name may
+/// hold a different number now.
+fn drop_product_facts(st : AbsState, name : String) -> Unit {
+  for pair in st.env.to_array() {
+    let key = pair.0
+    if key.has_prefix(PROD_PREFIX) {
+      if key == PROD_PREFIX + name {
+        ignore(st.env.remove(key))
+      } else {
+        match pair.1.v {
+          AStr(fs) => if fs.contains(name) { ignore(st.env.remove(key)) }
+          _ => ()
+        }
+      }
+    } else if key.has_prefix(NONZERO_PREFIX) {
+      if key == NONZERO_PREFIX + name {
+        ignore(st.env.remove(key))
+      } else {
+        match pair.1.v {
+          AStr(deps) => if deps.contains(name) { ignore(st.env.remove(key)) }
+          _ => ()
+        }
+      }
+    }
+  }
+}
+
+///|
+/// Keep only the product and non-zero facts that hold on BOTH sides of a
+/// join.  A fact recorded inside a loop body is not true after the loop,
+/// which may run zero times -- the join is what takes it back out.
+fn prune_product_facts(out : AbsState, a : AbsState, b : AbsState) -> Unit {
+  for pair in out.env.to_array() {
+    let key = pair.0
+    if key.has_prefix(PROD_PREFIX) || key.has_prefix(NONZERO_PREFIX) {
+      let keep = match (a.env.get(key), b.env.get(key)) {
+        (Some(ca), Some(cb)) =>
+          match (ca.v, cb.v) {
+            (AStr(xs), AStr(ys)) => xs == ys
+            _ => false
+          }
+        _ => false
+      }
+      if !keep {
+        ignore(out.env.remove(key))
+      }
+    }
+  }
+}
+
+///|
+/// Record that `name` is non-zero while any of `deps` keeps the value it
+/// has now.
+fn record_nonzero(st : AbsState, name : String, deps : Array[String]) -> Unit {
+  st.env[NONZERO_PREFIX + name] = AbsCell::new(AStr(deps), [])
+}
+
+///|
+/// Is `name` known to be non-zero in this state?
+fn is_known_nonzero(st : AbsState, name : String) -> Bool {
+  match st.env.get(NONZERO_PREFIX + name) {
+    Some(_) => true
+    None => false
+  }
+}
+
+///|
+/// THE LOOP-BOUND NON-ZERO FACTS, for `for i in start..<bound`.
+///
+/// The body of a range loop runs only while `start <= i < bound`.  When the
+/// start is provably non-negative, the body is therefore entered only when
+/// `bound > 0`.  That makes the bound -- and every plain-name factor of a
+/// product the bound was bound to -- non-zero on every iteration.
+///
+/// The binders are part of what the fact depends on: they are rebound each
+/// iteration, so a fact recorded in the body is dropped when one is.
+fn inject_range_nonzero(
+  st : AbsState,
+  start_cell : AbsCell,
+  end_e : Expr,
+  binders : Array[String],
+) -> Unit {
+  let start_nonneg = match start_cell.v {
+    AInt(sl, _) => sl >= 0
+    _ => false
+  }
+  if !start_nonneg {
+    return
+  }
+  let mut bound_name = ""
+  let factors : Array[String] = []
+  match end_e.kind {
+    EName(n) => {
+      bound_name = n
+      match st.env.get(PROD_PREFIX + n) {
+        Some(cell) =>
+          match cell.v {
+            AStr(fs) =>
+              for f in fs {
+                factors.push(f)
+              }
+            _ => ()
+          }
+        None => ()
+      }
+    }
+    _ =>
+      if prod_is_pure_names(end_e) {
+        for f in prod_factors_of_expr(end_e) {
+          factors.push(f)
+        }
+      }
+  }
+  let deps : Array[String] = []
+  for n in binders {
+    deps.push(n)
+  }
+  if bound_name != "" {
+    deps.push(bound_name)
+    record_nonzero(st, bound_name, deps)
+  }
+  for f in factors {
+    let df : Array[String] = []
+    for d in deps {
+      df.push(d)
+    }
+    if !df.contains(f) {
+      df.push(f)
+    }
+    record_nonzero(st, f, df)
+  }
+}
+
+///|
+/// Whether a `for` loop's update step (`i = i + k` or `i += k`, k a positive
+/// literal) is an INCREASE of the binder.  The parser leaves the update as
+/// an unmodelled expression carrying its text, so the text is what is read.
+fn for_step_increases(name : String, step : Expr) -> Bool {
+  match step.kind {
+    EUnknown(txt) => {
+      let t = txt.trim()
+      let eq = name + " = "
+      let pluseq = name + " += "
+      if t.has_prefix(eq) {
+        step_rhs_adds_binder(name, t[eq.length():].trim().to_owned())
+      } else if t.has_prefix(pluseq) {
+        is_positive_int_literal(t[pluseq.length():].to_owned())
+      } else {
+        false
+      }
+    }
+    _ => false
+  }
+}
+
+///|
+/// The right-hand side of `i = <rhs>`: `i + k` or `(i + k)` -- the parser
+/// renders a binary expression inside its own parentheses.
+fn step_rhs_adds_binder(name : String, rhs : String) -> Bool {
+  let s = if rhs.has_prefix("(") && rhs.has_suffix(")") {
+    rhs[1:rhs.length() - 1].trim().to_owned()
+  } else {
+    rhs
+  }
+  let prefix = name + " + "
+  s.has_prefix(prefix) &&
+  is_positive_int_literal(s[prefix.length():].to_owned())
+}
+
+///|
+/// Is the text a decimal integer literal greater than zero?
+fn is_positive_int_literal(t : String) -> Bool {
+  let s = t.trim()
+  if s.length() == 0 {
+    return false
+  }
+  let mut i = 0
+  let mut nonzero = false
+  while i < s.length() {
+    let c = s.get_char(i).unwrap_or(' ')
+    if c < '0' || c > '9' {
+      return false
+    }
+    if c != '0' {
+      nonzero = true
+    }
+    i = i + 1
+  }
+  nonzero
+}
+
+///|
+/// THE LOOP-BOUND NON-ZERO FACTS for a C-style `for i = 0; i < bound; i = i + 1`:
+/// the same reasoning as `inject_range_nonzero`, with the initial value and
+/// the update step as the extra premises.  The body is entered only when
+/// `i < bound` and `i` starts non-negative and only increases -- so `bound`
+/// is positive on every iteration.
+fn inject_for_nonzero(
+  st : AbsState,
+  binder : String,
+  init_cell : AbsCell,
+  cond : Expr,
+  step : Expr,
+) -> Unit {
+  if !for_step_increases(binder, step) {
+    return
+  }
+  match cond.kind {
+    EBin(OpLt, lhs, rhs) =>
+      match lhs.kind {
+        EName(n) =>
+          if n == binder {
+            let bs : Array[String] = [binder]
+            inject_range_nonzero(st, init_cell, rhs, bs)
+          }
+        _ => ()
+      }
+    _ => ()
+  }
+}

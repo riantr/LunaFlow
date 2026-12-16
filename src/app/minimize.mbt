@@ -59,7 +59,10 @@ pub(all) struct Counterexample {
 pub(all) struct MinimizeResult {
   counterexamples : Array[Counterexample]
   /// The findings the report shows that an EXECUTION produced: the ones a
-  /// counterexample could exist for.
+  /// counterexample could exist for.  Includes the findings the minimiser
+  /// did not attempt (`not_minimised` = `requested - minimised - without -
+  /// skipped`), so that `requested + not_input` is the finding set and the
+  /// partition of §5.12 adds up to it.
   requested : Int32
   /// The findings that are not claims about an input -- the CFG families
   /// (a claim about the program's shape) and the L2 families (a may-claim
@@ -87,18 +90,6 @@ pub(all) struct MinimizeResult {
 /// has no input to minimise.
 fn is_dynamic(f : Finding) -> Bool {
   f.mode.has_prefix("dynamic")
-}
-
-///|
-/// The identity of a finding ACROSS RUNS: its family, its place and the
-/// function it was raised in. NOT the message and NOT the evidence -- the
-/// evidence carries the observed value, and the observed value changes with
-/// the input, so a counterexample would never match the finding it came from.
-///
-/// The comparison itself is `same_site`, the one the funnel already uses to
-/// decide that two findings are the SAME finding.
-fn site_key(f : Finding) -> String {
-  f.kind.code() + "|" + f.file + "|" + f.line.to_string() + "|" + f.fn_name
 }
 
 ///|
@@ -343,26 +334,35 @@ pub fn minimize_counterexamples(
     }
   }
   let (globals, _) = eval_globals(funcs, opts, ast)
-  // The targets: the report's own findings, deduped by site and in the order
-  // the report shows them. A finding an execution did not produce is not a
-  // claim about an input, and it is counted apart.
+  // The targets: the report's own findings, deduplicated the way the
+  // findings sidecar deduplicates them -- by family, place, function AND
+  // message.  A row is a claim the reader can see.  The previous rule
+  // deduplicated by SITE only, and a site carrying two rows with different
+  // messages then contributed one row to the partition and two to the
+  // findings sidecar -- which is how §5.12's numbers stopped adding up to
+  // the findings count.  MEASURED on `moonbit_causalnex` (2026-12-15):
+  // 472 findings, 312 of them news from a non-execution layer sitting at 309
+  // distinct sites -- the partition said 469.
+  let rows = unique_findings_exact(targets)
   let wanted : Array[Finding] = []
-  let seen : Array[String] = []
-  let seen_static : Array[String] = []
   let mut not_input = 0
-  for t in targets {
-    let key = site_key(t)
+  let mut dynamic_rows = 0
+  for t in rows {
     if !is_dynamic(t) {
-      if !seen_static.contains(key) {
-        seen_static.push(key)
-        not_input = not_input + 1
-      }
+      not_input = not_input + 1
       continue
     }
-    if !seen.contains(key) {
-      seen.push(key)
-      wanted.push(t)
+    dynamic_rows = dynamic_rows + 1
+    // A claim the analyser could NOT DECIDE, and the budget report itself,
+    // are not claims a concrete input is expected to reproduce: trying to
+    // minimise them spent most of the candidate walk on inputs that could
+    // never reproduce them (131 of 160 execution findings and most of the
+    // 723 inputs on `moonbit_causalnex`).  They stay in `requested` and are
+    // counted apart as not attempted.
+    if t.verdict == VerdictUnknown || t.kind == FBudget {
+      continue
     }
+    wanted.push(t)
   }
   let mz = {
     funcs,
@@ -404,7 +404,7 @@ pub fn minimize_counterexamples(
   }
   {
     counterexamples,
-    requested: wanted.length(),
+    requested: dynamic_rows,
     not_input,
     minimised: counterexamples.length(),
     without,

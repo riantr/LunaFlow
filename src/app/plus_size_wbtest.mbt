@@ -40,6 +40,7 @@ fn plus_ctx() -> AbsContext {
     findings: [],
     ranges: Map([]),
     globals: Map([]),
+    premises: Map([]),
     steps: 0,
     max_steps: 1000,
   }

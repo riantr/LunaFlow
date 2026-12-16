@@ -11,28 +11,16 @@
 # declaration in the source, and the source still declares it that way.
 #
 # artifact: /_build/wasm/debug/build/LunaFlow.wasm
-# function imports: 107
-#   __moonbit_fs_unstable: 12
-#   moonbitlang/async: 94
-#   wasi_snapshot_preview1: 1
-
-[__moonbit_fs_unstable]
-args_get
-begin_create_string
-begin_read_string
-begin_read_string_array
-finish_create_string
-finish_read_string
-finish_read_string_array
-get_env_var
-get_env_var_exists
-string_append_char
-string_array_read_string
-string_read_char
+# function imports: 100
+#   moonbitlang/async: 96
+#   moonbitlang/core: 1
+#   wasi_snapshot_preview1: 3
 
 [moonbitlang/async]
+c_buffer/blit_from_c
 c_buffer/free
 c_buffer/is_null
+c_buffer/length
 c_buffer/new
 event_bus/create
 event_bus/destroy
@@ -126,5 +114,10 @@ thread_pool/wake_worker
 thread_pool/worker_enter_idle
 time/get_ms_since_epoch
 
+[moonbitlang/core]
+env/get_env_var
+
 [wasi_snapshot_preview1]
+args_get
+args_sizes_get
 fd_write

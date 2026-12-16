@@ -372,6 +372,114 @@ fn has_gap(stmts : Array[Stmt]) -> Bool {
 }
 
 ///|
+/// Whether an expression holds a construct the parser marked unknown.
+fn expr_has_unknown(e : Expr) -> Bool {
+  match e.kind {
+    EUnknown(_) => true
+    EInterp(_, hs) | EArray(hs) | ETuple(hs) => exprs_have_unknown(hs)
+    EBin(_, a, b) | EIndex(a, b) | ERange(a, b, _) =>
+      expr_has_unknown(a) || expr_has_unknown(b)
+    EUn(_, a) | EField(a, _) => expr_has_unknown(a)
+    ECall(_, args) => exprs_have_unknown(args)
+    EMethod(recv, _, args) => expr_has_unknown(recv) || exprs_have_unknown(args)
+    ESlice(base, s, en) => {
+      if expr_has_unknown(base) {
+        return true
+      }
+      match s {
+        Some(x) => if expr_has_unknown(x) { return true }
+        None => ()
+      }
+      match en {
+        Some(x) => if expr_has_unknown(x) { return true }
+        None => ()
+      }
+      false
+    }
+    EMatch(subject, arms) =>
+      expr_has_unknown(subject) || arms_have_unknown(arms)
+    EIf(cond, a, b) =>
+      expr_has_unknown(cond) || stmts_have_unknown(a) || stmts_have_unknown(b)
+    ECatch(base, catch_arms, noraise_arms) =>
+      expr_has_unknown(base) ||
+      arms_have_unknown(catch_arms) ||
+      arms_have_unknown(noraise_arms)
+    _ => false
+  }
+}
+
+///|
+fn exprs_have_unknown(es : Array[Expr]) -> Bool {
+  for e in es {
+    if expr_has_unknown(e) {
+      return true
+    }
+  }
+  false
+}
+
+///|
+fn arms_have_unknown(arms : Array[MatchArm]) -> Bool {
+  for arm in arms {
+    match arm.guard_cond {
+      Some(g) => if expr_has_unknown(g) { return true }
+      None => ()
+    }
+    if stmts_have_unknown(arm.body) {
+      return true
+    }
+  }
+  false
+}
+
+///|
+fn stmt_has_unknown(s : Stmt) -> Bool {
+  match s.kind {
+    SUnsupported(_) => true
+    SLet(_, _, e) | SExpr(e) | SReturn(Some(e)) => expr_has_unknown(e)
+    SAssign(a, b) | SAssignOp(_, a, b) =>
+      expr_has_unknown(a) || expr_has_unknown(b)
+    SIf(c, a, b) =>
+      expr_has_unknown(c) || stmts_have_unknown(a) || stmts_have_unknown(b)
+    SWhile(c, body) | SForIn(_, c, body) =>
+      expr_has_unknown(c) || stmts_have_unknown(body)
+    SFor(_, a, b, c, body) =>
+      expr_has_unknown(a) ||
+      expr_has_unknown(b) ||
+      expr_has_unknown(c) ||
+      stmts_have_unknown(body)
+    SBlock(body) | STry(body) => stmts_have_unknown(body)
+    SMatch(subject, arms) =>
+      expr_has_unknown(subject) || arms_have_unknown(arms)
+    _ => false
+  }
+}
+
+///|
+fn stmts_have_unknown(stmts : Array[Stmt]) -> Bool {
+  for s in stmts {
+    if stmt_has_unknown(s) {
+      return true
+    }
+  }
+  false
+}
+
+///|
+/// The number of functions whose body holds a construct the parser did not
+/// model (`SUnsupported` or `EUnknown`): the "affected functions" count the
+/// console publishes beside the unsupported statement and expression totals.
+pub fn functions_with_unsupported(ast : ModuleAst) -> Int32 {
+  let mut n = 0
+  for f in ast.all_funcs() {
+    if stmts_have_unknown(f.body) {
+      n = n + 1
+    }
+  }
+  n
+}
+
+///|
 fn is_infinite_loop(cond : Expr, body : Array[Stmt]) -> Bool {
   let t = literal_bool(cond)
   match t {

@@ -155,6 +155,7 @@ export function ownSourceClaims(findings) {
       fn: f.fn,
       family: f.rule,
       method: f.method,
+      verdict: f.verdict,
       line: f.line,
     }));
 }
@@ -291,7 +292,17 @@ export function compareRegister(register, claims, familyCodes) {
 export function parseUnreproduced(report) {
   const marker = "that **no** input in the analyser's candidate set reproduced";
   const at = report.indexOf(marker);
-  if (at < 0) return null;
+  if (at < 0) {
+    // A run where NOTHING went unreproduced prints no table: the report's own
+    // count says "**0** had no single input ...".  The empty list IS the
+    // list, and the count is what states it.  A non-zero count without the
+    // table is still a missing list, and returns null.
+    const none =
+      /\*\*0\*\* had no single input in the analyser's candidate set that reproduced them/.test(
+        report,
+      );
+    return none ? [] : null;
+  }
   const rows = [];
   for (const line of report.slice(at).split(/\r?\n/)) {
     if (!line.trim().startsWith('|')) continue;
@@ -496,7 +507,13 @@ for (const c of claims) {
         basename(String(u.file).replace(/\\/g, '/')) === c.base &&
         u.fn === c.fn,
     );
-  if (!listed) missingCx.push(`${c.family} at ${c.base}:${c.line} (${c.fn})`);
+  if (listed) continue;
+  // A claim the analyser could not decide, and the budget report itself, are
+  // NOT attempted by the minimiser: no input is expected to reproduce them,
+  // and §5.12 counts them apart as not minimised.  Every other dynamic
+  // claim must be reproduced or listed as not reproduced.
+  if (c.verdict === 'unknown' || c.family === 'BUDGET-EXCEEDED') continue;
+  missingCx.push(`${c.family} at ${c.base}:${c.line} (${c.fn})`);
 }
 check(
   'every claim an execution produced is reproduced or listed as not reproduced',
