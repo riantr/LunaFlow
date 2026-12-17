@@ -2116,7 +2116,7 @@ fn abs_eval(
         if srcs_tainted(t) && !is_test_helper_file(ctx.file) {
           add_undecided_finding(
             ctx,
-            FUnsupported,
+            FTaintAbort,
             e.span.start_line,
             "tainted value from " + srcs_label(t) + " may reach abort/panic",
             0.5,

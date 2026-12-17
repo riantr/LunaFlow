@@ -276,7 +276,7 @@ like any other, and Phase 1 shows up in it.
 | the 0.1.29 release (`8e50769`) | 51 | 6,388 | 9,903 | 46 | 7 |
 | the D1+D2 tree (`7e35063`) | 53 | 6,579 | 9,903 | **59** | 7 |
 | the Phase-1 tree | 54 | 6,644 | 10,198 | **54** | 8 |
-| the repaired tree | 97 | 15,261 | 1,115,542 | **181** | 29 |
+| the repaired tree | 98 | 15,438 | 1,116,381 | **167** | 29 |
 
 The **59 → 54** is Phase 1: the blanket rule invented **five** findings on this
 tree — four in `src/app/interp.mbt` and one in `fixtures/vuln_demo` — and they
@@ -311,8 +311,8 @@ has the measurement.
 markdown corpus added three files, and the abstract layer's gap guard took one
 false claim away. `docs/qa/MARKDOWN_REPORT.md` §4.1 has the measurement.
 
-**AND THE LIVE ROW IS THIS TREE** (`97 files, 15,261 statements, 1,115,542 L1
-events, 181 L2 findings, 29 taint sinks`): the round that answers the
+**AND THE LIVE ROW IS THIS TREE** (`98 files, 15,438 statements, 1,116,381 L1
+events, 167 L2 findings, 29 taint sinks`): the round that answers the
 causalnex QA added one test file, the relation helpers, the call-site premise
 summary and the §5.10 bound with its wbtest, and the L2 count did not move —
 the round changes verdicts and suppression, not how many L2 claims the
@@ -328,7 +328,15 @@ The round that puts the QA tool's name and version in every output file name
 (round 13) adds `tool_version()` and `tool_tag()` in `src/command/command.mbt`
 (15,259 -> 15,261 statements, events 1,115,536 -> 1,115,542, cfg 1,127 ->
 1,129 of 1,129); every finding count stays as round 12 left it.
-`docs/qa/STATUS_2026-12-13.md` §21, §22, §23 and §24 have the measurements.
+The round that answers the moonbit_doWhy QA (round 14) adds
+`src/app/qa_round14_wbtest.mbt` and moves the cluster grouping out of
+`report.mbt cluster_table` (41 `INDEX-OOB` claims) into the new shared
+`report.mbt finding_clusters` (27 `INDEX-OOB` claims): 97 -> 98 files,
+15,261 -> 15,438 statements, 1,739 -> 1,745 functions, events 1,115,542 ->
+1,116,381, steps 286,340 -> 286,558, range_vars 639 -> 646, cfg 1,129 ->
+1,131 of 1,131, and the L2 count 181 -> 167 (-14); the dead, unreachable,
+infinite-loop and taint-sink counts stay 3 / 1 / 3 / 29.
+`docs/qa/STATUS_2026-12-13.md` §21, §22, §23, §24 and §25 have the measurements.
 
 The `git worktree` of the 0.1.29 release also **reproduced the README's
 committed self-scan row exactly** — 51 files, 6,388 statements, 9,903 events,

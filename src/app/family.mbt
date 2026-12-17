@@ -37,7 +37,10 @@ pub fn family_roster() -> Array[FindingKind] {
     FRangeViolation,
     FParseGap,
     FBudget,
+    // UNSUPPORTED stays in the roster for compatibility (a code is never
+    // removed); the abort/panic sink claim moved to TAINT-ABORT in 0.1.53.
     FUnsupported,
+    FTaintAbort,
     FIntOverflow,
     FDivZero,
     FIndexOob,
@@ -157,6 +160,7 @@ pub fn family_title(kind : FindingKind) -> String {
     FParseGap => "ParseGap"
     FBudget => "BudgetExceeded"
     FUnsupported => "UnsupportedSink"
+    FTaintAbort => "TaintedAbort"
     FIntOverflow => "IntegerOverflow"
     FDivZero => "DivisionByZero"
     FIndexOob => "IndexOutOfBounds"
@@ -210,7 +214,9 @@ pub fn family_property(kind : FindingKind) -> String {
       "a construct the frontend could not model, folded into the statement it belongs to"
     FBudget =>
       "a function's own step budget was exhausted, so the rest of that function was not analysed"
-    FUnsupported => "a tainted value may reach abort/panic"
+    FUnsupported =>
+      "RESERVED since 0.1.53: the generic unsupported-sink family; a tainted value reaching abort/panic is TAINT-ABORT"
+    FTaintAbort => "a tainted value may reach abort/panic"
     FIntOverflow =>
       "an integer operation may leave the range of its type: MoonBit wraps silently, so the value is wrong rather than a crash"
     FDivZero =>
@@ -298,6 +304,8 @@ pub fn family_assumption(kind : FindingKind) -> String {
     FBudget =>
       "the budget was large enough for the function up to the point it ran out"
     FUnsupported =>
+      "RESERVED: parser gaps are counted as unsupported statements, not reported as this family"
+    FTaintAbort =>
       "the abort was read as a sink, and the tainted value reached it"
     FIntOverflow =>
       "the operand types were known, or the operation was on the default 32-bit Int type; MoonBit's integer arithmetic wraps rather than trapping, so this is a SILENT wrong value"
@@ -386,6 +394,8 @@ pub fn family_excluded(kind : FindingKind) -> String {
       "nothing -- and note the kind is RESERVED: the gaps are counted as 'Statements unsupported' in the report's ingestion table rather than reported as findings"
     FBudget => "everything after the budget ran out"
     FUnsupported =>
+      "every finding produced since 0.1.53, including a tainted value reaching abort/panic, which is TAINT-ABORT"
+    FTaintAbort =>
       "a panic the parser did not model, and a tainted value that never reached it"
     FIntOverflow =>
       "64-bit operands: the abstract domain's integer interval is 32-bit wide, so a 64-bit operation is NOT checked -- the check is stated for the default Int type and for operands whose type is known"

@@ -58,6 +58,18 @@ pub fn Finding::reason_code(self : Finding) -> String {
       } else {
         "TAINT-INDEX-RANGE.may-in-range"
       }
+    FTaintAbort =>
+      if self.verdict == VerdictUnknown {
+        if self.message.contains("from parameter") {
+          "TAINT-ABORT.may-parameter"
+        } else if self.message.contains("from ") {
+          "TAINT-ABORT.may-source"
+        } else {
+          "TAINT-ABORT.unwitnessed"
+        }
+      } else {
+        "TAINT-ABORT.witnessed"
+      }
     FIndexOob =>
       if self.message.contains("may be out of bounds") {
         "INDEX-OOB.may-out-of-bounds"
@@ -139,6 +151,13 @@ pub fn Finding::assumption(self : Finding) -> String {
     "the tainted value may reach an array index on some input"
   } else if code == "TAINT-INDEX.witnessed" {
     "the observed tainted index fell outside the modelled array"
+  } else if code == "TAINT-ABORT.may-parameter" ||
+    code == "TAINT-ABORT.may-source" {
+    "the tainted value may reach an abort/panic sink on some input; no concrete execution witnessed the sink being reached"
+  } else if code == "TAINT-ABORT.witnessed" {
+    "a concrete execution observed a tainted value reach an abort/panic sink"
+  } else if code == "TAINT-ABORT.unwitnessed" {
+    "the tainted value may reach an abort/panic sink, and no witness or source path was recorded"
   } else if code == "TAINT-INDEX-RANGE.parameter-assumed-in-bounds" {
     "the array is a caller-supplied parameter of symbolic length N; the index is assumed to be within [0, N)"
   } else if code == "TAINT-INDEX-RANGE.observed-in-range" {
@@ -256,7 +275,17 @@ pub fn Finding::cluster_evidence(self : Finding) -> String {
   let ev = self.evidence
   if ev.contains("synthesized input") {
     if ev.contains("parameter array") {
-      "synthesized input; parameter array (length as modelled, index assumed in bounds)"
+      // The evidence says whether the observed index was negative or past the
+      // modelled length (round 12 S3).  The old shape string still said
+      // "index assumed in bounds" beside "length as modelled", contradicting
+      // the evidence it summarised (round 14 S2).
+      if ev.contains("observed index is negative") {
+        "synthesized input; parameter array (length as modelled, observed index negative)"
+      } else if ev.contains("observed index is past") {
+        "synthesized input; parameter array (length as modelled, observed index past the modelled length)"
+      } else {
+        "synthesized input; parameter array (length as modelled)"
+      }
     } else if ev.contains("no allocation was witnessed") {
       "synthesized input; allocation not modelled"
     } else if ev.contains("array length") {

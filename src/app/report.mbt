@@ -1976,15 +1976,26 @@ fn undecided_section(findings : Array[Finding], cap~ : Int32 = 300) -> String {
 }
 
 ///|
-/// THE CLUSTER TABLE (S9 of the openssl QA round): the distinct findings
-/// grouped by (rule, reason code, message shape, evidence shape).  The
-/// project and test rows are one table; the dependency rows are listed
-/// separately so a reader is not asked to filter a third party's findings
-/// out of their own.
-///
-/// The counts are over the DEDUPLICATED set (`unique_findings_exact`), the
-/// same set the sidecar holds, so the table and the JSONL cannot disagree.
-fn cluster_table(fs : Array[Finding]) -> String {
+/// ONE CLUSTER OF FINDINGS: the group key the report's section 0 table and
+/// the `_findings.jsonl` sidecar share (round 14 S6).
+pub(all) struct FindingCluster {
+  id : String
+  rule : String
+  reason : String
+  message : String
+  evidence : String
+  project : Int32
+  tests : Int32
+  dependency : Int32
+  total : Int32
+}
+
+///|
+/// THE CLUSTERS of a finding set, in the order the report prints them:
+/// total descending, then rule, reason, message shape and evidence shape
+/// ascending.  The `id` is `C1`, `C2`, ... in that order, so the report table
+/// and the sidecar carry the same id for the same cluster on one run.
+pub fn finding_clusters(fs : Array[Finding]) -> Array[FindingCluster] {
   let rules : Array[String] = []
   let reasons : Array[String] = []
   let msgs : Array[String] = []
@@ -2071,18 +2082,86 @@ fn cluster_table(fs : Array[Finding]) -> String {
     }
     i = i + 1
   }
+  let out : Array[FindingCluster] = []
+  let mut k = 0
+  while k < rules.length() {
+    let total = proj[k] + tst[k] + dep[k]
+    let row : FindingCluster = {
+      id: "C" + (k + 1).to_string(),
+      rule: rules[k],
+      reason: reasons[k],
+      message: msgs[k],
+      evidence: evs[k],
+      project: proj[k],
+      tests: tst[k],
+      dependency: dep[k],
+      total,
+    }
+    out.push(row)
+    k = k + 1
+  }
+  out
+}
+
+///|
+/// THE CLUSTER TABLE (S9 of the openssl QA round): the distinct findings
+/// grouped by (rule, reason code, message shape, evidence shape).  The
+/// project and test rows are one table; the dependency rows are listed
+/// separately so a reader is not asked to filter a third party's findings
+/// out of their own.
+///
+/// The counts are over the DEDUPLICATED set (`unique_findings_exact`), the
+/// same set the sidecar holds, so the table and the JSONL cannot disagree.
+/// Since round 14 the first column is the `cluster_id` the sidecar carries,
+/// and the opening tells the reader how many findings are BUDGET-EXCEEDED
+/// coverage limits rather than defects.
+fn cluster_table(fs : Array[Finding], max_steps~ : Int32 = 2000) -> String {
+  let clusters = finding_clusters(fs)
   let out = StringBuilder()
   out.write_string("## 0. Finding clusters\n\n")
   out.write_string(
-    "Every distinct finding (the same set as section 10.1 and the `_findings.jsonl` sidecar), grouped by the rule, the stable reason code, the message shape and the evidence shape. This is the shape of the finding set in one place; the detail is in the sections below. Project and test findings are in the first table; dependency findings are listed separately.\n\n",
+    "Every distinct finding (the same set as section 10.1 and the `_findings.jsonl` sidecar), grouped by the rule, the stable reason code, the message shape and the evidence shape. This is the shape of the finding set in one place; the detail is in the sections below. Each row's `Cluster` id is the `cluster_id` on every `_findings.jsonl` row, and the row's `cluster_message`, `cluster_evidence` and `cluster_size` (the cluster's total across all scopes) are there too, so the table and the sidecar join row by row. Project and test findings are in the first table; dependency findings are listed separately.\n\n",
   )
+  let mut budget_n = 0
+  let budget_fns : Array[String] = []
+  for f in fs {
+    if f.kind == FBudget {
+      budget_n = budget_n + 1
+      if !budget_fns.contains(f.fn_name) {
+        budget_fns.push(f.fn_name)
+      }
+    }
+  }
+  if budget_n > 0 {
+    out.write_string(
+      "**Coverage limit, not defects:** " +
+      budget_n.to_string() +
+      " of the " +
+      fs.length().to_string() +
+      " findings are `BUDGET-EXCEEDED` coverage reports (the per-function step budget `max_steps=" +
+      max_steps.to_string() +
+      "` ran out in " +
+      budget_fns.length().to_string() +
+      " function(s)); `findings_actionable` = " +
+      (fs.length() - budget_n).to_string() +
+      ".\n\n",
+    )
+  } else {
+    out.write_string(
+      "None of the " +
+      fs.length().to_string() +
+      " findings is a `BUDGET-EXCEEDED` coverage report (the per-function step budget is `max_steps=" +
+      max_steps.to_string() +
+      "`).\n\n",
+    )
+  }
   let mut proj_total = 0
   let mut tst_total = 0
   let mut dep_total = 0
-  for k in 0..<rules.length() {
-    proj_total = proj_total + proj[k]
-    tst_total = tst_total + tst[k]
-    dep_total = dep_total + dep[k]
+  for c in clusters {
+    proj_total = proj_total + c.project
+    tst_total = tst_total + c.tests
+    dep_total = dep_total + c.dependency
   }
   out.write_string(
     "### 0.1 Project and test findings (" +
@@ -2093,26 +2172,28 @@ fn cluster_table(fs : Array[Finding]) -> String {
     out.write_string("_No findings._\n\n")
   } else {
     out.write_string(
-      "| Rule | Reason code | Message shape | Evidence shape | Project | Test | Total |\n",
+      "| Cluster | Rule | Reason code | Message shape | Evidence shape | Project | Test | Total |\n",
     )
-    out.write_string("| --- | --- | --- | --- | ---: | ---: | ---: |\n")
-    for k in 0..<rules.length() {
-      if proj[k] + tst[k] > 0 {
+    out.write_string("| --- | --- | --- | --- | --- | ---: | ---: | ---: |\n")
+    for c in clusters {
+      if c.project + c.tests > 0 {
         out.write_string(
           "| " +
-          rules[k] +
+          c.id +
           " | " +
-          reasons[k] +
+          c.rule +
           " | " +
-          md_escape(msgs[k]) +
+          c.reason +
           " | " +
-          md_escape(evs[k]) +
+          md_escape(c.message) +
           " | " +
-          proj[k].to_string() +
+          md_escape(c.evidence) +
           " | " +
-          tst[k].to_string() +
+          c.project.to_string() +
           " | " +
-          (proj[k] + tst[k]).to_string() +
+          c.tests.to_string() +
+          " | " +
+          (c.project + c.tests).to_string() +
           " |\n",
         )
       }
@@ -2126,22 +2207,24 @@ fn cluster_table(fs : Array[Finding]) -> String {
     out.write_string("_No dependency findings._\n\n")
   } else {
     out.write_string(
-      "| Rule | Reason code | Message shape | Evidence shape | Count |\n",
+      "| Cluster | Rule | Reason code | Message shape | Evidence shape | Count |\n",
     )
-    out.write_string("| --- | --- | --- | --- | ---: |\n")
-    for k in 0..<rules.length() {
-      if dep[k] > 0 {
+    out.write_string("| --- | --- | --- | --- | --- | ---: |\n")
+    for c in clusters {
+      if c.dependency > 0 {
         out.write_string(
           "| " +
-          rules[k] +
+          c.id +
           " | " +
-          reasons[k] +
+          c.rule +
           " | " +
-          md_escape(msgs[k]) +
+          c.reason +
           " | " +
-          md_escape(evs[k]) +
+          md_escape(c.message) +
           " | " +
-          dep[k].to_string() +
+          md_escape(c.evidence) +
+          " | " +
+          c.dependency.to_string() +
           " |\n",
         )
       }
@@ -2246,6 +2329,9 @@ pub fn render_report(
   packages~ : Array[PackageRun] = [],
   include_tests~ : Bool = false,
   test_out~ : Array[Finding] = [],
+  analyzer_version~ : String = "",
+  command_line~ : String = "",
+  run_max_steps~ : Int32 = 2000,
 ) -> String {
   let out = StringBuilder()
   let md = "docs/design.md"
@@ -2268,6 +2354,19 @@ pub fn render_report(
   out.write_string("| Item | Value |\n| --- | --- |\n")
   out.write_string("| Requested coordinate | `" + input.coord + "` |\n")
   out.write_string("| Resolved version | `" + input.version + "` |\n")
+  // THE ANALYZER'S OWN IDENTITY (round 14 S1): the target version above is
+  // the scanned tree's; without this row an archived report cannot say which
+  // LunaFlow produced it.  The command is the actual argv, joined by spaces.
+  if analyzer_version != "" {
+    out.write_string(
+      "| Analyzer | LunaFlow " + md_escape(analyzer_version) + " |\n",
+    )
+    if command_line != "" {
+      out.write_string(
+        "| Analyzer command | `" + md_escape(command_line) + "` |\n",
+      )
+    }
+  }
   out.write_string("| Pinning strategy | " + md_escape(input.pinning) + " |\n")
   out.write_string("| Source root | `" + md_escape(input.root) + "` |\n")
   out.write_string("| Declared target | `" + md_escape(input.target) + "` |\n")
@@ -2962,7 +3061,7 @@ pub fn render_report(
   )
   out.write_string("```\n\n")
   out.write_string(
-    "The findings tables above are bounded, so this report may not carry every finding. The ones it does not carry are in the `_findings.jsonl` sidecar beside this file -- one JSON object per finding, with the family, the severity, the function, the file, the line, the scope, the message, the method and the confidence. The sidecar holds EVERY finding the report rendered, so nothing is lost to the bound.\n\n",
+    "The findings tables above are bounded, so this report may not carry every finding. The ones it does not carry are in the `_findings.jsonl` sidecar beside this file -- one JSON object per finding, with the family, the severity, the function, the file, the line, the scope, the message, the method, the confidence, and the cluster key (`cluster_message`, `cluster_evidence`, `cluster_id`, `cluster_size`). The sidecar holds EVERY finding the report rendered, so nothing is lost to the bound.\n\n",
   )
   // WHICH CODE THE FINDINGS ARE ABOUT.  A module's tree can hold a copy of
   // somebody else's code, and a finding about that copy is not a finding
@@ -3014,6 +3113,9 @@ pub fn render_report(
     "\nEach finding's `_findings.jsonl` row also carries `entry`: where the claim entered -- `public_entry` (a `pub` function run as an entry point), `test_entry` (a function in a test file), or `standalone_synthesized` (a private helper entered on its own with synthesized parameters). A dynamic claim witnessed only through a standalone synthesized entry is reported as undecided, not certain.\n",
   )
   out.write_string(
+    "\nEach row also carries the cluster key of section 0: `cluster_message`, `cluster_evidence`, `cluster_id` (the `Cluster` column there) and `cluster_size` (the number of findings in that cluster across every scope).\n",
+  )
+  out.write_string(
     "Full method description, comparison with Frama-C/TIS, Joern, CodeQL, SVF and Soot, and the acceptance tests are in `" +
     md +
     "`.\n",
@@ -3021,7 +3123,10 @@ pub fn render_report(
   let distinct_out = unique_findings_exact(findings_out)
   out
   .to_string()
-  .replace_all(old="@@CLUSTER_TABLE@@", new=cluster_table(distinct_out))
+  .replace_all(
+    old="@@CLUSTER_TABLE@@",
+    new=cluster_table(distinct_out, max_steps=run_max_steps),
+  )
   .replace_all(
     old="@@BUDGET_UNDECIDED_ROW@@",
     new=budget_undecided_row(distinct_out),

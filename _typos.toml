@@ -16,6 +16,11 @@ extend-exclude = [
   # analysis snippet). Correcting them would falsify the artefact: the
   # report has to be byte-identical to what the analyzer produced.
   "reports/",
+  # The pinned round-14 doWhy reports are generated artefacts too: section 0
+  # quotes the target's own enum-doc string truncated at 40 characters
+  # ("an adjustment set formed by observabl..."), which reads as a
+  # misspelling of "observable". The report is a byte-identical pin.
+  "docs/qa/round14/dowhy_*_report.md",
   # Binary and generated payloads.
   "*.png",
   "*.jsonl",

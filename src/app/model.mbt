@@ -698,7 +698,11 @@ pub(all) enum FindingKind {
   FRangeViolation
   FParseGap
   FBudget
+  // Since 0.1.53 the abort/panic sink has its own family (TAINT-ABORT). The
+  // generic UNSUPPORTED code is kept in the roster -- a code is never removed
+  // -- and is reserved; it no longer carries the abort/panic claim.
   FUnsupported
+  FTaintAbort
   // The EVOLVED VALUE ANALYSIS families. See `eva.mbt` for the engine and
   // `family.mbt` for each family's contract.
   FIntOverflow
@@ -762,6 +766,7 @@ pub fn FindingKind::code(self : FindingKind) -> String {
     FParseGap => "PARSE-GAP"
     FBudget => "BUDGET-EXCEEDED"
     FUnsupported => "UNSUPPORTED"
+    FTaintAbort => "TAINT-ABORT"
     FIntOverflow => "INTEGER-OVERFLOW"
     FDivZero => "DIVISION-BY-ZERO"
     FIndexOob => "INDEX-OOB"
@@ -801,7 +806,11 @@ pub fn FindingKind::severity(self : FindingKind) -> String {
   match self {
     FDead | FUnreachable | FParseGap => "info"
     FInfinite | FRangeViolation | FBudget => "warning"
-    FTaintIndex | FTaintAlloc => "error"
+    // A tainted value that reaches an abort/panic sink may crash the program
+    // on some input: a safety claim, so the fail-closed policy makes the
+    // undecided form an error (round 14 S3; it was `info` under the
+    // placeholder UNSUPPORTED name).
+    FTaintIndex | FTaintAlloc | FTaintAbort => "error"
     FTaintIndexRange => "warning"
     FUnsupported => "info"
     // A runtime panic in the analysed program is an error, whether the

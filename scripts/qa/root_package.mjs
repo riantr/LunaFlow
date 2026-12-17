@@ -19,7 +19,7 @@
 //
 // Dependency-free, like the rest of the harness.
 
-import { existsSync, readFileSync, rmSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, rmSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
@@ -1089,6 +1089,182 @@ if (existsSync(join(ROOT, 'fixtures', 'ipc_demo', 'lib.mbt'))) {
     familyFindings(selfText, 'IPC-PARTIAL-READ').length === 0 &&
       familyFindings(selfText, 'IPC-READ-EOF').length === 0 &&
       familyFindings(selfText, 'IPC-BUFFER-SHARED').length === 0,
+  );
+}
+
+// ----------------------------------------------------- the artefact contract
+//
+// ROUND 14: the artefact names the analyzer, the argv, the per-function step
+// budget and the cluster key, so an archived report can prove which LunaFlow
+// built it and a caller can join the sidecar to the section 0 table without
+// re-deriving the clusters.  The analyzer version is the manifest version the
+// file name already carries (`toolTag()`).
+if (existsSync(exe)) {
+  const contractOut = join(OUT, 'contract');
+  const contractRun = run(['analyze', '--dir', 'fixtures/vuln_demo', '--out', contractOut]);
+  const cStem = stamped('local_module_0.0.0');
+  const cSummaryPath = join(contractOut, `${cStem}_summary.json`);
+  const cSidecarPath = join(contractOut, `${cStem}_findings.jsonl`);
+  const cReportPath = join(contractOut, `${cStem}.md`);
+  const cSummary = existsSync(cSummaryPath) ? JSON.parse(readFileSync(cSummaryPath, 'utf8')) : {};
+  const cSidecar = existsSync(cSidecarPath)
+    ? readFileSync(cSidecarPath, 'utf8')
+        .trim()
+        .split(/\r?\n/)
+        .filter(Boolean)
+        .map((l) => JSON.parse(l))
+    : [];
+  const cMd = existsSync(cReportPath) ? readFileSync(cReportPath, 'utf8') : '';
+
+  check(
+    'the summary names the analyzer and its version matches the manifest',
+    contractRun.status === 0 &&
+      cSummary.analyzer === 'LunaFlow' &&
+      cSummary.analyzer_version === toolVersion(),
+    `analyzer=${cSummary.analyzer} version=${cSummary.analyzer_version} manifest=${toolVersion()}`,
+  );
+  check(
+    'the summary records the argv that produced it',
+    typeof cSummary.command === 'string' &&
+      cSummary.command.includes('analyze') &&
+      cSummary.command.includes('--dir') &&
+      cSummary.command.includes('fixtures') &&
+      cSummary.command.includes('contract'),
+    cSummary.command ?? '(absent)',
+  );
+  check(
+    'the report section 1 names the analyzer and its command',
+    cMd.includes(`| Analyzer | LunaFlow ${toolVersion()} |`) &&
+      cMd.includes('| Analyzer command | `'),
+  );
+  check(
+    'the summary records the default step budget in force',
+    cSummary.max_steps === 2000,
+    `max_steps=${cSummary.max_steps}`,
+  );
+  check(
+    'findings_actionable is findings minus the budget reports',
+    typeof cSummary.findings === 'number' &&
+      typeof cSummary.findings_budget === 'number' &&
+      cSummary.findings_actionable === cSummary.findings - cSummary.findings_budget,
+    `findings=${cSummary.findings} budget=${cSummary.findings_budget} actionable=${cSummary.findings_actionable}`,
+  );
+  const cFamilies = Object.values(cSummary.families ?? {});
+  check(
+    'every family carries a project/test/dependency split that adds up',
+    cFamilies.length > 0 &&
+      cFamilies.every(
+        (f) =>
+          typeof f.project === 'number' &&
+          typeof f.test === 'number' &&
+          typeof f.dependency === 'number' &&
+          f.project + f.test + f.dependency === f.total,
+      ),
+    `${cFamilies.length} family row(s)`,
+  );
+  check(
+    'the family counts add up to the finding total',
+    cFamilies.reduce((a, f) => a + f.total, 0) === cSummary.findings,
+  );
+  const cKey = (r) =>
+    JSON.stringify([r.rule, r.reason, r.cluster_message, r.cluster_evidence]);
+  const cGroups = new Map();
+  for (const r of cSidecar) {
+    const k = cKey(r);
+    if (!cGroups.has(k)) cGroups.set(k, { rows: 0, scopes: new Set() });
+    const g = cGroups.get(k);
+    g.rows += 1;
+    g.scopes.add(r.scope);
+  }
+  check(
+    'every sidecar row carries the cluster key and its size',
+    cSidecar.length > 0 &&
+      cSidecar.every(
+        (r) =>
+          typeof r.cluster_id === 'string' &&
+          /^C\d+$/.test(r.cluster_id) &&
+          typeof r.cluster_message === 'string' &&
+          r.cluster_message.length > 0 &&
+          typeof r.cluster_evidence === 'string' &&
+          r.cluster_size === cGroups.get(cKey(r)).rows,
+      ),
+  );
+  // The section 0.1 cluster table (project and test findings), read by its
+  // header.  The fixture has no dependency findings, so every cluster of the
+  // sidecar is a row of this table.
+  const cRows = [];
+  let inClusterTable = false;
+  for (const line of cMd.split(/\r?\n/)) {
+    if (
+      line ===
+      '| Cluster | Rule | Reason code | Message shape | Evidence shape | Project | Test | Total |'
+    ) {
+      inClusterTable = true;
+      continue;
+    }
+    if (!inClusterTable) continue;
+    if (!line.startsWith('|')) {
+      inClusterTable = false;
+      continue;
+    }
+    if (/^\|\s*---/.test(line)) continue;
+    cRows.push(line.split('|').map((c) => c.trim()));
+  }
+  const cRowIds = cRows.map((c) => c[1]);
+  const cSidecarIds = new Set(cSidecar.map((r) => r.cluster_id));
+  check(
+    'summary clusters equals the report section 0 rows and the sidecar clusters',
+    typeof cSummary.clusters === 'number' &&
+      cSummary.clusters === cRows.length &&
+      cSummary.clusters === cGroups.size &&
+      new Set(cRowIds).size === cRowIds.length &&
+      cRowIds.every((id) => cSidecarIds.has(id)),
+    `summary=${cSummary.clusters} table=${cRows.length} sidecar=${cGroups.size}`,
+  );
+  const cTouching = (scope) => [...cGroups.values()].filter((g) => g.scopes.has(scope)).length;
+  check(
+    'the cluster scope counts agree with the sidecar',
+    cSummary.clusters_project === cTouching('project') &&
+      cSummary.clusters_test === cTouching('test') &&
+      cSummary.clusters_dependency === cTouching('dependency'),
+    `summary=${cSummary.clusters_project}/${cSummary.clusters_test}/${cSummary.clusters_dependency} sidecar=${cTouching('project')}/${cTouching('test')}/${cTouching('dependency')}`,
+  );
+  check(
+    'the report says on page one that the step budget is the only coverage limit',
+    cMd.includes(
+      `None of the ${cSummary.findings} findings is a \`BUDGET-EXCEEDED\` coverage report (the per-function step budget is \`max_steps=${cSummary.max_steps}\`).`,
+    ),
+  );
+
+  // The OTHER branch: a scan that actually runs out of steps must say the
+  // budget reports are a coverage limit, with the count and the actionable
+  // remainder beside them.  The per-function budget is not a CLI flag, so the
+  // scan that reaches it is the `--per-function` self-scan above (`pf_all`),
+  // which runs the whole tree into its own step budget.
+  const pfDir = join(OUT, 'pf_all');
+  const pfFiles = existsSync(pfDir) ? readdirSync(pfDir) : [];
+  const pfSummaryPath = pfFiles.find((f) => f.endsWith('_summary.json'));
+  const pfReportPath = pfFiles.find((f) => f.endsWith('.md'));
+  const bSummary =
+    pfSummaryPath && existsSync(join(pfDir, pfSummaryPath))
+      ? JSON.parse(readFileSync(join(pfDir, pfSummaryPath), 'utf8'))
+      : {};
+  const bMd =
+    pfReportPath && existsSync(join(pfDir, pfReportPath))
+      ? readFileSync(join(pfDir, pfReportPath), 'utf8')
+      : '';
+  check(
+    'a scan that runs out of steps records the budget in force and the actionable remainder',
+    bSummary.max_steps === 2000 &&
+      bSummary.findings_budget > 0 &&
+      bSummary.findings_actionable === bSummary.findings - bSummary.findings_budget,
+    `max_steps=${bSummary.max_steps} budget=${bSummary.findings_budget} actionable=${bSummary.findings_actionable}`,
+  );
+  check(
+    'the report says on page one that BUDGET-EXCEEDED is a coverage limit',
+    bMd.includes('**Coverage limit, not defects:**') &&
+      bMd.includes(`max_steps=${bSummary.max_steps}`) &&
+      bMd.includes(`\`findings_actionable\` = ${bSummary.findings_actionable}`),
   );
 }
 

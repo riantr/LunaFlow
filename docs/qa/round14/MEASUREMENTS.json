@@ -1,0 +1,211 @@
+{
+  "measured_on": "2026-12-18",
+  "dowhy": {
+    "before_cli": "v0.1.52 (197a3cd)",
+    "after_cli": "v0.1.53 (this tree)",
+    "command": "analyze --dir D:/src/MiniMax/Projects/MoonBit/moonbit_doWhy --out <dir> --funnel --metrics",
+    "sha256": {
+      "before_findings_jsonl": "d6e4c734ffa6e1a71692483529fce65c0a3b5dd8d37e77cf89160d2e0e9c1f50",
+      "after_findings_jsonl": "5855048a4ced54c60a7358b81c73e5c0d456e7695d357f601e59d84e9e5b71bd",
+      "before_summary_json": "7ff47e717728b96a2032ca67797e718c97e97efc12e85897ed4cbd99ec6d3b06",
+      "after_summary_json": "67ed8a417dc69ec8d23557485c817ac913d2c923c2d858a3e903bd22a7769797",
+      "before_report_md": "f61d9d1723d0861bed0cf77ff9e7a41e8e2ba552f9c27f141739edf3e127ac28",
+      "after_report_md": "584cfb4b63f06c1682078b968ac2b1db9f1e468f3a22b1b0bd91cb081611aec9"
+    },
+    "summary_before": {
+      "files": 229,
+      "functions": 3643,
+      "statements": 26490,
+      "unsupported_statements": 15,
+      "unsupported_expressions": 18,
+      "cfg_functions": 2753,
+      "cfg_universe": 2753,
+      "unsupported_functions": 647,
+      "trace_events": 3412723,
+      "steps": 577743,
+      "elapsed_ms": 24315,
+      "dead_code": 0,
+      "unreachable": 0,
+      "infinite_loop": 1,
+      "taint_sinks": 122,
+      "range_vars": 1372,
+      "level": 3,
+      "abstract_findings": 1116,
+      "findings": 1293,
+      "findings_project": 1293,
+      "findings_test": 0,
+      "findings_dependency": 0,
+      "findings_test_excluded": 177,
+      "include_tests": false,
+      "findings_error": 995,
+      "findings_warning": 296,
+      "findings_info": 2,
+      "findings_certain": 3,
+      "findings_unknown": 1290,
+      "findings_dynamic": 299,
+      "findings_abstract": 994,
+      "findings_budget": 184,
+      "budget_functions": 181
+    },
+    "summary_after": {
+      "analyzer": "LunaFlow",
+      "analyzer_version": "0.1.53",
+      "max_steps": 2000,
+      "findings_actionable": 1109,
+      "clusters": 172,
+      "clusters_project": 172,
+      "clusters_test": 0,
+      "clusters_dependency": 0,
+      "files": 229,
+      "functions": 3643,
+      "statements": 26490,
+      "unsupported_statements": 15,
+      "unsupported_expressions": 18,
+      "cfg_functions": 2753,
+      "cfg_universe": 2753,
+      "unsupported_functions": 647,
+      "trace_events": 3412723,
+      "steps": 577743,
+      "elapsed_ms": 22752,
+      "dead_code": 0,
+      "unreachable": 0,
+      "infinite_loop": 1,
+      "taint_sinks": 122,
+      "range_vars": 1372,
+      "level": 3,
+      "abstract_findings": 1116,
+      "findings": 1293,
+      "findings_project": 1293,
+      "findings_test": 0,
+      "findings_dependency": 0,
+      "findings_test_excluded": 177,
+      "include_tests": false,
+      "findings_error": 1106,
+      "findings_warning": 185,
+      "findings_info": 2,
+      "findings_certain": 3,
+      "findings_unknown": 1290,
+      "findings_dynamic": 299,
+      "findings_abstract": 994,
+      "findings_budget": 184,
+      "budget_functions": 181
+    },
+    "families_before": {
+      "INDEX-OOB": 454,
+      "TAINT-INDEX": 407,
+      "BUDGET-EXCEEDED": 184,
+      "INTEGER-OVERFLOW": 132,
+      "UNSUPPORTED": 111,
+      "UNREACHABLE": 2,
+      "DIVISION-BY-ZERO": 1,
+      "NONE-DEREF": 1,
+      "INFINITE-LOOP": 1
+    },
+    "families_after": {
+      "INDEX-OOB": 454,
+      "TAINT-INDEX": 407,
+      "BUDGET-EXCEEDED": 184,
+      "INTEGER-OVERFLOW": 132,
+      "TAINT-ABORT": 111,
+      "UNREACHABLE": 2,
+      "DIVISION-BY-ZERO": 1,
+      "NONE-DEREF": 1,
+      "INFINITE-LOOP": 1
+    },
+    "numeric_diff_after_minus_before": {
+      "findings_error": [995, 1106],
+      "findings_warning": [296, 185],
+      "elapsed_ms": [24315, 22752]
+    },
+    "unsupported_before": {
+      "rows": 111,
+      "reason": "UNSUPPORTED.unknown",
+      "severity": "warning"
+    },
+    "taint_abort_after": {
+      "rows": 111,
+      "reason": "TAINT-ABORT.may-parameter",
+      "severity": "error",
+      "functions": 89,
+      "files": 41
+    },
+    "cluster_rows_before": 171,
+    "cluster_rows_after": 172,
+    "cluster_rows_by_rule_before": {
+      "INDEX-OOB": 4,
+      "BUDGET-EXCEEDED": 3,
+      "INTEGER-OVERFLOW": 3,
+      "UNSUPPORTED": 3,
+      "TAINT-INDEX": 153,
+      "NONE-DEREF": 1,
+      "UNREACHABLE": 2,
+      "INFINITE-LOOP": 1,
+      "DIVISION-BY-ZERO": 1
+    },
+    "cluster_rows_by_rule_after": {
+      "INDEX-OOB": 4,
+      "BUDGET-EXCEEDED": 3,
+      "INTEGER-OVERFLOW": 3,
+      "TAINT-ABORT": 3,
+      "TAINT-INDEX": 154,
+      "NONE-DEREF": 1,
+      "UNREACHABLE": 2,
+      "INFINITE-LOOP": 1,
+      "DIVISION-BY-ZERO": 1
+    },
+    "parameter_array_evidence_before": [
+      {
+        "evidence": "synthesized input; parameter array (length as modelled, index assumed in bounds)",
+        "message": "tainted value reaches an array index / buffer offset",
+        "count": 31
+      },
+      {
+        "evidence": "synthesized input; parameter array (length as modelled, index assumed in bounds)",
+        "message": "tainted value reaches an array index / buffer offset; no out-of-bounds access was witnessed (the index is not a number the analyser computed)",
+        "count": 10
+      }
+    ],
+    "parameter_array_evidence_after": [
+      {
+        "id": "C7",
+        "evidence": "synthesized input; parameter array (length as modelled, observed index negative)",
+        "message": "tainted value reaches an array index / buffer offset",
+        "count": 30
+      },
+      {
+        "id": "C12",
+        "evidence": "synthesized input; parameter array (length as modelled)",
+        "message": "tainted value reaches an array index / buffer offset; no out-of-bounds access was witnessed (the index is not a number the analyser computed)",
+        "count": 10
+      },
+      {
+        "id": "C82",
+        "evidence": "synthesized input; parameter array (length as modelled, observed index past the modelled length)",
+        "message": "tainted value reaches an array index / buffer offset",
+        "count": 1
+      }
+    ],
+    "assumed_in_bounds_occurrences": {
+      "before_report": 2,
+      "after_report": 0,
+      "before_sidecar": 0,
+      "after_sidecar": 0,
+      "findings_total": 41
+    },
+    "sidecar_cluster_fields": {
+      "before_rows_with_cluster_id": 0,
+      "after_rows": 1293,
+      "after_rows_with_cluster_id": 1293,
+      "after_rows_with_cluster_message": 1293,
+      "after_rows_with_cluster_evidence": 1293,
+      "after_rows_with_cluster_size": 1293,
+      "after_distinct_ids": 172,
+      "after_rows_with_cluster_id_matching_section0": 172
+    },
+    "after_report_has_analyzer_row": true,
+    "after_report_has_analyzer_command_row": true,
+    "after_report_has_coverage_line": true,
+    "finding_rows_before": 1293,
+    "finding_rows_after": 1293
+  }
+}

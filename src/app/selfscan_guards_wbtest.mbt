@@ -3,12 +3,23 @@
 /// THEM.
 ///
 /// MEASURED (2026-12-18), at level 3: the analyser over its own source
-/// reports 310 findings in `src/` and `src/command/` -- and every one of them
+/// reports 296 findings in `src/` and `src/command/` -- and every one of them
 /// is answered by something that is IN the source.  Most are MAY-claims
 /// about an index, a divisor or an arithmetic result, answered by a guard;
 /// the 139 `BUDGET-EXCEEDED` claims are COVERAGE claims, and they say
 /// what they do not know: the step budget ran out, so no claim about the
 /// rest of that function was decided.  None of them is a defect.
+///
+/// AND THE COUNT MOVED FROM 310 TO 296 IN THE ROUND THAT ANSWERS THE DOWHY
+/// QA (2026-12-18, round 14).  The cluster grouping moved out of
+/// `report.mbt cluster_table` into the shared `report.mbt finding_clusters`
+/// so the report's section 0 table, the summary's cluster counts and the
+/// sidecar's cluster key all read the same grouping: the 41 `INDEX-OOB`
+/// claims of `cluster_table` leave with the function, and `finding_clusters`
+/// carries 27 of its own (the same loop-counter bounds, the insert-sort
+/// swaps and the final read).  No other row moves: 310 - 41 + 27 = 296.
+/// The family totals are BUDGET-EXCEEDED 139, INDEX-OOB 57,
+/// INTEGER-OVERFLOW 63, TAINT-INDEX 33, INVALID-CAST 3, DIVISION-BY-ZERO 1.
 ///
 /// AND THE COUNT MOVED FROM 341 TO 310 IN THE ROUND THAT ANSWERS THE
 /// CAUSALNEX QA (2026-12-18).  MEASURED on this tree with the round-12
@@ -599,7 +610,7 @@
 ///   report.mbt findings_table  INTEGER-OVERFLOW   `fs.length() - cap`
 ///   report.mbt name_list  INTEGER-OVERFLOW   `names.length() > cap: the`
 ///   report.mbt family_table  15 x INDEX-OOB   `at < codes.length(), and`
-///   report.mbt cluster_table  41 x INDEX-OOB   `i < rules.length(), k in 0..<rules.length(), and j > 0 before j - 1: every index is a loop counter bounded by the array it indexes`
+///   report.mbt finding_clusters  27 x INDEX-OOB   `i < rules.length(), j > 0 before j - 1 and k < rules.length(): every index is a loop counter bounded by the array it indexes`
 ///   report.mbt render_report  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
 ///
 /// TWO OF THE CLAIMS BELOW POINTED AT SOMETHING THAT WAS FIXED.  The claims

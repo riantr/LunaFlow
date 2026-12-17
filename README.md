@@ -264,11 +264,11 @@ repository's own claims.
 
 **Every artefact's file stem ends with the QA tool's own name and version**:
 `<module>_<version>_lunaflow-<tool version>` (since 0.1.52, the tool version is
-the module's `moon.mod` version — `0.1.52` here), e.g.
-`riantr_causalnex_0.1.1_lunaflow-0.1.52.md`,
-`..._lunaflow-0.1.52_summary.json`, `..._lunaflow-0.1.52_findings.jsonl`,
-`..._lunaflow-0.1.52_counterexamples.jsonl`, `..._lunaflow-0.1.52_trace.jsonl`
-(or one `..._lunaflow-0.1.52_<package>_trace.jsonl` per package). The target
+the module's `moon.mod` version — `0.1.53` here), e.g.
+`riantr_causalnex_0.1.1_lunaflow-0.1.53.md`,
+`..._lunaflow-0.1.53_summary.json`, `..._lunaflow-0.1.53_findings.jsonl`,
+`..._lunaflow-0.1.53_counterexamples.jsonl`, `..._lunaflow-0.1.53_trace.jsonl`
+(or one `..._lunaflow-0.1.53_<package>_trace.jsonl` per package). The target
 module and its version stay at the front; the tag at the end says which tool
 version produced the result, so two versions of the tool run over the same tree
 do not write the same names. The committed `reports/` corpus predates the tag
@@ -284,7 +284,7 @@ artefact: counters a CI gate can read without parsing prose.
 ## Install
 
 ```sh
-moon add riantr/LunaFlow@0.1.52
+moon add riantr/LunaFlow@0.1.53
 ```
 
 That is a **module** dependency, and it belongs in the consumer's `moon.mod`.
@@ -292,7 +292,7 @@ That is a **module** dependency, and it belongs in the consumer's `moon.mod`.
 
 ```toml
 import {
-  "riantr/LunaFlow@0.1.52",
+  "riantr/LunaFlow@0.1.53",
 }
 ```
 
@@ -343,7 +343,7 @@ declaration here. Move this declaration to `moon.pkg`."*
 
 `src/cli` is the executable in the same module — the command line over the same
 library. Registry entry:
-[mooncakes.io/docs/riantr/LunaFlow@0.1.52](https://mooncakes.io/docs/riantr/LunaFlow@0.1.52).
+[mooncakes.io/docs/riantr/LunaFlow@0.1.53](https://mooncakes.io/docs/riantr/LunaFlow@0.1.53).
 
 From a checkout of the module directory, the same executable runs directly:
 
@@ -687,6 +687,42 @@ every package that uses it says so in
 `options("allow-experimental-packages": ...)`. And the minimum host toolchain
 moved up with the swap, because the artifact now asks the host for more symbols
 than the standalone module provided.
+
+### What changed in 0.1.53
+
+**THE DOWHY QA: SIX ARTEFACT AND ACCOUNTING SUGGESTIONS FROM THE AGENT THAT READ THE ANALYSER OVER `moonbit_doWhy` (2026-12-18), EACH ACTED ON, TESTED AND MEASURED BEFORE AND AFTER ON THE SAME TREE -- AND TWO KINDS OF CHANGE, LISTED APART. 0.1.53 IS THE RELEASE THAT NAMES THE ANALYZER AND ITS COMMAND IN EVERY ARTEFACT, SPLITS THE ABORT-SINK TAINT INTO ITS OWN `TAINT-ABORT` FAMILY, FIXES THE PARAMETER-ARRAY CLUSTER WORDING, AND WRITES THE CLUSTER KEY, THE STEP BUDGET, THE ACTIONABLE COUNT AND THE FAMILY SCOPE SPLIT INTO THE MACHINE-READABLE OUTPUT.**
+
+**THE SUGGESTIONS CAME FROM A 0.1.50 SCAN OF `riantr/moonbit_dowhy@0.0.124`** (the tree is 0.0.125 `c095e3b`; the source was unchanged between them), and are answered on 0.0.125 with the 0.1.52 binary as the before side (`197a3cd`).
+
+**WHAT CHANGED IN COVERAGE AND IN WHAT THE ARTEFACT CAN BE JOINED TO (the analyser reports the same findings, and says more about them):**
+
+**S1 -- THE ARTEFACT NAMES THE ANALYSER AND ITS COMMAND.** `summary.json` now carries `analyzer` (`"LunaFlow"`), `analyzer_version` (the compiled `tool_version()`, `"0.1.53"` here) and `command` (the argv the run was given), and the report's section 1 table carries an `Analyzer` row and an `Analyzer command` row. An archived artefact can now say which LunaFlow built it without reading the file name. `analyzer_sha256` (a build digest, the third part of the suggestion) is NOT recorded and that optional module is deliberately skipped: a binary cannot hash its own portable bytes across the native, wasm and js targets, and a digest of one target would misname a run of another; the file name carries the tool tag and the summary carries the compiled version and the argv.
+
+**S2 -- THE PARAMETER-ARRAY CLUSTER WORDING NO LONGER SAYS "ASSUMED IN BOUNDS".** The 0.1.51 rule that retires an observed in-range index is unchanged; what remained of the old wording was `cluster_evidence()`, the section 0 cluster key: it printed "parameter array (length as modelled, index assumed in bounds)" -- a contradiction beside "length 0 as modelled". It now prints the observed index when there is one: `... (length as modelled, observed index negative)`, `... (length as modelled, observed index past the modelled length)`, or plain `... (length as modelled)`. MEASURED on doWhy: the report said "assumed in bounds" **2 -> 0** times; the **41** findings stay, in **3** rows (30 negative + 10 plain + 1 past the modelled length) where there were **2** rows (31 + 10); the sidecar carries the new `cluster_evidence` on every row.
+
+**S3 -- `TAINT-ABORT` IS ITS OWN FAMILY; `UNSUPPORTED` STAYS AS THE RESERVED GENERIC ONE.** A tainted value that may reach an abort/panic sink used to be filed `UNSUPPORTED` (0.1.50 moved 111 such rows there), a family whose code means "the analyser could not parse this". It is now `TAINT-ABORT` (title `TaintedAbort`, property "a tainted value may reach abort/panic"), with reason codes `TAINT-ABORT.may-parameter` / `.may-source` / `.unwitnessed` / `.witnessed`; `FUnsupported` stays in the roster, its contract text now says RESERVED since 0.1.53. MEASURED on doWhy: `UNSUPPORTED` **111 -> 0**, `TAINT-ABORT` **0 -> 111** (89 functions, 41 files, all `TAINT-ABORT.may-parameter`). This row is a COUNT-ACCOUNTING change -- see below for the severity shift it carries.
+
+**S4 -- `findings_actionable` AND THE STEP BUDGET ARE IN THE SUMMARY, AND THE REPORT SAYS SO ON PAGE ONE.** `summary.json` carries `max_steps` (the per-function budget in force, **2000**) and `findings_actionable` (`findings - findings_budget`), and the section 0 cluster table opens with "**Coverage limit, not defects:** N of the M findings are `BUDGET-EXCEEDED` coverage reports (the per-function step budget `max_steps=2000` ran out in K function(s)); `findings_actionable` = A." (or, when none ran out, "None of the M findings is a `BUDGET-EXCEEDED` coverage report ... `max_steps=2000`"). MEASURED on doWhy: `findings_budget` **184**, `budget_functions` **181**, `findings_actionable` **1109** = 1,293 - 184.
+
+**S5 -- `families` CARRIES THE PROJECT / TEST / DEPENDENCY SPLIT.** Every entry of `families` in `summary.json` now carries `project`, `test` and `dependency` beside `total` / `certain` / `unknown`, from the same scope rule as the report's family table, so a caller does not add the Markdown rows up to recover it. On doWhy every row is `project = total`, `test = 0`, `dependency = 0` (the default excludes the 177 test-scope findings).
+
+**S6 -- THE CLUSTER KEY IS IN THE SIDECAR, AND THE SUMMARY COUNTS THE CLUSTERS.** Every `_findings.jsonl` row now carries `cluster_message`, `cluster_evidence`, `cluster_id` (`C1`..`C172`) and `cluster_size` (the cluster's total across all scopes, equal to the rows sharing the key); the report's section 0 table has a `Cluster` column whose id is that `cluster_id`; and `summary.json` carries `clusters` (**172**) with `clusters_project` (**172**), `clusters_test` (**0**) and `clusters_dependency` (**0**) (a cluster is counted in a scope when it has at least one finding there). The grouping is computed once in the public `@app.finding_clusters`, which the report, the summary and the sidecar all read. MEASURED on doWhy: sidecar rows carrying the cluster key **0 -> 1,293**; distinct `cluster_id` **172**, equal to the section 0 rows; every `cluster_size` equals the rows sharing its key.
+
+**WHAT CHANGED IN COUNT ACCOUNTING (the same findings, counted or graded differently; these are NOT coverage gains):**
+
+**A1 -- THE 111 ABORT-SINK ROWS MOVED FROM `UNSUPPORTED` TO `TAINT-ABORT`, AND THEIR SEVERITY MOVED FROM `warning` TO `error`.** A may-reach-abort claim fails closed: `findings_error` **995 -> 1,106** (+111) and `findings_warning` **296 -> 185** (-111) on doWhy; `findings` stays **1,293** and `info` stays **2**. Nothing became a finding or stopped being one.
+
+**A2 -- THE SECTION 0 CLUSTER TABLE GREW BY ONE ROW, 171 -> 172, BECAUSE OF THE S2 SPLIT.** `UNSUPPORTED` **3 -> `TAINT-ABORT` 3** rows is a rename; `TAINT-INDEX` **153 -> 154** is the 31-finding "assumed in bounds" row splitting into 30 negative + 1 past the modelled length, with the other "assumed in bounds" row becoming the plain 10-finding parameter-array row.
+
+**THE PUBLISHED INTERFACE CHANGES, AND THESE NOTES DECLARE IT.** `FindingKind` gains one variant -- `FTaintAbort` -- so a consumer that matches `FindingKind` exhaustively has to name it; `scripts/qa/release_interface.mjs` finds **1** break a consumer can see, `FindingKind`, and it is named here. `src/app` gains the public struct `FindingCluster` and the public function `finding_clusters` (new declarations, not breaks); `render_report` gains three optional labelled parameters (`analyzer_version~ String = ""`, `command_line~ String = ""`, `run_max_steps~ Int32 = 2000`), so existing callers keep working; `ReportInput` is unchanged.
+
+**MODELLING SUGGESTIONS THAT 0.1.53 DOES NOT IMPLEMENT, NAMED AS LIMITS.** The advice also asked for deeper abstract modelling: loop-push length tracking (`src/gcm/independence_test.mbt` fixture helper), Option equality guards (`distribution_change.mbt:295` `unwrap()` under `original_parents_are_none != new_parents_are_none` -- the `NONE-DEREF` claim is `NONE-DEREF.unknown`), the `k >= 1` constructor domain, a mutable assignment inside a `match` arm, and optional-array length differences. These are limits of the abstract interpreter (`EvaState.none` tracks a name, not a value; match arms are not refined), not report wording, and changing them is not a 0.1.53 change; `docs/design.md` section 11 lists them. What WAS already done before 0.1.53: the parameter-array message (0.1.51) and the Int32 product overflow claim (`INTEGER-OVERFLOW` unknown -- 0.1.52).
+
+**MEASURED, BEFORE AND AFTER, ON `riantr/moonbit_dowhy@0.0.125`.** Before: the released 0.1.52 binary (`197a3cd` tree); after: this tree. Command: `analyze --dir ... --funnel --metrics`. Findings **1,293 -> 1,293** (project 1,293, test excluded 177, dependency 0); error / warning / info **995 / 296 / 2 -> 1,106 / 185 / 2**; certain / unknown **3 / 1,290 -> 3 / 1,290**; dynamic **299** and abstract **1,116** (both unchanged); `BUDGET-EXCEEDED` **184** in **181** functions; `trace_events` **3,412,723**, `steps` **577,743**, `taint_sinks` **122**, `range_vars` **1,372**, `files` **229**, `functions` **3,643**, `statements` **26,490** (all unchanged); `elapsed_ms` **24,315 -> 22,752** (the machine). Project families before -> after: `INDEX-OOB` **454**, `TAINT-INDEX` **407**, `BUDGET-EXCEEDED` **184**, `INTEGER-OVERFLOW` **132**, `UNSUPPORTED` **111 -> 0**, `TAINT-ABORT` **0 -> 111**, `UNREACHABLE` **2**, `DIVISION-BY-ZERO` **1**, `NONE-DEREF` **1**, `INFINITE-LOOP` **1**. The before and after sidecars, summaries and reports are pinned under `docs/qa/round14/` with the probes (59 checks); `docs/qa/STATUS_2026-12-13.md` section 25 has the full tables.
+
+**THE ECOSYSTEM BASELINE WAS REWRITTEN FOR THE NEW FAMILY AND SEVERITY, AND THE TOTALS DID NOT MOVE.** `docs/qa/ecosystem/baseline.json` was re-measured (2026-12-17): `moonbitlang/x@0.5.9` **307** findings (error 266 -> 267, warning 33 -> 32, `TAINT-ABORT` 1, `findings_actionable` 285, `clusters` 53), `moonbitlang/async@0.22.11` **165** (error 107 -> 110, warning 57 -> 54, `TAINT-ABORT` 3, `findings_actionable` 165, `clusters` 71), `moonbitlang/lexer@0.4.5` **3** (unchanged; `clusters` 3); the new numeric fields (`max_steps`, `findings_actionable`, `clusters*`) and the new sidecar sha256 are recorded in the baseline. `ecosystem_regression.mjs` PASS (3 comparisons, 0 differences), `ecosystem_regression_falsify.mjs` **16** assertions, 0 failures.
+
+**THE BOOKKEEPING.** `moon test src/app` reads **614 passed, 0 failed** on native, wasm and js (**610 -> 614**; the new `qa_round14_wbtest.mbt` holds four tests, and three existing test files were updated deliberately where the model changed: `eva_test.mbt`, `qa_round10_wbtest.mbt`, `qa_round11_wbtest.mbt`). `root_package.mjs` reads **137 passed, 0 failed** (was **124**: the 13 new checks -- S1 identity, S4 budget and actionable, S5 family scope split, S6 cluster key and the section 0 join). The self-scan row reads **98 files, 1,745 functions, 15,438 statements, 1,116,381 events, 286,558 steps, 167 L2 findings, 358 findings (project 358, test excluded 29), 3 dead, 1 unreachable, 3 infinite-loop, 29 taint sinks and 646 range_vars** (97 files / 1,739 functions / 15,261 statements / 1,115,542 events / 286,340 steps / 181 L2 findings / 372 findings at v0.1.52); its six runs read **5,297 ms to 6,514 ms** (6,259 / 6,046 / 5,868 / 5,297 / 6,514 / 5,919 ms). The register reads **296 claims** (was 310), 151 rows (was 151), `selfscan_register.mjs` PASS (311 passed) -- the move is the cluster grouping moving from `report.mbt cluster_table` (41 `INDEX-OOB`) to `report.mbt finding_clusters` (27 `INDEX-OOB`): 310 - 41 + 27 = 296, and the L2 finding count moves with it (181 -> 167). The local gate is **81 passed, 0 failed, 0 unknown**.
 
 ### What changed in 0.1.52
 
@@ -4088,9 +4124,9 @@ The gate, and the result it produced for this version:
 | `moon check --target native` | exit 0, 105 warnings, 0 errors |
 | `moon check --target wasm` | exit 0, 105 warnings, 0 errors |
 | `moon check --target js` | exit 0, 118 warnings, 0 errors |
-| `moon test src/app --target native` | **610 passed, 0 failed** |
-| `moon test src/app --target wasm` | **610 passed, 0 failed** |
-| `moon test src/app --target js` | **610 passed, 0 failed** |
+| `moon test src/app --target native` | **614 passed, 0 failed** |
+| `moon test src/app --target wasm` | **614 passed, 0 failed** |
+| `moon test src/app --target js` | **614 passed, 0 failed** |
 | `node scripts/qa/coverage_route.mjs` | **2 passed, 0 failed** (no reserved identifier, no stale trace) — and it reads the **whole** tree: the string-stripper it uses understands MoonBit's multi-line string, which has **no terminator**, so nothing after one is invisible to it |
 | `node scripts/qa/coverage_route_falsify.mjs` | **11 passed, 0 failed** — the coverage-route check goes red on a reserved identifier planted **after a multi-line literal**, in a file with no literal and before any literal, and names the file; and it stays green on a control (on **copies** of the tree; the tracked sources are never touched) |
 | `moon coverage report -f simp_caret` | exit 0 — `simp_caret` is the format that reads the whole tree; the reporter's own default is `bisect` |
@@ -4146,7 +4182,7 @@ The gate, and the result it produced for this version:
 | `node scripts/qa/deep_nesting_probe.mjs` | **2 passed, 0 failed** |
 | `node scripts/qa/vendor_isolation.mjs` | **13 passed, 0 failed** |
 | `node scripts/qa/cli_resolver.mjs` | **6 passed, 0 failed** — the built CLI has to be found under either name the toolchain produces, and a harness that needs it must **stop with exit 2** and name the cause when it is not there: a missing binary says nothing about the tree, so it is UNKNOWN, never a failure that accuses the tree of being broken |
-| `node scripts/qa/root_package.mjs` | **124 passed, 0 failed** |
+| `node scripts/qa/root_package.mjs` | **137 passed, 0 failed** |
 | `node scripts/qa/dimension_matrix.mjs` | **every check agrees** — the rule × dimension matrix counts the findings the tables show: every row adds up to its own total, every column to its own, and every cell is the count of the findings of that family that that method found — over the three committed artefacts and over a live run |
 | `node scripts/qa/counterexamples.mjs` | **every check agrees** — the counterexamples say what the report says: the table and the `_counterexamples.jsonl` sidecar agree row by row, every counterexample names a finding the report SHOWS, every argument IS the candidate its index points at, and the prose counts are the counts the sidecars imply — over the fixture and over a live self-scan of this tree |
 | `node scripts/qa/counterexamples_falsify.mjs` | **every check agrees** — the counterexample check goes red when an argument is not its candidate, when a counterexample names a finding the report does not show, when a row disagrees with the sidecar and when a prose count is unsupported (on **copies** of the artefacts; the tracked files are never touched), and it stays green on a rewording it must not notice |
@@ -4414,26 +4450,38 @@ traceable to a file in `reports/`:
 | `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,160 | 516,391 | 3,430 | 0 (no specs) | 0 | 78 | 13.3 s |
 | `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,354 | 675,959 | 216 | 0 (no specs) | 0 | 143 | 18.7 s |
 | `fixtures/vuln_demo` | 1 | 32 | 604 | 16 | 2 / 1 / 3 | 3 | 7 | 23 ms |
-| `LunaFlow` itself (`--dir .`) | 97 | 15,261 | 1,115,542 | 181 | 2 / 1 / 3 | 3 | 29 | 4,809 ms |
+| `LunaFlow` itself (`--dir .`) | 98 | 15,438 | 1,116,381 | 167 | 2 / 1 / 3 | 3 | 29 | 5,297 ms |
 
 The last row has no committed artefact — the self-scan is a run over this
 tree — so its time is the **minimum of six** runs, which is also how the deltas
 below are measured. The wall clock is the **one noisy cell** in that table: the
-six runs that produced this row read **4,809 ms** to **5,550 ms** (5,120 / 5,026 /
-4,974 / 5,235 / 5,550 / 4,809 ms), while every count — files, statements, events,
+six runs that produced this row read **5,297 ms** to **6,514 ms** (6,259 / 6,046 /
+5,868 / 5,297 / 6,514 / 5,919 ms), while every count — files, statements, events,
 L2 findings, VCs, dead, sinks — came back **identical on every one of them**.
 The counts are the deterministic measure; the time is an observation of this
-machine under its load — the previous published row's six runs read **3,463 ms**
-to **4,297 ms** (3,463 / 3,600 / 3,601 / 3,757 / 3,765 / 4,297 ms). This row's
-six runs include the round that adds the QA tool's name and version to every
-output file name (round 13): `tool_version()` and `tool_tag()` in
-`src/command/command.mbt` are two new functions — **15,259 → 15,261**
-statements (+2), **1,737 → 1,739** functions (+2), `events` **1,115,536 →
-1,115,542** (+6), `steps` **286,337 → 286,340** (+3), `cfg_functions` **1,127 →
-1,129** of 1,129 — while every finding count
+machine under its load — the previous published row's six runs read **4,809 ms**
+to **5,550 ms** (5,120 / 5,026 / 4,974 / 5,235 / 5,550 / 4,809 ms). This row's
+six runs include the round that answers the moonbit_doWhy QA (round 14):
+`src/app/qa_round14_wbtest.mbt` is one new file with four tests, the new
+`finding_clusters` function moves the cluster grouping out of `cluster_table`,
+and the new summary and sidecar fields make `src/command/command.mbt` and
+`src/app/report.mbt` bigger — **97 → 98 files**, **15,261 → 15,438**
+statements (+177), **1,739 → 1,745** functions (+6), `events` **1,115,542 →
+1,116,381** (+839), `steps` **286,340 → 286,558** (+218), `range_vars 639 → 646`
+(+7), `cfg_functions` **1,129 → 1,131** of 1,131 — while `L2 findings` **181 →
+167** (−14) and `findings` **372 → 358** (project 358, test excluded 29) move
+with `report.mbt cluster_table` (41 `INDEX-OOB` claims) becoming
+`report.mbt finding_clusters` (27 `INDEX-OOB` claims); every other finding count
+is unchanged: 3 dead, 1 unreachable, 3 infinite-loop, 29 taint sinks and VCs
+2 / 1 / 3. The previous row's six runs included the round that adds the QA
+tool's name and version to every output file name (round 13): `tool_version()`
+and `tool_tag()` in `src/command/command.mbt` are two new functions —
+**15,259 → 15,261** statements (+2), **1,737 → 1,739** functions (+2), `events`
+**1,115,536 → 1,115,542** (+6), `steps` **286,337 → 286,340** (+3),
+`cfg_functions` **1,127 → 1,129** of 1,129 — while every finding count
 is unchanged: 97 files, 181 L2 findings, 372 findings (project 372, test
 excluded 29), 3 dead, 1 unreachable, 3 infinite-loop, 29 taint sinks, 639 range
-vars and VCs 2 / 1 / 3. The previous row's six runs included the round that
+vars and VCs 2 / 1 / 3. The row before that's six runs included the round that
 answers the causalnex QA a second time (round 12), which adds
 `src/app/qa_round12_wbtest.mbt` (the seven round-12 pins) and turns the CFG
 default from the first 600 functions to **1,127 of 1,127**:
@@ -4681,7 +4729,7 @@ arrays' lengths — and they are gone: the relation is in the value domain now,
 and a paired fixture says the layer can tell that shape from the same code with
 one of the two pushes removed. The number to read is the one in the table above.
 
-On this tree the row reads **97 files, 15,261 statements, 1,115,542 events, 181 L2
+On this tree the row reads **98 files, 15,438 statements, 1,116,381 events, 167 L2
 findings, 3 dead and 29 taint sinks**, and it moved for the reasons this
 paragraph has been naming all along: the new checks are new source, and the
 analyzer is one of the modules it analyses. The **QA round of 2026-12-15, fourth

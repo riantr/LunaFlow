@@ -238,7 +238,7 @@ test "r10 S4: assertion helpers in a test file are not findings, outside one the
     let l2 = run_abstract(r10_mod_file(file, src), 100, 100000)
     let mut n = 0
     for f in l2.findings {
-      if f.kind == FUnsupported ||
+      if f.kind == FTaintAbort ||
         (
           f.kind == FRangeViolation &&
           f.message == "assertion may fail on some inputs"

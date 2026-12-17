@@ -326,10 +326,10 @@ test "the RESERVED families are in the roster and are never produced" {
 ///|
 test "every family in the roster has a contract and a code" {
   let roster = @app.family_roster()
-  // 20 families up to the EVA roster, plus the 12 FOREIGN ADDRESS SPACE ones,
-  // the 4 CONCURRENCY ones, the 4 IPC AND BUFFER ones and the 1 MEMORY LAYOUT
-  // one.
-  inspect(roster.length(), content="41")
+  // 21 families up to the EVA roster (TAINT-ABORT joined in 0.1.53), plus the
+  // 12 FOREIGN ADDRESS SPACE ones, the 4 CONCURRENCY ones, the 4 IPC AND
+  // BUFFER ones and the 1 MEMORY LAYOUT one.
+  inspect(roster.length(), content="42")
   for k in roster {
     assert_true(k.code().length() > 0)
     assert_true(@app.family_title(k).length() > 0)
@@ -365,23 +365,18 @@ test "the family profile selects the EVA families by their code" {
 ///|
 /// THE ONE FAMILY THE AUDIT FOUND WITH NO TEST AT ALL.
 ///
-/// `FUnsupported` is the family `family.mbt` titles `UnsupportedSink` and
+/// `FTaintAbort` is the family `family.mbt` titles `TaintedAbort` and
 /// documents as "a tainted value may reach abort/panic": abort, panic and
 /// `fail` are SINKS the L2 treats specially, because the parser does not
-/// model what they do to control flow.
-///
-/// THE NAME READS LIKE SOMETHING ELSE, AND THE DIFFERENCE IS WORTH PINNING.
-/// It sounds like "a construct the parser could not model" -- and that is
-/// `PARSE-GAP`, a RESERVED family that never becomes a finding. A reader
-/// who met this code would have no way to learn which one they were looking
-/// at. The audit of 2026-11-25 measured 36 families that fire, and this was
-/// the one with no test asserting it; this is the answer.
+/// model what they do to control flow.  Since round 14 the abort/panic sink
+/// has its own family; `UNSUPPORTED` stays in the roster for compatibility
+/// and no longer receives this claim.
 ///
 /// THE VALUE HAS TO BE TAINTED FOR THE CLAIM TO BE MADE. The sink alone is
 /// not enough, or every `abort` in every module would be reported -- the
 /// control below pins that too, with a literal argument that must stay
 /// silent.
-test "a tainted value that reaches abort is reported as UNSUPPORTED" {
+test "a tainted value that reaches abort is reported as TAINT-ABORT" {
   // The taint comes from `idx` being used as an ARRAY INDEX: that is how
   // the L2 decides a value is untrusted. `v` then carries it.
   let tainted =
@@ -389,10 +384,11 @@ test "a tainted value that reaches abort is reported as UNSUPPORTED" {
     #|  let v = values[idx]
     #|  abort(v.to_string())
     #|}
+  let mut taint_abort = 0
   let mut unsupported = 0
   for f in eva_all(tainted) {
-    if f.kind == @app.FUnsupported {
-      unsupported = unsupported + 1
+    if f.kind == @app.FTaintAbort {
+      taint_abort = taint_abort + 1
       // The message names the parameters whose values could reach the sink,
       // so the reader can see WHERE the taint entered the function.
       assert_true(f.message.contains("may reach abort/panic"))
@@ -402,10 +398,18 @@ test "a tainted value that reaches abort is reported as UNSUPPORTED" {
       // Filed by the abstract layer, not by the evolved value analysis.
       inspect(f.mode, content="L2-abstract")
       inspect(f.fn_name, content="pick")
+      assert_eq(f.reason_code(), "TAINT-ABORT.may-parameter")
+      // An undecided safety claim is an error under the fail-closed policy.
+      assert_eq(f.severity(), "error")
+    }
+    if f.kind == @app.FUnsupported {
+      unsupported = unsupported + 1
     }
   }
   // Exactly one, so a second copy of the finding cannot pass this arm.
-  inspect(unsupported, content="1")
+  inspect(taint_abort, content="1")
+  // The old generic family no longer receives the abort/panic claim.
+  inspect(unsupported, content="0")
   // THE CONTROL, in the same test: the SAME sink with an argument that
   // carries no taint must produce no claim at all. Without it, a rule that
   // reported every `abort` would pass the arm above.
@@ -413,6 +417,7 @@ test "a tainted value that reaches abort is reported as UNSUPPORTED" {
     #|pub fn stop() -> Unit {
     #|  abort("literal")
     #|}
+  inspect(eva_count(literal, @app.FTaintAbort), content="0")
   inspect(eva_count(literal, @app.FUnsupported), content="0")
 }
 

@@ -115,6 +115,9 @@ struct Opts {
   /// default keeps production and test findings apart: test-scope claims are
   /// excluded from the default gate/summary counts (round 12 S5).
   mut include_tests : Bool
+  /// The actual argv, joined by single spaces, so the artefacts can state the
+  /// command that produced them (round 14 S1). Not shell-quoted.
+  mut command_line : String
 }
 
 ///|
@@ -174,6 +177,7 @@ fn Opts::default() -> Opts {
     counterexample_limit: 256,
     contracts_template: false,
     include_tests: false,
+    command_line: "",
   }
 }
 
@@ -342,6 +346,7 @@ fn is_coord(s : String) -> Bool {
 /// in the published documentation and in every QA harness.
 fn parse_args(args : Array[String]) -> (String, Opts)? {
   let o = Opts::default()
+  o.command_line = args.join(" ")
   // NO TARGET IS NOT AN ERROR. The current directory is the default, and the
   // peer analyzer defaults the same way.
   if args.length() < 2 {
@@ -730,6 +735,9 @@ fn render_report(
   packages : Array[@app.PackageRun],
   include_tests : Bool,
   test_out : Array[@app.Finding],
+  analyzer_version : String,
+  command_line : String,
+  run_max_steps : Int32,
 ) -> String {
   @app.render_report(
     input,
@@ -747,6 +755,9 @@ fn render_report(
     packages~,
     include_tests~,
     test_out~,
+    analyzer_version~,
+    command_line~,
+    run_max_steps~,
   )
 }
 
@@ -868,9 +879,30 @@ fn counterexamples_jsonl(res : @app.MinimizeResult) -> String {
 /// report filled the list.
 fn findings_jsonl(fs : Array[@app.Finding], ast : @app.ModuleAst) -> String {
   let out = StringBuilder()
+  // THE CLUSTER KEY (round 14 S6): the same grouping the report's section 0
+  // table prints, computed once over the reported set.  Each row gets the
+  // cluster's id and total size, so a consumer can join the sidecar to the
+  // table and group by the tool's own key instead of re-normalising the
+  // message text.
+  let clusters = @app.finding_clusters(fs)
   for f in fs {
+    let rule = f.kind.code()
+    let reason = f.reason_code()
+    let cmsg = f.cluster_message()
+    let cev = f.cluster_evidence()
+    let mut cid = ""
+    let mut csize = 0
+    for c in clusters {
+      if c.rule == rule &&
+        c.reason == reason &&
+        c.message == cmsg &&
+        c.evidence == cev {
+        cid = c.id
+        csize = c.total
+      }
+    }
     out.write_string("{\"rule\":\"")
-    out.write_string(f.kind.code())
+    out.write_string(rule)
     out.write_string("\",\"severity\":\"")
     // The POLICY's severity, not the family's: an undecided claim carries the
     // severity the policy gives it, and the report's table reads the same
@@ -881,7 +913,7 @@ fn findings_jsonl(fs : Array[@app.Finding], ast : @app.ModuleAst) -> String {
     // The REASON CODE: the condition, in a stable vocabulary, independent of
     // the sentence wording (S7 of the openssl QA round).
     out.write_string("\",\"reason\":\"")
-    out.write_string(@app.json_escape(f.reason_code()))
+    out.write_string(@app.json_escape(reason))
     out.write_string("\",\"fn\":\"")
     out.write_string(@app.json_escape(f.fn_name))
     out.write_string("\",\"file\":\"")
@@ -927,7 +959,15 @@ fn findings_jsonl(fs : Array[@app.Finding], ast : @app.ModuleAst) -> String {
     out.write_string(f.witnessed())
     out.write_string("\",\"model_state\":\"")
     out.write_string(@app.json_escape(f.model_state()))
-    out.write_string("\"}\n")
+    out.write_string("\",\"cluster_message\":\"")
+    out.write_string(@app.json_escape(cmsg))
+    out.write_string("\",\"cluster_evidence\":\"")
+    out.write_string(@app.json_escape(cev))
+    out.write_string("\",\"cluster_id\":\"")
+    out.write_string(cid)
+    out.write_string("\",\"cluster_size\":")
+    out.write_string(csize.to_string())
+    out.write_string("}\n")
   }
   out.to_string()
 }
@@ -1071,11 +1111,26 @@ fn l3_status_of(proof : @app.ProofResult?) -> String {
 fn family_counts_json(fs : Array[@app.Finding]) -> String {
   let total : Map[String, Int32] = Map([])
   let certain : Map[String, Int32] = Map([])
+  let project : Map[String, Int32] = Map([])
+  let test_m : Map[String, Int32] = Map([])
+  let dependency : Map[String, Int32] = Map([])
   for f in fs {
     let k = f.kind.code()
     total[k] = total.get_or_default(k, 0) + 1
     if f.verdict == @app.VerdictCertain {
       certain[k] = certain.get_or_default(k, 0) + 1
+    }
+    // THE SCOPE SPLIT (round 14 S5): each family carries the same
+    // project/test/dependency split the report's family table prints, from
+    // the same `scope_of` rule, so a reader does not add the Markdown rows up
+    // to recover it.
+    let sc = @app.scope_of(f.file)
+    if sc == "dependency" {
+      dependency[k] = dependency.get_or_default(k, 0) + 1
+    } else if sc == "test" {
+      test_m[k] = test_m.get_or_default(k, 0) + 1
+    } else {
+      project[k] = project.get_or_default(k, 0) + 1
     }
   }
   let out = StringBuilder()
@@ -1097,6 +1152,12 @@ fn family_counts_json(fs : Array[@app.Finding]) -> String {
       c.to_string() +
       ",\"unknown\":" +
       (t - c).to_string() +
+      ",\"project\":" +
+      project.get_or_default(k, 0).to_string() +
+      ",\"test\":" +
+      test_m.get_or_default(k, 0).to_string() +
+      ",\"dependency\":" +
+      dependency.get_or_default(k, 0).to_string() +
       "}",
     )
   }
@@ -1301,12 +1362,25 @@ fn summary_json(
   unsupported_functions : Int32,
   include_tests : Bool,
   test_excluded : Int32,
+  analyzer_version : String,
+  command_line : String,
+  run_max_steps : Int32,
 ) -> String {
   let out = StringBuilder()
   out.write_string("{\n")
   out.write_string("  \"module\": \"" + @app.json_escape(input.coord) + "\",\n")
   out.write_string(
     "  \"version\": \"" + @app.json_escape(input.version) + "\",\n",
+  )
+  // THE ANALYZER'S OWN IDENTITY (round 14 S1): `version` above is the
+  // scanned tree's; these three say which LunaFlow produced the artefact and
+  // with which argv.  The tool version also ends every output file name.
+  out.write_string("  \"analyzer\": \"LunaFlow\",\n")
+  out.write_string(
+    "  \"analyzer_version\": \"" + @app.json_escape(analyzer_version) + "\",\n",
+  )
+  out.write_string(
+    "  \"command\": \"" + @app.json_escape(command_line) + "\",\n",
   )
   out.write_string("  \"report\": \"" + @app.json_escape(report_path) + "\",\n")
   out.write_string(
@@ -1370,6 +1444,9 @@ fn summary_json(
     "  \"trace_events\": " + input.run.events.length().to_string() + ",\n",
   )
   out.write_string("  \"steps\": " + input.run.steps.to_string() + ",\n")
+  // THE PER-FUNCTION STEP BUDGET IN FORCE (round 14 S4): it used to appear
+  // only inside the BUDGET-EXCEEDED message text.
+  out.write_string("  \"max_steps\": " + run_max_steps.to_string() + ",\n")
   out.write_string("  \"elapsed_ms\": " + input.elapsed_ms.to_string() + ",\n")
   // THE INFINITE-LOOP COUNTER COUNTS THE RULE, NOT ONE OF ITS PRODUCERS.
   //
@@ -1529,7 +1606,42 @@ fn summary_json(
   out.write_string(
     "  \"budget_functions\": " + budget_fns.length().to_string() + ",\n",
   )
+  // THE FINDINGS THAT ARE NOT COVERAGE LIMITS (round 14 S4): `findings`
+  // includes the BUDGET-EXCEEDED reports; this subtracts them so a reader
+  // does not count a step-budget notice as a defect.
+  out.write_string(
+    "  \"findings_actionable\": " +
+    (findings.length() - budget_n).to_string() +
+    ",\n",
+  )
   out.write_string("  \"families\": " + family_counts_json(findings) + ",\n")
+  // THE CLUSTER COUNTS (round 14 S6): the number of rows in the report's
+  // section 0 table, and how many of those clusters touch each scope.  A
+  // cluster is (rule, reason, cluster_message, cluster_evidence), the same
+  // key the sidecar carries on every row.
+  let clusters = @app.finding_clusters(findings)
+  let mut clusters_project = 0
+  let mut clusters_test = 0
+  let mut clusters_dependency = 0
+  for c in clusters {
+    if c.project > 0 {
+      clusters_project = clusters_project + 1
+    }
+    if c.tests > 0 {
+      clusters_test = clusters_test + 1
+    }
+    if c.dependency > 0 {
+      clusters_dependency = clusters_dependency + 1
+    }
+  }
+  out.write_string("  \"clusters\": " + clusters.length().to_string() + ",\n")
+  out.write_string(
+    "  \"clusters_project\": " + clusters_project.to_string() + ",\n",
+  )
+  out.write_string("  \"clusters_test\": " + clusters_test.to_string() + ",\n")
+  out.write_string(
+    "  \"clusters_dependency\": " + clusters_dependency.to_string() + ",\n",
+  )
   // THE COUNTEREXAMPLES, AS COUNTS.
   //
   // The partition §5.12 states in prose, as machine-readable fields: the
@@ -1580,7 +1692,7 @@ fn summary_json(
 /// own name and version; `scripts/qa/root_package.mjs` pins this constant to
 /// `moon.mod`'s `version`, so a release cannot forget to bump it.
 fn tool_version() -> String {
-  "0.1.52"
+  "0.1.53"
 }
 
 ///|
@@ -2099,6 +2211,9 @@ async fn analyze(opts : Opts) -> Unit {
       packages,
       opts.include_tests,
       shown_tests,
+      tool_version(),
+      opts.command_line,
+      run_opts.max_steps,
     )
     minimize_result = Some(
       @app.minimize_counterexamples(
@@ -2128,6 +2243,9 @@ async fn analyze(opts : Opts) -> Unit {
     packages,
     opts.include_tests,
     rendered_tests,
+    tool_version(),
+    opts.command_line,
+    run_opts.max_steps,
   )
   let _ = write_text(report_path, md) catch { _ => false }
   // The TRACE.  In the module-wide mode it is ONE file; in the per-package
@@ -2165,6 +2283,9 @@ async fn analyze(opts : Opts) -> Unit {
       unsupported_funcs,
       opts.include_tests,
       test_excluded,
+      tool_version(),
+      opts.command_line,
+      run_opts.max_steps,
     ),
   ) catch {
     _ => false

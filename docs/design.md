@@ -1626,14 +1626,29 @@ so it stays opt-in.
 Outputs, all deterministic except `elapsed_ms`:
 
 - `<author>_<module>_<version>_lunaflow-<tool version>.md` — the report (the
-  tool version is this module's own `moon.mod` version, 0.1.52, so a result
+  tool version is this module's own `moon.mod` version, 0.1.53, so a result
   file says which QA tool and version produced it; the committed `reports/`
   corpus was written before 0.1.52 and keeps its historical names);
 - `..._trace.jsonl` — one JSON object per event (`k`, `fn`, `file`, `line`, `stmt`, `name`, `value`, `tainted`, `trial`, `detail`);
-- `..._summary.json` — machine-readable counts for CI gates;
+- `..._summary.json` — machine-readable counts for CI gates; since 0.1.53 it
+  also carries the analyser's own identity (`analyzer`, `analyzer_version`,
+  `command`), the step budget (`max_steps`), `findings_actionable`
+  (`findings - findings_budget`), the per-family `project` / `test` /
+  `dependency` split and the cluster counts (`clusters`, `clusters_project`,
+  `clusters_test`, `clusters_dependency`);
 - `..._findings.jsonl` — one JSON object per finding the report rendered;
+  since 0.1.53 every row also carries the cluster key (`cluster_message`,
+  `cluster_evidence`, `cluster_id`, `cluster_size`) that joins it to the
+  report's section 0 table: the grouping is computed once in
+  `@app.finding_clusters` and read by the report, the summary and the sidecar;
 - `..._counterexamples.jsonl` — one JSON object per counterexample, written
   **only** when `--counterexamples` is given (§5.21).
+
+The report's section 1 table carries `Analyzer` and `Analyzer command` rows
+(since 0.1.53), and section 0 opens with the coverage-limit sentence naming
+`max_steps` and `findings_actionable` (`BUDGET-EXCEEDED` is a step-budget
+coverage number, not a defect; the may-reach-abort taint family is
+`TAINT-ABORT`, split out of `UNSUPPORTED` in 0.1.53).
 
 `--list-functions` prints `FUNCTION<TAB>FILE<TAB>STATEMENTS` so a slice criterion can be chosen without guessing.
 
@@ -2036,3 +2051,24 @@ check weakened for nothing.
 5. Path enumeration from the CFG with feasibility pruning, to report *unexecuted* paths rather than only observed ones.
 6. Package-qualified slice criteria (`<pkg>::<fn>`), now that the trace has file paths.
 7. Diff mode: compare two versions' findings and coverage.
+8. Loop-push length tracking: a parameter array grown by `push` in a loop keeps
+   its modelled length instead of the fixed `length as modelled` shape
+   (the `src/gcm/independence_test.mbt` fixture helper in moonbit_doWhy gave
+   the round-14 QA this suggestion).
+9. Option equality guards: link a `!=` comparison of two `is_none` flags to
+   the `unwrap()` in the `else` branch (`distribution_change.mbt:295`, where
+   the guard aborts when the flags differ; the claim is `NONE-DEREF.unknown`).
+   The abstract `EvaState.none` map tracks a name, not a value.
+10. Constructor domain constraints: carry `k >= 1` for a constructor pattern
+    and `constructor` patterns into the reachability model so a guarded
+    `match` arm is not called unreachable.
+11. Mutable assignments inside `match` arms: the parser does not model a
+    `match` statement's arms as assignments, so a value set there is invisible
+    to the abstract layer.
+12. Optional-array length differences in `linear_sensitivity.mbt:570`: the
+    abstract layer does not relate two arrays' lengths through an optional
+    element.
+13. A build digest (`analyzer_sha256`) in the artefacts is not recorded: a
+    binary cannot hash its own portable bytes across native, wasm and js; the
+    file name's tool tag, `analyzer_version` and `command` are the identity
+    fields.

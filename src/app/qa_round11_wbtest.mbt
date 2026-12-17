@@ -604,12 +604,12 @@ test "r11 S9: the cluster table groups by shape and lists dependencies apart" {
   assert_true(table.contains("### 0.2 Dependency findings (1)"))
   assert_true(
     table.contains(
-      "| TAINT-INDEX | TAINT-INDEX.may-parameter | tainted value from parameter `X` may reach an array index / buffer offset | x[N] | 2 | 0 | 2 |",
+      "| C1 | TAINT-INDEX | TAINT-INDEX.may-parameter | tainted value from parameter `X` may reach an array index / buffer offset | x[N] | 2 | 0 | 2 |",
     ),
   )
   assert_true(
     table.contains(
-      "| TAINT-INDEX | TAINT-INDEX.may-parameter | tainted value from parameter `X` may reach an array index / buffer offset | y[N] | 1 |",
+      "| C2 | TAINT-INDEX | TAINT-INDEX.may-parameter | tainted value from parameter `X` may reach an array index / buffer offset | y[N] | 1 |",
     ),
   )
   // A test-file finding lands in the project/test table's Test column.
@@ -625,5 +625,6 @@ test "r11 S9: the cluster table groups by shape and lists dependencies apart" {
   )
   let t2 = cluster_table([tst])
   assert_true(t2.contains("### 0.1 Project and test findings (1)"))
+  assert_true(t2.contains("| C1 |"))
   assert_true(t2.contains("| 0 | 1 | 1 |"))
 }
