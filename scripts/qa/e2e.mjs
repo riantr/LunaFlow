@@ -10,6 +10,7 @@ import { readFileSync, existsSync, statSync, readdirSync, rmSync } from 'node:fs
 import { join, resolve } from 'node:path';
 import { resolveCli } from './cli_bin.mjs';
 import { traceBody, traceBytes, traceFiles } from './run_artefacts.mjs';
+import { stamped, toolTag } from './tool_tag.mjs';
 
 const root = process.cwd();
 const exe = resolveCli(root);
@@ -164,7 +165,7 @@ const f2 = join(outRoot, 'det');
 rmSync(f1, { recursive: true, force: true });
 runCli('fixture run1', ['analyze', '--dir', 'fixtures/vuln_demo', '--out', f1, '--funnel', '--slice', 'i@copy_prefix']);
 
-const stem = 'local_module_0.0.0';
+const stem = stamped('local_module_0.0.0');
 assertArtefacts('fixture', f1, stem);
 const detSummary1 = existsSync(join(f1, `${stem}_summary.json`))
   ? readFileSync(join(f1, `${stem}_summary.json`), 'utf8')
@@ -280,7 +281,13 @@ for (const mod of modules) {
     check(`${mod.label}: report written`, false, 'no .md produced');
     continue;
   }
-  const version = mdName.slice(mod.stemPrefix.length, -3);
+  // The name is <stemPrefix><resolved version>_lunaflow-<tool version>.md:
+  // the TARGET version is the segment before the tool tag.
+  const nameBody = mdName.slice(mod.stemPrefix.length, -3);
+  const tagSuffix = `_${toolTag()}`;
+  const version = nameBody.endsWith(tagSuffix)
+    ? nameBody.slice(0, -tagSuffix.length)
+    : nameBody;
   const summary = summaryOf(dir, mdName.slice(0, -3));
   const md = readFileSync(join(dir, mdName), 'utf8');
   check(`${mod.label} A3: resolved version recorded`, summary.version === version, version);

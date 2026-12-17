@@ -127,7 +127,7 @@ The version directory is the pin. Every reported location is relative to that di
 
 - A bare coordinate (no `@version`) asks the registry for the newest **non-yanked** version; `moon fetch` performs that resolution.
 - `@latest` is normalized to the bare coordinate because `moon fetch` rejects a literal `latest` in a version field.
-- The resolved version is recorded in report §1 and in the file name (`<author>_<module>_<version>.md`).
+- The resolved version is recorded in report §1 and in the file name (`<author>_<module>_<version>_lunaflow-<tool version>.md`).
 - If the caller passes an explicit version, no resolution happens; the report says so.
 - If the version comes from the DIRECTORIES the fetch wrote -- which is the
   authority, because the fetch runs quiet and its log is not parsed -- the
@@ -1625,7 +1625,10 @@ so it stays opt-in.
 
 Outputs, all deterministic except `elapsed_ms`:
 
-- `<author>_<module>_<version>.md` — the report;
+- `<author>_<module>_<version>_lunaflow-<tool version>.md` — the report (the
+  tool version is this module's own `moon.mod` version, 0.1.52, so a result
+  file says which QA tool and version produced it; the committed `reports/`
+  corpus was written before 0.1.52 and keeps its historical names);
 - `..._trace.jsonl` — one JSON object per event (`k`, `fn`, `file`, `line`, `stmt`, `name`, `value`, `tainted`, `trial`, `detail`);
 - `..._summary.json` — machine-readable counts for CI gates;
 - `..._findings.jsonl` — one JSON object per finding the report rendered;

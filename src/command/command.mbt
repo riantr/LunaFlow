@@ -199,7 +199,9 @@ fn usage() -> String {
     #|
     #|Options:
     #|  --dir <path>        analyze a local directory (same as a path target)
-    #|  --out <dir>         report directory (default: _build/qa/lunaflow)
+    #|  --out <dir>         report directory (default: _build/qa/lunaflow); every
+    #|                      output file is named
+    #|                      <module>_<version>_lunaflow-<tool version>.*
     #|  --trials <n>        synthesized input trials per function (default: 8)
     #|  --max-functions <n> cap on interpreted functions (default: 0, no cap;
     #|                      the default scan enters EVERY function)
@@ -1569,6 +1571,25 @@ fn summary_json(
 }
 
 ///|
+/// The version of the QA TOOL itself, stamped into every output file name.
+///
+/// MEASURED on the moonbit_causalnex QA round (2026-12-18): the output stem
+/// carried only `<module>_<version>` -- the TARGET's -- so a result file could
+/// not say which QA tool and version produced it, and two versions of this
+/// tool run over the same tree wrote the same names.  The tag adds the tool's
+/// own name and version; `scripts/qa/root_package.mjs` pins this constant to
+/// `moon.mod`'s `version`, so a release cannot forget to bump it.
+fn tool_version() -> String {
+  "0.1.52"
+}
+
+///|
+/// The tag every output file stem ends with: `lunaflow-<tool version>`.
+fn tool_tag() -> String {
+  "lunaflow-" + tool_version()
+}
+
+///|
 fn coord_file_stem(coord : String) -> String {
   let base = coord.replace_all(old="/", new="_").to_string()
   if base == "" {
@@ -2025,7 +2046,9 @@ async fn analyze(opts : Opts) -> Unit {
     cfg_universe,
   }
   ensure_dir(opts.out)
-  let stem = @app.safe_stem(coord_file_stem(coord) + "_" + version2)
+  let stem = @app.safe_stem(
+    coord_file_stem(coord) + "_" + version2 + "_" + tool_tag(),
+  )
   let report_path = @app.path_join(opts.out, stem + ".md")
   let trace_path = @app.path_join(opts.out, stem + "_trace.jsonl")
   let summary_path = @app.path_join(opts.out, stem + "_summary.json")

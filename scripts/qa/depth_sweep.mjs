@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { requireCli } from './cli_bin.mjs';
+import { stamped } from './tool_tag.mjs';
 
 const root = process.cwd();
 const exe = requireCli(root);
@@ -18,9 +19,8 @@ for (const n of [10, 50, 100, 250, 256, 300, 500, 1000, 2000, 5000]) {
   const src = 'pub fn f(x : Int) -> Int {\n' + 'if x > 0 { '.repeat(n) + 'x' + ' }'.repeat(n) + '\n}\n';
   writeFileSync(join(base, 'mod', 'lib.mbt'), src);
   const r = spawnSync(exe, ['analyze', '--dir', 'mod', '--out', 'out'], { cwd: base, encoding: 'utf8', timeout: 60000 });
-  const md = existsSync(join(base, 'out', 'sweep_demo_0.1.0.md'))
-    ? readFileSync(join(base, 'out', 'sweep_demo_0.1.0.md'), 'utf8')
-    : '';
+  const mdPath = join(base, 'out', `${stamped('sweep_demo_0.1.0')}.md`);
+  const md = existsSync(mdPath) ? readFileSync(mdPath, 'utf8') : '';
   const num = (label) => {
     const m = md.match(new RegExp(`\\| ${label} \\| (\\d+)`));
     return m ? Number(m[1]) : -1;

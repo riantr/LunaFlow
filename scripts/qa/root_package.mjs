@@ -68,6 +68,11 @@ function moon(args, opts = {}) {
 // update, and the day one of them is updated is the day the check stops
 // finding the table.
 import { FINDINGS_HEADER } from './report_matrix.mjs';
+import { stamped, toolTag, toolVersion } from './tool_tag.mjs';
+
+// The fixture has no moon.mod, so its module coordinate is `local/module` and
+// its version `0.0.0`; every output file stem ends with the tool tag.
+const FIXTURE_REPORT = `${stamped('local_module_0.0.0')}.md`;
 
 const findingRows = (text) => {
   const rows = [];
@@ -246,8 +251,26 @@ if (existsSync(exe)) {
     .find((l) => l.endsWith('.md'));
   check(
     'the resolved version is a real version',
-    !!reportName && /_\d+\.\d+\.\d+\.md$/.test(reportName),
+    !!reportName && /_\d+\.\d+\.\d+_lunaflow-\d+\.\d+\.\d+\.md$/.test(reportName),
     reportName ?? '(no report)',
+  );
+  // THE QA TOOL'S NAME AND VERSION IN THE FILE NAME.  MEASURED on the
+  // causalnex QA round (2026-12-18): the stem named only the analysed module
+  // and its version, so a result file could not say which tool version
+  // produced it.  Since 0.1.52 the stem ends with `_lunaflow-<version>`, and
+  // the version in it is the manifest's -- this is the pin that says the
+  // compiled constant and `moon.mod` cannot drift apart.
+  check(
+    'the output file name carries the tool name and its manifest version',
+    !!reportName && reportName.endsWith(`_${toolTag()}.md`),
+    reportName ? reportName.split(/[\\/]/).pop() : '(no report)',
+  );
+  const cliSourceText = readFileSync(join(ROOT, 'src', 'command', 'command.mbt'), 'utf8');
+  const toolVersionInSource = /fn tool_version\(\)\s*->\s*String\s*\{\s*"([^"]+)"/.exec(cliSourceText)?.[1] ?? '';
+  check(
+    'the binary\'s tool version constant equals the manifest version',
+    toolVersionInSource === toolVersion(),
+    `source "${toolVersionInSource}" vs moon.mod "${toolVersion()}"`,
   );
 
   // The usage text has to name the bare form, or the feature is invisible.
@@ -499,7 +522,7 @@ if (existsSync(join(ROOT, 'fixtures', 'eva_demo', 'lib.mbt'))) {
     '--trials',
     '4',
   ]);
-  const evaReport = join(OUT, 'eva', 'local_module_0.0.0.md');
+  const evaReport = join(OUT, 'eva', FIXTURE_REPORT);
   const evaText = existsSync(evaReport) ? readFileSync(evaReport, 'utf8') : '';
   check(
     'the evolved value analysis reports every class it can',
@@ -577,8 +600,8 @@ if (existsSync(join(ROOT, 'fixtures', 'eva_demo', 'lib.mbt'))) {
     '--families',
     'INTEGER-OVERFLOW',
   ]);
-  const onlyText = existsSync(join(OUT, 'eva_profile', 'local_module_0.0.0.md'))
-    ? readFileSync(join(OUT, 'eva_profile', 'local_module_0.0.0.md'), 'utf8')
+  const onlyText = existsSync(join(OUT, 'eva_profile', FIXTURE_REPORT))
+    ? readFileSync(join(OUT, 'eva_profile', FIXTURE_REPORT), 'utf8')
     : '';
   check(
     'a family profile selects the evolved families by code',
@@ -608,7 +631,7 @@ if (existsSync(join(ROOT, 'fixtures', 'memory_demo', 'lib.mbt'))) {
     '4',
     '--stability',
   ]);
-  const memReport = join(OUT, 'mem', 'local_module_0.0.0.md');
+  const memReport = join(OUT, 'mem', FIXTURE_REPORT);
   const memText = existsSync(memReport) ? readFileSync(memReport, 'utf8') : '';
   check(
     'the report has the global region section',
@@ -714,7 +737,7 @@ if (existsSync(join(ROOT, 'fixtures', 'ffi_demo', 'lib.mbt'))) {
     '--trials',
     '4',
   ]);
-  const ffiReport = join(OUT, 'ffi', 'local_module_0.0.0.md');
+  const ffiReport = join(OUT, 'ffi', FIXTURE_REPORT);
   const ffiText = existsSync(ffiReport) ? readFileSync(ffiReport, 'utf8') : '';
   check('the foreign address space is analysed', ffiRun.status === 0);
   check(
@@ -884,7 +907,7 @@ if (existsSync(join(ROOT, 'fixtures', 'conc_demo', 'lib.mbt'))) {
     '--trials',
     '4',
   ]);
-  const concReport = join(OUT, 'conc', 'local_module_0.0.0.md');
+  const concReport = join(OUT, 'conc', FIXTURE_REPORT);
   const concText = existsSync(concReport) ? readFileSync(concReport, 'utf8') : '';
   check('the concurrency model is analysed', concRun.status === 0);
   check(
@@ -970,7 +993,7 @@ if (existsSync(join(ROOT, 'fixtures', 'ipc_demo', 'lib.mbt'))) {
     '--trials',
     '4',
   ]);
-  const ipcReport = join(OUT, 'ipc', 'local_module_0.0.0.md');
+  const ipcReport = join(OUT, 'ipc', FIXTURE_REPORT);
   const ipcText = existsSync(ipcReport) ? readFileSync(ipcReport, 'utf8') : '';
   check('the IPC model is analysed', ipcRun.status === 0);
   check(
@@ -1048,7 +1071,7 @@ if (existsSync(join(ROOT, 'fixtures', 'ipc_demo', 'lib.mbt'))) {
     '--trials',
     '4',
   ]);
-  const selfReport = join(OUT, 'ipc_self', 'local_module_0.0.0.md');
+  const selfReport = join(OUT, 'ipc_self', FIXTURE_REPORT);
   const selfText = existsSync(selfReport) ? readFileSync(selfReport, 'utf8') : '';
   check('the analyzer scans its own source', selfRun.status === 0);
   // The counts are of the FINDING ROWS, not of the text.  The report's CFG

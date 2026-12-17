@@ -276,7 +276,7 @@ like any other, and Phase 1 shows up in it.
 | the 0.1.29 release (`8e50769`) | 51 | 6,388 | 9,903 | 46 | 7 |
 | the D1+D2 tree (`7e35063`) | 53 | 6,579 | 9,903 | **59** | 7 |
 | the Phase-1 tree | 54 | 6,644 | 10,198 | **54** | 8 |
-| the repaired tree | 97 | 15,259 | 1,115,536 | **181** | 29 |
+| the repaired tree | 97 | 15,261 | 1,115,542 | **181** | 29 |
 
 The **59 → 54** is Phase 1: the blanket rule invented **five** findings on this
 tree — four in `src/app/interp.mbt` and one in `fixtures/vuln_demo` — and they
@@ -311,7 +311,7 @@ has the measurement.
 markdown corpus added three files, and the abstract layer's gap guard took one
 false claim away. `docs/qa/MARKDOWN_REPORT.md` §4.1 has the measurement.
 
-**AND THE LIVE ROW IS THIS TREE** (`97 files, 15,259 statements, 1,115,536 L1
+**AND THE LIVE ROW IS THIS TREE** (`97 files, 15,261 statements, 1,115,542 L1
 events, 181 L2 findings, 29 taint sinks`): the round that answers the
 causalnex QA added one test file, the relation helpers, the call-site premise
 summary and the §5.10 bound with its wbtest, and the L2 count did not move —
@@ -324,7 +324,11 @@ second time (round 12) adds `src/app/qa_round12_wbtest.mbt` and turns the CFG
 default to all 1,127 functions (96 -> 97 files, 15,028 -> 15,259 statements);
 the L2 count stays 181, the dead-code count moves 0 -> 3 and the taint sinks
 31 -> 29 (S2 retires the observed-in-range `TAINT-INDEX-RANGE` finding).
-`docs/qa/STATUS_2026-12-13.md` §21, §22 and §23 have the measurements.
+The round that puts the QA tool's name and version in every output file name
+(round 13) adds `tool_version()` and `tool_tag()` in `src/command/command.mbt`
+(15,259 -> 15,261 statements, events 1,115,536 -> 1,115,542, cfg 1,127 ->
+1,129 of 1,129); every finding count stays as round 12 left it.
+`docs/qa/STATUS_2026-12-13.md` §21, §22, §23 and §24 have the measurements.
 
 The `git worktree` of the 0.1.29 release also **reproduced the README's
 committed self-scan row exactly** — 51 files, 6,388 statements, 9,903 events,

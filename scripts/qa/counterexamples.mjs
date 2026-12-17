@@ -44,6 +44,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { requireCli } from './cli_bin.mjs';
+import { stamped } from './tool_tag.mjs';
 import {
   dynamicRows,
   dynamicSites,
@@ -62,7 +63,7 @@ import {
 
 const ROOT = resolve(new URL('../../', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
 const FIXTURE = join(ROOT, 'fixtures', 'vuln_demo');
-const STEM = 'local_module_0.0.0';
+const STEM = stamped('local_module_0.0.0');
 
 let checks = 0;
 let failures = 0;
@@ -293,7 +294,16 @@ function splitLocation(text) {
 // --------------------------------------------------------------- the live run
 
 if (ARTIFACTS) {
-  const res = checkArtefacts(ARTIFACTS, 'artefacts');
+  // THE STEM COMES FROM THE DIRECTORY, NOT FROM THIS TREE'S TOOL TAG.
+  // `--artefacts` points at artefacts ALREADY THERE, and they may come from
+  // an older published tool (e.g. the registry's 0.1.51, whose names carry no
+  // `_lunaflow-<version>` tag).  The report file names the stem; assuming the
+  // current tree's tag would look for a file that was never written.
+  const reportFile = readdirSync(ARTIFACTS).find(
+    (f) => f.endsWith('.md') && !f.endsWith('_summary.md'),
+  );
+  const stem = reportFile ? reportFile.replace(/\.md$/, '') : STEM;
+  const res = checkArtefacts(ARTIFACTS, 'artefacts', stem);
   if (!res) {
     console.error('the artefacts could not be read at all');
     process.exit(2);

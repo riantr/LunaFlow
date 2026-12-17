@@ -35,10 +35,11 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, copyFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { requireCli } from './cli_bin.mjs';
+import { stamped } from './tool_tag.mjs';
 
 const ROOT = resolve(new URL('../../', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
 const FIXTURE = join(ROOT, 'fixtures', 'vuln_demo');
-const STEM = 'local_module_0.0.0';
+const STEM = stamped('local_module_0.0.0');
 const WORK = join(ROOT, '_build', 'qa', 'counterexamples_falsify');
 
 let checks = 0;

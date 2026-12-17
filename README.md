@@ -262,6 +262,18 @@ hidden global state and no network: the same inputs give the same bytes, which
 is why `moon test` can assert on them and why the gate can check the
 repository's own claims.
 
+**Every artefact's file stem ends with the QA tool's own name and version**:
+`<module>_<version>_lunaflow-<tool version>` (since 0.1.52, the tool version is
+the module's `moon.mod` version — `0.1.52` here), e.g.
+`riantr_causalnex_0.1.1_lunaflow-0.1.52.md`,
+`..._lunaflow-0.1.52_summary.json`, `..._lunaflow-0.1.52_findings.jsonl`,
+`..._lunaflow-0.1.52_counterexamples.jsonl`, `..._lunaflow-0.1.52_trace.jsonl`
+(or one `..._lunaflow-0.1.52_<package>_trace.jsonl` per package). The target
+module and its version stay at the front; the tag at the end says which tool
+version produced the result, so two versions of the tool run over the same tree
+do not write the same names. The committed `reports/` corpus predates the tag
+and keeps its historical names.
+
 The three artefacts are the point of the tool. The **report** is the human
 artefact — ten sections, Mermaid diagrams, `file:line` on every claim. The
 **trace** is the audit evidence: one JSON object per event, **80,181,891 bytes**
@@ -272,7 +284,7 @@ artefact: counters a CI gate can read without parsing prose.
 ## Install
 
 ```sh
-moon add riantr/LunaFlow@0.1.51
+moon add riantr/LunaFlow@0.1.52
 ```
 
 That is a **module** dependency, and it belongs in the consumer's `moon.mod`.
@@ -280,7 +292,7 @@ That is a **module** dependency, and it belongs in the consumer's `moon.mod`.
 
 ```toml
 import {
-  "riantr/LunaFlow@0.1.51",
+  "riantr/LunaFlow@0.1.52",
 }
 ```
 
@@ -331,7 +343,7 @@ declaration here. Move this declaration to `moon.pkg`."*
 
 `src/cli` is the executable in the same module — the command line over the same
 library. Registry entry:
-[mooncakes.io/docs/riantr/LunaFlow@0.1.51](https://mooncakes.io/docs/riantr/LunaFlow@0.1.51).
+[mooncakes.io/docs/riantr/LunaFlow@0.1.52](https://mooncakes.io/docs/riantr/LunaFlow@0.1.52).
 
 From a checkout of the module directory, the same executable runs directly:
 
@@ -675,6 +687,16 @@ every package that uses it says so in
 `options("allow-experimental-packages": ...)`. And the minimum host toolchain
 moved up with the swap, because the artifact now asks the host for more symbols
 than the standalone module provided.
+
+### What changed in 0.1.52
+
+**THE QA TOOL'S NAME AND VERSION ARE IN EVERY OUTPUT FILE NAME.** A suggestion from the moonbit_causalnex QA round (2026-12-18): the output stem carried only `<module>_<version>` — the analysed target's — so a result file could not say which QA tool and version produced it, and two versions of the tool run over the same tree wrote the same names. Since 0.1.52 every output stem ends with `lunaflow-<tool version>`: `riantr_causalnex_0.1.1_lunaflow-0.1.52.md`, `..._lunaflow-0.1.52_summary.json`, `..._lunaflow-0.1.52_findings.jsonl`, `..._lunaflow-0.1.52_counterexamples.jsonl`, `..._lunaflow-0.1.52_trace.jsonl` (or one `..._lunaflow-0.1.52_<package>_trace.jsonl` per package) and `..._lunaflow-0.1.52_contracts_template.txt`. The target module and its version stay at the front; the tag at the end names the QA tool and its version. MEASURED on the fixture: `local_module_0.0.0_lunaflow-0.1.52.md`, `local_module_0.0.0_lunaflow-0.1.52_summary.json`, `local_module_0.0.0_lunaflow-0.1.52_findings.jsonl`, `local_module_0.0.0_lunaflow-0.1.52_root_trace.jsonl`; the self-scan writes `riantr_LunaFlow_0.1.52_lunaflow-0.1.52.md` and one `riantr_LunaFlow_0.1.52_lunaflow-0.1.52_<package>_trace.jsonl` per package.
+
+**THE VERSION IN THE TAG IS THE COMPILED CONSTANT, PINNED TO `moon.mod`.** `src/command/command.mbt` holds `tool_version()` (`"0.1.52"`) and `tool_tag()` (`"lunaflow-" + tool_version()`); `scripts/qa/root_package.mjs` runs the built binary, asserts the produced report name ends with `_lunaflow-<moon.mod version>.md`, and asserts the source constant equals the manifest version — so a release that bumps `moon.mod` without bumping the constant goes red. `root_package.mjs` reads **124 passed, 0 failed** (was **122**: the two new checks).
+
+**THE QA HARNESS FOLLOWED THE NAMES.** `scripts/qa/tool_tag.mjs` is the one place the tag is computed (`lunaflow-<moon.mod version>`); the harness scripts that named a fresh output (`root_package.mjs`, `e2e.mjs`, `gherkin.mjs`, `counterexamples.mjs`, `counterexamples_falsify.mjs`, `deep_nesting_probe.mjs`, `depth_sweep.mjs`) now build the stem through `stamped()`; `e2e.mjs` takes the resolved target version out of the name before the tool tag, and `depth_sweep.mjs` — which had been reading a pre-tag name and silently printing `-1`s — reads the report again. `counterexamples.mjs --artefacts` reads the stem from the directory's own report file instead of assuming this tree's tag, so the published 0.1.51 artefact (whose names carry no tag) is still checked. The harness population reads **87** (was **86**: `tool_tag.mjs` is the new file). `gherkin.mjs` **7/7**, `e2e.mjs` **70/70**, `counterexamples.mjs` **52/52**, `deep_nesting_probe.mjs` **2/2**, `selfscan_register.mjs` **311/311**, `published_items.mjs --registry-only` **16 passed**.
+
+**THE COMMITTED `reports/` CORPUS WAS NOT RENAMED.** It is a historical snapshot written by 0.1.51 and earlier, and its names are what the analyser wrote then; `scripts/verify.mjs` and `scripts/qa/readme_table.mjs` keep matching it, and new runs over the same recipe write the tagged names beside it. The self-scan row moved with the two new functions: **15,259 → 15,261** statements, **1,737 → 1,739** functions, `events` **1,115,536 → 1,115,542**, `steps` **286,337 → 286,340**, `cfg_functions` **1,127 → 1,129** of 1,129; every finding count is unchanged (97 files, 181 L2 findings, 372 findings, 3 dead, 1 unreachable, 3 infinite-loop, 29 taint sinks, 639 range vars, VCs 2 / 1 / 3); six runs read **4,809 ms to 5,550 ms** (5,120 / 5,026 / 4,974 / 5,235 / 5,550 / 4,809 ms). The tests stay **610 passed, 0 failed** on native, wasm and js. The local gate is **81 passed, 0 failed, 0 unknown**. The published interface is unchanged (no new or removed public declaration in `src/app`).
 
 ### What changed in 0.1.51
 
@@ -3691,7 +3713,7 @@ moonx riantr/moonbit_static_analysis@latest <target> [flags]
 |---|---|
 | `<target>` | registry coordinate (`author/module[@version]`) or a path. Omit it to scan the current directory. |
 | `--dir <dir>` | a tree to analyse, where it stands. It is the older spelling of the target slot and stays because every QA harness uses it. |
-| `--out <dir>` | where the report, the summary and the trace are written (default **`_build/qa/lunaflow`** — a build directory, so a run nobody asked to keep leaves nothing behind in the tree it was pointed at). |
+| `--out <dir>` | where the report, the summary and the trace are written (default **`_build/qa/lunaflow`** — a build directory, so a run nobody asked to keep leaves nothing behind in the tree it was pointed at). Every file is named `<module>_<version>_lunaflow-<tool version>.<ext>` (or `..._<suffix>`): the analysed module and its version, then the QA tool's own name and version (`lunaflow-0.1.52`). |
 | `--funnel` | run the full funnel — L1 dynamic, L2 abstract, L3 contracts, taint and slicing — instead of L1 alone. It also sets `--level 3`. |
 | `--level <n>` | the analysis level (default `1`). |
 | `--trials <n>` | how many samples the dynamic layer runs (default `8`). |
@@ -4124,7 +4146,7 @@ The gate, and the result it produced for this version:
 | `node scripts/qa/deep_nesting_probe.mjs` | **2 passed, 0 failed** |
 | `node scripts/qa/vendor_isolation.mjs` | **13 passed, 0 failed** |
 | `node scripts/qa/cli_resolver.mjs` | **6 passed, 0 failed** — the built CLI has to be found under either name the toolchain produces, and a harness that needs it must **stop with exit 2** and name the cause when it is not there: a missing binary says nothing about the tree, so it is UNKNOWN, never a failure that accuses the tree of being broken |
-| `node scripts/qa/root_package.mjs` | **122 passed, 0 failed** |
+| `node scripts/qa/root_package.mjs` | **124 passed, 0 failed** |
 | `node scripts/qa/dimension_matrix.mjs` | **every check agrees** — the rule × dimension matrix counts the findings the tables show: every row adds up to its own total, every column to its own, and every cell is the count of the findings of that family that that method found — over the three committed artefacts and over a live run |
 | `node scripts/qa/counterexamples.mjs` | **every check agrees** — the counterexamples say what the report says: the table and the `_counterexamples.jsonl` sidecar agree row by row, every counterexample names a finding the report SHOWS, every argument IS the candidate its index points at, and the prose counts are the counts the sidecars imply — over the fixture and over a live self-scan of this tree |
 | `node scripts/qa/counterexamples_falsify.mjs` | **every check agrees** — the counterexample check goes red when an argument is not its candidate, when a counterexample names a finding the report does not show, when a row disagrees with the sidecar and when a prose count is unsupported (on **copies** of the artefacts; the tracked files are never touched), and it stays green on a rewording it must not notice |
@@ -4392,21 +4414,30 @@ traceable to a file in `reports/`:
 | `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,160 | 516,391 | 3,430 | 0 (no specs) | 0 | 78 | 13.3 s |
 | `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,354 | 675,959 | 216 | 0 (no specs) | 0 | 143 | 18.7 s |
 | `fixtures/vuln_demo` | 1 | 32 | 604 | 16 | 2 / 1 / 3 | 3 | 7 | 23 ms |
-| `LunaFlow` itself (`--dir .`) | 97 | 15,259 | 1,115,536 | 181 | 2 / 1 / 3 | 3 | 29 | 3,463 ms |
+| `LunaFlow` itself (`--dir .`) | 97 | 15,261 | 1,115,542 | 181 | 2 / 1 / 3 | 3 | 29 | 4,809 ms |
 
 The last row has no committed artefact — the self-scan is a run over this
 tree — so its time is the **minimum of six** runs, which is also how the deltas
 below are measured. The wall clock is the **one noisy cell** in that table: the
-six runs that produced this row read **3,463 ms** to **4,297 ms** (3,463 / 3,600 /
-3,601 / 3,757 / 3,765 / 4,297 ms), while every count — files, statements, events,
+six runs that produced this row read **4,809 ms** to **5,550 ms** (5,120 / 5,026 /
+4,974 / 5,235 / 5,550 / 4,809 ms), while every count — files, statements, events,
 L2 findings, VCs, dead, sinks — came back **identical on every one of them**.
 The counts are the deterministic measure; the time is an observation of this
-machine under its load — the previous published row's six runs read **2,421 ms**
-to **2,641 ms** (2,421 / 2,477 / 2,503 / 2,570 / 2,573 / 2,641 ms). This row's
-six runs include the round that answers the causalnex QA a second time
-(round 12), which adds `src/app/qa_round12_wbtest.mbt` (the seven round-12
-pins) and turns the CFG default from the first 600 functions to **1,127 of
-1,127**: **96 → 97 files**, **15,028 → 15,259** statements (+231),
+machine under its load — the previous published row's six runs read **3,463 ms**
+to **4,297 ms** (3,463 / 3,600 / 3,601 / 3,757 / 3,765 / 4,297 ms). This row's
+six runs include the round that adds the QA tool's name and version to every
+output file name (round 13): `tool_version()` and `tool_tag()` in
+`src/command/command.mbt` are two new functions — **15,259 → 15,261**
+statements (+2), **1,737 → 1,739** functions (+2), `events` **1,115,536 →
+1,115,542** (+6), `steps` **286,337 → 286,340** (+3), `cfg_functions` **1,127 →
+1,129** of 1,129 — while every finding count
+is unchanged: 97 files, 181 L2 findings, 372 findings (project 372, test
+excluded 29), 3 dead, 1 unreachable, 3 infinite-loop, 29 taint sinks, 639 range
+vars and VCs 2 / 1 / 3. The previous row's six runs included the round that
+answers the causalnex QA a second time (round 12), which adds
+`src/app/qa_round12_wbtest.mbt` (the seven round-12 pins) and turns the CFG
+default from the first 600 functions to **1,127 of 1,127**:
+**96 → 97 files**, **15,028 → 15,259** statements (+231),
 **1,725 → 1,737** functions (+12), `events` **1,115,880 → 1,115,536** (−344),
 `steps` **286,300 → 286,337** (+37), `range_vars 637 → 639` (+2), `L2 181 → 181`
 (unchanged: the round changes verdicts and emissions, not how many L2 claims
@@ -4417,7 +4448,7 @@ test scope, so it prints **372** and `findings_test_excluded` **29**),
 `fixtures/vuln_demo/lib.mbt`, now that the whole CFG — 1,127 of 1,127 functions
 instead of the first 600 — is modelled) and `taint_sinks` **31 → 29** (S2
 retires the observed-in-range `TAINT-INDEX-RANGE` finding, so an observed
-in-range read is no longer a sink row). The previous row's six runs included
+in-range read is no longer a sink row). The row before that's six runs included
 the round that answers the openssl QA (round 11: **94 → 96 files**,
 **14,396 → 15,028** statements, +632; **1,693 → 1,725** functions, +32;
 `events 1,137,282 → 1,115,880`; `steps 285,124 → 286,300`; `range_vars 615 → 637`;
@@ -4650,7 +4681,7 @@ arrays' lengths — and they are gone: the relation is in the value domain now,
 and a paired fixture says the layer can tell that shape from the same code with
 one of the two pushes removed. The number to read is the one in the table above.
 
-On this tree the row reads **97 files, 15,259 statements, 1,115,536 events, 181 L2
+On this tree the row reads **97 files, 15,261 statements, 1,115,542 events, 181 L2
 findings, 3 dead and 29 taint sinks**, and it moved for the reasons this
 paragraph has been naming all along: the new checks are new source, and the
 analyzer is one of the modules it analyses. The **QA round of 2026-12-15, fourth
@@ -8967,7 +8998,7 @@ VCs, which is what the report says as well.
   library.
 - `src/command` — the CLI implementation, shared by `src/cli` and the root
   package that `moonx` resolves.
-- `scripts/qa/` — **86** `.mjs` harnesses and tools, including the `cli_bin.mjs`
+- `scripts/qa/` — **87** `.mjs` harnesses and tools, including the `cli_bin.mjs`
   resolver they share, beside the `gate.ps1` + `gate-steps.json` runner. Most
   are dependency-free; **30** of them import that resolver to find and run the
   built binary, and **1** more — `release_rehearsal.mjs` — runs it without the

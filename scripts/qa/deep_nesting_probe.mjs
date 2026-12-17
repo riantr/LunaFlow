@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { requireCli } from './cli_bin.mjs';
+import { stamped } from './tool_tag.mjs';
 
 const root = process.cwd();
 const exe = requireCli(root);
@@ -27,12 +28,13 @@ for (const [name, src] of Object.entries(bodies)) {
     encoding: 'utf8',
     timeout: 60000,
   });
-  const mdPath = join(base, 'out', 'deep_demo_0.1.0.md');
+  const stem = stamped('deep_demo_0.1.0');
+  const mdPath = join(base, 'out', `${stem}.md`);
   const md = existsSync(mdPath) ? readFileSync(mdPath, 'utf8') : '';
   const issuesRow = md.match(/\| Parse issues \| (\d+) \|/);
   const gaps = issuesRow ? Number(issuesRow[1]) : -1;
-  const summary = existsSync(join(base, 'out', 'deep_demo_0.1.0_summary.json'))
-    ? JSON.parse(readFileSync(join(base, 'out', 'deep_demo_0.1.0_summary.json'), 'utf8'))
+  const summary = existsSync(join(base, 'out', `${stem}_summary.json`))
+    ? JSON.parse(readFileSync(join(base, 'out', `${stem}_summary.json`), 'utf8'))
     : null;
   const ok = r.status === 0 && gaps >= 1 && summary !== null && summary.functions >= 1;
   if (!ok) bad += 1;

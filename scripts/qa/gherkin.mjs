@@ -14,6 +14,7 @@ import {
 import { join, relative } from 'node:path';
 import { requireCli } from './cli_bin.mjs';
 import { traceBody, traceFiles } from './run_artefacts.mjs';
+import { stamped } from './tool_tag.mjs';
 
 const root = process.cwd();
 const featuresDir = join(root, process.argv[2] ?? 'features');
@@ -54,7 +55,7 @@ function writeModule(dir, { manifest, source }) {
   writeFileSync(join(dir, 'lib.mbt'), source);
 }
 
-const FIXTURE_STEM = 'local_module_0.0.0';
+const FIXTURE_STEM = stamped('local_module_0.0.0');
 
 // ------------------------------------------------------------- step table ---
 const steps = [
@@ -103,8 +104,8 @@ const steps = [
     });
     const r = CLI(['analyze', '--dir', 'mod', '--out', 'out'], join(dir, 'mod', '..'));
     ctx.run = r;
-    ctx.mdPath = join(dir, 'out', 'gherkin_nest_0.1.0.md');
-    ctx.summaryPath = join(dir, 'out', 'gherkin_nest_0.1.0_summary.json');
+    ctx.mdPath = join(dir, 'out', `${stamped('gherkin_nest_0.1.0')}.md`);
+    ctx.summaryPath = join(dir, 'out', `${stamped('gherkin_nest_0.1.0')}_summary.json`);
     return { ok: true, detail: `exit=${r.status}` };
   }],
   [/^I analyze a module whose version field tries to escape the output directory$/, (ctx) => {
