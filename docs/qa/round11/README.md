@@ -16,12 +16,18 @@ released **0.1.49** binary (commit `32fde03`).
   pinned sidecars.
 - `probes/buckets.cjs` -- re-checks the pinned sha256s and re-derives the
   three-bucket triage (model artifact / coverage gap / needs source reading).
+- `OPENSSL_FOUR_DEFECTS.md` -- the follow-up that resolves STATUS 22.7: the
+  four real defects recorded by the `moonbit_openssl` round-7 ledger
+  (`evidence/qa/round-7-lunaflow-qa.md` section 3), each checked on the
+  current source with the 0.1.50 sidecar; `probes/defect_sites.cjs`
+  re-derives the rows at those functions (20/20 checked).
 
 Run from the repository root:
 
 ```sh
 node docs/qa/round11/probes/compare.cjs
 node docs/qa/round11/probes/buckets.cjs
+node docs/qa/round11/probes/defect_sites.cjs
 ```
 
 These files are a reading corpus, not a gate step: `docs/qa/STATUS_2026-12-13.md`
