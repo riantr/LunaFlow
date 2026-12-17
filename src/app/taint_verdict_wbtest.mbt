@@ -91,8 +91,12 @@ test "the removal: an index into an array of unknown length is an undecided clai
 /// index that was observed OUTSIDE it.  That risk WAS witnessed, and the
 /// claim stays a decided error.
 test "the removal: an index observed outside an array of known length is still a decided claim" {
+  // The array is ALLOCATED IN THE FUNCTION, not a caller-supplied
+  // parameter: a parameter array is symbolic (S2 of the openssl QA round)
+  // and its out-of-candidate index is an assumption, not a witness.
   let src =
-    #|pub fn f(xs : Array[Int], i : Int) -> Int {
+    #|pub fn f(i : Int) -> Int {
+    #|  let xs = Array::make(2, 0)
     #|  xs[i]
     #|}
     #|

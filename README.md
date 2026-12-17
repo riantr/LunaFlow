@@ -272,7 +272,7 @@ artefact: counters a CI gate can read without parsing prose.
 ## Install
 
 ```sh
-moon add riantr/LunaFlow@0.1.49
+moon add riantr/LunaFlow@0.1.50
 ```
 
 That is a **module** dependency, and it belongs in the consumer's `moon.mod`.
@@ -280,7 +280,7 @@ That is a **module** dependency, and it belongs in the consumer's `moon.mod`.
 
 ```toml
 import {
-  "riantr/LunaFlow@0.1.49",
+  "riantr/LunaFlow@0.1.50",
 }
 ```
 
@@ -331,7 +331,7 @@ declaration here. Move this declaration to `moon.pkg`."*
 
 `src/cli` is the executable in the same module — the command line over the same
 library. Registry entry:
-[mooncakes.io/docs/riantr/LunaFlow@0.1.49](https://mooncakes.io/docs/riantr/LunaFlow@0.1.49).
+[mooncakes.io/docs/riantr/LunaFlow@0.1.50](https://mooncakes.io/docs/riantr/LunaFlow@0.1.50).
 
 From a checkout of the module directory, the same executable runs directly:
 
@@ -675,6 +675,34 @@ every package that uses it says so in
 `options("allow-experimental-packages": ...)`. And the minimum host toolchain
 moved up with the swap, because the artifact now asks the host for more symbols
 than the standalone module provided.
+
+### What changed in 0.1.50
+
+**THE OPENSSL QA ROUND: TEN MODELLING AND REPORT SUGGESTIONS FROM THE AGENT THAT READ THE ANALYSER OVER `moonbit_openssl`, EACH ACTED ON, TESTED AND MEASURED BEFORE AND AFTER ON THE SAME TREE. 0.1.50 IS THE RELEASE THAT KEEPS COMPILER INTRINSICS OUT OF THE C ADDRESS SPACE, MODELS A CALLER-SUPPLIED ARRAY AS LENGTH N WITH THE INDEX ASSUMED IN BOUNDS, TREATS `raise` AS PATH TERMINATION, GIVES `@random` A FRESH VALUE PER CALL, TRACKS TYPED LITERALS AND BITWISE/MODULO/SHIFT RANGES, MAKES `certain` MEAN WHAT IT SAYS WITH STABLE REASON CODES AND A CLUSTER TABLE AT THE TOP OF THE REPORT, SPLITS TEST SCOPE OUT OF THE PROJECT TOTAL, AND ATTRIBUTES THE STEP BUDGET TO THE ENTRY FUNCTION THAT OWNS IT -- and the openssl findings fall from 3,185 to 2,868 while the FFI address findings fall from 337 to 0.**
+
+**THE PUBLISHED INTERFACE CHANGES, AND THESE NOTES DECLARE IT.** `pub(all) enum ExprKind` gains one variant -- `ETypedInt(Int64, String)` -- so a consumer that matches `ExprKind` exhaustively has to name it. `Finding` gains six new public functions (`reason_code`, `assumption`, `witnessed`, `model_state`, `cluster_message`, `cluster_evidence`) and the package gains `is_test_helper_file`; new public functions are not breaks. `scripts/qa/release_interface.mjs` finds **1** break a consumer can see, `ExprKind`, and it is named here.
+
+**S1 -- A COMPILER INTRINSIC IS NOT A C ADDRESS-SPACE CALL.** A binding whose symbol starts with `%` or `moonbit_rt_` (`%fixedarray.make`, `%fixedarray.make_uninit`, `%identity`, `moonbit_rt_init_ip_addr`, ...) is no longer treated as a C call whose slot 0 might carry a pointer; slot 0 of those intrinsics is a count. Both FFI walkers and both address-collection loops skip them, and the remaining `FFI-ADDRESS-UNKNOWN` / `FFI-ADDRESS-CONFLICT` findings are undecided instead of certain. MEASURED on `moonbit_openssl`: `FFI-ADDRESS-UNKNOWN` **335 -> 0**, `FFI-ADDRESS-CONFLICT` **2 -> 0**, `FFI-USE-AFTER-MOVE` **1 -> 0** (the intrinsic move was never a C move).
+
+**S2 -- A CALLER-SUPPLIED ARRAY HAS SYMBOLIC LENGTH N.** An index into a parameter array is assumed to be inside `[0, N)`; it is no longer reported as a witnessed or certain out-of-range index, and the dynamic layer suppresses `RANGE-VIOLATION` for that index. It reads `TAINT-INDEX-RANGE.parameter-assumed-in-bounds` (undecided, with the assumption in the message) when it is not witnessed, and the certain in-range message now says "inside the modelled array" with a reason code. Local and computed arrays keep the ordinary `TAINT-INDEX` / `RANGE-VIOLATION` behaviour; a round-11 whitebox test pins both sides. MEASURED: `TAINT-INDEX` **772 -> 636** (-136), `TAINT-INDEX-RANGE` **23 -> 132** (+109: 102 `parameter-assumed-in-bounds` and 30 `observed-in-range`).
+
+**S3 -- `raise` IS PATH TERMINATION.** The dynamic interpreter tracks a per-trial `raised` flag: statements after a `raise`, loop iterations and calls stop once it is set, a `catch` saves/clears/restores it, and it resets per trial. The abstract layer already refined `if len < 0 { raise }` to `len >= 0`; a round-11 whitebox test now pins the dynamic side and the abstract refinement together.
+
+**S4 -- `@random` IS A FRESH VALUE PER CALL, NOT A CONSTANT.** Premise corrected by measurement: 0.1.49 did not model `@random.uint32()` as 0 -- it returned `VUnknown`, and a comparison with a typed byte literal was unmodelled, so `while octet == 0` still ran to the iteration cap. The interpreter now returns a deterministic fresh value per call (the call ordinal, the trial, and a fixed constant) for `@random.{uint32, uint64, int32, next_uint32, next_uint64, next_int32}`, models `to_byte` (`& 255`), and compares a byte literal with `VInt`; a loop over `@random` now terminates and stays deterministic across runs.
+
+**S5 -- TYPED LITERALS AND BITWISE / MODULO / SHIFT RANGES.** `256U`, `0xffU`, `0x00UL` and friends are one `ETypedInt(Int64, String)` literal now; the abstract layer computes unsigned `%`, `&`, `|`, `^`, `<<`, `>>` bounds and interval membership, the interpreter evaluates unsigned arithmetic/comparison, and `to_byte` / `to_int` / `reinterpret_as_int` / `to_uint` / `reinterpret_as_uint` keep the integer range. A table of constant lookups (`x % 256U`, `x & 0xffU`, `x << 8U`) reads clean in both layers while a raw out-of-range index still fires; a round-11 whitebox test pins the table.
+
+**S6 / S7 -- `certain` MEANS CERTAIN, WITH STRUCTURED FIELDS AND STABLE REASON CODES.** Every finding now carries `reason` (a stable `RULE.condition` code, 28 distinct codes on the openssl run), `assumption`, `witnessed` (`yes`/`no`/`static`) and `model_state`, in the JSONL sidecar and through the report helpers (`Finding::reason_code`, `assumption`, `witnessed`, `model_state`, `cluster_message`, `cluster_evidence`). A hedged claim is never certain: `FFI-ADDRESS-*` findings are undecided, `TAINT-INDEX-RANGE` assumed-in-bounds is undecided, and the certain in-range message no longer says "no ... witnessed". On the openssl run the number of `certain` rows whose message hedges ("no ... witnessed" or "If that slot carries an address") is **358 -> 0** (23 `TAINT-INDEX-RANGE` + 335 `FFI-ADDRESS-UNKNOWN`), and distinct message shapes are **94 -> 87**.
+
+**S8 -- TEST SCOPE, AND BUDGET AS A COVERAGE NUMBER.** A module's own `*_test.mbt` / `*_wbtest.mbt` findings are the **test** scope, separate from **project**; the summary publishes `findings_test` and `budget_functions` (the number of distinct functions whose claim is `BUDGET-EXCEEDED`), the family table and section 10.1 carry a Test column, and section 2 states the budget-undecided functions by name (109 on openssl, 118 `BUDGET-EXCEEDED` rows). On openssl: project **573**, test **21**, dependency **2,274**.
+
+**S9 -- THE CLUSTER TABLE IS AT THE TOP OF THE REPORT.** Section 0 groups every distinct finding by rule, reason code, message shape and evidence shape: 0.1 project and test findings (594 findings grouped into 35 table rows: 573 project + 21 test) and 0.2 dependency findings separately (2,274 findings grouped into 262 rows). The table is rendered from the same deduplicated set as section 10.1 and the sidecar.
+
+**S10 -- THE BASELINE IS STURDIER AND THE BUDGET NAMES ITS OWNER.** A run on the default `_build/qa/lunaflow` now prints a `NOTE` that it overwrites the previous report and that `--out <dir>` keeps runs separate. Budget attribution is fixed for open defect 4.1: a `BUDGET-EXCEEDED` claim names the ENTRY function whose trial owns the step counter (file, line and function name), not the innermost callee that happened to be executing. Per-frame budget isolation was tried and reverted: in a single-variable test it amplified work and dropped the doubleML full run's taint sinks from 283 to 21 (below the 60 floor), so the shared per-trial counter stays and only the attribution changed. The fix is deterministic: two runs with the final binary produce identical sidecars.
+
+**MEASURED, BEFORE AND AFTER, ON `moonbit_openssl@0.1.0`.** Before: the released 0.1.49 binary (`32fde03`); after: this tree. Command: `analyze --dir ... --level 2 --funnel --counterexamples --per-package`. Findings **3,185 -> 2,868** (-317); by scope (the old project count held test files; normalised) project **668 -> 573**, test **32 -> 21**, dependency **2,485 -> 2,274**; error / warning / info **2,578 / 259 / 348 -> 2,478 / 372 / 18**; certain / unknown **1,953 / 1,232 -> 1,574 / 1,294**; dynamic **559 -> 542**, abstract **2,626 -> 2,326**; `BUDGET-EXCEEDED` **112 -> 118** (109 distinct functions); trace events **3,562,564 -> 2,806,287**, steps **375,179 -> 322,442**, wall time **55,618 ms -> 19,238 ms**; statements, functions, files, CFG functions and unsupported statements unchanged (1,591 files, 16,227 functions, 86,679 statements, 600 of 7,546 CFG functions, 3,372 unsupported statements); unsupported expressions **7,596 -> 7,593**, unsupported functions **3,192 -> 2,973**. The triage of the 2,868 after-findings reads **1,170** model artifacts (may-claims from synthesized inputs and assumed parameter arrays, plus the FFI ownership/conflict families), **131** coverage gaps (118 `BUDGET-EXCEEDED` + 12 `UNSUPPORTED` + 1 capped `INFINITE-LOOP`) and **1,567** sites that need source reading (836 `INTEGER-OVERFLOW`, 560 `INDEX-OOB`, and the witnessed/static families). The before and after sidecars are pinned under `docs/qa/round11/` with the triage probes; `docs/qa/STATUS_2026-12-13.md` section 22 has the full tables and the three-bucket reasons.
+
+**THE BOOKKEEPING.** `moon test src/app` reads **603 passed, 0 failed** on native, wasm and js (**592 -> 603**; the new `qa_round11_wbtest.mbt` holds ten tests, and the other tests were updated deliberately where the model changed). The self-scan row reads **96 files, 1,725 functions, 15,028 statements, 1,115,880 events, 286,300 steps, 181 L2 findings, 398 findings (project 369 + test 29), 0 dead, 0 unreachable, 2 infinite-loop, 31 taint sinks and 637 range_vars** (94 files / 1,693 functions / 14,396 statements / 1,137,282 events / 136 L2 findings / 333 findings at v0.1.49); its six runs read **2,421 ms to 2,641 ms**. The register reads **341 claims** (was 276), 178 rows, `selfscan_register.mjs` PASS (365 passed) -- the move is the entry-function budget attribution (78 new entry rows, 6 callee rows leave) and `cluster_table`'s own claims. The ecosystem baseline was rewritten (measured 2026-12-17): `moonbitlang/x@0.5.9` findings **295 -> 314**, `moonbitlang/async@0.22.11` **173 -> 172**, `moonbitlang/lexer@0.4.5` **3 -> 3**, `ecosystem_regression.mjs` PASS (3 comparisons, 0 differences).
 
 ### What changed in 0.1.49
 
@@ -4012,10 +4040,10 @@ The gate, and the result it produced for this version:
 | `moon fmt --check` | exit 0 |
 | `moon check --target native` | exit 0, 105 warnings, 0 errors |
 | `moon check --target wasm` | exit 0, 105 warnings, 0 errors |
-| `moon check --target js` | exit 0, 117 warnings, 0 errors |
-| `moon test src/app --target native` | **592 passed, 0 failed** |
-| `moon test src/app --target wasm` | **592 passed, 0 failed** |
-| `moon test src/app --target js` | **592 passed, 0 failed** |
+| `moon check --target js` | exit 0, 118 warnings, 0 errors |
+| `moon test src/app --target native` | **603 passed, 0 failed** |
+| `moon test src/app --target wasm` | **603 passed, 0 failed** |
+| `moon test src/app --target js` | **603 passed, 0 failed** |
 | `node scripts/qa/coverage_route.mjs` | **2 passed, 0 failed** (no reserved identifier, no stale trace) — and it reads the **whole** tree: the string-stripper it uses understands MoonBit's multi-line string, which has **no terminator**, so nothing after one is invisible to it |
 | `node scripts/qa/coverage_route_falsify.mjs` | **11 passed, 0 failed** — the coverage-route check goes red on a reserved identifier planted **after a multi-line literal**, in a file with no literal and before any literal, and names the file; and it stays green on a control (on **copies** of the tree; the tracked sources are never touched) |
 | `moon coverage report -f simp_caret` | exit 0 — `simp_caret` is the format that reads the whole tree; the reporter's own default is `bisect` |
@@ -4339,30 +4367,33 @@ traceable to a file in `reports/`:
 | `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,160 | 516,391 | 3,430 | 0 (no specs) | 0 | 78 | 13.3 s |
 | `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,354 | 675,959 | 216 | 0 (no specs) | 0 | 143 | 18.7 s |
 | `fixtures/vuln_demo` | 1 | 32 | 604 | 16 | 2 / 1 / 3 | 3 | 7 | 23 ms |
-| `LunaFlow` itself (`--dir .`) | 94 | 14,396 | 1,137,282 | 136 | 2 / 1 / 3 | 0 | 31 | 2,489 ms |
+| `LunaFlow` itself (`--dir .`) | 96 | 15,028 | 1,115,880 | 181 | 2 / 1 / 3 | 0 | 31 | 2,421 ms |
 
 The last row has no committed artefact — the self-scan is a run over this
 tree — so its time is the **minimum of six** runs, which is also how the deltas
 below are measured. The wall clock is the **one noisy cell** in that table: the
-six runs that produced this row read **2,489 ms** to **5,413 ms** (5,413 / 2,489 /
-3,670 / 2,494 / 2,511 / 4,251 ms), while every count — files, statements, events,
+six runs that produced this row read **2,421 ms** to **2,641 ms** (2,421 / 2,477 /
+2,503 / 2,570 / 2,573 / 2,641 ms), while every count — files, statements, events,
 L2 findings, VCs, dead, sinks — came back **identical on every one of them**.
 The counts are the deterministic measure; the time is an observation of this
-machine under its load — the previous published row's six runs read **4,141 ms**
-to **5,685 ms** (4,141 / 5,685 / 4,202 / 4,245 / 4,395 / 4,388 ms). This row's
-six runs include the round that answers the causalnex QA, which also bounded
-§5.10 and added its test: the source grew by one test file, the round's new
-relation helpers, the call-site premise pass, the counterexample candidate
-change and the §5.10 bound and its wbtest (**93 → 94 files**, **13,761 →
-14,396** statements, +635; **1,643 → 1,693** functions, +50), `events
-+125,037` (1,012,245 → 1,137,282: the skipped `for-in` bodies now record one
-`EvUnsupported` event each, and the round's new code is read and run), `steps
-+13,648` (271,476 → 285,124), `range_vars 591 → 615` (+24), `findings 326 →
-333` (+7: two step-budget claims from `relation.mbt`'s `collect_prod_factors` /
-`prod_is_pure_names`, plus the new `cfg.mbt` and `value.mbt` helpers'
-`BUDGET-EXCEEDED` claims against the removed `abs.mbt sat_inc` overflow) and
-`L2 137 → 136`. The counts that moved are attributed to the round's own
-source below.
+machine under its load — the previous published row's six runs read **2,489 ms**
+to **5,413 ms** (5,413 / 2,489 / 3,670 / 2,494 / 2,511 / 4,251 ms). This row's
+six runs include the round that answers the openssl QA (round 11), which adds
+`src/app/classify.mbt` (the reason-code and cluster helpers) and
+`src/app/qa_round11_wbtest.mbt` (the ten round-11 pins): **94 → 96 files**,
+**14,396 → 15,028** statements (+632), **1,693 → 1,725** functions (+32),
+`events` **1,137,282 → 1,115,880** (−21,402: `raise` terminates the dynamic
+path and a loop over `@random` gets a fresh value per call instead of looping
+to the iteration cap), `steps` **285,124 → 286,300** (+1,176), `range_vars
+615 → 637` (+22), `L2 136 → 181` (+45: the typed-int and bitwise/modulo/shift
+model turns table lookups into bounded indices, and `cluster_table` adds its
+own `INDEX-OOB` claims) and `findings 333 → 398` (project **369** + test
+**29**; the old total counted test files inside the project scope). The
+previous row's six runs included the round that answers the causalnex QA
+(**93 → 94 files**, **13,761 → 14,396** statements, +635; **1,643 → 1,693**
+functions, +50; `events +125,037`; `steps +13,648`; `range_vars 591 → 615`;
+`findings 326 → 333`; `L2 137 → 136`). The counts that moved are attributed
+to the round's own source below.
 
 **THE JUMP FROM 1,108 ms IS THE MACHINE, MEASURED PAIRED, NOT THE CHANGE.** The same tree **without** the recursion fix — the fix is one claim and one trace event — read **2,036 ms** to **2,343 ms** over five runs on this machine minutes earlier, and the tree **with** it read **2,092 ms** to **2,168 ms** minutes later, in that session. The two ranges overlap, and the medians — **2,100 ms** without the fix, **2,142 ms** with it — differ by **42 ms**, which is smaller than the **307 ms** spread the same binary showed over its own five runs. One further run, taken **immediately after the rebuild**, read **4,687 ms**: the binary was cold, and it is not in the published set. The change costs one claim and one event, and the wall clock does not see them.
 
@@ -4587,7 +4618,7 @@ arrays' lengths — and they are gone: the relation is in the value domain now,
 and a paired fixture says the layer can tell that shape from the same code with
 one of the two pushes removed. The number to read is the one in the table above.
 
-On this tree the row reads **94 files, 14,396 statements, 1,137,282 events, 136 L2
+On this tree the row reads **96 files, 15,028 statements, 1,115,880 events, 181 L2
 findings, 0 dead and 31 taint sinks**, and it moved for the reasons this
 paragraph has been naming all along: the new checks are new source, and the
 analyzer is one of the modules it analyses. The **QA round of 2026-12-15, fourth
@@ -4650,7 +4681,16 @@ event now, and the round's source reads and runs the new code), steps
 **271,476 → 285,124** (+13,648), range_vars **591 → 615** (+24, the round's
 new numeric locals and tests), and findings **326 → 333** (+7: the
 `BUDGET-EXCEEDED` claims of the new `cfg.mbt` and `value.mbt` helpers against
-the removed `abs.mbt` `sat_inc` overflow), L2 **137 → 136**. The
+the removed `abs.mbt` `sat_inc` overflow), L2 **137 → 136**. And the **QA
+round of 2026-12-17, round 11** moved it once more: the round answers the
+openssl QA, adding `src/app/classify.mbt` and `src/app/qa_round11_wbtest.mbt`
+(**94 → 96 files**, **14,396 → 15,028** statements, +632; **1,693 → 1,725**
+functions, +32), events **1,137,282 → 1,115,880** (−21,402: `raise` ends the
+dynamic path and a loop over `@random` gets a fresh value per call), steps
+**285,124 → 286,300** (+1,176), range_vars **615 → 637** (+22), L2 **136 →
+181** (+45, the typed-int and bitwise/modulo/shift model and `cluster_table`'s
+own `INDEX-OOB` claims), and findings **333 → 398** (project **369** + test
+**29**; test files left the project total). The
 **L2** column moved for a third
 reason — the layer's blanket taint rule was replaced, and the five findings it
 had invented on this tree (four in `src/app/interp.mbt`, one in the fixture) are

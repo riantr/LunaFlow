@@ -52,7 +52,14 @@
 
 export const FINDINGS_HEADER =
   '| Rule | Severity | Verdict | Function | Location | Scope | Message | Method | Confidence |';
-export const COUNT_HEADER = '| Family | Project | Dependency | Total |';
+// The count table splits each family by SCOPE.  Since 0.1.50 there are THREE
+// scopes -- project (production code), test (the module's own `*_test.mbt` /
+// `*_wbtest.mbt`), dependency -- so the CURRENT header has five columns; the
+// 0.1.43-0.1.49 header (two scopes) is kept as a supported shape because the
+// committed corpus and published artefacts carry it.
+export const COUNT_HEADER =
+  '| Family | Project | Test | Dependency | Total |';
+export const COUNT_HEADER_V1 = '| Family | Project | Dependency | Total |';
 export const MATRIX_HEADING = '### 5.11 Which dimension found which rule';
 
 // The shapes the releases before 0.1.43 published: no SCOPE column, and a
@@ -68,11 +75,19 @@ export const COL_SCOPE = 5;
 export const COL_METHOD = 7;
 export const FINDINGS_CELLS = 9;
 
-// The columns of a count-table row: the family, the two scopes, the total.
-export const COUNT_CELLS = 4;
+// The columns of a count-table row: the family, the three scopes, the total.
+export const COUNT_CELLS = 5;
 export const COUNT_PROJECT = 1;
-export const COUNT_DEPENDENCY = 2;
-export const COUNT_TOTAL = 3;
+export const COUNT_TEST = 2;
+export const COUNT_DEPENDENCY = 3;
+export const COUNT_TOTAL = 4;
+
+// The columns of a 0.1.43-0.1.49 count-table row: the family, two scopes,
+// the total.
+export const COUNT_V1_CELLS = 4;
+export const COUNT_V1_PROJECT = 1;
+export const COUNT_V1_DEPENDENCY = 2;
+export const COUNT_V1_TOTAL = 3;
 
 // The columns of a LEGACY count-table row: the family and the count.
 export const LEGACY_COUNT_CELLS = 2;
@@ -102,8 +117,17 @@ export const COUNT_SHAPES = [
     header: COUNT_HEADER,
     cells: COUNT_CELLS,
     project: COUNT_PROJECT,
+    test: COUNT_TEST,
     dependency: COUNT_DEPENDENCY,
     total: COUNT_TOTAL,
+    legacy: false,
+  },
+  {
+    header: COUNT_HEADER_V1,
+    cells: COUNT_V1_CELLS,
+    project: COUNT_V1_PROJECT,
+    dependency: COUNT_V1_DEPENDENCY,
+    total: COUNT_V1_TOTAL,
     legacy: false,
   },
   { header: LEGACY_COUNT_HEADER, cells: LEGACY_COUNT_CELLS, total: LEGACY_COUNT_TOTAL, legacy: true },

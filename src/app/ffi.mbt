@@ -523,6 +523,30 @@ pub fn FfiDecl::binds_c_symbol(self : FfiDecl) -> Bool {
 }
 
 ///|
+/// True when the symbol lives in the COMPILER or RUNTIME namespace rather
+/// than in the C address space.
+///
+/// TWO SHAPES, and neither has a C prototype the address model can use:
+///
+///   * `%name` -- a COMPILER INTRINSIC (`%fixedarray.make`, `%identity`,
+///     `%fixedarray.make_uninit`, ...).  Its slot 0 is a COUNT, not a
+///     pointer, and the compiler lowers it to whatever the target needs.
+///   * `moonbit_rt_*` -- a RUNTIME HELPER (`moonbit_rt_init_ip_addr`, ...),
+///     which the runtime implements for the compiler's own representations.
+///
+/// MEASURED on `riantr/moonbit_openssl@0.1.0` (2026-12-17): 335 of the
+/// FFI-ADDRESS findings in the tree named one of these symbols -- 314
+/// `%fixedarray.make`, 10 `%fixedarray.make_uninit`, 5 `%identity`, 4
+/// `moonbit_rt_init_ip_addr`, 2 `moonbit_rt_init_ipv6_addr` -- and not one
+/// named a C symbol the module declared itself.  A constant `0` handed to
+/// `%fixedarray.make` is the INITIAL ELEMENT of a zero-length array, not an
+/// address; treating the two symbols in the same "slot 0 is sometimes a
+/// constant" table is what produced them.
+fn ffi_is_compiler_intrinsic(symbol : String) -> Bool {
+  symbol.has_prefix("%") || symbol.has_prefix("moonbit_rt_")
+}
+
+///|
 /// Find the C-BOUNDARY declaration a call names, if any.
 fn find_decl(decls : Array[FfiDecl], name : String) -> FfiDecl? {
   let n = norm_name(name)
@@ -1991,6 +2015,13 @@ fn ffi_visit_stmt(
   ffi_stmt_calls(s, decls, found)
   let freed_here : Array[String] = []
   for (d, args) in found {
+    // A compiler intrinsic or a runtime helper is NOT a C address space:
+    // its slots do not carry C pointers, and its constants are counts or
+    // initial elements.  The C-boundary checks below are about the module's
+    // own C declarations, so a call to one of these is not a foreign call.
+    if ffi_is_compiler_intrinsic(d.symbol) {
+      continue
+    }
     if d.is_c && d.symbol != "" && ffi_is_release_symbol(d.symbol) {
       for i in 0..<d.params.length() {
         if !is_pointer_type(d.params[i].ty, external_types, types) {
@@ -2056,6 +2087,9 @@ fn ffi_visit_stmt(
     }
   }
   for (d, args) in found {
+    if ffi_is_compiler_intrinsic(d.symbol) {
+      continue
+    }
     let call_args : Array[FfiArg] = []
     for i in 0..<args.length() {
       let a = args[i]
@@ -2328,7 +2362,7 @@ fn ffi_collect_addresses(
   // The slots each symbol fills with a constant.
   let const_slots : Map[String, Array[Int32]] = Map([])
   for c in calls {
-    if c.symbol == "" {
+    if c.symbol == "" || ffi_is_compiler_intrinsic(c.symbol) {
       continue
     }
     let mut slots : Array[Int32] = []
@@ -2345,7 +2379,7 @@ fn ffi_collect_addresses(
     const_slots[c.symbol] = slots
   }
   for c in calls {
-    if c.symbol == "" {
+    if c.symbol == "" || ffi_is_compiler_intrinsic(c.symbol) {
       continue
     }
     let slots : Array[Int32] = match const_slots.get(c.symbol) {
@@ -2362,8 +2396,11 @@ fn ffi_collect_addresses(
           // The slot is a constant at another call site of the same symbol
           // and computed here: the analyzer cannot name what it is.
           if slots.contains(i) {
+            // The claim rests on an IF -- "if that slot carries an
+            // address" -- so it is a claim the analyser could NOT DECIDE,
+            // not a certain finding (S6 of the openssl QA round).
             findings.push(
-              Finding::new(
+              Finding::undecided(
                 FFfiAddressUnknown,
                 c.file,
                 c.line,
@@ -2440,8 +2477,10 @@ fn ffi_check_address_conflicts(
 ) -> Unit {
   for r in registers {
     if r.symbols.length() > 1 {
+      // The message states an IF ("If it is an address"), so the claim is
+      // undecided, not certain (S6 of the openssl QA round).
       findings.push(
-        Finding::new(
+        Finding::undecided(
           FFfiAddressConflict,
           r.file,
           r.line,

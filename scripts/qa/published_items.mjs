@@ -182,8 +182,9 @@ function boundedTables(lines) {
     if (shape && !shape.legacy) {
       for (const x of rows) {
         const p = num(x.cells[shape.project]);
+        const t = shape.test != null ? num(x.cells[shape.test]) : 0;
         const d = num(x.cells[shape.dependency]);
-        if (p + d !== num(x.cells[shape.total])) disagree += 1;
+        if (p + t + d !== num(x.cells[shape.total])) disagree += 1;
       }
     }
     out.push({

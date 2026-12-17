@@ -233,7 +233,8 @@ fn byte_sink_lines(src : String) -> Array[Int32] {
   let run = @app.run_module(ast, opts)
   let out : Array[Int32] = []
   for f in run.findings {
-    if f.kind == @app.FTaintIndex && !out.contains(f.line) {
+    if (f.kind == @app.FTaintIndex || f.kind == @app.FTaintIndexRange) &&
+      !out.contains(f.line) {
       out.push(f.line)
     }
   }
@@ -267,7 +268,7 @@ test "the evidence after a byte literal names the source's index expression and 
   let run = @app.run_module(ast, opts)
   let mut ev = ""
   for f in run.findings {
-    if f.kind == @app.FTaintIndex {
+    if f.kind == @app.FTaintIndex || f.kind == @app.FTaintIndexRange {
       ev = f.evidence
     }
   }

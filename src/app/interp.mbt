@@ -82,7 +82,29 @@ struct Interp {
   findings : Array[Finding]
   ranges : Ranges
   mut trial : Int32
+  /// The steps of the ENTRY function's trial: one counter for the whole call
+  /// chain it enters.  The budget belongs to the entry function, and the
+  /// finding names it (S8/S10 of the openssl QA round).
   mut steps : Int32
+  /// The function the trial was entered for.  A budget finding is attributed
+  /// to THIS function -- the budget's owner -- not to the innermost callee
+  /// that happened to be executing when the counter ran out.
+  mut entry_name : String
+  mut entry_file : String
+  mut entry_line : Int32
+  /// A per-call ordinal for non-deterministic primitives: every call to a
+  /// `@random.*` source gets a FRESH varying value instead of a constant
+  /// (S4 of the openssl QA round).
+  mut fresh : Int32
+  /// A `raise` ended the current path: no statement after it in the same
+  /// function may run (S3 of the openssl QA round).
+  mut raised : Bool
+  /// The NAMES that hold CALLER-SUPPLIED ARRAYS in the current function
+  /// frame: its parameters.  A parameter array is modelled from the
+  /// synthesized candidates, one of which has length 0, so an index into
+  /// it is assumed to be within the caller's array, not witnessed out of
+  /// bounds (S2 of the openssl QA round).
+  mut param_names : Map[String, Bool]
   max_steps : Int32
   max_depth : Int32
   mut depth : Int32
@@ -129,6 +151,12 @@ fn Interp::new(
     ranges: Ranges::new(),
     trial,
     steps: 0,
+    entry_name: "",
+    entry_file: "",
+    entry_line: 0,
+    fresh: 0,
+    raised: false,
+    param_names: Map([]),
     max_steps: opts.max_steps,
     max_depth: opts.max_depth,
     depth: 0,
@@ -407,9 +435,78 @@ fn arith(op : BinOp, a : Val, b : Val) -> Val {
     _ =>
       if op == OpAdd && (a.v is VStr(_) || b.v is VStr(_)) {
         Val::new(VStr(a.v.repr() + b.v.repr()), t)
+      } else if op == OpEq || op == OpNe {
+        // A BYTE/CHAR LITERAL COMPARED WITH AN INTEGER: `octet == b'\x00'`.
+        // The byte literal is a one-character string in this model, and an
+        // unknown comparison made a `while octet == 0` loop take its body
+        // on every check (S4 of the openssl QA round).
+        let eq = match (a.v, b.v) {
+          (VInt(x), VStr(s)) =>
+            if s.length() == 1 {
+              Some(x == s.get_char(0).unwrap_or(' ').to_int())
+            } else {
+              None
+            }
+          (VStr(s), VInt(x)) =>
+            if s.length() == 1 {
+              Some(x == s.get_char(0).unwrap_or(' ').to_int())
+            } else {
+              None
+            }
+          _ => None
+        }
+        match eq {
+          Some(same) =>
+            Val::new(VBool(if op == OpEq { same } else { !same }), t)
+          None => Val::new(VUnknown, t)
+        }
       } else {
         Val::new(VUnknown, t)
       }
+  }
+}
+
+///|
+fn arith_unsigned(op : BinOp, a : Val, b : Val) -> Val {
+  let t = a.tainted || b.tainted
+  match (a.v, b.v) {
+    (VInt(x), VInt(y)) =>
+      match op {
+        OpMod =>
+          if y == 0 {
+            Val::new(VUnknown, t)
+          } else {
+            Val::new(
+              VInt(
+                (x.reinterpret_as_uint() % y.reinterpret_as_uint()).reinterpret_as_int(),
+              ),
+              t,
+            )
+          }
+        OpDiv =>
+          if y == 0 {
+            Val::new(VUnknown, t)
+          } else {
+            Val::new(
+              VInt(
+                (x.reinterpret_as_uint() / y.reinterpret_as_uint()).reinterpret_as_int(),
+              ),
+              t,
+            )
+          }
+        OpShr =>
+          Val::new(VInt((x.reinterpret_as_uint() >> y).reinterpret_as_int()), t)
+        OpLt =>
+          Val::new(VBool(x.reinterpret_as_uint() < y.reinterpret_as_uint()), t)
+        OpLe =>
+          Val::new(VBool(x.reinterpret_as_uint() <= y.reinterpret_as_uint()), t)
+        OpGt =>
+          Val::new(VBool(x.reinterpret_as_uint() > y.reinterpret_as_uint()), t)
+        OpGe =>
+          Val::new(VBool(x.reinterpret_as_uint() >= y.reinterpret_as_uint()), t)
+        _ => arith(op, a, b)
+      }
+    _ => arith(op, a, b)
   }
 }
 
@@ -426,6 +523,12 @@ fn numeric_result(d : Double, a : Val, b : Val) -> Value {
 fn eval(p : Interp, env : Map[String, Val], e : Expr) -> Val {
   match e.kind {
     EInt(n) => clean(VInt(n))
+    ETypedInt(n, _) =>
+      if n >= 0L && n <= 2147483647L {
+        clean(VInt(n.to_int()))
+      } else {
+        clean(VUnknown)
+      }
     EDouble(d) => clean(VDouble(d))
     EBool(b) => clean(VBool(b))
     EString(s) => clean(VStr(s))
@@ -483,7 +586,14 @@ fn eval(p : Interp, env : Map[String, Val], e : Expr) -> Val {
     EBin(op, l, r) => {
       let lv = eval(p, env, l)
       let rv = eval(p, env, r)
-      arith(op, lv, rv)
+      // An operand written as UNSIGNED (`to_uint()`, `0xffU`, `reinterpret_as_uint`)
+      // gives the operation unsigned semantics.  Without this `(b.to_uint() % 256U)`
+      // on the signed bit pattern -1 stayed -1 instead of 255 (S5).
+      if expr_is_unsigned_int(l) || expr_is_unsigned_int(r) {
+        arith_unsigned(op, lv, rv)
+      } else {
+        arith(op, lv, rv)
+      }
     }
     EUn(UnNeg, x) => {
       let v = eval(p, env, x)
@@ -516,6 +626,15 @@ fn eval(p : Interp, env : Map[String, Val], e : Expr) -> Val {
           unique_reads(p),
         ),
       )
+      // A PARAMETER ARRAY is caller-supplied: its length is a symbolic N,
+      // not the length of the synthesized candidate (the first candidate is
+      // empty).  An index outside the modelled candidate is therefore an
+      // ASSUMPTION that it lies in [0, N), not a witnessed out-of-bounds
+      // access (S2 of the openssl QA round).
+      let is_param_array = match base.kind {
+        EName(n) => p.param_names.contains(n)
+        _ => false
+      }
       if iv.tainted {
         // The alarm is about the OUT-OF-BOUNDS risk, and the strong finding is
         // the claim that the risk was WITNESSED.  There are three cases, and
@@ -588,9 +707,15 @@ fn eval(p : Interp, env : Map[String, Val], e : Expr) -> Val {
           iv.v.repr() +
           (match len {
             Some(n) =>
-              " (synthesized input; array length " +
-              n.to_string() +
-              " as modelled)"
+              if is_param_array {
+                " (synthesized input; parameter array, length " +
+                n.to_string() +
+                " as modelled, index assumed in bounds)"
+              } else {
+                " (synthesized input; array length " +
+                n.to_string() +
+                " as modelled)"
+              }
             None => " (synthesized input)"
           })
         match witnessed {
@@ -601,25 +726,40 @@ fn eval(p : Interp, env : Map[String, Val], e : Expr) -> Val {
                 p.file,
                 e.span.start_line,
                 p.func_name,
-                "untrusted input determines an array index; the observed index was inside the array, so no out-of-bounds access was witnessed",
+                "untrusted input determines an array index; the observed index was inside the modelled array",
                 "dynamic+symbolic",
                 0.5,
                 evidence,
               ),
             )
           Some(false) =>
-            p.findings.push(
-              Finding::new(
-                FTaintIndex,
-                p.file,
-                e.span.start_line,
-                p.func_name,
-                "tainted value reaches an array index / buffer offset",
-                "dynamic+symbolic",
-                0.8,
-                evidence,
-              ),
-            )
+            if is_param_array {
+              p.findings.push(
+                Finding::undecided(
+                  FTaintIndexRange,
+                  p.file,
+                  e.span.start_line,
+                  p.func_name,
+                  "untrusted input selects an element of a caller-supplied array; the index is assumed to be within its length (synthesized input)",
+                  "dynamic+symbolic",
+                  0.6,
+                  evidence,
+                ),
+              )
+            } else {
+              p.findings.push(
+                Finding::new(
+                  FTaintIndex,
+                  p.file,
+                  e.span.start_line,
+                  p.func_name,
+                  "tainted value reaches an array index / buffer offset",
+                  "dynamic+symbolic",
+                  0.8,
+                  evidence,
+                ),
+              )
+            }
           None =>
             // NOTHING was witnessed: the claim is an UNDECIDED one, and it
             // says why.  The policy in `policy.mbt` still calls it an error --
@@ -646,21 +786,26 @@ fn eval(p : Interp, env : Map[String, Val], e : Expr) -> Val {
         (VArr(xs), Some(d)) => {
           let i = d.to_int()
           if i < 0 || i >= xs.length() {
-            p.findings.push(
-              Finding::new(
-                FRangeViolation,
-                p.file,
-                e.span.start_line,
-                p.func_name,
-                "index out of bounds in an observed execution",
-                "dynamic",
-                1.0,
-                "index " +
-                i.to_string() +
-                " vs length " +
-                xs.length().to_string(),
-              ),
-            )
+            // The modelled length of a caller-supplied array is not the
+            // caller's length: the out-of-candidate index is assumed in
+            // bounds, not witnessed out of bounds (S2).
+            if !is_param_array {
+              p.findings.push(
+                Finding::new(
+                  FRangeViolation,
+                  p.file,
+                  e.span.start_line,
+                  p.func_name,
+                  "index out of bounds in an observed execution",
+                  "dynamic",
+                  1.0,
+                  "index " +
+                  i.to_string() +
+                  " vs length " +
+                  xs.length().to_string(),
+                ),
+              )
+            }
             Val::new(VUnknown, bv.tainted || iv.tainted)
           } else {
             let elem = xs[i]
@@ -894,7 +1039,10 @@ fn eval(p : Interp, env : Map[String, Val], e : Expr) -> Val {
       // value is the one every path agrees on, or unknown with the union of
       // their taint; an arm that returns, breaks or continues parks its
       // signal for the enclosing statement and stops the handler.
+      let saved_raised = p.raised
+      p.raised = false
       let bv = eval(p, env, base)
+      p.raised = false
       let first_val = bv.v
       let mut taint = bv.tainted
       let mut all_same = true
@@ -957,6 +1105,8 @@ fn eval(p : Interp, env : Map[String, Val], e : Expr) -> Val {
           }
         }
       }
+      let arm_raised = p.raised
+      p.raised = saved_raised || arm_raised
       if stopped {
         clean(VUnknown)
       } else if all_same {
@@ -1043,6 +1193,9 @@ fn eval_method(
   // a call, so the two spellings of the SAME call reach the analyzer by
   // different routes -- and the allocation rule has to answer to both, or
   // the same call is analysed two ways.
+  if p.raised {
+    return clean(VUnknown)
+  }
   let owner = match recv.kind {
     EName(n) => n
     _ => ""
@@ -1050,8 +1203,42 @@ fn eval_method(
   if (m == "make" || m == "new") && (owner == "Array" || owner == "FixedArray") {
     return eval_call(p, env, owner + "." + m, args, span)
   }
+  // A NON-DETERMINISTIC PRIMITIVE RETURNS A FRESH VALUE PER CALL.
+  //
+  // `@random.uint32()` is not a constant.  Modelled as an unknown, the
+  // `while octet == b'\x00'` loop that rejects a zero octet took its body on
+  // every check and a long caller burned the step budget inside it (S4 of
+  // the openssl QA round).  The sequence is deterministic -- derived from
+  // the trial, the call ordinal and a FIXED base -- so two runs of the same
+  // tree agree, and every call is a different value.
+  if owner == "@random" &&
+    (
+      m == "uint32" ||
+      m == "uint64" ||
+      m == "int32" ||
+      m == "next_uint32" ||
+      m == "next_uint64" ||
+      m == "next_int32"
+    ) {
+    p.fresh = p.fresh + 1
+    let fresh = (p.fresh * 97 + p.trial * 31 + 17) % 254 + 1
+    return Val::new(VInt(fresh), false)
+  }
   let rv = eval(p, env, recv)
-  if m == "length" {
+  if m == "to_byte" {
+    match rv.v {
+      VInt(n) => Val::new(VInt(n & 255), rv.tainted)
+      _ => Val::new(VUnknown, rv.tainted)
+    }
+  } else if m == "to_uint" ||
+    m == "to_int" ||
+    m == "reinterpret_as_int" ||
+    m == "reinterpret_as_uint" {
+    match rv.v {
+      VInt(n) => Val::new(VInt(n), rv.tainted)
+      _ => Val::new(VUnknown, rv.tainted)
+    }
+  } else if m == "length" {
     // The LENGTH is the container's SIZE, and the size is not the contents.
     //
     // MEASURED on `riantr/moonbit_openssh@0.2.4`: the length inherited the
@@ -1201,6 +1388,10 @@ fn eval_call(
   args : Array[Expr],
   span : Span,
 ) -> Val {
+  // A raised path does not evaluate further calls.
+  if p.raised {
+    return clean(VUnknown)
+  }
   // The parser renders a qualified path with a DOT -- `Array::make(n)`
   // becomes the call name `Array.make` -- so the `::` spelling never
   // arrives here, and a rule that matches only that spelling is DEAD.
@@ -1349,6 +1540,16 @@ fn eval_call(
       ),
     )
     clean(VUnit)
+  } else if name == "raise" {
+    // A `raise` TERMINATES THE PATH: the statements after it in this
+    // function -- and in its callers, until a catch -- do not run.  Without
+    // this, a guard such as `if len < 0 { raise ... }` fell through to
+    // `FixedArray::make(len)` in the model (S3 of the openssl QA round).
+    for a in args {
+      let _ = eval(p, env, a)
+    }
+    p.raised = true
+    clean(VUnknown)
   } else if name == "require" || name == "assert_true" || name == "assert_eq" {
     let _ = if args.length() > 0 { eval(p, env, args[0]) } else { clean(VUnit) }
     clean(VUnit)
@@ -1486,6 +1687,12 @@ fn call_user(p : Interp, target : Func, args : Array[Val], span : Span) -> Val {
   let saved_func = p.func_name
   let saved_file = p.file
   let saved_reads = p.reads.copy()
+  let saved_params = p.param_names
+  let params : Map[String, Bool] = Map([])
+  for prm in target.params {
+    params[prm.name] = true
+  }
+  p.param_names = params
   p.depth = p.depth + 1
   p.func_name = target.name
   p.file = target.file
@@ -1518,6 +1725,7 @@ fn call_user(p : Interp, target : Func, args : Array[Val], span : Span) -> Val {
   p.depth = p.depth - 1
   p.func_name = saved_func
   p.file = saved_file
+  p.param_names = saved_params
   for r in saved_reads {
     p.reads.push(r)
   }
@@ -1542,6 +1750,9 @@ fn exec_block(
   fn_name : String,
 ) -> Signal {
   for s in stmts {
+    if p.raised {
+      return Normal
+    }
     if p.steps >= p.max_steps {
       if !p.budget {
         p.budget = true
@@ -1558,12 +1769,15 @@ fn exec_block(
         // report's "the step budget (100000 steps) was not reached" and this
         // finding's "the execution budget was exhausted" could not tell which
         // one had run out.  So this finding names its own.
+        // THE BUDGET'S OWNER, not the innermost callee (open defect 4.1 of
+        // STATUS): the counter belongs to the entry function's trial, so the
+        // claim and its event are filed against the entry function.
         p.findings.push(
           Finding::undecided(
             FBudget,
-            p.file,
-            s.span.start_line,
-            fn_name,
+            p.entry_file,
+            p.entry_line,
+            p.entry_name,
             "this function's own step budget was exhausted: the rest of this function was not executed, so no claim about it was decided",
             "dynamic",
             0.6,
@@ -1573,9 +1787,9 @@ fn exec_block(
         p.events.push(
           TraceEvent::new(
             EvBudget,
-            fn_name,
-            p.file,
-            s.span.start_line,
+            p.entry_name,
+            p.entry_file,
+            p.entry_line,
             s.id,
             "",
             "",
@@ -1645,7 +1859,7 @@ fn exec_stmt(
                         Some(d) =>
                           if d.to_int() >= 0 && d.to_int() < xs.length() {
                             xs[d.to_int()] = v.v
-                          } else {
+                          } else if !p.param_names.contains(n) {
                             p.findings.push(
                               Finding::new(
                                 FRangeViolation,
@@ -1719,7 +1933,7 @@ fn exec_stmt(
       let mut iterations = 0
       let mut result = Normal
       let skips_before = p.unmodelled_skips
-      while iterations < 64 && p.steps < p.max_steps {
+      while iterations < 64 && p.steps < p.max_steps && !p.raised {
         let cv = eval(p, env, cond)
         p.events.push(
           TraceEvent::new(
@@ -1843,7 +2057,7 @@ fn exec_stmt(
       let iv = eval(p, env, init)
       env[name] = iv
       let mut iterations = 0
-      while iterations < 64 && p.steps < p.max_steps {
+      while iterations < 64 && p.steps < p.max_steps && !p.raised {
         let cv = eval(p, env, cond)
         // The loop's TRIP COUNT may depend on untrusted data. That is a claim
         // about how many times the body runs -- not a claim that the body's
@@ -1926,7 +2140,8 @@ fn exec_stmt(
             let tainted = sv.tainted || ev.tainted
             let mut i = lo
             while (if inclusive { i <= hi } else { i < hi }) &&
-                  p.steps < p.max_steps {
+                  p.steps < p.max_steps &&
+                  !p.raised {
               seed_reads(p, range_reads)
               bind_for_binders(p, env, names, VInt(i), tainted, s.span, s.id)
               let sig = exec_block(p, env, body, fn_name)
@@ -1945,7 +2160,7 @@ fn exec_stmt(
           match src.v {
             VArr(xs) => {
               let mut i = 0
-              while i < xs.length() && p.steps < p.max_steps {
+              while i < xs.length() && p.steps < p.max_steps && !p.raised {
                 seed_reads(p, src_names)
                 bind_for_binders(
                   p,
@@ -2120,6 +2335,12 @@ pub fn run_function(
   let p = Interp::new(funcs, opts, trial, ffi)
   p.func_name = fn_name.name
   p.file = fn_name.file
+  // THE BUDGET'S OWNER: the entry function.  A budget finding names this
+  // function and its declaration line, not the innermost callee that was
+  // executing when the counter ran out (open defect 4.1).
+  p.entry_name = fn_name.name
+  p.entry_file = fn_name.file
+  p.entry_line = fn_name.span.start_line
   p.global_values = global_values
   let env : Map[String, Val] = Map([])
   let trials = if inputs.length() > 0 {
@@ -2127,12 +2348,19 @@ pub fn run_function(
   } else {
     synthesize(fn_name, opts.trials)
   }
+  let param_names : Map[String, Bool] = Map([])
+  for prm in fn_name.params {
+    param_names[prm.name] = true
+  }
+  p.param_names = param_names
   let mut i = 0
   let mut run = 0
   while i < trials.length() {
     let input = trials[i]
     p.trial = i
     p.steps = 0
+    p.fresh = 0
+    p.raised = false
     let n = if input.args.length() < fn_name.params.length() {
       input.args.length()
     } else {

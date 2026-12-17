@@ -166,6 +166,8 @@ pub fn is_space(Char) -> Bool
 
 pub fn is_string_type(String) -> Bool
 
+pub fn is_test_helper_file(String) -> Bool
+
 pub fn is_upper_name(String) -> Bool
 
 pub fn json_escape(String) -> String
@@ -590,6 +592,7 @@ pub fn Expr::unknown(Span, String) -> Self
 
 pub(all) enum ExprKind {
   EInt(Int32)
+  ETypedInt(Int64, String)
   EDouble(Double)
   EBool(Bool)
   EString(String)
@@ -720,11 +723,17 @@ pub struct Finding {
   evidence : String
   verdict : FindingVerdict
 }
+pub fn Finding::assumption(Self) -> String
+pub fn Finding::cluster_evidence(Self) -> String
+pub fn Finding::cluster_message(Self) -> String
 pub fn Finding::equal(Self, Self) -> Bool
+pub fn Finding::model_state(Self) -> String
 pub fn Finding::new(FindingKind, String, Int32, String, String, String, Double, String) -> Self
 pub fn Finding::not_equal(Self, Self) -> Bool
+pub fn Finding::reason_code(Self) -> String
 pub fn Finding::severity(Self) -> String
 pub fn Finding::undecided(FindingKind, String, Int32, String, String, String, Double, String) -> Self
+pub fn Finding::witnessed(Self) -> String
 
 #derive(Eq)
 pub(all) enum FindingKind {

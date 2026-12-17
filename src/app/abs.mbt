@@ -483,6 +483,56 @@ fn abs_cmp(
 }
 
 ///|
+/// Is this expression an UNSIGNED integer expression?
+///
+/// The abstract domain's interval is signed 32-bit, so a `UInt` parameter is
+/// TOP.  The OPERATOR's own type still says the value cannot be negative:
+/// `x % 256U`, `x & 0xffU` and `x << 8U` are unsigned because the literal
+/// operand says so, and their result has a lower bound of zero.
+fn expr_is_unsigned_int(e : Expr) -> Bool {
+  match e.kind {
+    ETypedInt(_, ty) => ty == "UInt" || ty == "UInt64"
+    EMethod(_, m, _) =>
+      m == "to_uint" || m == "reinterpret_as_uint" || m == "to_uint64"
+    _ => false
+  }
+}
+
+///|
+/// The smallest `2^k - 1` that is at least `n` (0 for a non-positive n).
+/// It is the upper bound of `a | b` and `a ^ b` over non-negative operands
+/// whose high bounds are `n`.
+fn abs_bitmask_hi(n : Int32) -> Int32 {
+  if n <= 0 {
+    return 0
+  }
+  let mut m : Int64 = 1L
+  let target = n.to_int64()
+  while m <= target && m < 2147483648L {
+    m = m * 2L
+  }
+  if m > 2147483648L {
+    2147483647
+  } else {
+    (m - 1L).to_int()
+  }
+}
+
+///|
+/// Is the index's interval PROVABLY inside the array's known length?
+///
+/// The length is a single unknown number in `[lo_len, hi_len]`; the index is
+/// inside it only when `0 <= il <= ih < lo_len`.  This is the case a
+/// constant table gives: `aes_sbox[x & 0xff]` has `x & 0xff` in `[0,255]`
+/// and the table's length is exactly 256.
+fn abs_index_inside_interval(base : AbsVal, idx : AbsVal) -> Bool {
+  match (base, idx) {
+    (AArr(lo_len, _, _), AInt(il, ih)) => il >= 0 && ih < lo_len
+    _ => false
+  }
+}
+
+///|
 fn abs_binop(
   ctx : AbsContext,
   st : AbsState,
@@ -494,6 +544,7 @@ fn abs_binop(
   b : AbsCell,
 ) -> AbsCell {
   let t = srcs_union(a.srcs, b.srcs)
+  let unsigned_op = expr_is_unsigned_int(a_expr) || expr_is_unsigned_int(b_expr)
   // A divisor the state knows to be NON-ZERO cannot divide by zero.  The
   // loop-bound facts (`relation.mbt`) record that a divisor is a factor of a
   // bound the loop body only runs under while the bound is positive; the
@@ -596,8 +647,12 @@ fn abs_binop(
             if m < 0L {
               m = 0L
             }
-            // The sign of the remainder is the sign of the dividend.
-            let (lo, hi) = if al >= 0 && ah <= 0 {
+            // The sign of the remainder is the sign of the dividend.  For
+            // an UNSIGNED operation the dividend cannot be negative, so the
+            // remainder is in [0, m]: `x % 256U` is in [0, 255].
+            let (lo, hi) = if unsigned_op {
+              (0L, m)
+            } else if al >= 0 && ah <= 0 {
               (0L, 0L)
             } else if al >= 0 {
               (0L, m)
@@ -610,6 +665,64 @@ fn abs_binop(
             AbsCell::new(AInt(clo, chi), t)
           }
         }
+        OpBitAnd =>
+          // A mask with a non-negative constant (or any non-negative
+          // operand) cannot set a bit above the mask, so the result is in
+          // [0, mask] -- for a SIGNED dividend too: `x & 0xff` is in
+          // [0, 255] whatever the sign of `x`.
+          if bl == bh && bl >= 0 {
+            AbsCell::new(AInt(0, bl), t)
+          } else if al == ah && al >= 0 {
+            AbsCell::new(AInt(0, al), t)
+          } else if al >= 0 && bl >= 0 {
+            let hi = if ah < bh { ah } else { bh }
+            AbsCell::new(AInt(0, hi), t)
+          } else {
+            AbsCell::new(ATop, t)
+          }
+        OpBitOr =>
+          if al >= 0 && bl >= 0 {
+            if al == ah && bl == bh {
+              AbsCell::new(AInt(al | bl, al | bl), t)
+            } else {
+              let hi = abs_bitmask_hi(if ah > bh { ah } else { bh })
+              let lo = if al > bl { al } else { bl }
+              AbsCell::new(AInt(lo, hi), t)
+            }
+          } else {
+            AbsCell::new(ATop, t)
+          }
+        OpBitXor =>
+          if al >= 0 && bl >= 0 {
+            if al == ah && bl == bh {
+              AbsCell::new(AInt(al ^ bl, al ^ bl), t)
+            } else {
+              let hi = abs_bitmask_hi(if ah > bh { ah } else { bh })
+              AbsCell::new(AInt(0, hi), t)
+            }
+          } else {
+            AbsCell::new(ATop, t)
+          }
+        OpShl =>
+          if al >= 0 && bl >= 0 && bh <= 30 {
+            let lo = al.to_int64() << bl
+            let hi = ah.to_int64() << bh
+            if lo >= 0L && hi <= 2147483647L {
+              AbsCell::new(AInt(lo.to_int(), hi.to_int()), t)
+            } else {
+              AbsCell::new(ATop, t)
+            }
+          } else {
+            AbsCell::new(ATop, t)
+          }
+        OpShr =>
+          if al >= 0 && bl >= 0 && bh <= 30 {
+            // For a non-negative value an arithmetic shift is a logical
+            // one, and it is monotone in both operands.
+            AbsCell::new(AInt(al >> bh, ah >> bl), t)
+          } else {
+            AbsCell::new(ATop, t)
+          }
         OpEq => {
           let (ct, cf) = abs_cmp(
             OpEq,
@@ -712,6 +825,50 @@ fn abs_binop(
         // MoonBit has no `Sub` for arrays, so `OpAdd` is the only operation
         // that can reach this arm with two arrays; the rest is TOP.
         AbsCell::new(ATop, t)
+      }
+    (ATop, AInt(bl, bh)) =>
+      // A TOP dividend is the normal shape of an unsigned parameter (the
+      // signed interval domain cannot hold [0, 2^32-1]) or of a byte that
+      // came out of a table.  The mask/modulus STILL bounds the result.
+      match op {
+        OpMod =>
+          if bh > 0 {
+            let mag_b = abs_magnitude(bl, bh)
+            let mut m = mag_b - 1L
+            if m < 0L {
+              m = 0L
+            }
+            let (lo, hi) = if unsigned_op { (0L, m) } else { (-m, m) }
+            let (clo, chi) = eva_clamp32(lo, hi)
+            AbsCell::new(AInt(clo, chi), t)
+          } else {
+            AbsCell::new(ATop, t)
+          }
+        OpBitAnd =>
+          if bl >= 0 {
+            AbsCell::new(AInt(0, bh), t)
+          } else {
+            AbsCell::new(ATop, t)
+          }
+        OpBitOr | OpBitXor =>
+          if unsigned_op && bl >= 0 {
+            AbsCell::new(AInt(0, abs_bitmask_hi(bh)), t)
+          } else {
+            AbsCell::new(ATop, t)
+          }
+        _ => AbsCell::new(ATop, t)
+      }
+    (AInt(al, ah), ATop) =>
+      match op {
+        OpBitAnd =>
+          if al == ah && al >= 0 {
+            AbsCell::new(AInt(0, al), t)
+          } else if al >= 0 {
+            AbsCell::new(AInt(0, ah), t)
+          } else {
+            AbsCell::new(ATop, t)
+          }
+        _ => AbsCell::new(ATop, t)
       }
     _ => AbsCell::new(ATop, t)
   }
@@ -1650,6 +1807,15 @@ fn abs_eval(
   ctx.steps = ctx.steps + 1
   match e.kind {
     EInt(n) => AbsCell::new(AInt(n, n), [])
+    ETypedInt(n, _) =>
+      // A suffixed literal has an EXACT value when it fits the 32-bit
+      // interval domain; a larger one stays TOP, because a range claimed
+      // for it would be a range of the wrong type.
+      if n >= 0L && n <= 2147483647L {
+        AbsCell::new(AInt(n.to_int(), n.to_int()), [])
+      } else {
+        AbsCell::new(ATop, [])
+      }
     EDouble(d) => AbsCell::new(ADouble(d, d), [])
     EBool(b) =>
       // A boolean LITERAL is known EXACTLY: `true` can be true and cannot be
@@ -1772,7 +1938,8 @@ fn abs_eval(
       let bounded = match ci.v {
         AInt(il, _) =>
           index_is_bounded_by(st, base, idx, il) ||
-          index_is_length_relative(base, idx, arr_lo)
+          index_is_length_relative(base, idx, arr_lo) ||
+          abs_index_inside_interval(cb.v, ci.v)
         _ => false
       }
       if srcs_tainted(ci.srcs) && is_array && !bounded {
@@ -2021,7 +2188,38 @@ fn abs_eval(
             _ => ()
           }
         }
-        if m == "length" {
+        // INTEGER CONVERSIONS KEEP THE RANGE THEY CAN REPRESENT.
+        //
+        // `(x & 0xffU).to_byte()`, `b.to_uint().reinterpret_as_int()` and
+        // the signed/unsigned casts are everywhere in crypto code, and each
+        // one used to collapse the interval to TOP -- which then made every
+        // table lookup through the converted value a tainted index.
+        if m == "to_byte" {
+          match cr.v {
+            AInt(l, h) =>
+              if l >= 0 {
+                AbsCell::new(AInt(0, if h < 255 { h } else { 255 }), t)
+              } else {
+                AbsCell::new(ATop, t)
+              }
+            _ => AbsCell::new(ATop, t)
+          }
+        } else if m == "to_int" || m == "reinterpret_as_int" {
+          match cr.v {
+            AInt(l, h) => AbsCell::new(AInt(l, h), t)
+            _ => AbsCell::new(ATop, t)
+          }
+        } else if m == "to_uint" || m == "reinterpret_as_uint" {
+          match cr.v {
+            AInt(l, h) =>
+              if l >= 0 {
+                AbsCell::new(AInt(l, h), t)
+              } else {
+                AbsCell::new(ATop, t)
+              }
+            _ => AbsCell::new(ATop, t)
+          }
+        } else if m == "length" {
           match cr.v {
             // The LENGTH is the array's SIZE, so the length's taint is the
             // size's taint -- the sources that decide HOW MANY elements there

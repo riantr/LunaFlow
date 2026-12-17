@@ -247,7 +247,12 @@ try {
   // on. The EXPECTATION is read off the corpus this script wrote, so the
   // rule is not written down twice -- the tool owns it (`scope.mbt`), and
   // this check asks whether what the tool did agrees with the tree.
-  const expectedScope = (file) => (file.startsWith('.ref/') ? 'dependency' : 'project');
+  const expectedScope = (file) =>
+    file.startsWith('.ref/')
+      ? 'dependency'
+      : file.endsWith('_test.mbt') || file.endsWith('_wbtest.mbt')
+        ? 'test'
+        : 'project';
 
   let sidecarWrong = 0;
   for (const r of rows) {
@@ -261,6 +266,7 @@ try {
 
   const projectRows = rows.filter((r) => r.scope === 'project').length;
   const dependencyRows = rows.filter((r) => r.scope === 'dependency').length;
+  const testRows = rows.filter((r) => r.scope === 'test').length;
   check(
     'the corpus produced findings on BOTH sides, so the scope split is not vacuous',
     projectRows > 0 && dependencyRows > 0,
@@ -269,19 +275,22 @@ try {
 
   check(
     "the summary's scope counts add up to its finding count",
-    summary.findings_project + summary.findings_dependency === summary.findings,
-    `project ${summary.findings_project} dependency ${summary.findings_dependency} total ${summary.findings}`,
+    summary.findings_project + summary.findings_test + summary.findings_dependency === summary.findings,
+    `project ${summary.findings_project} test ${summary.findings_test} dependency ${summary.findings_dependency} total ${summary.findings}`,
   );
   check(
     "the summary's scope counts are the sidecar's",
-    summary.findings_project === projectRows && summary.findings_dependency === dependencyRows,
-    `summary ${summary.findings_project}/${summary.findings_dependency} sidecar ${projectRows}/${dependencyRows}`,
+    summary.findings_project === projectRows &&
+      summary.findings_test === testRows &&
+      summary.findings_dependency === dependencyRows,
+    `summary ${summary.findings_project}/${summary.findings_test}/${summary.findings_dependency} sidecar ${projectRows}/${testRows}/${dependencyRows}`,
   );
 
   // The report's own scope section, and the scope cell of every findings row.
   const scopeSection = md.split('### 10.1')[1] || '';
   const reportProject = /\| project \| (\d+) \|/.exec(scopeSection);
   const reportDependency = /\| dependency \| (\d+) \|/.exec(scopeSection);
+  const reportTest = /\| test \| (\d+) \|/.exec(scopeSection);
   check(
     "the report's scope section states the project's count",
     reportProject !== null && Number(reportProject[1]) === projectRows,
@@ -291,6 +300,11 @@ try {
     "the report's scope section states the dependency's count",
     reportDependency !== null && Number(reportDependency[1]) === dependencyRows,
     reportDependency ? reportDependency[1] : 'no 10.1',
+  );
+  check(
+    "the report's scope section states the test's count",
+    reportTest !== null && Number(reportTest[1]) === testRows,
+    reportTest ? reportTest[1] : 'no 10.1',
   );
 
   // Every row of a findings table carries a scope cell, and it agrees with
@@ -304,10 +318,11 @@ try {
     if (!loc) continue;
     const i = cells.indexOf('project');
     const j = cells.indexOf('dependency');
-    if (i < 0 && j < 0) continue;
+    const k = cells.indexOf('test');
+    if (i < 0 && j < 0 && k < 0) continue;
     scopeCells += 1;
     const want = expectedScope(loc.replace(/:[0-9]+$/, ''));
-    const got = i >= 0 ? 'project' : 'dependency';
+    const got = i >= 0 ? 'project' : j >= 0 ? 'dependency' : 'test';
     if (want !== got) wrongScopeCells += 1;
   }
   check(

@@ -114,20 +114,25 @@ test "the minimiser returns an input that reproduces the finding" {
   let ast = mod_of(LOOKUP_SRC)
   let opts = RunOptions::default()
   let run = run_module(ast, opts)
-  // The run itself found the index findings: the index is untrusted.
+  // The run itself found the index findings: the index is untrusted.  The
+  // array is a caller-supplied parameter, so its out-of-candidate index is
+  // an assumption (undecided TAINT-INDEX-RANGE) and the in-range read is the
+  // one decided claim (S2 of the openssl QA round); the out-of-bounds
+  // RANGE-VIOLATION is not filed against the synthesized array.
   let mut saw_index = false
   for f in run.findings {
-    if f.kind == FTaintIndex {
+    if f.kind == FTaintIndex || f.kind == FTaintIndexRange {
       saw_index = true
     }
   }
   inspect(saw_index, content="true")
   let res = minimize_counterexamples(ast, opts, run.findings, 10, 500)
-  // Three sites at the one read: the tainted index, the out-of-bounds read,
-  // and the in-range tainted index.
-  inspect(res.minimised, content="3")
+  // The in-range read is the one decided claim; the undecided parameter
+  // assumption stays a requested row that is not minimised.
+  inspect(res.minimised, content="1")
   inspect(res.without, content="0")
   inspect(res.not_input, content="0")
+  inspect(res.requested, content="2")
   let cx = res.counterexamples[0]
   inspect(cx.entry, content="lookup")
   inspect(cx.fn_name, content="lookup")
@@ -255,7 +260,7 @@ test "the minimisation is bounded, and says when the bound stopped it" {
   inspect(res.tried, content="1")
   inspect(res.minimised, content="0")
   // And the findings that were not reached are counted, not dropped.
-  inspect(res.without, content="3")
+  inspect(res.without, content="1")
 }
 
 ///|
@@ -265,8 +270,8 @@ test "the limit bounds how many findings are minimised" {
   let run = run_module(ast, opts)
   let res = minimize_counterexamples(ast, opts, run.findings, 1, 500)
   inspect(res.minimised, content="1")
-  inspect(res.skipped, content="2")
-  inspect(res.requested, content="3")
+  inspect(res.skipped, content="0")
+  inspect(res.requested, content="2")
 }
 
 ///|

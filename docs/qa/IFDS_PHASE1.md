@@ -276,7 +276,7 @@ like any other, and Phase 1 shows up in it.
 | the 0.1.29 release (`8e50769`) | 51 | 6,388 | 9,903 | 46 | 7 |
 | the D1+D2 tree (`7e35063`) | 53 | 6,579 | 9,903 | **59** | 7 |
 | the Phase-1 tree | 54 | 6,644 | 10,198 | **54** | 8 |
-| the repaired tree | 94 | 14,396 | 1,137,282 | **136** | 31 |
+| the repaired tree | 96 | 15,028 | 1,115,880 | **181** | 31 |
 
 The **59 → 54** is Phase 1: the blanket rule invented **five** findings on this
 tree — four in `src/app/interp.mbt` and one in `fixtures/vuln_demo` — and they
@@ -311,13 +311,16 @@ has the measurement.
 markdown corpus added three files, and the abstract layer's gap guard took one
 false claim away. `docs/qa/MARKDOWN_REPORT.md` §4.1 has the measurement.
 
-**AND THE LIVE ROW IS THIS TREE** (`94 files, 14,396 statements, 1,137,282 L1
-events, 136 L2 findings, 31 taint sinks`): the round that answers the
+**AND THE LIVE ROW IS THIS TREE** (`96 files, 15,028 statements, 1,115,880 L1
+events, 181 L2 findings, 31 taint sinks`): the round that answers the
 causalnex QA added one test file, the relation helpers, the call-site premise
 summary and the §5.10 bound with its wbtest, and the L2 count did not move —
 the round changes verdicts and suppression, not how many L2 claims the
-abstract layer makes on this source. `docs/qa/STATUS_2026-12-13.md` §21 has the
-measurement.
+abstract layer makes on this source. The round that answers the openssl QA
+(round 11) then added `src/app/classify.mbt` and `src/app/qa_round11_wbtest.mbt`
+(94 -> 96 files, 14,396 -> 15,028 statements) and the typed-int/bitwise model
+moved the L2 count 136 -> 181. `docs/qa/STATUS_2026-12-13.md` §21 and §22 have
+the measurements.
 
 The `git worktree` of the 0.1.29 release also **reproduced the README's
 committed self-scan row exactly** — 51 files, 6,388 statements, 9,903 events,

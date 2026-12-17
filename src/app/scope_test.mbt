@@ -43,6 +43,17 @@ test "the rule is the FIRST segment of the path" {
 }
 
 ///|
+test "a test file of the analysed module is the test scope" {
+  // A test's assertions are not a signal about the production code's
+  // runtime inputs, so tests are a scope of their own and do not inflate
+  // the project total (S8 of the openssl QA round).
+  inspect(@app.scope_of("src/x/foo_test.mbt"), content="test")
+  inspect(@app.scope_of("src/x/foo_wbtest.mbt"), content="test")
+  inspect(@app.scope_of("src/x/foo.mbt"), content="project")
+  inspect(@app.scope_of("vendor/x_test.mbt"), content="dependency")
+}
+
+///|
 test "the scope and the boolean agree" {
   inspect(@app.is_dependency_file(".ref/core/array/array.mbt"), content="true")
   inspect(@app.is_dependency_file("md/digest.mbt"), content="false")

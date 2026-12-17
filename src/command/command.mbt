@@ -862,6 +862,10 @@ fn findings_jsonl(fs : Array[@app.Finding]) -> String {
     out.write_string(f.severity())
     out.write_string("\",\"verdict\":\"")
     out.write_string(f.verdict.code())
+    // The REASON CODE: the condition, in a stable vocabulary, independent of
+    // the sentence wording (S7 of the openssl QA round).
+    out.write_string("\",\"reason\":\"")
+    out.write_string(@app.json_escape(f.reason_code()))
     out.write_string("\",\"fn\":\"")
     out.write_string(@app.json_escape(f.fn_name))
     out.write_string("\",\"file\":\"")
@@ -893,6 +897,15 @@ fn findings_jsonl(fs : Array[@app.Finding]) -> String {
     out.write_string(@app.format_double(f.confidence))
     out.write_string(",\"evidence\":\"")
     out.write_string(@app.json_escape(f.evidence))
+    // THE ASSUMPTION, THE WITNESS AND THE MODEL STATE (S6 of the openssl QA
+    // round): what the claim rests on, whether a concrete execution showed
+    // it, and which engine produced it.
+    out.write_string("\",\"assumption\":\"")
+    out.write_string(@app.json_escape(f.assumption()))
+    out.write_string("\",\"witnessed\":\"")
+    out.write_string(f.witnessed())
+    out.write_string("\",\"model_state\":\"")
+    out.write_string(@app.json_escape(f.model_state()))
     out.write_string("\"}\n")
   }
   out.to_string()
@@ -1400,6 +1413,7 @@ fn summary_json(
   // against a vendored dependency's.  The total is the same number the
   // sidecar holds, because it is counted with the same rule.
   let mut project_n = 0
+  let mut test_n = 0
   let mut dependency_n = 0
   // The SEVERITY DISTRIBUTION, on the same deduplicated set, through the
   // same `Finding::severity` the tables and the sidecar use -- so a CI reader
@@ -1409,8 +1423,11 @@ fn summary_json(
   let mut info_n = 0
   let mut certain_n = 0
   for f in findings {
-    if @app.is_dependency_file(f.file) {
+    let sc = @app.scope_of(f.file)
+    if sc == "dependency" {
       dependency_n = dependency_n + 1
+    } else if sc == "test" {
+      test_n = test_n + 1
     } else {
       project_n = project_n + 1
     }
@@ -1428,6 +1445,7 @@ fn summary_json(
   }
   out.write_string("  \"findings\": " + findings.length().to_string() + ",\n")
   out.write_string("  \"findings_project\": " + project_n.to_string() + ",\n")
+  out.write_string("  \"findings_test\": " + test_n.to_string() + ",\n")
   out.write_string(
     "  \"findings_dependency\": " + dependency_n.to_string() + ",\n",
   )
@@ -1446,12 +1464,16 @@ fn summary_json(
   // reader can see how much of it is observed and how much is a may-claim.
   let mut dynamic_n = 0
   let mut budget_n = 0
+  let budget_fns : Array[String] = []
   for f in findings {
     if f.mode.has_prefix("dynamic") {
       dynamic_n = dynamic_n + 1
     }
     if f.kind == @app.FBudget {
       budget_n = budget_n + 1
+      if !budget_fns.contains(f.fn_name) {
+        budget_fns.push(f.fn_name)
+      }
     }
   }
   out.write_string("  \"findings_dynamic\": " + dynamic_n.to_string() + ",\n")
@@ -1461,6 +1483,11 @@ fn summary_json(
     ",\n",
   )
   out.write_string("  \"findings_budget\": " + budget_n.to_string() + ",\n")
+  // BUDGET-EXCEEDED is a COVERAGE number: how many functions the step budget
+  // left undecided (S8 of the openssl QA round).
+  out.write_string(
+    "  \"budget_functions\": " + budget_fns.length().to_string() + ",\n",
+  )
   out.write_string("  \"families\": " + family_counts_json(findings) + ",\n")
   // THE COUNTEREXAMPLES, AS COUNTS.
   //
@@ -1963,6 +1990,17 @@ async fn analyze(opts : Opts) -> Unit {
   let trace_path = @app.path_join(opts.out, stem + "_trace.jsonl")
   let summary_path = @app.path_join(opts.out, stem + "_summary.json")
   let findings_path = @app.path_join(opts.out, stem + "_findings.jsonl")
+  // A RERUN ON THE DEFAULT DIRECTORY OVERWRITES IT; say so instead of doing
+  // it silently (S10 of the openssl QA round).  `--out` is the way to keep a
+  // run separate.
+  if opts.out == "_build/qa/lunaflow" &&
+    (path_exists(report_path) catch { _ => false }) {
+    println(
+      "NOTE\tdefault output directory `" +
+      opts.out +
+      "` already holds a report; this run overwrites it. Pass --out <dir> to keep this run separate.",
+    )
+  }
   let counterexamples_path = @app.path_join(
     opts.out,
     stem + "_counterexamples.jsonl",
@@ -2417,6 +2455,20 @@ async fn ensure_dir(path : String) -> Unit {
   @fs.mkdir(path, recursive=true) catch {
     _ => ()
   }
+}
+
+///|
+#cfg(any(target="native", target="wasm"))
+async fn path_exists(path : String) -> Bool {
+  @fs.exists(path) catch {
+    _ => false
+  }
+}
+
+///|
+#cfg(not(any(target="native", target="wasm")))
+async fn path_exists(_path : String) -> Bool {
+  false
 }
 
 ///|

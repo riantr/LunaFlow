@@ -124,6 +124,11 @@ const REPAIRS = [
     id: 'R3',
     what: 'the remainder is bounded by the dividend again',
     file: 'abs.mbt',
+    // The FROM TEXT FOLLOWS THE TREE, and the tree moved: the OpMod arm
+    // gained the `unsigned_op` branch when typed/unsigned intervals landed,
+    // so the old shape was no longer there for the mutation to replace. The
+    // MUTATION is still the same one: bound the remainder by the LARGER of
+    // the two magnitudes (the dividend) instead of the divisor.
     from: [
       '          let mag_a = abs_magnitude(al, ah)',
       '          let mag_b = abs_magnitude(bl, bh)',
@@ -138,8 +143,12 @@ const REPAIRS = [
       '            if m < 0L {',
       '              m = 0L',
       '            }',
-      '            // The sign of the remainder is the sign of the dividend.',
-      '            let (lo, hi) = if al >= 0 && ah <= 0 {',
+      '            // The sign of the remainder is the sign of the dividend.  For',
+      '            // an UNSIGNED operation the dividend cannot be negative, so the',
+      '            // remainder is in [0, m]: `x % 256U` is in [0, 255].',
+      '            let (lo, hi) = if unsigned_op {',
+      '              (0L, m)',
+      '            } else if al >= 0 && ah <= 0 {',
       '              (0L, 0L)',
       '            } else if al >= 0 {',
       '              (0L, m)',

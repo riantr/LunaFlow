@@ -44,12 +44,13 @@ fn ul_first_let(sf : SourceFile) -> Expr? {
 }
 
 ///|
-fn ul_unknown_text(sf : SourceFile) -> String {
+fn ul_literal_text(sf : SourceFile) -> String {
   match ul_first_let(sf) {
     Some(e) =>
       match e.kind {
-        EUnknown(t) => t
-        _ => "not-unknown"
+        ETypedInt(_, _) => e.render()
+        EUnknown(t) => "unknown:" + t
+        _ => "not-typed"
       }
     None => "no-let"
   }
@@ -71,40 +72,36 @@ test "the UInt64 suffix is part of one token" {
 }
 
 ///|
-test "a UInt64 literal seeds an unknown UInt64 value" {
+test "a UInt64 literal seeds a typed value with its suffix" {
   let src =
     #|pub fn f() -> Unit {
     #|  let x = 0UL
     #|}
-  inspect(ul_unknown_text(parse_file("t.mbt", src)), content="UInt64 literal")
+  inspect(ul_literal_text(parse_file("t.mbt", src)), content="0UL")
   let src_hex =
     #|pub fn f() -> Unit {
     #|  let x = 0xFFFF_FFFF_FFFF_FFFFUL
     #|}
   inspect(
-    ul_unknown_text(parse_file("t.mbt", src_hex)),
-    content="UInt64 literal",
+    ul_literal_text(parse_file("t.mbt", src_hex)),
+    content="18446744073709551615UL",
   )
   let src_sep =
     #|pub fn f() -> Unit {
     #|  let x = 1_000UL
     #|}
-  inspect(
-    ul_unknown_text(parse_file("t.mbt", src_sep)),
-    content="UInt64 literal",
-  )
-  // Negative controls: the one-character suffix keeps its own type, and an
-  // unsuffixed literal is still an interval value.
+  inspect(ul_literal_text(parse_file("t.mbt", src_sep)), content="1000UL")
+  // Negative controls: the one-character suffix keeps its own type.
   let src_l =
     #|pub fn f() -> Unit {
     #|  let x = 15L
     #|}
-  inspect(ul_unknown_text(parse_file("t.mbt", src_l)), content="Int64 literal")
+  inspect(ul_literal_text(parse_file("t.mbt", src_l)), content="15L")
   let src_u =
     #|pub fn f() -> Unit {
     #|  let x = 15U
     #|}
-  inspect(ul_unknown_text(parse_file("t.mbt", src_u)), content="UInt literal")
+  inspect(ul_literal_text(parse_file("t.mbt", src_u)), content="15U")
 }
 
 ///|
@@ -166,8 +163,8 @@ test "a UInt64 literal range is one ERange with both ends read" {
     SForIn(_, iter, _) =>
       match iter.kind {
         ERange(a, b, inclusive) => {
-          inspect(a.render(), content="UInt64 literal")
-          inspect(b.render(), content="UInt64 literal")
+          inspect(a.render(), content="0UL")
+          inspect(b.render(), content="10UL")
           inspect(inclusive, content="false")
         }
         _ => fail("expected ERange")

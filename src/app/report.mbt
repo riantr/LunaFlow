@@ -452,7 +452,7 @@ fn findings_table(
 /// its header. Two tables of the same shape and the same header are one
 /// table seen twice, and the count table's reader would read the wrong one.
 fn family_count_table(fs : Array[Finding]) -> String {
-  family_table(fs, "| Family | Project | Dependency | Total |")
+  family_table(fs, "| Family | Project | Test | Dependency | Total |")
 }
 
 ///|
@@ -460,7 +460,7 @@ fn family_count_table(fs : Array[Finding]) -> String {
 /// `family_count_table` for why this one has its own header.
 fn scope_family_table(fs : Array[Finding]) -> String {
   family_table(
-    fs, "| Family | Project findings | Dependency findings | Total |",
+    fs, "| Family | Project findings | Test findings | Dependency findings | Total |",
   )
 }
 
@@ -468,6 +468,7 @@ fn scope_family_table(fs : Array[Finding]) -> String {
 fn family_table(fs : Array[Finding], header : String) -> String {
   let codes : Array[String] = []
   let proj : Array[Int32] = []
+  let tst : Array[Int32] = []
   let dep : Array[Int32] = []
   for f in fs {
     let code = f.kind.code()
@@ -483,11 +484,15 @@ fn family_table(fs : Array[Finding], header : String) -> String {
     if at < 0 {
       codes.push(code)
       proj.push(0)
+      tst.push(0)
       dep.push(0)
       at = codes.length() - 1
     }
-    if is_dependency_file(f.file) {
+    let sc = scope_of(f.file)
+    if sc == "dependency" {
       dep[at] = dep[at] + 1
+    } else if sc == "test" {
+      tst[at] = tst[at] + 1
     } else {
       proj[at] = proj[at] + 1
     }
@@ -500,9 +505,9 @@ fn family_table(fs : Array[Finding], header : String) -> String {
     let mut j = i
     while j > 0 &&
           (
-            proj[j] + dep[j] > proj[j - 1] + dep[j - 1] ||
+            proj[j] + tst[j] + dep[j] > proj[j - 1] + tst[j - 1] + dep[j - 1] ||
             (
-              proj[j] + dep[j] == proj[j - 1] + dep[j - 1] &&
+              proj[j] + tst[j] + dep[j] == proj[j - 1] + tst[j - 1] + dep[j - 1] &&
               codes[j] < codes[j - 1]
             )
           ) {
@@ -512,6 +517,9 @@ fn family_table(fs : Array[Finding], header : String) -> String {
       let tn = proj[j]
       proj[j] = proj[j - 1]
       proj[j - 1] = tn
+      let tt = tst[j]
+      tst[j] = tst[j - 1]
+      tst[j - 1] = tt
       let td = dep[j]
       dep[j] = dep[j - 1]
       dep[j - 1] = td
@@ -521,7 +529,7 @@ fn family_table(fs : Array[Finding], header : String) -> String {
   }
   let out = StringBuilder()
   out.write_string(header + "\n")
-  out.write_string("| --- | ---: | ---: | ---: |\n")
+  out.write_string("| --- | ---: | ---: | ---: | ---: |\n")
   let mut k = 0
   while k < codes.length() {
     out.write_string(
@@ -530,9 +538,11 @@ fn family_table(fs : Array[Finding], header : String) -> String {
       " | " +
       proj[k].to_string() +
       " | " +
+      tst[k].to_string() +
+      " | " +
       dep[k].to_string() +
       " | " +
-      (proj[k] + dep[k]).to_string() +
+      (proj[k] + tst[k] + dep[k]).to_string() +
       " |\n",
     )
     k = k + 1
@@ -1921,6 +1931,210 @@ fn undecided_section(findings : Array[Finding], cap~ : Int32 = 300) -> String {
 }
 
 ///|
+/// THE CLUSTER TABLE (S9 of the openssl QA round): the distinct findings
+/// grouped by (rule, reason code, message shape, evidence shape).  The
+/// project and test rows are one table; the dependency rows are listed
+/// separately so a reader is not asked to filter a third party's findings
+/// out of their own.
+///
+/// The counts are over the DEDUPLICATED set (`unique_findings_exact`), the
+/// same set the sidecar holds, so the table and the JSONL cannot disagree.
+fn cluster_table(fs : Array[Finding]) -> String {
+  let rules : Array[String] = []
+  let reasons : Array[String] = []
+  let msgs : Array[String] = []
+  let evs : Array[String] = []
+  let proj : Array[Int32] = []
+  let tst : Array[Int32] = []
+  let dep : Array[Int32] = []
+  for f in fs {
+    let rule = f.kind.code()
+    let reason = f.reason_code()
+    let msg = f.cluster_message()
+    let ev = f.cluster_evidence()
+    let mut at = -1
+    let mut i = 0
+    while i < rules.length() {
+      if rules[i] == rule &&
+        reasons[i] == reason &&
+        msgs[i] == msg &&
+        evs[i] == ev {
+        at = i
+        break
+      }
+      i = i + 1
+    }
+    if at < 0 {
+      rules.push(rule)
+      reasons.push(reason)
+      msgs.push(msg)
+      evs.push(ev)
+      proj.push(0)
+      tst.push(0)
+      dep.push(0)
+      at = rules.length() - 1
+    }
+    let sc = scope_of(f.file)
+    if sc == "dependency" {
+      dep[at] = dep[at] + 1
+    } else if sc == "test" {
+      tst[at] = tst[at] + 1
+    } else {
+      proj[at] = proj[at] + 1
+    }
+  }
+  // Insertion sort: total descending, then rule, reason, message shape and
+  // evidence shape ascending, so the table is the same on every run.
+  let mut i = 1
+  while i < rules.length() {
+    let mut j = i
+    while j > 0 &&
+          cluster_before(
+            rules[j],
+            reasons[j],
+            msgs[j],
+            evs[j],
+            proj[j] + tst[j] + dep[j],
+            rules[j - 1],
+            reasons[j - 1],
+            msgs[j - 1],
+            evs[j - 1],
+            proj[j - 1] + tst[j - 1] + dep[j - 1],
+          ) {
+      let tr = rules[j]
+      rules[j] = rules[j - 1]
+      rules[j - 1] = tr
+      let trr = reasons[j]
+      reasons[j] = reasons[j - 1]
+      reasons[j - 1] = trr
+      let tm = msgs[j]
+      msgs[j] = msgs[j - 1]
+      msgs[j - 1] = tm
+      let te = evs[j]
+      evs[j] = evs[j - 1]
+      evs[j - 1] = te
+      let tp = proj[j]
+      proj[j] = proj[j - 1]
+      proj[j - 1] = tp
+      let tt = tst[j]
+      tst[j] = tst[j - 1]
+      tst[j - 1] = tt
+      let td = dep[j]
+      dep[j] = dep[j - 1]
+      dep[j - 1] = td
+      j = j - 1
+    }
+    i = i + 1
+  }
+  let out = StringBuilder()
+  out.write_string("## 0. Finding clusters\n\n")
+  out.write_string(
+    "Every distinct finding (the same set as section 10.1 and the `_findings.jsonl` sidecar), grouped by the rule, the stable reason code, the message shape and the evidence shape. This is the shape of the finding set in one place; the detail is in the sections below. Project and test findings are in the first table; dependency findings are listed separately.\n\n",
+  )
+  let mut proj_total = 0
+  let mut tst_total = 0
+  let mut dep_total = 0
+  for k in 0..<rules.length() {
+    proj_total = proj_total + proj[k]
+    tst_total = tst_total + tst[k]
+    dep_total = dep_total + dep[k]
+  }
+  out.write_string(
+    "### 0.1 Project and test findings (" +
+    (proj_total + tst_total).to_string() +
+    ")\n\n",
+  )
+  if proj_total + tst_total == 0 {
+    out.write_string("_No findings._\n\n")
+  } else {
+    out.write_string(
+      "| Rule | Reason code | Message shape | Evidence shape | Project | Test | Total |\n",
+    )
+    out.write_string("| --- | --- | --- | --- | ---: | ---: | ---: |\n")
+    for k in 0..<rules.length() {
+      if proj[k] + tst[k] > 0 {
+        out.write_string(
+          "| " +
+          rules[k] +
+          " | " +
+          reasons[k] +
+          " | " +
+          md_escape(msgs[k]) +
+          " | " +
+          md_escape(evs[k]) +
+          " | " +
+          proj[k].to_string() +
+          " | " +
+          tst[k].to_string() +
+          " | " +
+          (proj[k] + tst[k]).to_string() +
+          " |\n",
+        )
+      }
+    }
+    out.write_string("\n")
+  }
+  out.write_string(
+    "### 0.2 Dependency findings (" + dep_total.to_string() + ")\n\n",
+  )
+  if dep_total == 0 {
+    out.write_string("_No dependency findings._\n\n")
+  } else {
+    out.write_string(
+      "| Rule | Reason code | Message shape | Evidence shape | Count |\n",
+    )
+    out.write_string("| --- | --- | --- | --- | ---: |\n")
+    for k in 0..<rules.length() {
+      if dep[k] > 0 {
+        out.write_string(
+          "| " +
+          rules[k] +
+          " | " +
+          reasons[k] +
+          " | " +
+          md_escape(msgs[k]) +
+          " | " +
+          md_escape(evs[k]) +
+          " | " +
+          dep[k].to_string() +
+          " |\n",
+        )
+      }
+    }
+    out.write_string("\n")
+  }
+  out.to_string()
+}
+
+///|
+fn cluster_before(
+  r1 : String,
+  rs1 : String,
+  m1 : String,
+  e1 : String,
+  t1 : Int32,
+  r2 : String,
+  rs2 : String,
+  m2 : String,
+  e2 : String,
+  t2 : Int32,
+) -> Bool {
+  if t1 != t2 {
+    return t1 > t2
+  }
+  if r1 != r2 {
+    return r1 < r2
+  }
+  if rs1 != rs2 {
+    return rs1 < rs2
+  }
+  if m1 != m2 {
+    return m1 < m2
+  }
+  e1 < e2
+}
+
+///|
 /// Render the report.
 ///
 /// `per_function` says that every function was entered as an entry point, so
@@ -1937,6 +2151,40 @@ fn undecided_section(findings : Array[Finding], cap~ : Int32 = 300) -> String {
 /// `packages` is the per-package breakdown, and it is empty in the
 /// module-wide mode: there was no per-package run, so there is no
 /// per-package result to report.
+/// The coverage row for section 2: the distinct functions whose step budget ran
+/// out (the BUDGET-EXCEEDED family is a coverage number, S8).  Rendered at the
+/// end of render_report, when every findings table has fed the sink.
+fn budget_undecided_row(findings : Array[Finding]) -> String {
+  let budget_fns : Array[String] = []
+  for f in findings {
+    if f.kind == FBudget && !budget_fns.contains(f.fn_name) {
+      budget_fns.push(f.fn_name)
+    }
+  }
+  let budget_names = if budget_fns.length() == 0 {
+    "(none)"
+  } else {
+    let shown : Array[String] = []
+    let mut bi = 0
+    while bi < budget_fns.length() && bi < 12 {
+      shown.push(budget_fns[bi])
+      bi = bi + 1
+    }
+    shown.join(", ") +
+    (if budget_fns.length() > 12 {
+      " and " + (budget_fns.length() - 12).to_string() + " more"
+    } else {
+      ""
+    })
+  }
+  "| Budget-undecided functions | " +
+  budget_fns.length().to_string() +
+  ": " +
+  md_escape(budget_names) +
+  " |"
+}
+
+///|
 pub fn render_report(
   input : ReportInput,
   per_function~ : Bool = false,
@@ -1965,6 +2213,10 @@ pub fn render_report(
   out.write_string(
     "> Trace-driven (dynamic-first) control-flow, data-flow, value-range and slicing analysis for a mooncakes.io module.\n\n",
   )
+  // The cluster table is rendered at the END, when the sections below have
+  // filled `findings_out` (the sink every findings table feeds): placed here
+  // as a placeholder, replaced once the whole set is known.
+  out.write_string("@@CLUSTER_TABLE@@\n")
   out.write_string("## 1. Acquisition and version pinning\n\n")
   out.write_string("| Item | Value |\n| --- | --- |\n")
   out.write_string("| Requested coordinate | `" + input.coord + "` |\n")
@@ -2031,6 +2283,15 @@ pub fn render_report(
     out.write_string("\n</details>\n")
   }
   out.write_string("| CFG functions | " + cfg_coverage_line(input) + " |\n")
+  // THE BUDGET-UNDECIDED FUNCTIONS belong to the COVERAGE story, not to a
+  // defect family (S8 of the openssl QA round): the step budget running out
+  // says the analyser did not decide the rest of the function, so the
+  // coverage section names the functions it left undecided.  The
+  // BUDGET-EXCEEDED family stays in the family rosters -- a family code is
+  // never removed -- but it is read as a coverage number.
+  // Rendered at the END, like the cluster table: section 2 is written before
+  // the findings tables feed `findings_out`.
+  out.write_string("@@BUDGET_UNDECIDED_ROW@@\n")
   out.write_string(
     "| Trace events | " + input.run.events.length().to_string() + " |\n",
   )
@@ -2637,14 +2898,18 @@ pub fn render_report(
   // one `scope.mbt` states.
   out.write_string("### 10.1 Which code the findings are about\n\n")
   out.write_string(
-    "A module's tree can hold a copy of somebody else's code: the toolchain writes a module's vendored dependencies into `.mooncakes`, `moon fetch` writes the modules it fetched into `.repos`, and a project may keep its own checked-in copy under `.ref` -- `riantr/moonbit_openssl` keeps `moonbitlang/core` there, and that directory carries its own `moon.mod`. A finding is the **project's** when its file is not under one of those directories, and a **dependency's** when it is. The rule is the FIRST segment of the path, so `md/digest.mbt` is the project's and `md/vendor/digest.mbt` is too.\n\n",
+    "A module's tree can hold a copy of somebody else's code: the toolchain writes a module's vendored dependencies into `.mooncakes`, `moon fetch` writes the modules it fetched into `.repos`, and a project may keep its own checked-in copy under `.ref` -- `riantr/moonbit_openssl` keeps `moonbitlang/core` there, and that directory carries its own `moon.mod`. A finding is the **project's** when its file is not under one of those directories and is not a test file, a **test's** when it is the module's own `*_test.mbt` / `*_wbtest.mbt`, and a **dependency's** when it is under one of those directories. The rule is the FIRST segment of the path, so `md/digest.mbt` is the project's and `md/vendor/digest.mbt` is too; tests are a separate scope so their assertions do not inflate the project total.\n\n",
   )
   let scoped = unique_findings_exact(findings_out)
   let mut project_n = 0
+  let mut test_n = 0
   let mut dependency_n = 0
   for f in scoped {
-    if is_dependency_file(f.file) {
+    let sc = scope_of(f.file)
+    if sc == "dependency" {
       dependency_n = dependency_n + 1
+    } else if sc == "test" {
+      test_n = test_n + 1
     } else {
       project_n = project_n + 1
     }
@@ -2652,10 +2917,12 @@ pub fn render_report(
   out.write_string(
     "| Scope | Findings |\n| --- | ---: |\n| project | " +
     project_n.to_string() +
+    " |\n| test | " +
+    test_n.to_string() +
     " |\n| dependency | " +
     dependency_n.to_string() +
     " |\n| **total** | " +
-    (project_n + dependency_n).to_string() +
+    (project_n + test_n + dependency_n).to_string() +
     " |\n\n",
   )
   out.write_string(scope_family_table(scoped))
@@ -2667,5 +2934,12 @@ pub fn render_report(
     md +
     "`.\n",
   )
-  out.to_string()
+  let distinct_out = unique_findings_exact(findings_out)
+  out
+  .to_string()
+  .replace_all(old="@@CLUSTER_TABLE@@", new=cluster_table(distinct_out))
+  .replace_all(
+    old="@@BUDGET_UNDECIDED_ROW@@",
+    new=budget_undecided_row(distinct_out),
+  )
 }

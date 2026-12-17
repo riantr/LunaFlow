@@ -102,7 +102,13 @@ test "a tainted string's length still reaches an index" {
     #|  let n = user.length()
     #|  ys[n]
     #|}
-  inspect(loop_sites(src, FTaintIndex), content="1")
+  // `ys` is a caller-supplied parameter array, so the sink is the
+  // parameter-assumption family (S2 of the openssl QA round); the taint
+  // still reaches the index and is still reported.
+  inspect(
+    loop_sites(src, FTaintIndex) + loop_sites(src, FTaintIndexRange),
+    content="1",
+  )
 }
 
 ///|
@@ -117,7 +123,10 @@ test "an array's length does not carry its contents' taint" {
     #|  let n = a.length()
     #|  ys[n]
     #|}
-  inspect(loop_sites(src, FTaintIndex), content="0")
+  inspect(
+    loop_sites(src, FTaintIndex) + loop_sites(src, FTaintIndexRange),
+    content="0",
+  )
 }
 
 ///|

@@ -44,7 +44,11 @@ import { resolveCli } from './cli_bin.mjs';
 import { committedArtefactStem } from './committed_artefact.mjs';
 // The count table's header is the SHARED one (`report_matrix.mjs`): a second
 // copy of a string the tool owns is a second thing to forget to update.
-import { COUNT_HEADER, LEGACY_COUNT_HEADER } from './report_matrix.mjs';
+import {
+  COUNT_HEADER,
+  COUNT_HEADER_V1,
+  LEGACY_COUNT_HEADER,
+} from './report_matrix.mjs';
 
 const root = resolve(process.cwd());
 const work = join(root, '_build', 'qa', 'loop_acceptance');
@@ -77,11 +81,16 @@ const runQuoted = (cmd, args, cwd = root) =>
   );
 
 ///|
-/// A count-table row: "| family | project | dependency | total |".
+/// A count-table row: "| family | project | test | dependency | total |".
 ///
-/// The count table splits each family by SCOPE, so it has FOUR cells, and
-/// the count of the family is the TOTAL -- the two scopes together. A row
-/// with a different shape is not a row of this table.
+/// The count table splits each family by SCOPE, so it has FIVE cells since
+/// 0.1.50 (project, test, dependency, total), and the count of the family is
+/// the TOTAL -- the three scopes together.  A row with a different shape is
+/// not a row of this table.
+const fiveCell = (l) =>
+  /^\|\s*([^|]+?)\s*\|\s*([\d,]+)\s*\|\s*([\d,]+)\s*\|\s*([\d,]+)\s*\|\s*([\d,]+)\s*\|$/.exec(l);
+
+/// The 0.1.43-0.1.49 shape: "| family | project | dependency | total |".
 const fourCell = (l) =>
   /^\|\s*([^|]+?)\s*\|\s*([\d,]+)\s*\|\s*([\d,]+)\s*\|\s*([\d,]+)\s*\|$/.exec(l);
 
@@ -107,28 +116,43 @@ function countTables(lines) {
     // the CURRENT shape; the older shape is still read because the
     // published-artefact checks run against older published releases.
     const legacy = lines[i].trim() === LEGACY_COUNT_HEADER;
-    if (lines[i].trim() !== COUNT_HEADER && !legacy) continue;
+    const v1 = lines[i].trim() === COUNT_HEADER_V1;
+    if (lines[i].trim() !== COUNT_HEADER && !v1 && !legacy) continue;
     let j = i + 1;
     // the separator
     if (j < lines.length && /^\|[\s|:-]+\|$/.test(lines[j].trim())) j += 1;
     const rows = [];
     for (; j < lines.length; j++) {
-      const m = legacy ? legacyTwoCell(lines[j]) : fourCell(lines[j]);
+      const m = legacy
+        ? legacyTwoCell(lines[j])
+        : v1
+          ? fourCell(lines[j])
+          : fiveCell(lines[j]);
       if (!m) break;
       rows.push(
         legacy
           ? {
               family: m[1].trim(),
               project: Number(m[2].replace(/,/g, '')),
+              test: 0,
               dependency: 0,
               count: Number(m[2].replace(/,/g, '')),
             }
-          : {
-              family: m[1].trim(),
-              project: Number(m[2].replace(/,/g, '')),
-              dependency: Number(m[3].replace(/,/g, '')),
-              count: Number(m[4].replace(/,/g, '')),
-            },
+          : v1
+            ? {
+                family: m[1].trim(),
+                project: Number(m[2].replace(/,/g, '')),
+                test: 0,
+                dependency: Number(m[3].replace(/,/g, '')),
+                count: Number(m[4].replace(/,/g, '')),
+              }
+            : {
+                family: m[1].trim(),
+                project: Number(m[2].replace(/,/g, '')),
+                test: Number(m[3].replace(/,/g, '')),
+                dependency: Number(m[4].replace(/,/g, '')),
+                count: Number(m[5].replace(/,/g, '')),
+              },
       );
     }
     // the marker row of the table this count table describes

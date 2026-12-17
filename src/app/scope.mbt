@@ -51,14 +51,20 @@ pub fn is_dependency_file(file : String) -> Bool {
 }
 
 ///|
-/// The scope of a file: "project" or "dependency".
+/// The scope of a file: "project", "test" or "dependency".
 ///
-/// "project" is the analysed module's own code. "dependency" is a vendored
-/// copy of somebody else's -- see the note on this file for the rule and for
-/// the measurement that made it worth stating.
+/// "project" is the analysed module's own production code. "test" is the
+/// module's own test files (`*_test.mbt` / `*_wbtest.mbt`): a test's
+/// assertions are not a signal about the production code's runtime inputs,
+/// so tests are a SEPARATE scope and do not inflate the project total (S8 of
+/// the openssl QA round). "dependency" is a vendored copy of somebody
+/// else's -- see the note on this file for the rule and for the measurement
+/// that made it worth stating.
 pub fn scope_of(file : String) -> String {
   if is_dependency_file(file) {
     "dependency"
+  } else if is_test_helper_file(file) {
+    "test"
   } else {
     "project"
   }
@@ -80,7 +86,7 @@ pub fn scope_of(file : String) -> String {
 /// `assert_weighted_edges`): 27 claims that are the tests speaking, not the
 /// library.  A file named `*_test.mbt` or `*_wbtest.mbt` is the same
 /// convention this repository's own `src/app/*_test.mbt` uses.
-fn is_test_helper_file(file : String) -> Bool {
+pub fn is_test_helper_file(file : String) -> Bool {
   let f = file.replace_all(old="\\", new="/").to_string()
   f.has_suffix("_test.mbt") || f.has_suffix("_wbtest.mbt")
 }

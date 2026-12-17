@@ -419,6 +419,50 @@ fn double_literal_type(s : String) -> String? {
 }
 
 ///|
+
+///|
+/// The value of a SUFFIXED integer literal: the token text without its
+/// type suffix, read in 64 bits so a documented `0xFFFF_FFFF_FFFF_FFFFUL`
+/// is the value it spells rather than a wrapped 32-bit one.
+fn parse_typed_int(s : String, ty : String) -> Int64 {
+  let cut = if ty == "UInt64" { 2 } else { 1 }
+  let body = if s.length() > cut { s[0:s.length() - cut].to_owned() } else { s }
+  let text = body.replace_all(old="_", new="").to_string()
+  if text.length() > 2 &&
+    text.get_char(0) == Some('0') &&
+    (text.get_char(1) == Some('x') || text.get_char(1) == Some('X')) {
+    let mut v : Int64 = 0L
+    let mut i = 2
+    while i < text.length() {
+      let c = text.get_char(i).unwrap_or('0')
+      let d = if is_digit(c) {
+        c.to_int() - 48
+      } else if c.to_int() >= 97 && c.to_int() <= 102 {
+        c.to_int() - 87
+      } else if c.to_int() >= 65 && c.to_int() <= 70 {
+        c.to_int() - 55
+      } else {
+        0
+      }
+      v = v * 16L + d.to_int64()
+      i = i + 1
+    }
+    v
+  } else {
+    let mut v : Int64 = 0L
+    let mut i = 0
+    while i < text.length() {
+      let c = text.get_char(i).unwrap_or('0')
+      if is_digit(c) {
+        v = v * 10L + (c.to_int() - 48).to_int64()
+      }
+      i = i + 1
+    }
+    v
+  }
+}
+
+///|
 fn parse_int_literal(s : String) -> Int32 {
   if s.length() > 2 &&
     s.get_char(0) == Some('0') &&
@@ -1057,7 +1101,11 @@ fn parse_primary(p : P) -> Expr {
       // because a range claimed for it would be a range of the wrong type,
       // and the check on it would be a check the contract says is not made.
       match int_literal_type(t.text) {
-        Some(ty) => Expr::unknown(span_from(t, t, p.file), ty + " literal")
+        Some(ty) =>
+          Expr::new(
+            span_from(t, t, p.file),
+            ETypedInt(parse_typed_int(t.text, ty), ty),
+          )
         None =>
           Expr::new(span_from(t, t, p.file), EInt(parse_int_literal(t.text)))
       }

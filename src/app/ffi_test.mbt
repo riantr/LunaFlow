@@ -135,13 +135,15 @@ test "a declaration that is not the C boundary is not a C call" {
 }
 
 ///|
-test "a BUILTIN binding is a C call: its symbol is a C runtime symbol" {
+test "a compiler intrinsic binding is not a C address-space call" {
   // The standard library's own `FixedArray::make` is declared
   // `pub fn[T] FixedArray::make(len : Int32, init : T) -> FixedArray[T] = "%fixedarray.make"`
-  // -- no ABI, a C runtime symbol -- and the C side really does get the
-  // values. The filter has to KEEP it: dropping it would silence the
-  // standard library's own boundary, and it is the shape the corpus has
-  // most of.
+  // -- a COMPILER INTRINSIC, not a C function: its slot 0 is a COUNT, not a
+  // pointer.  The `%` prefix (and the `moonbit_rt_` runtime prefix) marks
+  // symbols that are not part of the C address space, and the FFI address
+  // model skips them (S1 of the openssl QA round).  MEASURED on the 0.1.49
+  // openssl baseline: 314 of the 335 FFI-ADDRESS-UNKNOWN findings were
+  // `%fixedarray.make`.
   let src =
     #|pub fn FixedArray::make(len : Int32, init : Int32) -> FixedArray[Int32] = "%fixedarray.make"
     #|
@@ -149,7 +151,7 @@ test "a BUILTIN binding is a C call: its symbol is a C runtime symbol" {
     #|  FixedArray::make(4, 0)
     #|  FixedArray::make(base, 0)
     #|}
-  inspect(ffi_count(src, @app.FFfiAddressUnknown), content="1")
+  inspect(ffi_count(src, @app.FFfiAddressUnknown), content="0")
 }
 
 ///|

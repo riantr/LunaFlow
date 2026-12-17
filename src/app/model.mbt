@@ -130,6 +130,19 @@ pub extend UnOp with Eq::{not_equal, equal}
 ///|
 pub(all) enum ExprKind {
   EInt(Int32)
+  /// A SUFFIXED INTEGER LITERAL: the value and the type its suffix names
+  /// (`255U` is `UInt`, `0UL` is `UInt64`, `15L` is `Int64`).
+  ///
+  /// It used to be an `EUnknown("UInt literal")`, and an unknown operand
+  /// made every mask, modulo and shift in the crypto code TOP: `x % 256U`,
+  /// `x & 0xffU` and `x << 8` were all `top` in the abstract layer and `?`
+  /// in the interpreter, so a constant-table lookup through such a mask was
+  /// a tainted index (S5 of the 2026-12-17 openssl QA round).
+  ///
+  /// The value is kept in 64 bits because an `Int64`/`UInt64` literal can
+  /// be larger than the 32-bit interval domain; the abstract layer uses the
+  /// value when it fits the domain and keeps TOP when it does not.
+  ETypedInt(Int64, String)
   EDouble(Double)
   EBool(Bool)
   EString(String)
@@ -220,6 +233,16 @@ pub fn Expr::unknown(span : Span, text : String) -> Expr {
 pub fn Expr::render(self : Expr) -> String {
   match self.kind {
     EInt(n) => n.to_string()
+    ETypedInt(n, ty) =>
+      if ty == "UInt64" {
+        n.reinterpret_as_uint64().to_string() + "UL"
+      } else if ty == "Int64" {
+        n.to_string() + "L"
+      } else if ty == "UInt" {
+        (n & 0xFFFFFFFFL).to_string() + "U"
+      } else {
+        n.to_string()
+      }
     EDouble(d) => format_double(d)
     EBool(b) => if b { "true" } else { "false" }
     EString(s) => "\"" + s + "\""
