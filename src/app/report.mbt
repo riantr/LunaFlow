@@ -386,17 +386,38 @@ fn findings_table(
   fs : Array[Finding],
   cap : Int32,
   sink : Array[Finding],
+  include_tests~ : Bool = false,
+  test_out~ : Array[Finding] = [],
 ) -> String {
-  if fs.length() == 0 {
+  // ROUND 12 S5: test-scope findings are separated from production findings
+  // by default.  They are handed to `test_out` (so the report can state how
+  // many were excluded) and are NOT counted in the tables, the family
+  // counts, or the sidecar; `--include-tests` puts them back.
+  let visible : Array[Finding] = []
+  let mut excluded = 0
+  for f in fs {
+    if !include_tests && scope_of(f.file) == "test" {
+      test_out.push(f)
+      excluded = excluded + 1
+    } else {
+      visible.push(f)
+    }
+  }
+  if visible.length() == 0 {
+    if excluded > 0 {
+      return "_No production findings here (the " +
+        excluded.to_string() +
+        " test-scope finding(s) are excluded by default; pass `--include-tests` to include them)._\n"
+    }
     return "_No findings._\n"
   }
-  for f in fs {
+  for f in visible {
     sink.push(f)
   }
   let out = StringBuilder()
-  let truncated = fs.length() > cap
+  let truncated = visible.length() > cap
   if truncated {
-    out.write_string(family_count_table(fs))
+    out.write_string(family_count_table(visible))
     out.write_string("\n")
   }
   out.write_string(
@@ -404,13 +425,13 @@ fn findings_table(
   )
   out.write_string("| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n")
   let mut shown = 0
-  for f in fs {
+  for f in visible {
     if shown >= cap {
       out.write_string(
         "| ... | ... | ... | ... | ... | ... | (truncated at " +
         cap.to_string() +
         " of " +
-        fs.length().to_string() +
+        visible.length().to_string() +
         " rows) | ... | ... |\n",
       )
       break
@@ -423,9 +444,9 @@ fn findings_table(
       "\n_This table shows the first " +
       cap.to_string() +
       " of " +
-      fs.length().to_string() +
+      visible.length().to_string() +
       " findings, in the order the analysis produced them. The count table above is the whole set, family by family, and every finding -- the " +
-      (fs.length() - cap).to_string() +
+      (visible.length() - cap).to_string() +
       " not shown here among them -- is in the report's `_findings.jsonl` sidecar._\n\n",
     )
   }
@@ -988,7 +1009,13 @@ pub fn proof_counts(vcs : Array[VC]) -> (Int32, Int32, Int32) {
 ///   - The toolchain does NOT enforce the annotation, and does NOT notice
 ///     two declarations claiming the same C symbol with different
 ///     signatures. Those two are this analyzer's own checks.
-fn ffi_section(model : FfiModel?, cap : Int32, sink : Array[Finding]) -> String {
+fn ffi_section(
+  model : FfiModel?,
+  cap : Int32,
+  sink : Array[Finding],
+  include_tests~ : Bool = false,
+  test_out~ : Array[Finding] = [],
+) -> String {
   let out = StringBuilder()
   out.write_string("\n### 5.7 The foreign address space\n\n")
   match model {
@@ -1021,7 +1048,9 @@ fn ffi_section(model : FfiModel?, cap : Int32, sink : Array[Finding]) -> String 
           "- **FFI-DOUBLE-FREE**, **FFI-USE-AFTER-FREE** and **FFI-USE-AFTER-MOVE** -- the release families above, which are the same class seen from the other direction.\n\n" +
           "The reserved families in §5.3 -- USE-AFTER-FREE, MEMORY-LEAK, POINTER-ARITHMETIC and FORMAT-STRING -- keep their contracts, and each contract now names the family that covers its class at this boundary.\n\n",
         )
-        out.write_string(findings_table(m.findings, cap, sink))
+        out.write_string(
+          findings_table(m.findings, cap, sink, include_tests~, test_out~),
+        )
       }
     }
   }
@@ -1034,6 +1063,8 @@ fn conc_section(
   model : ConcModel?,
   cap : Int32,
   sink : Array[Finding],
+  include_tests~ : Bool = false,
+  test_out~ : Array[Finding] = [],
 ) -> String {
   let out = StringBuilder()
   out.write_string("\n### 5.8 Concurrency: the tasks and the shared state\n\n")
@@ -1068,7 +1099,9 @@ fn conc_section(
           "- **A `Ref` the model cannot trace.** The shared cells are the `Ref`s a task CAPTURES from the function that spawned it, and the `Ref` parameters a function is handed -- the caller's binding is substituted for the parameter, so the two are one cell. A `Ref` reached through a field, a container or an array is not tracked.\n" +
           "- **The C side.** A lock held across a C call is invisible on the other side of the boundary, exactly as §5.7 says.\n\n",
         )
-        out.write_string(findings_table(m.findings, cap, sink))
+        out.write_string(
+          findings_table(m.findings, cap, sink, include_tests~, test_out~),
+        )
       }
     }
   }
@@ -1191,7 +1224,13 @@ fn conc_edge_table(m : ConcModel) -> String {
 ///|
 /// The IPC AND BUFFERS section: the reads that can come back short, the
 /// views that go stale, and the buffers two sides write.
-fn ipc_section(model : IpcModel?, cap : Int32, sink : Array[Finding]) -> String {
+fn ipc_section(
+  model : IpcModel?,
+  cap : Int32,
+  sink : Array[Finding],
+  include_tests~ : Bool = false,
+  test_out~ : Array[Finding] = [],
+) -> String {
   let out = StringBuilder()
   out.write_string(
     "\n### 5.9 IPC and buffers: the reads that can come back short\n\n",
@@ -1226,7 +1265,9 @@ fn ipc_section(model : IpcModel?, cap : Int32, sink : Array[Finding]) -> String 
         "- **A count that is used but an offset that is not advanced.** `read_into(buf, offset=k)` does not move `k` for you (measured). The model reports a DISCARDED count; a count that is used but an offset that is not advanced is not judged.\n" +
         "- **The C side of a socket.** What arrives is whatever the peer sent. §5.7 says the same about the other side of a C boundary.\n\n",
       )
-      out.write_string(findings_table(m.findings, cap, sink))
+      out.write_string(
+        findings_table(m.findings, cap, sink, include_tests~, test_out~),
+      )
     }
   }
   out.to_string()
@@ -1795,11 +1836,13 @@ fn counterexample_section(res : MinimizeResult?) -> String {
         r.without.to_string() +
         "** had no single input in the analyser's candidate set that reproduced them. **" +
         not_minimised_of(r).to_string() +
-        "** findings were not minimised: the claim was undecided, or it is the budget report itself, so no input is expected to reproduce it. **" +
-        r.not_input.to_string() +
-        "** findings in this report are not claims about an input -- the CFG families are claims about the program's shape and the L2 families are may-claims over the whole input set -- and they have no counterexample to minimise. **" +
+        "** findings were not minimised: the claim was undecided, so no input is expected to reproduce it. **" +
         r.skipped.to_string() +
-        "** findings were left out by the limit. The minimisation tried **" +
+        "** findings were left out by the limit. **" +
+        r.budget.to_string() +
+        "** findings are BUDGET-EXCEEDED coverage reports, counted apart from the execution findings because no input is expected to reproduce them. **" +
+        r.not_input.to_string() +
+        "** findings in this report are not claims about an input -- the CFG families are claims about the program's shape and the L2 families are may-claims over the whole input set -- and they have no counterexample to minimise. The minimisation tried **" +
         r.tried.to_string() +
         "** inputs in total.\n\n",
       )
@@ -1812,10 +1855,10 @@ fn counterexample_section(res : MinimizeResult?) -> String {
       //   minimised + unreproduced + not_minimised + skipped == requested
       //   requested + not_input == findings in this report
       let not_min = not_minimised_of(r)
-      let total = r.requested + r.not_input
+      let total = r.requested + r.not_input + r.budget
       let partition_ok = r.minimised + r.without + not_min + r.skipped ==
         r.requested
-      let total_mark = if total == r.requested + r.not_input {
+      let total_mark = if total == r.requested + r.not_input + r.budget {
         "OK"
       } else {
         "MISMATCH"
@@ -1826,6 +1869,8 @@ fn counterexample_section(res : MinimizeResult?) -> String {
         total.to_string() +
         " |\n| Execution findings (requested) | " +
         r.requested.to_string() +
+        " |\n| BUDGET-EXCEEDED coverage reports (counted apart) | " +
+        r.budget.to_string() +
         " |\n| Not claims about an input | " +
         r.not_input.to_string() +
         " |\n| Minimised (reproduced) | " +
@@ -1836,7 +1881,7 @@ fn counterexample_section(res : MinimizeResult?) -> String {
         not_min.to_string() +
         " |\n| Skipped by the limit | " +
         r.skipped.to_string() +
-        " |\n| Check: execution findings + not claims about an input = findings | " +
+        " |\n| Check: execution findings + budget reports + not claims about an input = findings | " +
         total_mark +
         " |\n| Check: minimised + unreproduced + not minimised + skipped = execution findings | " +
         partition_mark +
@@ -2199,6 +2244,8 @@ pub fn render_report(
   findings_out~ : Array[Finding] = [],
   counterexamples~ : MinimizeResult? = None,
   packages~ : Array[PackageRun] = [],
+  include_tests~ : Bool = false,
+  test_out~ : Array[Finding] = [],
 ) -> String {
   let out = StringBuilder()
   let md = "docs/design.md"
@@ -2534,7 +2581,9 @@ pub fn render_report(
       cfg_only.push(f)
     }
   }
-  out.write_string(findings_table(cfg_only, cap, findings_out))
+  out.write_string(
+    findings_table(cfg_only, cap, findings_out, include_tests~, test_out~),
+  )
   out.write_string("\n### 4.3 Static vs dynamic attribution\n\n")
   out.write_string(
     "| Signal | Method | What a hit means | Known limitation |\n| --- | --- | --- | --- |\n" +
@@ -2558,7 +2607,15 @@ pub fn render_report(
   out.write_string(taint_mermaid(input.taint, input.opts.max_taint_nodes))
   out.write_string("```\n\n")
   out.write_string("### 5.1 Taint sinks\n\n")
-  out.write_string(findings_table(input.taint.sinks, cap, findings_out))
+  out.write_string(
+    findings_table(
+      input.taint.sinks,
+      cap,
+      findings_out,
+      include_tests~,
+      test_out~,
+    ),
+  )
   out.write_string("\n### 5.2 L2 abstract findings (may-analysis)\n\n")
   if input.abstract_result is Some(abs) {
     out.write_string(
@@ -2572,7 +2629,13 @@ pub fn render_report(
       " steps.\n\n",
     )
     out.write_string(
-      findings_table(abstract_findings(abs.findings), cap, findings_out),
+      findings_table(
+        abstract_findings(abs.findings),
+        cap,
+        findings_out,
+        include_tests~,
+        test_out~,
+      ),
     )
   } else {
     out.write_string(
@@ -2590,7 +2653,9 @@ pub fn render_report(
       out.write_string(
         "The evolved value analysis rides on the same fixpoint and asks the second question about a value: not *what is its range* but *what happens when it is used*. These are the memory-safety and undefined-behaviour classes, mapped onto what MoonBit actually does — MoonBit's integer arithmetic WRAPS instead of trapping, so an overflow here is a silent wrong value and not a crash.\n\nThe index class is proved by the interval the abstract domain already computes — the array's length and the index's range are both known, so the comparison covers the whole input abstraction — and it is filed here because an index is a value USED to address storage.\n\n",
       )
-      out.write_string(findings_table(eva, cap, findings_out))
+      out.write_string(
+        findings_table(eva, cap, findings_out, include_tests~, test_out~),
+      )
     }
   } else {
     out.write_string("_Level 2 was not executed._\n\n")
@@ -2691,7 +2756,9 @@ pub fn render_report(
   if growth.length() == 0 {
     out.write_string("_No collection grows without bound._\n\n")
   } else {
-    out.write_string(findings_table(growth, cap, findings_out))
+    out.write_string(
+      findings_table(growth, cap, findings_out, include_tests~, test_out~),
+    )
   }
   out.write_string(
     "\n### 5.6 Layout stability: does the conclusion depend on the run?\n\n",
@@ -2743,9 +2810,15 @@ pub fn render_report(
         "_The stability self-check was not run._ Pass `--stability` to re-sample the analysis and compare the findings.\n\n",
       )
   }
-  out.write_string(ffi_section(ffi, cap, findings_out))
-  out.write_string(conc_section(conc, cap, findings_out))
-  out.write_string(ipc_section(ipc, cap, findings_out))
+  out.write_string(
+    ffi_section(ffi, cap, findings_out, include_tests~, test_out~),
+  )
+  out.write_string(
+    conc_section(conc, cap, findings_out, include_tests~, test_out~),
+  )
+  out.write_string(
+    ipc_section(ipc, cap, findings_out, include_tests~, test_out~),
+  )
   // The claims that could not be decided.  This is where the verdict becomes
   // visible to a reader, and it is rendered HERE, after every findings
   // table, because the tables are what FILL the sink.
@@ -2901,6 +2974,7 @@ pub fn render_report(
     "A module's tree can hold a copy of somebody else's code: the toolchain writes a module's vendored dependencies into `.mooncakes`, `moon fetch` writes the modules it fetched into `.repos`, and a project may keep its own checked-in copy under `.ref` -- `riantr/moonbit_openssl` keeps `moonbitlang/core` there, and that directory carries its own `moon.mod`. A finding is the **project's** when its file is not under one of those directories and is not a test file, a **test's** when it is the module's own `*_test.mbt` / `*_wbtest.mbt`, and a **dependency's** when it is under one of those directories. The rule is the FIRST segment of the path, so `md/digest.mbt` is the project's and `md/vendor/digest.mbt` is too; tests are a separate scope so their assertions do not inflate the project total.\n\n",
   )
   let scoped = unique_findings_exact(findings_out)
+  let excluded_scoped = unique_findings_exact(test_out)
   let mut project_n = 0
   let mut test_n = 0
   let mut dependency_n = 0
@@ -2925,9 +2999,19 @@ pub fn render_report(
     (project_n + test_n + dependency_n).to_string() +
     " |\n\n",
   )
+  if !include_tests {
+    out.write_string(
+      "Test-scope findings excluded from the tables above (the default; pass `--include-tests` to include them): **" +
+      excluded_scoped.length().to_string() +
+      "**.\n\n",
+    )
+  }
   out.write_string(scope_family_table(scoped))
   out.write_string(
     "\nThe counts are the DISTINCT findings -- a finding two layers both reported is one row, exactly as the sidecar has it -- and they are the whole set the tables above rendered, not a sample of it.\n",
+  )
+  out.write_string(
+    "\nEach finding's `_findings.jsonl` row also carries `entry`: where the claim entered -- `public_entry` (a `pub` function run as an entry point), `test_entry` (a function in a test file), or `standalone_synthesized` (a private helper entered on its own with synthesized parameters). A dynamic claim witnessed only through a standalone synthesized entry is reported as undecided, not certain.\n",
   )
   out.write_string(
     "Full method description, comparison with Frama-C/TIS, Joern, CodeQL, SVF and Soot, and the acceptance tests are in `" +

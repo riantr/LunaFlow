@@ -85,7 +85,11 @@ test "r11 S1: compiler intrinsics and runtime helpers are not C symbols" {
 }
 
 ///|
-test "r11 S2: a parameter array index is a modelled assumption, a local array is not" {
+test "r12 S3: a negative or past-length parameter index is TAINT-INDEX evidence, not an assumption" {
+  // ROUND 12 S3 supersedes round 11's parameter-array assumption: when the
+  // synthesized index is negative (the first Int candidate is -1) or past
+  // the modelled array length, that is out-of-range evidence and the finding
+  // is TAINT-INDEX.  "index assumed in bounds" must not hide it.
   let param =
     #|pub fn at(a : FixedArray[Byte], i : Int32) -> Byte {
     #|  a[i]
@@ -97,28 +101,28 @@ test "r11 S2: a parameter array index is a modelled assumption, a local array is
   let mut taint = 0
   let mut range = 0
   for f in rows {
-    if f.kind == FTaintIndexRange && f.verdict == VerdictUnknown {
+    if f.kind == FTaintIndexRange {
       assumed = assumed + 1
-      assert_true(f.message.contains("caller-supplied array"))
-      assert_true(f.evidence.contains("parameter array"))
-      assert_eq(
-        f.reason_code(),
-        "TAINT-INDEX-RANGE.parameter-assumed-in-bounds",
-      )
-      assert_eq(f.witnessed(), "no")
     }
     if f.kind == FTaintIndex {
       taint = taint + 1
+      assert_true(f.verdict == VerdictCertain)
+      assert_true(f.message.contains("tainted value reaches an array index"))
+      assert_true(f.evidence.contains("parameter array"))
+      assert_true(f.evidence.contains("observed index is negative"))
+      assert_true(!f.evidence.contains("index assumed in bounds"))
+      assert_eq(f.reason_code(), "TAINT-INDEX.witnessed")
+      assert_eq(f.witnessed(), "yes")
     }
     if f.kind == FRangeViolation {
       range = range + 1
     }
   }
-  assert_eq(assumed, 1)
-  assert_eq(taint, 0)
+  assert_eq(assumed, 0)
+  assert_eq(taint, 1)
   assert_eq(range, 0)
   // CONTROL: a computed local array keeps the certain taint finding and the
-  // out-of-bounds witness -- the assumption is only for caller arrays.
+  // out-of-bounds witness.
   let loc_src =
     #|pub fn local(i : Int32) -> Byte {
     #|  let a = FixedArray::make(4, b'\x00')

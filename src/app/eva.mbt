@@ -580,8 +580,12 @@ fn eva_add_finding(
       return
     }
   }
+  // ROUND 12 S4: every L2-EVA claim is a MAY-CLAIM over the modelled input
+  // space.  The verdict `certain` is reserved for a finding a concrete
+  // execution witnessed; a static interval result is reported as undecided
+  // even when the interval is a single point, because no execution ran.
   ctx.findings.push(
-    Finding::new(
+    Finding::undecided(
       kind,
       ctx.file,
       line,

@@ -1276,6 +1276,24 @@ check(
 // be corrected, because a record that no longer says what the tool does is
 // not evidence of anything.
 const probes = measureProbes();
+// THE RETIRED CLAIMS.  The record is a measurement of the tree of 2026-12-10
+// and stays frozen.  One later rule change takes a claim back: round 12 (0.1.51)
+// S2 -- an observed index that is inside the modelled array is not a violation
+// finding, so the observed-in-range `TAINT-INDEX-RANGE` row is no longer
+// emitted at all.  The claim the record made that the rule retires is NAMED
+// here, with its rule and line, and every other claim the record made must
+// still be made by the analyser, exactly.  A retirement that does not match a
+// recorded claim is an error, not an allowance.
+const RETIRED_PROBE_CLAIMS = {
+  p5_int32_operand: [
+    {
+      rule: 'TAINT-INDEX-RANGE',
+      line: 10,
+      since: '0.1.51',
+      why: 'S2 (round 12): an observed in-range index is no longer a finding',
+    },
+  ],
+};
 for (const p of artefact.probes ?? []) {
   const claims = probes[p.name] ?? [];
   // The COUNT is not enough.  A probe whose claims stay the same number but
@@ -1285,18 +1303,32 @@ for (const p of artefact.probes ?? []) {
   // probe source in this file produces [12,13], and the count was 2 in both
   // cases -- so the count-only check was green over a stale record.
   const sorted = (xs) => [...xs].sort();
-  const sameCount = claims.length === p.claims;
+  const recordPairs = (p.rules ?? []).map((r, i) => ({
+    rule: r,
+    line: String((p.lines ?? [])[i] ?? ''),
+  }));
+  const retired = RETIRED_PROBE_CLAIMS[p.name] ?? [];
+  let retiredOk = true;
+  for (const r of retired) {
+    const i = recordPairs.findIndex((e) => e.rule === r.rule && e.line === String(r.line));
+    if (i < 0) retiredOk = false;
+    else recordPairs.splice(i, 1);
+  }
+  const measuredPairs = claims.map((c) => ({ rule: c.rule, line: String(c.line) }));
+  const sameCount = claims.length === p.claims - retired.length;
   const sameRules =
-    JSON.stringify(sorted(claims.map((c) => c.rule))) === JSON.stringify(sorted(p.rules ?? []));
+    JSON.stringify(sorted(claims.map((c) => c.rule))) ===
+    JSON.stringify(sorted(recordPairs.map((e) => e.rule)));
   const sameLines =
-    JSON.stringify(sorted(claims.map((c) => c.line))) === JSON.stringify(sorted(p.lines ?? []));
-  const same = sameCount && sameRules && sameLines;
+    JSON.stringify(sorted(measuredPairs.map((e) => e.line))) ===
+    JSON.stringify(sorted(recordPairs.map((e) => e.line)));
+  const same = retiredOk && sameCount && sameRules && sameLines;
   check(
     `the probe ${p.name} still makes the claims the record says it makes`,
     same,
     same
       ? ''
-      : `the record says ${p.claims} claim(s) with rules [${(p.rules ?? []).join(', ')}] at lines [${(p.lines ?? []).join(', ')}], the analyser made ${claims.length} claim(s) with rules [${claims.map((c) => c.rule).join(', ')}] at lines [${claims.map((c) => c.line).join(', ')}]`,
+      : `the record says ${p.claims} claim(s) with rules [${(p.rules ?? []).join(', ')}] at lines [${(p.lines ?? []).join(', ')}] (retired: ${retired.map((r) => `${r.rule}@${r.line} since ${r.since}`).join(', ') || 'none'}), the analyser made ${claims.length} claim(s) with rules [${claims.map((c) => c.rule).join(', ')}] at lines [${claims.map((c) => c.line).join(', ')}]`,
   );
 }
 

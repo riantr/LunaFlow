@@ -132,9 +132,10 @@ test "a hole is an expression site: the claims equal the hoisted statement's" {
   assert_eq(hl1, jl1)
   // The claim is a real one, not two empty lists agreeing.
   assert_true(hl2.contains("INDEX-OOB|f|"))
-  // `xs` is a caller-supplied parameter array, so the dynamic claim is the
-  // parameter-assumption family (S2 of the openssl QA round).
-  assert_true(hl1.contains("TAINT-INDEX-RANGE|f|"))
+  // `xs` is a caller-supplied parameter array; the synthesized negative index
+  // is out-of-range evidence, so the dynamic claim is TAINT-INDEX (round 12
+  // S3, superseding the parameter-assumption family).
+  assert_true(hl1.contains("TAINT-INDEX|f|"))
   // And it lands on the message's line, not on line 1 or the function's line.
   assert_eq(hole_oob_lines(hole_l2_findings(hole_src)), "2")
   // The hole was READ, so it is no longer declared as a gap.

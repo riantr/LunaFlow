@@ -292,13 +292,16 @@ test "r10 S6: undecided and budget findings are counted apart, not minimised" {
     10,
     1000,
   )
-  assert_eq(res.requested, 2)
+  // ROUND 12 S6: BUDGET-EXCEEDED is counted apart from `requested`.
+  assert_eq(res.requested, 1)
+  assert_eq(res.budget, 1)
   assert_eq(res.not_input, 1)
   assert_eq(res.minimised, 0)
   assert_eq(res.without, 0)
   assert_eq(res.skipped, 0)
   assert_eq(res.tried, 0)
-  assert_eq(res.requested - res.minimised - res.without - res.skipped, 2)
+  assert_eq(res.requested - res.minimised - res.without - res.skipped, 1)
+  assert_eq(res.requested + res.budget + res.not_input, 3)
 }
 
 ///|

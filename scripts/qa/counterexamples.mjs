@@ -50,6 +50,7 @@ import {
   nonDynamicRows,
   nonInputSites,
   notMinimisedRows,
+  notMinimisedRowsLegacy,
   parseCounterexampleSection,
   parseCounterexampleSidecar,
   parseFindingsSidecar,
@@ -181,20 +182,35 @@ function checkArtefacts(dir, label, stem = STEM) {
   if (prose) {
     const dyn = dynamicRows(findings);
     const nonDyn = nonDynamicRows(findings);
-    const notMin = notMinimisedRows(findings);
     const legacy = prose.notMinimised === null;
+    // Reports before round 12 counted the BUDGET-EXCEEDED rows inside
+    // `requested` and `not_minimised`, and had no `budget` sentence.  Reports
+    // since round 12 count them apart in `budget`.
+    const budgetInRequested = !legacy && prose.budget === null;
+    const budgetRows = dyn.filter((f) => f.rule === 'BUDGET-EXCEEDED');
+    const dynNonBudget = dyn.filter((f) => f.rule !== 'BUDGET-EXCEEDED');
+    const notMin = legacy
+      ? []
+      : budgetInRequested
+        ? notMinimisedRowsLegacy(findings)
+        : notMinimisedRows(findings);
     const notMinimised = legacy ? 0 : prose.notMinimised;
     const dynSites = dynamicSites(findings);
     const nonDynSites = nonInputSites(findings);
+    const expectedRequested = legacy
+      ? dynSites.size
+      : budgetInRequested
+        ? dyn.length
+        : dynNonBudget.length;
     check(
       `${label}: the count of minimised findings is the number of counterexamples`,
       prose.minimised === sidecar.length,
       `prose ${prose.minimised} vs sidecar ${sidecar.length}`,
     );
     check(
-      `${label}: the count of findings an execution produced is the number of ${legacy ? 'distinct dynamic sites' : 'dynamic findings'}`,
-      prose.requested === (legacy ? dynSites.size : dyn.length),
-      `prose ${prose.requested} vs findings ${legacy ? dynSites.size : dyn.length}`,
+      `${label}: the count of findings an execution produced is the number of ${legacy ? 'distinct dynamic sites' : budgetInRequested ? 'dynamic findings' : 'dynamic findings excluding budget reports'}`,
+      prose.requested === expectedRequested,
+      `prose ${prose.requested} vs findings ${expectedRequested}`,
     );
     check(
       `${label}: the count of findings that are not claims about an input is the number of the other ${legacy ? 'sites' : 'findings'}`,
@@ -203,9 +219,16 @@ function checkArtefacts(dir, label, stem = STEM) {
     );
     if (!legacy) {
       check(
-        `${label}: the count of findings not minimised is the number of undecided or budget findings`,
+        `${label}: the count of findings not minimised is the number of undecided ${budgetInRequested ? 'or budget ' : ''}findings`,
         prose.notMinimised === notMin.length,
         `prose ${prose.notMinimised} vs findings ${notMin.length}`,
+      );
+    }
+    if (!legacy && !budgetInRequested) {
+      check(
+        `${label}: the count of budget-exceeded coverage reports is the number of BUDGET-EXCEEDED dynamic findings`,
+        prose.budget === budgetRows.length,
+        `prose ${prose.budget} vs findings ${budgetRows.length}`,
       );
     }
     const tried = sidecar.reduce((a, cx) => a + cx.tried, 0);
@@ -220,10 +243,12 @@ function checkArtefacts(dir, label, stem = STEM) {
       `${prose.minimised} + ${prose.without} + ${notMinimised} + ${prose.skipped} vs ${prose.requested}`,
     );
     if (!legacy) {
+      const budgetCount = budgetInRequested ? 0 : prose.budget;
+      const accounted = prose.requested + prose.notInput + budgetCount;
       check(
         `${label}: the partition of the section adds up to the findings sidecar`,
-        prose.requested + prose.notInput === findings.length,
-        `${prose.requested} + ${prose.notInput} vs findings ${findings.length}`,
+        accounted === findings.length,
+        `${prose.requested} + ${prose.notInput}${budgetInRequested ? '' : ' + ' + prose.budget} vs findings ${findings.length}`,
       );
     }
     // The findings no input reproduced are LISTED, not only counted, and the
@@ -239,7 +264,7 @@ function checkArtefacts(dir, label, stem = STEM) {
     const coveredSites = new Set(sidecar.map((cx) => [cx.rule, cx.file, cx.line, cx.fn].join('|')));
     const uncovered = legacy
       ? [...dynSites].filter((k) => !coveredSites.has(k)).length
-      : dyn.filter((f) => !coveredSites.has(siteKey(f))).length;
+      : (budgetInRequested ? dyn : dynNonBudget).filter((f) => !coveredSites.has(siteKey(f))).length;
     check(
       `${label}: the findings without a counterexample are the ones the counterexamples do not cover`,
       uncovered === prose.without + notMinimised + prose.skipped,

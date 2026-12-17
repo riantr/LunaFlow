@@ -61,18 +61,28 @@ pub fn Finding::reason_code(self : Finding) -> String {
     FIndexOob =>
       if self.message.contains("may be out of bounds") {
         "INDEX-OOB.may-out-of-bounds"
+      } else if self.message.contains("proves the index is out of bounds") {
+        "INDEX-OOB.proven-out-of-bounds"
       } else {
         "INDEX-OOB.witnessed"
       }
     FIntOverflow =>
-      if self.message.contains("may overflow") {
+      // The EVA wording says "may leave the range" for a may-claim and
+      // "leaves the range" for a definite one.  The old rule looked for
+      // "may overflow", a sentence this producer never writes, so every
+      // may-claim was filed as a WITNESSED overflow (round 12 S4).
+      if self.message.contains("may leave the range") {
         "INTEGER-OVERFLOW.may-overflow"
+      } else if self.message.contains("leaves the range") {
+        "INTEGER-OVERFLOW.proven-overflow"
       } else {
         "INTEGER-OVERFLOW.witnessed"
       }
     FDivZero =>
-      if self.message.contains("may ") {
+      if self.message.contains("divisor may be zero") {
         "DIVISION-BY-ZERO.may-zero"
+      } else if self.message.contains("divisor is zero") {
+        "DIVISION-BY-ZERO.proven-zero"
       } else {
         "DIVISION-BY-ZERO.witnessed"
       }
@@ -135,6 +145,14 @@ pub fn Finding::assumption(self : Finding) -> String {
     "the observed tainted index fell inside the modelled array"
   } else if code == "INDEX-OOB.may-out-of-bounds" {
     "the abstract interval of the index is not contained in the abstract interval of the array length for every modelled input"
+  } else if code == "INDEX-OOB.proven-out-of-bounds" {
+    "the abstract interval of the index is outside every array length the model allows; no concrete execution witnessed it"
+  } else if code == "INTEGER-OVERFLOW.may-overflow" ||
+    code == "INTEGER-OVERFLOW.proven-overflow" {
+    "the integer interval computed by the abstract analysis leaves the type's range; no concrete execution witnessed it"
+  } else if code == "DIVISION-BY-ZERO.may-zero" ||
+    code == "DIVISION-BY-ZERO.proven-zero" {
+    "the abstract interval of the divisor contains zero; no concrete execution witnessed it"
   } else if code == "BUDGET-EXCEEDED.function-steps" ||
     code == "BUDGET-EXCEEDED.abstract-steps" {
     "the step budget ran out before the function was fully analysed; the rest of the path is undecided"

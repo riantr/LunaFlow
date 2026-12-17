@@ -81,6 +81,11 @@ pub(all) struct MinimizeResult {
   tried : Int32
   /// Whether the run budget stopped the minimisation.
   truncated : Bool
+  /// ROUND 12 S6: the execution findings that are BUDGET-EXCEEDED coverage
+  /// reports.  They are not claims about an input, so they are counted apart
+  /// from `requested` instead of inflating its denominator.  The partition
+  /// is `requested + not_input + budget == findings in the report`.
+  budget : Int32
 }
 
 ///|
@@ -187,7 +192,27 @@ fn Minimizer::reproduces(
   )
   self.runs = self.runs + 1
   for f in r.findings {
-    if same_site(f, target) {
+    // ROUND 12 S6: reproduction means the SAME claim came back, not merely a
+    // finding at the same line: the verdict and the reason code have to
+    // match.  Without this, a guarded function whose fixed input now yields
+    // an undecided claim at the site was reported as reproducing the defect
+    // with a trivial input (`[0], [0]`).
+    //
+    // The entry-source lowering of round 12 S1 is applied here too: a
+    // finding whose entry was `standalone_synthesized` was reported as
+    // undecided by the module run, and `run_function` here enters the same
+    // function the same way.  Without the same lowering the witness would
+    // compare certain against unknown and never match.
+    let observed = if target.entry_source_tag() == "standalone_synthesized" &&
+      f.verdict == VerdictCertain &&
+      f.mode.has_prefix("dynamic") {
+      f.as_standalone_may("standalone_synthesized")
+    } else {
+      f
+    }
+    if same_site(observed, target) &&
+      observed.verdict == target.verdict &&
+      observed.reason_code() == target.reason_code() {
       return true
     }
   }
@@ -347,19 +372,27 @@ pub fn minimize_counterexamples(
   let wanted : Array[Finding] = []
   let mut not_input = 0
   let mut dynamic_rows = 0
+  let mut budget_rows = 0
   for t in rows {
     if !is_dynamic(t) {
       not_input = not_input + 1
       continue
     }
+    // ROUND 12 S6: the budget report is a COVERAGE claim, not a claim about
+    // an input.  It is counted apart (`budget`) and never enters `requested`.
+    if t.kind == FBudget {
+      budget_rows = budget_rows + 1
+      continue
+    }
     dynamic_rows = dynamic_rows + 1
-    // A claim the analyser could NOT DECIDE, and the budget report itself,
-    // are not claims a concrete input is expected to reproduce: trying to
-    // minimise them spent most of the candidate walk on inputs that could
-    // never reproduce them (131 of 160 execution findings and most of the
-    // 723 inputs on `moonbit_causalnex`).  They stay in `requested` and are
-    // counted apart as not attempted.
-    if t.verdict == VerdictUnknown || t.kind == FBudget {
+    // A TAINT-INDEX / TAINT-INDEX-RANGE finding with a candidate input is
+    // minimised by default even when its verdict is undecided (round 12
+    // S6): the candidate walk is what decides whether a concrete input
+    // reproduces it.  Other undecided execution claims stay not attempted.
+    let attempt = t.verdict != VerdictUnknown ||
+      t.kind == FTaintIndex ||
+      t.kind == FTaintIndexRange
+    if !attempt {
       continue
     }
     wanted.push(t)
@@ -412,6 +445,7 @@ pub fn minimize_counterexamples(
     skipped,
     tried: mz.runs,
     truncated: mz.runs >= mz.budget,
+    budget: budget_rows,
   }
 }
 

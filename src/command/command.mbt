@@ -111,6 +111,10 @@ struct Opts {
   /// Emit `//@ requires` / `//@ ensures` templates for the highest-risk
   /// functions that have no contract yet.
   mut contracts_template : Bool
+  /// Include test-scope findings in the report, sidecar and summary. The
+  /// default keeps production and test findings apart: test-scope claims are
+  /// excluded from the default gate/summary counts (round 12 S5).
+  mut include_tests : Bool
 }
 
 ///|
@@ -141,7 +145,7 @@ fn Opts::default() -> Opts {
     direction: "backward",
     coverage_path: "",
     max_cfg: 8,
-    max_cfg_functions: 600,
+    max_cfg_functions: 0,
     max_taint: 40,
     max_slice: 40,
     max_findings: 300,
@@ -169,6 +173,7 @@ fn Opts::default() -> Opts {
     // to stop binding.
     counterexample_limit: 256,
     contracts_template: false,
+    include_tests: false,
   }
 }
 
@@ -210,10 +215,9 @@ fn usage() -> String {
     #|  --coverage <xml>    import a Cobertura XML from `moon coverage report`
     #|  --max-cfg <n>       CFG diagrams to render (default: 8)
     #|  --max-cfg-functions <n>
-    #|                      functions the CFG pass covers (default: 600; the
-    #|                      FIRST ones in file order, so a larger module
-    #|                      leaves the rest with no CFG and no CFG finding;
-    #|                      pass 0 for ALL functions)
+    #|                      functions the CFG pass covers (default: 0 = every
+    #|                      function; a positive n covers the FIRST n in file
+    #|                      order, leaving the rest with no CFG)
     #|  --exclude <name>    a directory name to skip, repeatable
     #|  --max-findings <n>  rows a findings table may show (default: 300); the
     #|                      findings it does not show are in the report's
@@ -239,7 +243,10 @@ fn usage() -> String {
     #|                      that still reproduces it (report 5.12)
     #|  --counterexample-limit <n>
     #|                      how many findings the minimisation may cover
-    #|                      (default 64)
+    #|                      (default 256)
+    #|  --include-tests     include test-scope findings in the report, the
+    #|                      sidecar and the summary (default: project findings
+    #|                      only; test findings are counted apart)
     #|  --contracts-template
     #|                      write //@ requires / //@ ensures templates for the
     #|                      highest-risk contract-less functions to
@@ -493,6 +500,9 @@ fn parse_args(args : Array[String]) -> (String, Opts)? {
     } else if a == "--contracts-template" {
       o.contracts_template = true
       i = i + 1
+    } else if a == "--include-tests" {
+      o.include_tests = true
+      i = i + 1
     } else if a.has_prefix("--") {
       i = i + 1
     } else {
@@ -716,6 +726,8 @@ fn render_report(
   findings_out : Array[@app.Finding],
   counterexamples : @app.MinimizeResult?,
   packages : Array[@app.PackageRun],
+  include_tests : Bool,
+  test_out : Array[@app.Finding],
 ) -> String {
   @app.render_report(
     input,
@@ -731,6 +743,8 @@ fn render_report(
     findings_out~,
     counterexamples~,
     packages~,
+    include_tests~,
+    test_out~,
   )
 }
 
@@ -850,7 +864,7 @@ fn counterexamples_jsonl(res : @app.MinimizeResult) -> String {
 /// holds every finding. This is where the rest of them are, and it is
 /// LOSSLESS: the set is exactly the set the report rendered, because the
 /// report filled the list.
-fn findings_jsonl(fs : Array[@app.Finding]) -> String {
+fn findings_jsonl(fs : Array[@app.Finding], ast : @app.ModuleAst) -> String {
   let out = StringBuilder()
   for f in fs {
     out.write_string("{\"rule\":\"")
@@ -882,14 +896,19 @@ fn findings_jsonl(fs : Array[@app.Finding]) -> String {
     out.write_string(@app.json_escape(f.message))
     out.write_string("\",\"method\":\"")
     out.write_string(@app.json_escape(f.mode))
-    // THE ENTRY: an execution finding is a real reachable path in the
-    // interpreter; an L2 claim comes from the standalone-entry analysis over
-    // synthesized parameters (with call-site premise narrowing where the
-    // private callee had call sites). The tag states which one this row is.
-    let entry_tag = if f.mode.has_prefix("dynamic") {
+    // THE ENTRY SOURCE (round 12 S1): where the claim entered -- a public
+    // entry, a test entry, or a private helper entered on its own with
+    // synthesized parameters.  A dynamic finding carries the tag its entry
+    // run recorded; any other claim (and a finding produced by a direct
+    // unit-test run) is classified from the declaration of the function it
+    // names.
+    let recorded = f.entry_source_tag()
+    let entry_tag = if recorded != "" {
+      recorded
+    } else if f.mode.has_prefix("dynamic") {
       "executed"
     } else {
-      "standalone_synthesized"
+      @app.entry_source_of(ast, f.file, f.fn_name)
     }
     out.write_string("\",\"entry\":\"")
     out.write_string(entry_tag)
@@ -912,10 +931,17 @@ fn findings_jsonl(fs : Array[@app.Finding]) -> String {
 }
 
 ///|
-fn count_kind(fs : Array[@app.Finding], kind : @app.FindingKind) -> Int32 {
+/// Count one family over the findings the report shows: test-scope findings
+/// are excluded unless `--include-tests` was given (round 12 S5), so the
+/// summary's counters and the sidecar cannot disagree.
+fn count_kind_scoped(
+  fs : Array[@app.Finding],
+  kind : @app.FindingKind,
+  include_tests : Bool,
+) -> Int32 {
   let mut n = 0
   for f in fs {
-    if f.kind == kind {
+    if f.kind == kind && (include_tests || @app.scope_of(f.file) != "test") {
       n = n + 1
     }
   }
@@ -1271,6 +1297,8 @@ fn summary_json(
   findings : Array[@app.Finding],
   counterexamples : @app.MinimizeResult?,
   unsupported_functions : Int32,
+  include_tests : Bool,
+  test_excluded : Int32,
 ) -> String {
   let out = StringBuilder()
   out.write_string("{\n")
@@ -1364,12 +1392,12 @@ fn summary_json(
   }
   out.write_string(
     "  \"dead_code\": " +
-    count_kind(input.cfg_findings, @app.FDead).to_string() +
+    count_kind_scoped(input.cfg_findings, @app.FDead, include_tests).to_string() +
     ",\n",
   )
   out.write_string(
     "  \"unreachable\": " +
-    count_kind(input.cfg_findings, @app.FUnreachable).to_string() +
+    count_kind_scoped(input.cfg_findings, @app.FUnreachable, include_tests).to_string() +
     ",\n",
   )
   out.write_string("  \"infinite_loop\": " + infinite_n.to_string() + ",\n")
@@ -1449,6 +1477,17 @@ fn summary_json(
   out.write_string(
     "  \"findings_dependency\": " + dependency_n.to_string() + ",\n",
   )
+  // ROUND 12 S5: test-scope findings are listed separately by default.  The
+  // summary's findings set is the production findings only; this is how many
+  // test-scope findings were excluded, and whether they were included.
+  out.write_string(
+    "  \"findings_test_excluded\": " + test_excluded.to_string() + ",\n",
+  )
+  out.write_string(
+    "  \"include_tests\": " +
+    (if include_tests { "true" } else { "false" }) +
+    ",\n",
+  )
   out.write_string("  \"findings_error\": " + err_n.to_string() + ",\n")
   out.write_string("  \"findings_warning\": " + warn_n.to_string() + ",\n")
   out.write_string("  \"findings_info\": " + info_n.to_string() + ",\n")
@@ -1518,6 +1557,7 @@ fn summary_json(
       out.write_string(
         "    \"not_input\": " + res.not_input.to_string() + ",\n",
       )
+      out.write_string("    \"budget\": " + res.budget.to_string() + ",\n")
       out.write_string("    \"skipped\": " + res.skipped.to_string() + ",\n")
       out.write_string("    \"tried\": " + res.tried.to_string() + "\n")
       out.write_string("  }\n")
@@ -2017,6 +2057,7 @@ async fn analyze(opts : Opts) -> Unit {
   // written; the first is how the minimisation learns its targets.  The
   // render is string building, and the minimisation is what costs.
   let shown : Array[@app.Finding] = []
+  let shown_tests : Array[@app.Finding] = []
   let mut minimize_result : @app.MinimizeResult? = None
   if opts.counterexamples {
     let _ = render_report(
@@ -2033,6 +2074,8 @@ async fn analyze(opts : Opts) -> Unit {
       shown,
       None,
       packages,
+      opts.include_tests,
+      shown_tests,
     )
     minimize_result = Some(
       @app.minimize_counterexamples(
@@ -2045,6 +2088,7 @@ async fn analyze(opts : Opts) -> Unit {
     )
   }
   let rendered : Array[@app.Finding] = []
+  let rendered_tests : Array[@app.Finding] = []
   let md = render_report(
     input,
     opts.per_function,
@@ -2059,6 +2103,8 @@ async fn analyze(opts : Opts) -> Unit {
     rendered,
     minimize_result,
     packages,
+    opts.include_tests,
+    rendered_tests,
   )
   let _ = write_text(report_path, md) catch { _ => false }
   // The TRACE.  In the module-wide mode it is ONE file; in the per-package
@@ -2076,6 +2122,7 @@ async fn analyze(opts : Opts) -> Unit {
     trace_paths.push(trace_path)
   }
   let uniq = @app.unique_findings_exact(rendered)
+  let test_excluded = @app.unique_findings_exact(rendered_tests).length()
   let unsupported_funcs = @app.functions_with_unsupported(ast)
   if opts.contracts_template {
     let tpl_path = @app.path_join(opts.out, stem + "_contracts_template.txt")
@@ -2087,12 +2134,21 @@ async fn analyze(opts : Opts) -> Unit {
   let _ = write_text(
     summary_path,
     summary_json(
-      input, report_path, findings_path, uniq, minimize_result, unsupported_funcs,
+      input,
+      report_path,
+      findings_path,
+      uniq,
+      minimize_result,
+      unsupported_funcs,
+      opts.include_tests,
+      test_excluded,
     ),
   ) catch {
     _ => false
   }
-  let _ = write_text(findings_path, findings_jsonl(uniq)) catch { _ => false }
+  let _ = write_text(findings_path, findings_jsonl(uniq, ast)) catch {
+    _ => false
+  }
   match minimize_result {
     Some(res) => {
       let _ = write_text(counterexamples_path, counterexamples_jsonl(res)) catch {
@@ -2132,9 +2188,13 @@ async fn analyze(opts : Opts) -> Unit {
   println("unsupported_functions\t" + unsupported_funcs.to_string())
   println("trace_events\t" + input.run.events.length().to_string())
   println("steps\t" + input.run.steps.to_string())
-  println("dead_code\t" + count_kind(cfg_findings, @app.FDead).to_string())
   println(
-    "unreachable\t" + count_kind(cfg_findings, @app.FUnreachable).to_string(),
+    "dead_code\t" +
+    count_kind_scoped(cfg_findings, @app.FDead, opts.include_tests).to_string(),
+  )
+  println(
+    "unreachable\t" +
+    count_kind_scoped(cfg_findings, @app.FUnreachable, opts.include_tests).to_string(),
   )
   // The same count the summary carries: the RULE, over the deduplicated
   // finding set, so the two printed numbers cannot disagree.
@@ -2167,6 +2227,10 @@ async fn analyze(opts : Opts) -> Unit {
     }
   }
   println("findings\t" + uniq.length().to_string())
+  println("findings_test_excluded\t" + test_excluded.to_string())
+  println(
+    "include_tests\t" + (if opts.include_tests { "true" } else { "false" }),
+  )
   println("findings_error\t" + err_n.to_string())
   println("findings_warning\t" + warn_n.to_string())
   println("findings_info\t" + info_n.to_string())
@@ -2185,6 +2249,7 @@ async fn analyze(opts : Opts) -> Unit {
         (res.requested - res.minimised - res.without - res.skipped).to_string(),
       )
       println("counterexamples_not_input\t" + res.not_input.to_string())
+      println("counterexamples_budget\t" + res.budget.to_string())
       println("counterexamples_skipped\t" + res.skipped.to_string())
     }
     None => ()

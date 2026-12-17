@@ -512,7 +512,16 @@ for (const c of claims) {
   // NOT attempted by the minimiser: no input is expected to reproduce them,
   // and §5.12 counts them apart as not minimised.  Every other dynamic
   // claim must be reproduced or listed as not reproduced.
-  if (c.verdict === 'unknown' || c.family === 'BUDGET-EXCEEDED') continue;
+  // Round 12 S6: BUDGET-EXCEEDED is counted apart, and TAINT-INDEX /
+  // TAINT-INDEX-RANGE are attempted even when undecided.
+  if (c.family === 'BUDGET-EXCEEDED') continue;
+  if (
+    c.verdict === 'unknown' &&
+    c.family !== 'TAINT-INDEX' &&
+    c.family !== 'TAINT-INDEX-RANGE'
+  ) {
+    continue;
+  }
   missingCx.push(`${c.family} at ${c.base}:${c.line} (${c.fn})`);
 }
 check(

@@ -1,0 +1,82 @@
+{
+  "module": "riantr/moonbit_causalnex",
+  "version": "0.1.1",
+  "report": "_build\\qa\\r12-causalnex-before/riantr_moonbit_causalnex_0.1.1.md",
+  "findings_jsonl": "_build\\qa\\r12-causalnex-before/riantr_moonbit_causalnex_0.1.1_findings.jsonl",
+  "files": 114,
+  "functions": 1976,
+  "statements": 13966,
+  "unsupported_statements": 16,
+  "unsupported_kinds": 0,
+  "unsupported_shapes": {
+    "unmodelled expression": 16
+  },
+  "unsupported_expressions": 37,
+  "unsupported_expression_shapes": {
+    "arrow lambda": 6,
+    "catch handler": 7,
+    "string interpolation": 1,
+    "unmodelled expression": 23
+  },
+  "cfg_functions": 600,
+  "cfg_universe": 1427,
+  "unsupported_functions": 608,
+  "match_inventory": {
+    "statements": 283,
+    "expressions": 238,
+    "arms": 1169,
+    "guards": 0,
+    "alternatives": 2,
+    "bindings": 789,
+    "shapes": {
+      "other": 28,
+      "tuple": 22,
+      "literal": 37,
+      "wildcard": 72,
+      "constructor": 1010
+    },
+    "bodies": {
+      "block": 106,
+      "expression": 1063
+    }
+  },
+  "trace_events": 1471251,
+  "steps": 212290,
+  "elapsed_ms": 12115,
+  "dead_code": 0,
+  "unreachable": 0,
+  "infinite_loop": 1,
+  "taint_sinks": 88,
+  "range_vars": 636,
+  "level": 3,
+  "abstract_findings": 250,
+  "vcs_proved": 0,
+  "vcs_failed": 0,
+  "vcs_unknown": 0,
+  "contracts_found": 0,
+  "vcs_status": "skipped_no_contracts",
+  "slices": 0,
+  "findings": 422,
+  "findings_project": 371,
+  "findings_test": 51,
+  "findings_dependency": 0,
+  "findings_error": 311,
+  "findings_warning": 111,
+  "findings_info": 0,
+  "findings_certain": 189,
+  "findings_unknown": 233,
+  "findings_dynamic": 172,
+  "findings_abstract": 250,
+  "findings_budget": 83,
+  "budget_functions": 82,
+  "families": {"INDEX-OOB":{"total":106,"certain":106,"unknown":0},"TAINT-INDEX":{"total":134,"certain":2,"unknown":132},"INVALID-CAST":{"total":1,"certain":1,"unknown":0},"INFINITE-LOOP":{"total":1,"certain":0,"unknown":1},"BUDGET-EXCEEDED":{"total":83,"certain":0,"unknown":83},"DIVISION-BY-ZERO":{"total":7,"certain":7,"unknown":0},"INTEGER-OVERFLOW":{"total":64,"certain":64,"unknown":0},"TAINT-INDEX-RANGE":{"total":26,"certain":9,"unknown":17}},
+  "counterexamples": {
+    "requested": 172,
+    "reproduced": 8,
+    "unreproduced": 3,
+    "not_minimised": 161,
+    "not_input": 250,
+    "skipped": 0,
+    "tried": 92
+  }
+}

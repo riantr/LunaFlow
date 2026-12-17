@@ -90,3 +90,76 @@ pub fn is_test_helper_file(file : String) -> Bool {
   let f = file.replace_all(old="\\", new="/").to_string()
   f.has_suffix("_test.mbt") || f.has_suffix("_wbtest.mbt")
 }
+
+///|
+/// Whether the function can be called from outside its package.
+///
+/// The AST does not carry the `pub` flag, so it is read from the source line
+/// the function starts on. A declaration line that begins with `pub` is
+/// exported; a line that begins with `fn` / `async fn` / `priv fn` is
+/// private. Any other shape -- or a missing source line -- is treated as
+/// exported, because narrowing the parameters of a function that outside
+/// callers can reach would be unsound.
+pub fn func_is_exported(ast : ModuleAst, f : Func) -> Bool {
+  for sf in ast.files {
+    if sf.path == f.file {
+      let idx = f.start_line.to_int() - 1
+      if idx >= 0 && idx < sf.lines.length() {
+        let s = sf.lines[idx].trim()
+        if s.has_prefix("pub") {
+          return true
+        }
+        if s.has_prefix("fn ") ||
+          s.has_prefix("fn(") ||
+          s.has_prefix("fn[") ||
+          s.has_prefix("async fn ") ||
+          s.has_prefix("priv fn ") {
+          return false
+        }
+        return true
+      }
+    }
+  }
+  true
+}
+
+///|
+/// WHERE A FINDING'S ENTRY CAME FROM (round 12 S1): one of
+/// `public_entry`, `test_entry` or `standalone_synthesized`.
+///
+/// `public_entry` is a `pub` function the module exports; `test_entry` is
+/// any function in a `*_test.mbt` / `*_wbtest.mbt` file; everything else is a
+/// private helper the analyser can only enter by synthesizing its parameters
+/// on its own -- a `standalone_synthesized` entry whose inputs no public
+/// caller has to accept.
+pub fn entry_source_of_func(ast : ModuleAst, f : Func) -> String {
+  if is_test_helper_file(f.file) {
+    "test_entry"
+  } else if func_is_exported(ast, f) {
+    "public_entry"
+  } else {
+    "standalone_synthesized"
+  }
+}
+
+///|
+/// The entry source for a finding, by the function it sits in.  A finding
+/// that carries its own entry source (an execution finding, which knows
+/// which entry ran it) keeps that tag; every other claim is classified by
+/// the declaration of the function it names.
+pub fn entry_source_of(
+  ast : ModuleAst,
+  file : String,
+  fn_name : String,
+) -> String {
+  for f in ast.all_funcs_including_tests() {
+    if f.file == file && f.name == fn_name {
+      return entry_source_of_func(ast, f)
+    }
+  }
+  if is_test_helper_file(file) {
+    "test_entry"
+  } else {
+    "standalone_synthesized"
+  }
+}

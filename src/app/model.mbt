@@ -905,6 +905,11 @@ pub struct Finding {
   confidence : Double
   evidence : String
   verdict : FindingVerdict
+  /// WHERE THE CLAIM ENTERED: `public_entry`, `test_entry` or
+  /// `standalone_synthesized` (round 12 S1).  The empty string means the
+  /// producer did not state it -- the report computes it from the function's
+  /// declaration, which is the rule `entry_source_of` owns.
+  entry_source : String
 }
 
 ///|
@@ -931,6 +936,7 @@ pub fn Finding::new(
     confidence,
     evidence,
     verdict: VerdictCertain,
+    entry_source: "",
   }
 }
 
@@ -963,6 +969,51 @@ pub fn Finding::undecided(
     confidence,
     evidence,
     verdict: VerdictUnknown,
+    entry_source: "",
+  }
+}
+
+///|
+/// The entry source a producer recorded, or "" when the producer did not
+/// state it and a reader has to classify the declaring function.
+pub fn Finding::entry_source_tag(self : Finding) -> String {
+  self.entry_source
+}
+
+///|
+/// The same claim, tagged with the entry source that produced it.
+pub fn Finding::with_entry_source(self : Finding, src : String) -> Finding {
+  {
+    kind: self.kind,
+    file: self.file,
+    line: self.line,
+    fn_name: self.fn_name,
+    message: self.message,
+    mode: self.mode,
+    confidence: self.confidence,
+    evidence: self.evidence,
+    verdict: self.verdict,
+    entry_source: src,
+  }
+}
+
+///|
+/// The same claim, LOWERED to undecided when it came from a private helper's
+/// standalone synthesized entry (round 12 S1): such an entry synthesizes its
+/// parameters independently of every caller, so a witness there is not a
+/// witness any public caller can reach.
+pub fn Finding::as_standalone_may(self : Finding, src : String) -> Finding {
+  {
+    kind: self.kind,
+    file: self.file,
+    line: self.line,
+    fn_name: self.fn_name,
+    message: self.message,
+    mode: self.mode,
+    confidence: self.confidence,
+    evidence: self.evidence,
+    verdict: VerdictUnknown,
+    entry_source: src,
   }
 }
 

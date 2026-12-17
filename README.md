@@ -239,7 +239,7 @@ The module is a library plus an executable, so "what you get" is a set of
 | `LunaFlow analyze --slice "<crit>"` | dynamic backward/forward slice | Mermaid graph + statement table |
 | `LunaFlow analyze --coverage cov.xml` | compiled-suite coverage mapped onto CFG nodes | report §4.4 |
 | `LunaFlow analyze --list-functions` | function, file, statement count | `FUNCTION<TAB>FILE<TAB>STATEMENTS` |
-| `LunaFlow analyze --max-cfg-functions <n>` | how many functions the CFG pass covers (default 600; `0` = every function) | the console and summary state `cfg_functions=<covered>/<universe>`, and report §2 states what was not covered |
+| `LunaFlow analyze --max-cfg-functions <n>` | how many functions the CFG pass covers (default 0 = every function; a positive `<n>` caps it) | the console and summary state `cfg_functions=<covered>/<universe>`, and report §2 states what was not covered |
 | `LunaFlow analyze --max-findings <n>` | how many rows a findings table may show (default 300) | the rest are in `_findings.jsonl`, and the table states the family mix of the whole set |
 | `LunaFlow analyze --families <codes>` | only the finding families named, by code | the same report, filtered |
 | `LunaFlow analyze --exclude-families <codes>` | everything *except* the families named | the same report, filtered |
@@ -272,7 +272,7 @@ artefact: counters a CI gate can read without parsing prose.
 ## Install
 
 ```sh
-moon add riantr/LunaFlow@0.1.50
+moon add riantr/LunaFlow@0.1.51
 ```
 
 That is a **module** dependency, and it belongs in the consumer's `moon.mod`.
@@ -280,7 +280,7 @@ That is a **module** dependency, and it belongs in the consumer's `moon.mod`.
 
 ```toml
 import {
-  "riantr/LunaFlow@0.1.50",
+  "riantr/LunaFlow@0.1.51",
 }
 ```
 
@@ -331,7 +331,7 @@ declaration here. Move this declaration to `moon.pkg`."*
 
 `src/cli` is the executable in the same module — the command line over the same
 library. Registry entry:
-[mooncakes.io/docs/riantr/LunaFlow@0.1.50](https://mooncakes.io/docs/riantr/LunaFlow@0.1.50).
+[mooncakes.io/docs/riantr/LunaFlow@0.1.51](https://mooncakes.io/docs/riantr/LunaFlow@0.1.51).
 
 From a checkout of the module directory, the same executable runs directly:
 
@@ -675,6 +675,30 @@ every package that uses it says so in
 `options("allow-experimental-packages": ...)`. And the minimum host toolchain
 moved up with the swap, because the artifact now asks the host for more symbols
 than the standalone module provided.
+
+### What changed in 0.1.51
+
+**THE CAUSALNEX QA A SECOND TIME: SEVEN REVISION SUGGESTIONS ON ENTRY SOURCE, OBSERVED-IN-RANGE, PARAMETER BOUNDS, L2 MAY-CLAIMS, TEST SCOPE, COUNTEREXAMPLE COVERAGE AND CFG COVERAGE, EACH ACTED ON, TESTED AND MEASURED BEFORE AND AFTER ON THE SAME TREE. 0.1.51 IS THE RELEASE THAT TAGS EVERY FINDING WITH ITS ENTRY SOURCE (`standalone_synthesized` / `public_entry` / `test_entry`) AND TREATS A PRIVATE HELPER'S SYNTHESIZED ENTRY AS A MAY-CLAIM, STOPS CALLING AN OBSERVED IN-RANGE INDEX A FINDING, CALLS A SYNTHESIZED OUT-OF-RANGE INDEX OUT-OF-BOUNDS INSTEAD OF ASSUMING IT IN BOUNDS, MAKES EVERY L2-EVA FINDING UNDECIDED WITH `may-*` / `proven-*` REASON CODES, EXCLUDES TEST SCOPE FROM THE DEFAULT REPORT AND SUMMARY WITH `--include-tests` TO INCLUDE IT, COUNTS `BUDGET-EXCEEDED` APART FROM `counterexamples_requested` AND MINIMISES TAINT-INDEX FINDINGS WITH THEIR TRIGGERING ARGUMENTS, AND MODELS THE WHOLE CFG BY DEFAULT (1,427 OF 1,427 ON CAUSALNEX) -- and the causalnex findings fall from 422 to 365 while the certain count falls from 189 to 0.**
+
+**THE PUBLISHED INTERFACE CHANGES, AND THESE NOTES DECLARE IT.** `pub(all) struct MinimizeResult` gains `budget : Int32` (the `BUDGET-EXCEEDED` rows counted apart), so a consumer that constructs it as a struct literal has to name the field. New public functions: `entry_source_of`, `entry_source_of_func`, `func_is_exported`, `Finding::with_entry_source`, `Finding::as_standalone_may` and `Finding::entry_source_tag`; `render_report` gains two optional parameters (`include_tests?`, `test_out?`), which do not break a caller; `Finding` gains the private field `entry_source`. `scripts/qa/release_interface.mjs` finds **1** break a consumer can see, `MinimizeResult`, and it is named here.
+
+**S1 -- EVERY FINDING CARRIES ITS ENTRY SOURCE.** `Finding` gains `entry_source`, `Finding::with_entry_source`, `Finding::as_standalone_may` and `Finding::entry_source_tag`, and `scope.mbt` derives it from the function: `test_entry` for a test file, `public_entry` for a `pub` function, `standalone_synthesized` otherwise (`entry_source_of_func` / `entry_source_of`, with `func_is_exported` public). A dynamic `certain` finding whose entry is `standalone_synthesized` is downgraded to undecided (the same degradation is applied by the funnel's deduplication, where a public copy replaces an unknown standalone copy, and by the counterexample replay). The JSONL `entry` field is the three-valued tag when the finding carries one. MEASURED on causalnex after: `public_entry` **185**, `standalone_synthesized` **180**; of the 72 witnessed dynamic `TAINT-INDEX` rows, **21** are standalone and **51** public.
+
+**S2 -- AN OBSERVED IN-RANGE INDEX IS NOT A FINDING.** In the dynamic interpreter, when the observed index is inside the modelled array the `TAINT-INDEX-RANGE` finding is not pushed at all (the former `observed-in-range` row is retired). MEASURED on causalnex project scope: `TAINT-INDEX-RANGE` **20 -> 0** (the **6** observed-in-range rows are gone; the **14** assumed-in-bounds rows are moved by S3).
+
+**S3 -- A SYNTHESIZED OUT-OF-RANGE INDEX IS A `TAINT-INDEX` OUT-OF-BOUNDS CLAIM.** The same interpreter branch now pushes `Finding::new(FTaintIndex, ...)` with the evidence "observed index is negative" or "observed index is past the modelled length" when the observed index is negative or past the modelled length -- for parameter arrays and local arrays alike -- and no "index assumed in bounds" text. MEASURED on causalnex project scope: `TAINT-INDEX` **119 -> 133** (+14, exactly the parameter-assumed-in-bounds rows; the standalone ones stay undecided under S1), and a round-11 whitebox test is updated to pin the new `TAINT-INDEX` semantics.
+
+**S4 -- L2-EVA IS A MAY-CLAIM, NOT A CERTAIN ONE.** Every L2/EVA finding is `Finding::undecided` and `witnessed` is `no`; the reason codes say which claim was made -- `INDEX-OOB.may-out-of-bounds` / `.proven-out-of-bounds` / `.witnessed`, `INTEGER-OVERFLOW.may-overflow` / `.proven-overflow` / `.witnessed`, `DIVISION-BY-ZERO.may-zero` / `.proven-zero` / `.witnessed` -- and the assumption texts say "may". `certain` is kept for findings with a witness or a static proof outside L2-EVA. MEASURED on causalnex: `INDEX-OOB` **94** (all `may-out-of-bounds`, unknown), `INTEGER-OVERFLOW` **61** (58 `may-overflow` + 3 `proven-overflow`, all unknown), `DIVISION-BY-ZERO` **1** (`may-zero`, unknown); L2-EVA rows **157**, of which **0** certain; before/after certain **164 -> 0** in project scope.
+
+**S5 -- TEST SCOPE IS EXCLUDED FROM THE DEFAULT OUTPUT.** `--include-tests` is the new explicit flag; without it the report's tables, the summary's counts and the console exclude test-scope findings and publish `findings_test_excluded` (48 on causalnex), `include_tests: false`, and a line in §10.1 saying how many test-scope findings were excluded and how to include them. `dead_code` / `unreachable` in the summary are scoped the same way. MEASURED on causalnex: default findings **365** (project **365**, test **0**), `findings_test_excluded` **48** (the test scope was **51** before, 3 rows retired by S2); with `--include-tests` the total is **413**.
+
+**S6 -- COUNTEREXAMPLE COVERAGE.** `BUDGET-EXCEEDED` is counted apart from `counterexamples_requested` (`budget` in the summary, the console, §5.12 and the reconciliation table, where `requested + not_input + budget == total` and `minimised + without + not_minimised + skipped == requested`); every `TAINT-INDEX` / `TAINT-INDEX-RANGE` finding with concrete candidate inputs is minimised by default, including the undecided ones, and the minimal input keeps the triggering argument (`-1`, negative index) instead of a meaningless `[0]`. MEASURED on causalnex: requested **172 -> 73**, reproduced **8 -> 72**, unreproduced **3 -> 0**, not minimised **161 -> 1** (the undecided `INFINITE-LOOP`), not input **250 -> 218**, budget **74** counted apart, tried **92 -> 166**; the 72 minimised rows include `convert_realisations` with `-1`, `parse_float` with `-1`s, `get_cut` with `ind = -1` and `select_rows` with `[-1]`.
+
+**S7 -- CFG COVERAGE IS FULL BY DEFAULT.** `--max-cfg-functions` defaults to **0** (all functions); the summary and console always print `cfg_functions`, `cfg_universe` and `unsupported_functions`, and `contracts_found`, `vcs_status`, the cluster tables and the full reconciliation are kept. MEASURED on causalnex: `cfg_functions` **600 -> 1,427 of 1,427**; `unsupported_functions` **608** (unchanged, still printed); `contracts_found` **0** and `vcs_status` `skipped_no_contracts` unchanged.
+
+**MEASURED, BEFORE AND AFTER, ON `moonbit_causalnex@0.1.1`.** Before: the released 0.1.50 binary (`5452dbc` tree, binary from v0.1.50); after: this tree. Command: `analyze --dir ... --level 2 --funnel --counterexamples --per-package`. Findings **422 -> 365** (project **371 -> 365**, test **51 -> 0** excluded **48**, dependency 0); error / warning / info **311 / 111 / 0 -> 289 / 76 / 0**; certain / unknown **189 / 233 -> 0 / 365**; dynamic **172 -> 147**, abstract **250 -> 218**; `BUDGET-EXCEEDED` **83 -> 74** (74 distinct functions); `taint_sinks` **88 -> 79**; trace events **1,471,251** and steps **212,290** unchanged; wall time **12,115 ms -> 9,561 ms**; statements, functions, files, unsupported statements and expressions unchanged (114 files, 1,976 functions, 13,966 statements, 16 unsupported statements, 37 unsupported expressions). Project-scope families before -> after: `TAINT-INDEX-RANGE` **20 -> 0**, `TAINT-INDEX` **119 -> 133**, `INDEX-OOB` **94 -> 94**, `INTEGER-OVERFLOW` **61 -> 61**, `DIVISION-BY-ZERO` **1 -> 1**, `INVALID-CAST` **1 -> 1**, `INFINITE-LOOP` **1 -> 1**, `BUDGET-EXCEEDED` **74 -> 74**. The before and after sidecars, reports, summaries and counterexample dumps are pinned under `docs/qa/round12/` with the probes; `docs/qa/STATUS_2026-12-13.md` section 23 has the full tables.
+
+**THE BOOKKEEPING.** `moon test src/app` reads **610 passed, 0 failed** on native, wasm and js (**603 -> 610**; the new `qa_round12_wbtest.mbt` holds seven tests, and five existing test files were updated deliberately where the model changed: `verdict_wbtest.mbt`, `qa_round11_wbtest.mbt`, `qa_round10_wbtest.mbt`, `minimize_wbtest.mbt`, `interp_hole_wbtest.mbt`). The self-scan row reads **97 files, 1,737 functions, 15,259 statements, 1,115,536 events, 286,337 steps, 181 L2 findings, 372 findings (project 372, test excluded 29), 3 dead, 1 unreachable, 3 infinite-loop, 29 taint sinks and 639 range_vars** (96 files / 1,725 functions / 15,028 statements / 1,115,880 events / 181 L2 findings / 398 findings at v0.1.50); its six runs read **3,463 ms to 4,297 ms**. The register reads **310 claims** (was 341), 151 rows (was 178), `selfscan_register.mjs` PASS (311 passed), `counterexamples.mjs` PASS (52 passed) -- the move is the default exclusion of the 29 test-scope rows. The one frozen probe claim a later rule takes back is named in `workbuddy_corpus_check.mjs` (`p5_int32_operand`: `TAINT-INDEX-RANGE` at line 10, retired by S2 since 0.1.51) and the check stays exact for every other claim (121/121), its falsifier 55/55. The ecosystem baseline was rewritten (measured 2026-12-17): `moonbitlang/x@0.5.9` findings **314 -> 307**, `moonbitlang/async@0.22.11` **172 -> 165**, `moonbitlang/lexer@0.4.5` **3 -> 3**, `ecosystem_regression.mjs` PASS (3 comparisons, 0 differences).
 
 ### What changed in 0.1.50
 
@@ -3678,7 +3702,7 @@ moonx riantr/moonbit_static_analysis@latest <target> [flags]
 | `--backward` | the slice direction: backward to the criterion (the default). |
 | `--coverage <path>` | a compiled-coverage file to bridge in. |
 | `--max-cfg <n>` | how many CFG diagrams the report renders (default `8`), taken by cyclomatic complexity. |
-| `--max-cfg-functions <n>` | how many functions get a CFG (default `600`; `0` means every function). The console and summary state `cfg_functions` as `<covered>/<universe>`, so a capped run says how many functions had no CFG. |
+| `--max-cfg-functions <n>` | how many functions get a CFG (default `0`, every function; a positive `<n>` caps it). The console and summary state `cfg_functions` as `<covered>/<universe>`, so a capped run says how many functions had no CFG. |
 | `--max-taint <n>` | how many taint sinks are rendered (default `40`). |
 | `--max-slice <n>` | how many slice rows are rendered (default `40`). |
 | `--max-findings <n>` | how many rows a findings table may show (default `300`). The findings the table does not show are in the report's `_findings.jsonl` sidecar, and a truncated table states the family mix of the whole set, so the bound costs no finding. |
@@ -3687,6 +3711,7 @@ moonx riantr/moonbit_static_analysis@latest <target> [flags]
 | `--exclude <dir>` | a directory name to skip. Repeatable. It exists because a dot-directory rule cannot catch everything. |
 | `--families <codes>` | report **only** these families, by their stable code. The codes are the ones `--explain-all` prints. |
 | `--exclude-families <codes>` | report everything **except** these families. |
+| `--include-tests` | include test-scope findings (`*_test.mbt` / `*_wbtest.mbt`) in the report tables, the summary counts and the console. Off by default: test-scope findings are excluded from those and counted in `findings_test_excluded` (the sidecar still holds them when included). |
 | `--explain <code>` | print that family's **contract** — what it asserts, the assumption it rests on, and what it does **not** cover — then stop. No scan runs. The value is mandatory, for the same reason `--slice`'s is: a bare word after the flag could equally be the value or the target. |
 | `--explain-all` | the whole roster, each family's three parts, then stop. No scan runs. |
 | `--metrics` | print the adequacy block: how much was checked, not what was found. It changes no finding count above it. |
@@ -3695,7 +3720,7 @@ moonx riantr/moonbit_static_analysis@latest <target> [flags]
 | `--module-wide` | one step budget for the **whole module**, spent on the first packages in file order, and one trace file for the module. This is what the scan did by default before 0.1.37. |
 | `--stability` | re-run the analysis at several sample sizes and report which findings depend on the sample. |
 | `--counterexamples` | re-run each finding an execution produced on its own input, and shrink that input to the smallest one that still reproduces it — report §5.12. It re-runs the analyser, so it is opt-in. |
-| `--counterexample-limit <n>` | how many findings the counterexample minimisation may cover (default `64`). The findings it leaves out are counted in the report. |
+| `--counterexample-limit <n>` | how many findings the counterexample minimisation may cover (default `256`). The findings it leaves out are counted in the report. |
 | `--contracts-template` | write `//@ requires` / `//@ ensures` templates for the highest-risk contract-less functions to `<out>/<stem>_contracts_template.txt` (ranked by error-finding count, at most 20). Off by default; L3 behaviour is unchanged. |
 | `--quiet` | print less. |
 
@@ -4041,9 +4066,9 @@ The gate, and the result it produced for this version:
 | `moon check --target native` | exit 0, 105 warnings, 0 errors |
 | `moon check --target wasm` | exit 0, 105 warnings, 0 errors |
 | `moon check --target js` | exit 0, 118 warnings, 0 errors |
-| `moon test src/app --target native` | **603 passed, 0 failed** |
-| `moon test src/app --target wasm` | **603 passed, 0 failed** |
-| `moon test src/app --target js` | **603 passed, 0 failed** |
+| `moon test src/app --target native` | **610 passed, 0 failed** |
+| `moon test src/app --target wasm` | **610 passed, 0 failed** |
+| `moon test src/app --target js` | **610 passed, 0 failed** |
 | `node scripts/qa/coverage_route.mjs` | **2 passed, 0 failed** (no reserved identifier, no stale trace) — and it reads the **whole** tree: the string-stripper it uses understands MoonBit's multi-line string, which has **no terminator**, so nothing after one is invisible to it |
 | `node scripts/qa/coverage_route_falsify.mjs` | **11 passed, 0 failed** — the coverage-route check goes red on a reserved identifier planted **after a multi-line literal**, in a file with no literal and before any literal, and names the file; and it stays green on a control (on **copies** of the tree; the tracked sources are never touched) |
 | `moon coverage report -f simp_caret` | exit 0 — `simp_caret` is the format that reads the whole tree; the reporter's own default is `bisect` |
@@ -4367,33 +4392,40 @@ traceable to a file in `reports/`:
 | `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,160 | 516,391 | 3,430 | 0 (no specs) | 0 | 78 | 13.3 s |
 | `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,354 | 675,959 | 216 | 0 (no specs) | 0 | 143 | 18.7 s |
 | `fixtures/vuln_demo` | 1 | 32 | 604 | 16 | 2 / 1 / 3 | 3 | 7 | 23 ms |
-| `LunaFlow` itself (`--dir .`) | 96 | 15,028 | 1,115,880 | 181 | 2 / 1 / 3 | 0 | 31 | 2,421 ms |
+| `LunaFlow` itself (`--dir .`) | 97 | 15,259 | 1,115,536 | 181 | 2 / 1 / 3 | 3 | 29 | 3,463 ms |
 
 The last row has no committed artefact — the self-scan is a run over this
 tree — so its time is the **minimum of six** runs, which is also how the deltas
 below are measured. The wall clock is the **one noisy cell** in that table: the
-six runs that produced this row read **2,421 ms** to **2,641 ms** (2,421 / 2,477 /
-2,503 / 2,570 / 2,573 / 2,641 ms), while every count — files, statements, events,
+six runs that produced this row read **3,463 ms** to **4,297 ms** (3,463 / 3,600 /
+3,601 / 3,757 / 3,765 / 4,297 ms), while every count — files, statements, events,
 L2 findings, VCs, dead, sinks — came back **identical on every one of them**.
 The counts are the deterministic measure; the time is an observation of this
-machine under its load — the previous published row's six runs read **2,489 ms**
-to **5,413 ms** (5,413 / 2,489 / 3,670 / 2,494 / 2,511 / 4,251 ms). This row's
-six runs include the round that answers the openssl QA (round 11), which adds
-`src/app/classify.mbt` (the reason-code and cluster helpers) and
-`src/app/qa_round11_wbtest.mbt` (the ten round-11 pins): **94 → 96 files**,
-**14,396 → 15,028** statements (+632), **1,693 → 1,725** functions (+32),
-`events` **1,137,282 → 1,115,880** (−21,402: `raise` terminates the dynamic
-path and a loop over `@random` gets a fresh value per call instead of looping
-to the iteration cap), `steps` **285,124 → 286,300** (+1,176), `range_vars
-615 → 637` (+22), `L2 136 → 181` (+45: the typed-int and bitwise/modulo/shift
-model turns table lookups into bounded indices, and `cluster_table` adds its
-own `INDEX-OOB` claims) and `findings 333 → 398` (project **369** + test
-**29**; the old total counted test files inside the project scope). The
-previous row's six runs included the round that answers the causalnex QA
-(**93 → 94 files**, **13,761 → 14,396** statements, +635; **1,643 → 1,693**
-functions, +50; `events +125,037`; `steps +13,648`; `range_vars 591 → 615`;
-`findings 326 → 333`; `L2 137 → 136`). The counts that moved are attributed
-to the round's own source below.
+machine under its load — the previous published row's six runs read **2,421 ms**
+to **2,641 ms** (2,421 / 2,477 / 2,503 / 2,570 / 2,573 / 2,641 ms). This row's
+six runs include the round that answers the causalnex QA a second time
+(round 12), which adds `src/app/qa_round12_wbtest.mbt` (the seven round-12
+pins) and turns the CFG default from the first 600 functions to **1,127 of
+1,127**: **96 → 97 files**, **15,028 → 15,259** statements (+231),
+**1,725 → 1,737** functions (+12), `events` **1,115,880 → 1,115,536** (−344),
+`steps` **286,300 → 286,337** (+37), `range_vars 637 → 639` (+2), `L2 181 → 181`
+(unchanged: the round changes verdicts and emissions, not how many L2 claims
+the abstract layer makes on this source), `findings` **398 → 401 across scopes**
+(project **369 → 372**, test **29 → 29**; the default report now excludes the
+test scope, so it prints **372** and `findings_test_excluded` **29**),
+`dead` **0 → 3**, `unreachable` **0 → 1**, `infinite_loop 2 → 3` (all in
+`fixtures/vuln_demo/lib.mbt`, now that the whole CFG — 1,127 of 1,127 functions
+instead of the first 600 — is modelled) and `taint_sinks` **31 → 29** (S2
+retires the observed-in-range `TAINT-INDEX-RANGE` finding, so an observed
+in-range read is no longer a sink row). The previous row's six runs included
+the round that answers the openssl QA (round 11: **94 → 96 files**,
+**14,396 → 15,028** statements, +632; **1,693 → 1,725** functions, +32;
+`events 1,137,282 → 1,115,880`; `steps 285,124 → 286,300`; `range_vars 615 → 637`;
+`L2 136 → 181`; `findings 333 → 398` = project 369 + test 29). The round before
+that answered the causalnex QA the first time (**93 → 94 files**, **13,761 →
+14,396** statements; **1,643 → 1,693** functions; `events +125,037`; `steps
++13,648`; `range_vars 591 → 615`; `findings 326 → 333`; `L2 137 → 136`). The
+counts that moved are attributed to the round's own source below.
 
 **THE JUMP FROM 1,108 ms IS THE MACHINE, MEASURED PAIRED, NOT THE CHANGE.** The same tree **without** the recursion fix — the fix is one claim and one trace event — read **2,036 ms** to **2,343 ms** over five runs on this machine minutes earlier, and the tree **with** it read **2,092 ms** to **2,168 ms** minutes later, in that session. The two ranges overlap, and the medians — **2,100 ms** without the fix, **2,142 ms** with it — differ by **42 ms**, which is smaller than the **307 ms** spread the same binary showed over its own five runs. One further run, taken **immediately after the rebuild**, read **4,687 ms**: the binary was cold, and it is not in the published set. The change costs one claim and one event, and the wall clock does not see them.
 
@@ -4618,8 +4650,8 @@ arrays' lengths — and they are gone: the relation is in the value domain now,
 and a paired fixture says the layer can tell that shape from the same code with
 one of the two pushes removed. The number to read is the one in the table above.
 
-On this tree the row reads **96 files, 15,028 statements, 1,115,880 events, 181 L2
-findings, 0 dead and 31 taint sinks**, and it moved for the reasons this
+On this tree the row reads **97 files, 15,259 statements, 1,115,536 events, 181 L2
+findings, 3 dead and 29 taint sinks**, and it moved for the reasons this
 paragraph has been naming all along: the new checks are new source, and the
 analyzer is one of the modules it analyses. The **QA round of 2026-12-15, fourth
 pass** moved it once more: a `match` in expression position is an `ExprKind::EMatch`

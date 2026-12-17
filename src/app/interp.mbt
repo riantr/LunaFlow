@@ -626,37 +626,30 @@ fn eval(p : Interp, env : Map[String, Val], e : Expr) -> Val {
           unique_reads(p),
         ),
       )
-      // A PARAMETER ARRAY is caller-supplied: its length is a symbolic N,
-      // not the length of the synthesized candidate (the first candidate is
-      // empty).  An index outside the modelled candidate is therefore an
-      // ASSUMPTION that it lies in [0, N), not a witnessed out-of-bounds
-      // access (S2 of the openssl QA round).
+      // A PARAMETER ARRAY is caller-supplied, and its candidate length is
+      // still the modelled one (the first candidate is empty).  ROUND 12 S3:
+      // when the synthesized index is negative or past the modelled length,
+      // that is OUT-OF-RANGE EVIDENCE and it is filed as TAINT-INDEX -- the
+      // assumption "the index is assumed in bounds" must not hide an
+      // observed negative index or an index past the array.
       let is_param_array = match base.kind {
         EName(n) => p.param_names.contains(n)
         _ => false
       }
       if iv.tainted {
-        // The alarm is about the OUT-OF-BOUNDS risk, and the strong finding is
-        // the claim that the risk was WITNESSED.  There are three cases, and
-        // they are three different claims:
+        // The alarm is about the OUT-OF-BOUNDS risk, and the strong finding
+        // is the claim that the risk was WITNESSED.  There are three cases:
         //
-        //   * the observed index was INSIDE the observed array -- the risk was
-        //     not witnessed, and the honest finding is the weaker claim
-        //     (untrusted input selects the element);
-        //   * the observed index was OUTSIDE the observed array -- the risk
-        //     WAS witnessed, and the strong finding is right;
+        //   * the observed index was INSIDE the modelled array -- it is not
+        //     a violation (round 12 S2: an observed in-range index is not a
+        //     defect, so no finding is filed);
+        //   * the observed index was OUTSIDE the modelled array (negative or
+        //     past the length) -- the risk WAS witnessed, and the strong
+        //     TAINT-INDEX finding is right, for a local array AND for a
+        //     parameter array (round 12 S3);
         //   * the array's LENGTH IS NOT KNOWN, or the index is not a number
-        //     the analyser computed -- NOTHING was witnessed, and the strong
-        //     finding would rest on the analyser's own array.
-        //
-        // The third case used to be filed as the strong finding, because the
-        // "was the index inside?" question had only two answers and the
-        // unknown took the second one.
-        //
-        // MEASURED (2026-12-12) on `riantr/moonbit_image@0.3.15`: 89 of the
-        // 143 dynamic TAINT-INDEX findings carried an index the analyser could
-        // not even compute -- the evidence says "?" -- and every one of them
-        // was filed as the strong, DECIDED error.
+        //     the analyser computed -- NOTHING was witnessed, and the claim
+        //     is undecided.
         let len = bv.v.len_of()
         let witnessed = match (len, iv.v.numeric()) {
           (Some(n), Some(d)) => {
@@ -665,41 +658,27 @@ fn eval(p : Interp, env : Map[String, Val], e : Expr) -> Val {
           }
           _ => None
         }
+        let out_of_range = match (len, iv.v.numeric()) {
+          (Some(n), Some(d)) => {
+            let i = d.to_int()
+            if i < 0 {
+              ", observed index is negative"
+            } else if i >= n {
+              ", observed index is past the modelled length"
+            } else {
+              ""
+            }
+          }
+          _ => ""
+        }
         let not_witnessed_because = match (len, iv.v.numeric()) {
           (None, _) => "the array's length is not known"
           (Some(_), None) => "the index is not a number the analyser computed"
           _ => ""
         }
-        // The evidence names the SOURCE's index expression, and then the VALUE
-        // the model computed for it -- and it says that the value is the
-        // model's.
-        //
-        // The old evidence printed the model's value where a reader looks for
-        // the source's: `b[-1] of length 0` for a `b[off]` in a function
-        // whose `b` is a parameter with content in it. That reads as a claim
-        // about the code -- the array is empty, the index is minus one --
-        // and it is a claim about the SYNTHESIZED INPUT the interpreter ran
-        // with. An index that is a constant in the source (`buf[64]`) was
-        // printed the same way, so one field carried two meanings: the
-        // source's value when the source had one, and the model's when it
-        // did not.
-        //
-        // The format now says which is which:
-        //
-        //   b[off] = -1 (synthesized input; array length 0 as modelled)
-        //   buf[n] = 64 (synthesized input)
-        //
-        // The index expression is the SOURCE's, so the reader can find it in
-        // the code; the value is the model's, and it is marked as such; and
-        // the length is marked `as modelled` -- it is the length the analyser
-        // had, and for a PARAMETER array that is not the length the source
-        // declares. The QA round measured exactly that: `of length 0` on
-        // arrays whose source has content in it.
-        //
-        // The value is the analyser's own. A tainted index is a value that
-        // came out of a tainted input, and the tainted inputs are the
-        // synthesized ones, so the value is what the analyser computed on
-        // those inputs -- never a number the source states.
+        // The evidence names the SOURCE's index expression, then the VALUE
+        // the model computed for it, and says the value is the model's and
+        // the length is `as modelled`.
         let evidence = base.render() +
           "[" +
           idx.render() +
@@ -710,62 +689,39 @@ fn eval(p : Interp, env : Map[String, Val], e : Expr) -> Val {
               if is_param_array {
                 " (synthesized input; parameter array, length " +
                 n.to_string() +
-                " as modelled, index assumed in bounds)"
+                " as modelled" +
+                out_of_range +
+                ")"
               } else {
                 " (synthesized input; array length " +
                 n.to_string() +
-                " as modelled)"
+                " as modelled" +
+                out_of_range +
+                ")"
               }
             None => " (synthesized input)"
           })
         match witnessed {
           Some(true) =>
+            // Inside the modelled array: legal, so not a violation and not a
+            // certain finding (round 12 S2).
+            ()
+          Some(false) =>
             p.findings.push(
               Finding::new(
-                FTaintIndexRange,
+                FTaintIndex,
                 p.file,
                 e.span.start_line,
                 p.func_name,
-                "untrusted input determines an array index; the observed index was inside the modelled array",
+                "tainted value reaches an array index / buffer offset",
                 "dynamic+symbolic",
-                0.5,
+                0.8,
                 evidence,
               ),
             )
-          Some(false) =>
-            if is_param_array {
-              p.findings.push(
-                Finding::undecided(
-                  FTaintIndexRange,
-                  p.file,
-                  e.span.start_line,
-                  p.func_name,
-                  "untrusted input selects an element of a caller-supplied array; the index is assumed to be within its length (synthesized input)",
-                  "dynamic+symbolic",
-                  0.6,
-                  evidence,
-                ),
-              )
-            } else {
-              p.findings.push(
-                Finding::new(
-                  FTaintIndex,
-                  p.file,
-                  e.span.start_line,
-                  p.func_name,
-                  "tainted value reaches an array index / buffer offset",
-                  "dynamic+symbolic",
-                  0.8,
-                  evidence,
-                ),
-              )
-            }
           None =>
             // NOTHING was witnessed: the claim is an UNDECIDED one, and it
-            // says why.  The policy in `policy.mbt` still calls it an error --
-            // "we could not decide" is not "it is fine" -- but the report now
-            // says that the analyser could not decide, instead of saying that
-            // it saw an out-of-bounds access it never saw.
+            // says why.
             p.findings.push(
               Finding::undecided(
                 FTaintIndex,
@@ -2449,7 +2405,24 @@ pub fn run_function_by_name(
   match funcs.get(name) {
     Some(f) => {
       let (global_values, _) = eval_globals(funcs, opts, ast)
-      run_function(f, funcs, opts, 0, global_values~, ffi=ffi_map(ast))
+      let entry_src = entry_source_of_func(ast, f)
+      let r = run_function(f, funcs, opts, 0, global_values~, ffi=ffi_map(ast))
+      let tagged : Array[Finding] = []
+      for finding in r.findings {
+        let t = if entry_src == "standalone_synthesized" &&
+          finding.verdict == VerdictCertain &&
+          finding.mode.has_prefix("dynamic") {
+          finding.as_standalone_may(entry_src)
+        } else {
+          finding.with_entry_source(entry_src)
+        }
+        tagged.push(t)
+      }
+      r.findings.clear()
+      for t in tagged {
+        r.findings.push(t)
+      }
+      r
     }
     None =>
       {
@@ -2663,6 +2636,13 @@ pub fn run_module_packages(
         pkg_skipped = pkg_skipped + 1
         continue
       }
+      // ROUND 12 S1: the entry source of this run is known BEFORE it runs,
+      // and every finding the run produces carries it.  A private helper's
+      // standalone synthesized entry lowers a certain dynamic claim to
+      // undecided: the witness was produced by parameters no public caller
+      // has to accept.  A public-entry run of the same site keeps `certain`,
+      // and the merge in `unique_findings_exact` prefers it.
+      let entry_src = entry_source_of_func(ast, f)
       let r = run_function(
         f,
         funcs,
@@ -2680,7 +2660,14 @@ pub fn run_module_packages(
         all_events.push(e)
       }
       for finding in r.findings {
-        all_findings.push(finding)
+        let tagged = if entry_src == "standalone_synthesized" &&
+          finding.verdict == VerdictCertain &&
+          finding.mode.has_prefix("dynamic") {
+          finding.as_standalone_may(entry_src)
+        } else {
+          finding.with_entry_source(entry_src)
+        }
+        all_findings.push(tagged)
         pkg_findings = pkg_findings + 1
       }
       ranges.merge_from(r.ranges)

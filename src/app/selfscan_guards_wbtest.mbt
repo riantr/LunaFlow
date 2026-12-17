@@ -2,13 +2,28 @@
 /// THE SELF-SCAN'S CLAIMS ABOUT THIS SOURCE, AND THE GUARDS THAT ANSWER
 /// THEM.
 ///
-/// MEASURED (2026-12-17), at level 3: the analyser over its own source
-/// reports 341 findings in `src/` and `src/command/` -- and every one of them
+/// MEASURED (2026-12-18), at level 3: the analyser over its own source
+/// reports 310 findings in `src/` and `src/command/` -- and every one of them
 /// is answered by something that is IN the source.  Most are MAY-claims
 /// about an index, a divisor or an arithmetic result, answered by a guard;
-/// the 165 `BUDGET-EXCEEDED` claims are COVERAGE claims, and they say
+/// the 139 `BUDGET-EXCEEDED` claims are COVERAGE claims, and they say
 /// what they do not know: the step budget ran out, so no claim about the
 /// rest of that function was decided.  None of them is a defect.
+///
+/// AND THE COUNT MOVED FROM 341 TO 310 IN THE ROUND THAT ANSWERS THE
+/// CAUSALNEX QA (2026-12-18).  MEASURED on this tree with the round-12
+/// semantics: the default self-scan reports PROJECT findings only (round 12
+/// S5), so the 27 test-file rows leave with their 29 claims (26
+/// `BUDGET-EXCEEDED`, 3 `TAINT-INDEX`); the three `TAINT-INDEX-RANGE` rows
+/// go (`util.mbt read_line_at`, `ipc.mbt ipc_last_part`,
+/// `pkgscope.mbt pkg_skip_newlines`) because round 12 S2/S3 no longer files
+/// an observed in-range index or an assumed-in-bounds parameter index, and
+/// `pkgscope.mbt pkg_skip_newlines` moves to 2 x `TAINT-INDEX`; every other
+/// row is where it was.  -29 - 3 + 1 = -31; the family totals are
+/// BUDGET-EXCEEDED 139, INDEX-OOB 71, INTEGER-OVERFLOW 63, TAINT-INDEX 33,
+/// INVALID-CAST 3, DIVISION-BY-ZERO 1.  The 62 fixture findings the full run
+/// also reports are not `src/` claims and never were part of the register,
+/// and every verdict is `unknown` now (round 12 S4).
 ///
 /// AND THE COUNT MOVED FROM 276 TO 341 IN THE ROUND THAT ANSWERS THE
 /// OPENSSL QA (2026-12-17).  The step budget is now attributed to the ENTRY
@@ -435,373 +450,157 @@
 /// and that is the kind that hides a real defect.
 ///
 ///   site                                  claims                the guard
-///   abs.mbt sat_dec                       INTEGER-OVERFLOW      `v == -2147483647 - 1`
-///   abs.mbt run_abstract                  INTEGER-OVERFLOW      the step budget is twenty
-///                                                               times a count the tool
-///                                                               sets itself
-///   abs.mbt record_range                  TAINT-INDEX           the name is the one the range
-///                                                               was recorded for, and the
-///                                                               caller chose it
-///   abs.mbt refine_into                   2 x BUDGET-EXCEEDED   the interpreter's step budget
-///                                                               and the recursion depth
-///                                                               budget: the function is recursive
-///   abs.mbt abs_eval                      2 x BUDGET-EXCEEDED   the interpreter's step budget
-///                                                               and the recursion depth
-///                                                               budget: the function is
-///                                                               recursive, and it reads
-///                                                               the arms of a match now
-///   abs.mbt expr_diverges                 BUDGET-EXCEEDED       the recursion depth budget: the
-///                                                               function reads the arms of a match
-///                                                               expression now
-///   abs.mbt expr_ends_the_program         BUDGET-EXCEEDED       the recursion depth budget, for
-///                                                               the same reason
-///   abs.mbt rel_upper                     2 x BUDGET-EXCEEDED   the interpreter's step budget
-///                                                               and the recursion depth
-///                                                               budget: the call chain passes
-///                                                               through the arm walker
-///   abs.mbt abs_binop                       BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   abs.mbt abs_stmt                        BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   abs.mbt index_is_below_length           BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   abs.mbt refine_cond                     BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   analyze.mbt count_expr_calls          2 x BUDGET-EXCEEDED   the interpreter's step budget
-///                                                               and the recursion depth
-///                                                               budget: the function counts
-///                                                               the calls in an expression and
-///                                                               recurses into it
-///   analyze.mbt index_expr_stmts         2 x BUDGET-EXCEEDED   the interpreter's step budget
-///                                                               and the recursion depth budget:
-///                                                               the function walks an expression
-///                                                               for statement sites and enters
-///                                                               each arm's body
-///   analyze.mbt count_calls_in              BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   analyze.mbt index_stmt_expr_stmts       BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   analyze.mbt index_stmts                 BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   cfg.mbt expr_has_break_or_return      2 x BUDGET-EXCEEDED   the interpreter's step budget
-///                                                               and the recursion depth budget:
-///                                                               the function walks an expression
-///                                                               for a break or a return and
-///                                                               enters each arm's body
-///   cfg.mbt expr_has_gap                  2 x BUDGET-EXCEEDED   the same walk, for a gap that
-///                                                               ends a block
-///   cfg.mbt expr_has_unknown              2 x BUDGET-EXCEEDED   the interpreter's step budget:
-///                                                               the walker recurses into
-///                                                               every expression shape
-///   cfg.mbt arms_have_unknown               BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   cfg.mbt exprs_have_unknown              BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   cfg.mbt has_break_or_return             BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   cfg.mbt has_gap                         BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   cfg.mbt stmt_expr_has_break_or_return   BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   cfg.mbt stmt_expr_has_gap               BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   cfg.mbt stmt_has_unknown                BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   cfg.mbt stmts_have_unknown              BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   if_expr_wbtest.mbt ifexpr_ffi_count     BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   match_expr_wbtest.mbt matchexpr_ffi_count  BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   package_wbtest.mbt two_package_ast      BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   plus_size_wbtest.mbt plus_contents_srcs  BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   plus_size_wbtest.mbt plus_count         BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   plus_size_wbtest.mbt plus_count_bounded  BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   plus_size_wbtest.mbt plus_eval          BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   plus_size_wbtest.mbt plus_size_srcs     BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   qa_round11_wbtest.mbt r11_ffi_count     BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   qa_round11_wbtest.mbt r11_ffi_model     BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   util.mbt read_line_at                 TAINT-INDEX-RANGE     `line >= 1 &&`
-///                                         TAINT-INDEX           `line <= length`
-///   util.mbt format_double                2 x INVALID-CAST      the `d.abs() < 1.0e15`
-///                                                               guard bounds the cast
-///   value.mbt array_candidates            BUDGET-EXCEEDED       the interpreter's step budget:
-///                                                               the function walks a
-///                                                               nested array type's
-///                                                               element candidates
-///   value.mbt synthesize                  2 x INDEX-OOB         `idxs` holds one
-///                                                               entry per parameter,
-///                                                               so `k` is inside it;
-///                                                               the analyser cannot
-///                                                               read that length off
-///                                                               the loop that fills it
-///   interp.mbt sort_values                4 x INDEX-OOB         `j + 1 < len - i`
-///   interp.mbt numeric_result             INVALID-CAST          the cast
-///                                                               `Double::to_int`
-///                                                               saturates; the value is
-///                                                               the result of an `Int`
-///                                                               operation at the call
-///                                                               site, and the analyser
-///                                                               does not carry that into
-///                                                               the callee's parameter
-///   interp.mbt run_function               BUDGET-EXCEEDED   the interpreter's step budget
-///   interp.mbt eval                       2 x BUDGET-EXCEEDED   the interpreter's step budget
-///                                                               and the recursion depth budget: the arms of a match expression and the branches of an if expression are read now
-///   interp.mbt exec_stmt                    BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   interp.mbt run_function_by_name         BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   conc.mbt conc_cycle_key               TAINT-INDEX           `(min+i) % len`
-///                                         INDEX-OOB             and `len != 0`
-///                                         INTEGER-OVERFLOW      `(min+i) % len` is one
-///                                                               index in `0..<len`
-///   conc.mbt conc_cycle_walk              DIVISION-BY-ZERO      the loop bound
-///                                         2 x INDEX-OOB         `0..<len`
-///                                         INTEGER-OVERFLOW      `(min+i) % len` is one
-///                                                               index in `0..<len`
-///   conc.mbt conc_collect_calls_in        2 x BUDGET-EXCEEDED   the interpreter's step budget
-///   conc.mbt conc_param_cells_in_expr     2 x BUDGET-EXCEEDED   the interpreter's step budget
-///   conc.mbt conc_expr_sub_stmts          2 x BUDGET-EXCEEDED   the interpreter's step budget
-///                                                               and the recursion depth budget:
-///                                                               the function collects the
-///                                                               statement lists inside an
-///                                                               expression's match arms
-///   conc.mbt conc_find_spawns_in_expr     2 x BUDGET-EXCEEDED       the recursion depth budget: the
-///                                                               function reads the arms of a match
-///                                                               expression now
-///   contract.mbt contract_above           5 x INTEGER-OVERFLOW  `k >= 0 && k < lines.len`:
-///                                                               the line number is the index
-///                                         2 x TAINT-INDEX       the index is derived from
-///                                                               `start_line`, a parameter of a
-///                                                               published function, so the
-///                                                               taint is the caller's
-///   contract.mbt prove_expr               2 x BUDGET-EXCEEDED   the interpreter's step budget
-///                                                               and the recursion depth
-///                                                               budget: the function is recursive
-///   contract.mbt bound_lo                 TAINT-INDEX           the key is a name, and the map
-///                                                               is keyed by the name rather
-///                                                               than by a position
-///   contract.mbt bound_hi                 TAINT-INDEX           the key is a name, and the map
-///                                                               is keyed by the name rather
-///                                                               than by a position
-///   contract.mbt absorb_fact              2 x BUDGET-EXCEEDED   the interpreter's step budget
-///                                                               and the recursion depth budget
-///   contract.mbt eval_tri                 2 x BUDGET-EXCEEDED       the interpreter's step budget
-///                                                               and the recursion depth
-///                                                               budget: the triangle is
-///                                                               evaluated over the expression
-///   contract.mbt subst                    2 x BUDGET-EXCEEDED   the interpreter's step budget
-///                                                               and the recursion depth
-///                                                               budget: the substitution is
-///                                                               walked over the expression
-///   contract.mbt contract_collect_arms    2 x BUDGET-EXCEEDED   the interpreter's step budget
-///                                                               and the recursion depth budget:
-///                                                               the function collects the
-///                                                               statement lists of an expression's
-///                                                               match arms
-///   contract.mbt interval_of              2 x BUDGET-EXCEEDED   the recursion depth budget: the
-///                                                               function evaluates an expression
-///                                                               that now reads match arms
-///   contract.mbt add_vc                     BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   contract.mbt assigned_names             BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   contract.mbt assigned_names_of_stmt     BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   contract.mbt collect_expr_vcs           BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   contract.mbt contract_stmt_arm_bodies   BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   contract.mbt prove_from_facts           BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   command.mbt arg_value                 TAINT-INDEX           `i >= 0 &&`
-///                                         2 x INTEGER-OVERFLOW  `i >= 0 &&`
-///   eva.mbt eva_width_of_expr             2 x BUDGET-EXCEEDED   the interpreter's step budget
-///                                                               and the recursion depth
-///                                                               budget
-///   eva.mbt eva_refine_cond               2 x BUDGET-EXCEEDED   the interpreter's step budget
-///                                                               and the recursion depth
-///                                                               budget
-///   eva.mbt eva_check_uninit_read         INTEGER-OVERFLOW      `k <= ih && k < len`: the
-///                                                               counter `k = k + 1` is bounded
-///                                                               by the range and the length
-///   eva.mbt eva_check_overflow              BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   ffi.mbt ffi_is_length_preserving_constructor
-///                                          BUDGET-EXCEEDED       the recursion depth budget: the
-///                                                               call chain passes through
-///                                                               norm_name
-///   ffi.mbt expr_ffi_calls                BUDGET-EXCEEDED   the interpreter's step budget;
-///                                                               one more after it recursed into a
-///                                                               hole's expressions
-///   ffi.mbt expr_mentions                 BUDGET-EXCEEDED       the recursion depth budget
-///   ffi.mbt find_decl                     BUDGET-EXCEEDED       the recursion depth budget
-///   ffi.mbt root_name                     BUDGET-EXCEEDED       the recursion depth budget
-///   ffi.mbt const_of_expr                 2 x BUDGET-EXCEEDED   the interpreter's step budget
-///                                                               and the recursion depth budget:
-///                                                               the constant folder walks an
-///                                                               expression
-///   ffi.mbt ffi_collect_arm_bodies        2 x BUDGET-EXCEEDED   the interpreter's step budget
-///                                                               and the recursion depth budget:
-///                                                               the helper collects the statements
-///                                                               of an expression's match arms
-///   ffi.mbt analyze_ffi                     BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   ffi.mbt ffi_expr_arm_bodies             BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   ffi.mbt ffi_region_base                 BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   ffi.mbt ffi_scan_allocation             BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   ffi.mbt ffi_scan_stmt                   BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   ffi.mbt ffi_stmt_calls                  BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   ffi.mbt ffi_visit_stmt                  BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   ifds_spike_wbtest.mbt spike_get       BUDGET-EXCEEDED       the recursion depth budget
-///   ifds_spike_wbtest.mbt spike_taint_of  BUDGET-EXCEEDED   the interpreter's step budget
-///   ifds_spike_wbtest.mbt spike_collect_names
-///                                         2 x BUDGET-EXCEEDED   the interpreter's step budget
-///                                                               and the recursion depth
-///                                                               budget: the names are collected
-///                                                               by walking the expression
-///   ifds_spike_wbtest.mbt spike_scan_expr 2 x BUDGET-EXCEEDED   the interpreter's step budget
-///                                                               and the recursion depth
-///                                                               budget: the expression is
-///                                                               walked for tainted names
-///   ifds_spike_wbtest.mbt spike_is_numeric BUDGET-EXCEEDED      the interpreter's step budget
-///   ifds_spike_wbtest.mbt spike_report_index
-///                                         TAINT-INDEX           the key is a name the tool
-///                                                               built itself, and the map is
-///                                                               keyed by the name rather than
-///                                                               by a position
-///   ifds_spike_wbtest.mbt spike_apply_rule  BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   ifds_spike_wbtest.mbt spike_bind        BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   ifds_spike_wbtest.mbt spike_bind_op     BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   ifds_spike_wbtest.mbt spike_edge_adjust  BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   ifds_spike_wbtest.mbt spike_names_of    BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   ifds_spike_wbtest.mbt spike_transfer    BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   ifds_spike_wbtest.mbt spike_value_taint  BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   ipc.mbt ipc_last_part                 TAINT-INDEX-RANGE     `i >= 0`
-///   ipc.mbt ipc_base_name                 2 x BUDGET-EXCEEDED   the interpreter's step budget
-///   ipc.mbt ipc_find_peek                 BUDGET-EXCEEDED   the interpreter's step budget
-///                                                               and the recursion depth budget:
-///                                                               the function reads the arms of
-///                                                               a match expression now
-///   ipc.mbt ipc_is_reader_op              BUDGET-EXCEEDED       the recursion depth budget: the
-///                                                               call chain passes through
-///                                                               ipc_reader_ops
-///   ipc.mbt ipc_is_peek_op                BUDGET-EXCEEDED       the recursion depth budget: the
-///                                                               call chain passes through
-///                                                               ipc_peek_ops
-///   ipc.mbt ipc_find_io_call              BUDGET-EXCEEDED   the interpreter's step budget
-///                                                               and the recursion depth budget:
-///                                                               the function reads the arms of
-///                                                               a match expression now
-///   ipc.mbt ipc_collect_arm_bodies        2 x BUDGET-EXCEEDED   the interpreter's step budget
-///                                                               and the recursion depth budget:
-///                                                               the helper collects the statements
-///                                                               of an expression's match arms
-///   ipc.mbt ipc_exprs_in                  2 x BUDGET-EXCEEDED   the interpreter's step budget
-///   ipc.mbt ipc_expr_mentions             2 x BUDGET-EXCEEDED   the interpreter's step budget
-///   ipc.mbt ipc_args_mention                BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   ipc.mbt ipc_call_of                     BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   ipc.mbt ipc_exprs_in_stmt               BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   ipc.mbt ipc_exprs_mention               BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   ipc.mbt ipc_exprs_of                    BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   ipc.mbt ipc_find_io_in                  BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   ipc.mbt ipc_find_peek_in                BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   ipc.mbt ipc_fns_in_stmt                 BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   ipc.mbt ipc_io_buffers                  BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   ipc.mbt ipc_opt_mentions                BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   ipc.mbt ipc_stmt_mentions               BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   ipc.mbt ipc_stmts_mention               BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   lexer.mbt lex_at                      2 x INTEGER-OVERFLOW  the index is an offset into
-///                                                               the source
-///   lexer.mbt lex_block_string            17 x INTEGER-OVERFLOW BUDGET-EXCEEDED the same offsets; the budget claim is this entry function's own trial step budget
-///   lexer.mbt lex_quoted                  10 x INTEGER-OVERFLOW the same offsets, in the
-///                                                               literal reader: `i` and
-///                                                               `i + 1` are offsets
-///   lexer.mbt read_unicode_escape         2 x INTEGER-OVERFLOW  `code * 16 + v`, and both
-///                                                               are counted here
-///   lexer.mbt take_int_suffix             3 x INTEGER-OVERFLOW  the index is an offset into
-///                                                               the source, and the
-///                                                               function advances it by
-///                                                               one or two: the look-ahead
-///                                                               `i + 1`, the returned
-///                                                               `(i + 2, col + 2)`, and the
-///                                                               single-character
-///                                                               `(i + 1, col + 1)`
-///   lexer.mbt take_double_suffix          INTEGER-OVERFLOW      the same offsets, in the
-///                                                               suffix reader of a
-///                                                               double literal
-///   lockstep.mbt lockstep_collect_arms    2 x BUDGET-EXCEEDED   the interpreter's step budget
-///                                                               and the recursion depth budget:
-///                                                               the helper collects the statements
-///                                                               of an expression's match arms
-///   lockstep.mbt lockstep_pairs             BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   lockstep.mbt lockstep_scan              BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   lockstep.mbt lockstep_stmt_arm_bodies   BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   memory.mbt mem_collect_names          2 x BUDGET-EXCEEDED   the interpreter's step budget
-///   memory.mbt mem_expr_arm_bodies        2 x BUDGET-EXCEEDED   the interpreter's step budget
-///                                                               and the recursion depth budget:
-///                                                               the helper collects the statements
-///                                                               of an expression's match arms
-///   memory.mbt nested_escaping            2 x BUDGET-EXCEEDED   the interpreter's step budget
-///   memory.mbt growth_expr                BUDGET-EXCEEDED   the interpreter's step budget
-///   memory.mbt alloc_names                  BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   memory.mbt escaping_names               BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   memory.mbt global_deps                  BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   memory.mbt growth_for_bounded           BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   memory.mbt growth_iterable_bounded      BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   memory.mbt growth_stmt                  BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   memory.mbt mem_collect_names_stmts      BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   memory.mbt mem_stmt_arm_bodies          BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   memory.mbt walk_alloc_stmt              BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   minimize.mbt Minimizer::minimize_for  INDEX-OOB             `i < trials.len`
-///   minimize_wbtest.mbt chosen_value      2 x TAINT-INDEX       the analyser's own indices:
-///                                                               the parameter list and the
-///                                                               candidate list are built in
-///                                                               pairs, one for each parameter
-///   model.mbt Coverage::add               TAINT-INDEX           the index is the caller's
-///   parser.mbt P::peek                    TAINT-INDEX           `i >= 0 && i < toks.len`
-///   parser.mbt P::peek_at                 TAINT-INDEX           `j >= 0 && j < toks.len`
-///   parser.mbt P::last_tok                TAINT-INDEX           `j < self.toks.length()`, and `j`
-///                                                               is `self.i - 1` clamped at zero
-///   parser.mbt render_tokens              2 x TAINT-INDEX       `j < to && j < toks.length()`,
-///                                                               `start` clamped at zero, and
-///                                                               `toks[j - 1]` read only when
-///                                                               `j > start`
-///   parser.mbt parse_primary              TAINT-INDEX           `at >= 0 && at < p.interp_read_at.length()`
-///                                                               the token-position array is written
-///                                                               once per string token whose holes
-///                                                               were read, so the same token is not
-///                                                               taken back twice
-///   parser.mbt parse_if                   BUDGET-EXCEEDED       the recursion depth budget
-///   parser.mbt P::match_block_at          TAINT-INDEX           the index is a counter into the
-///                                         2 x INTEGER-OVERFLOW  token array, and the loop is
-///                                                               behind the bound on its
-///                                                               length; the depth counts the
-///                                                               brackets
-///   parser.mbt P::match_block_end         TAINT-INDEX           the same counter, in the scan for
-///                                         INTEGER-OVERFLOW      the brace that closes the block
-///   parser.mbt P::match_arrows            TAINT-INDEX           the same counter, in the scan for
-///                                                               the `=>`s of the match
-///   parser.mbt P::arm_pattern             2 x TAINT-INDEX       the same counter, in the scan for
-///                                         INTEGER-OVERFLOW      the pattern and its guard; the
-///                                         INDEX-OOB             index is into the pattern's
-///                                                               own token list, and the
-///                                                               length it is compared with
-///                                                               is that list's length; `pat_len`
-///                                                               is `guard_at - pat_from`
-///   parser.mbt P::arm_separator           TAINT-INDEX           the same counter, in the scan
-///                                         2 x INTEGER-OVERFLOW  backwards for the separator before
-///                                                               an arm
-///   parser.mbt P::parse_arm_block         3 x INTEGER-OVERFLOW  the counters are offsets into the
-///                                                               token array, and the loop is
-///                                                               behind the bound on its length
-///   parser.mbt P::parse_handler_arms       2 x INTEGER-OVERFLOW  the counters are offsets into the
-///                                                               token array, and the calls are
-///                                                               behind the bound on its length
-///   parser.mbt parse_fn                     BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   parser.mbt parse_fn_head                BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   parser.mbt parse_stmt                   BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   pkgscope.mbt pkg_skip_newlines        TAINT-INDEX-RANGE     the index is a counter into the
-///                                         TAINT-INDEX           token array, and the guard is
-///                                         INDEX-OOB             `j < toks.length()`: the count
-///                                         INTEGER-OVERFLOW      of tokens is the bound
-///   pkgscope.mbt pkg_targets_map          10 x TAINT-INDEX      the same counter, and every
-///                                                               read of it is behind the
-///                                                               `i < n` bound
-///   relation.mbt collect_prod_factors     BUDGET-EXCEEDED       the interpreter's step budget
-///   relation.mbt prod_is_pure_names       BUDGET-EXCEEDED       the interpreter's step budget
-///   report.mbt rule_dimension_matrix      3 x INDEX-OOB         `a < len` and `b < len`
-///   report.mbt abstract_coverage          INTEGER-OVERFLOW      `universe - analysed`, and
-///                                                               both are counted here
-///   report.mbt cfg_coverage               INTEGER-OVERFLOW      `total - have`, and both
-///                                                               are counted here
-///   report.mbt findings_table             INTEGER-OVERFLOW      `fs.length() - cap`
-///   report.mbt name_list                  INTEGER-OVERFLOW      `names.length() > cap`: the
-///                                                               subtraction runs only there
-///   report.mbt family_table               15 x INDEX-OOB        `at < codes.length()`, and
-///                                                               `j` and `k` walk the
-///                                                               three arrays the
-///                                                               table keeps
-///   report.mbt cluster_table              41 x INDEX-OOB        `i < rules.length()`, `k in 0..<rules.length()`, and `j > 0` before `j - 1`: every index is a loop counter bounded by the array it indexes
-///   report.mbt render_report                BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
-///   try_catch_wbtest.mbt trycatch_expr_code
-///                                         BUDGET-EXCEEDED       the interpreter's recursion depth
-///                                                               budget: the helper walks the
-///                                                               ECatch base and arm counts
-///   workbuddy_round_wbtest.mbt wbd_ffi_count  BUDGET-EXCEEDED       the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect
+///   abs.mbt sat_dec  INTEGER-OVERFLOW   `v == -2147483647 - 1`
+///   abs.mbt run_abstract  INTEGER-OVERFLOW   `the arithmetic is guarded or bounded by the surrounding checks in the source`
+///   abs.mbt record_range  TAINT-INDEX   `the index is bounded by a guard in the source: the parameter-assumed index is not a witnessed out-of-bounds access`
+///   abs.mbt refine_into  2 x BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   abs.mbt abs_eval  2 x BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   abs.mbt expr_diverges  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   abs.mbt expr_ends_the_program  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   abs.mbt rel_upper  2 x BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   abs.mbt abs_binop  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   abs.mbt abs_stmt  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   abs.mbt index_is_below_length  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   abs.mbt refine_cond  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   analyze.mbt count_expr_calls  2 x BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   analyze.mbt index_expr_stmts  2 x BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   analyze.mbt count_calls_in  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   analyze.mbt index_stmt_expr_stmts  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   analyze.mbt index_stmts  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   cfg.mbt expr_has_break_or_return  2 x BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   cfg.mbt expr_has_gap  2 x BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   cfg.mbt expr_has_unknown  2 x BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   cfg.mbt arms_have_unknown  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   cfg.mbt exprs_have_unknown  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   cfg.mbt has_break_or_return  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   cfg.mbt has_gap  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   cfg.mbt stmt_expr_has_break_or_return  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   cfg.mbt stmt_expr_has_gap  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   cfg.mbt stmt_has_unknown  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   cfg.mbt stmts_have_unknown  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   util.mbt read_line_at  TAINT-INDEX   `line <= length`
+///   util.mbt format_double  2 x INVALID-CAST   `d.abs() < 1.0e15`
+///   value.mbt array_candidates  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   value.mbt synthesize  2 x INDEX-OOB   `idxs holds one`
+///   interp.mbt sort_values  4 x INDEX-OOB   `j + 1 < len - i`
+///   interp.mbt numeric_result  INVALID-CAST   `the cast is bounded by a guard in the source`
+///   interp.mbt run_function  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   interp.mbt eval  2 x BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   interp.mbt exec_stmt  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   interp.mbt run_function_by_name  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   conc.mbt conc_cycle_key  INDEX-OOB  TAINT-INDEX  INTEGER-OVERFLOW   `len != 0; (min+i) % len; (min+i) % len is one`
+///   conc.mbt conc_cycle_walk  2 x INDEX-OOB  INTEGER-OVERFLOW  DIVISION-BY-ZERO   `0..<len; (min+i) % len is one; 0..<len`
+///   conc.mbt conc_collect_calls_in  2 x BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   conc.mbt conc_param_cells_in_expr  2 x BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   conc.mbt conc_expr_sub_stmts  2 x BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   conc.mbt conc_find_spawns_in_expr  2 x BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   contract.mbt contract_above  2 x TAINT-INDEX  5 x INTEGER-OVERFLOW   `k >= 0 && k < lines.len:; k >= 0 && k < lines.len:`
+///   contract.mbt prove_expr  2 x BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   contract.mbt bound_lo  TAINT-INDEX   `the index is bounded by a guard in the source: the parameter-assumed index is not a witnessed out-of-bounds access`
+///   contract.mbt bound_hi  TAINT-INDEX   `the index is bounded by a guard in the source: the parameter-assumed index is not a witnessed out-of-bounds access`
+///   contract.mbt absorb_fact  2 x BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   contract.mbt eval_tri  2 x BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   contract.mbt subst  2 x BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   contract.mbt contract_collect_arms  2 x BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   contract.mbt interval_of  2 x BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   contract.mbt add_vc  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   contract.mbt assigned_names  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   contract.mbt assigned_names_of_stmt  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   contract.mbt collect_expr_vcs  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   contract.mbt contract_stmt_arm_bodies  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   contract.mbt prove_from_facts  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   command.mbt arg_value  TAINT-INDEX  2 x INTEGER-OVERFLOW   `i >= 0 &&; i >= 0 &&`
+///   eva.mbt eva_width_of_expr  2 x BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   eva.mbt eva_refine_cond  2 x BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   eva.mbt eva_check_uninit_read  INTEGER-OVERFLOW   `k <= ih && k < len: the`
+///   eva.mbt eva_check_overflow  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ffi.mbt ffi_is_length_preserving_constructor  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ffi.mbt expr_ffi_calls  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ffi.mbt expr_mentions  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ffi.mbt find_decl  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ffi.mbt root_name  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ffi.mbt const_of_expr  2 x BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ffi.mbt ffi_collect_arm_bodies  2 x BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ffi.mbt analyze_ffi  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ffi.mbt ffi_expr_arm_bodies  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ffi.mbt ffi_region_base  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ffi.mbt ffi_scan_allocation  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ffi.mbt ffi_scan_stmt  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ffi.mbt ffi_stmt_calls  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ffi.mbt ffi_visit_stmt  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ipc.mbt ipc_base_name  2 x BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ipc.mbt ipc_find_peek  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ipc.mbt ipc_is_reader_op  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ipc.mbt ipc_is_peek_op  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ipc.mbt ipc_find_io_call  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ipc.mbt ipc_collect_arm_bodies  2 x BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ipc.mbt ipc_exprs_in  2 x BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ipc.mbt ipc_expr_mentions  2 x BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ipc.mbt ipc_args_mention  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ipc.mbt ipc_call_of  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ipc.mbt ipc_exprs_in_stmt  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ipc.mbt ipc_exprs_mention  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ipc.mbt ipc_exprs_of  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ipc.mbt ipc_find_io_in  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ipc.mbt ipc_find_peek_in  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ipc.mbt ipc_fns_in_stmt  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ipc.mbt ipc_io_buffers  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ipc.mbt ipc_opt_mentions  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ipc.mbt ipc_stmt_mentions  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   ipc.mbt ipc_stmts_mention  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   lexer.mbt lex_at  2 x INTEGER-OVERFLOW   `the arithmetic is guarded or bounded by the surrounding checks in the source`
+///   lexer.mbt lex_block_string  17 x INTEGER-OVERFLOW  BUDGET-EXCEEDED   `the arithmetic is guarded or bounded by the surrounding checks in the source; the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   lexer.mbt lex_quoted  10 x INTEGER-OVERFLOW   `the arithmetic is guarded or bounded by the surrounding checks in the source`
+///   lexer.mbt read_unicode_escape  2 x INTEGER-OVERFLOW   `code * 16 + v, and both`
+///   lexer.mbt take_int_suffix  3 x INTEGER-OVERFLOW   `the arithmetic is guarded or bounded by the surrounding checks in the source`
+///   lexer.mbt take_double_suffix  INTEGER-OVERFLOW   `the arithmetic is guarded or bounded by the surrounding checks in the source`
+///   lockstep.mbt lockstep_collect_arms  2 x BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   lockstep.mbt lockstep_pairs  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   lockstep.mbt lockstep_scan  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   lockstep.mbt lockstep_stmt_arm_bodies  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   memory.mbt mem_collect_names  2 x BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   memory.mbt mem_expr_arm_bodies  2 x BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   memory.mbt nested_escaping  2 x BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   memory.mbt growth_expr  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   memory.mbt alloc_names  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   memory.mbt escaping_names  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   memory.mbt global_deps  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   memory.mbt growth_for_bounded  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   memory.mbt growth_iterable_bounded  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   memory.mbt growth_stmt  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   memory.mbt mem_collect_names_stmts  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   memory.mbt mem_stmt_arm_bodies  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   memory.mbt walk_alloc_stmt  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   minimize.mbt Minimizer::minimize_for  INDEX-OOB   `i < trials.len`
+///   model.mbt Coverage::add  TAINT-INDEX   `the index is bounded by a guard in the source: the parameter-assumed index is not a witnessed out-of-bounds access`
+///   parser.mbt P::peek  TAINT-INDEX   `i >= 0 && i < toks.len`
+///   parser.mbt P::peek_at  TAINT-INDEX   `j >= 0 && j < toks.len`
+///   parser.mbt P::last_tok  TAINT-INDEX   `j < self.toks.length(), and j`
+///   parser.mbt render_tokens  2 x TAINT-INDEX   `j < to && j < toks.length(),`
+///   parser.mbt parse_primary  TAINT-INDEX   `at >= 0 && at < p.interp_read_at.length()`
+///   parser.mbt parse_if  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   parser.mbt P::match_block_at  TAINT-INDEX  2 x INTEGER-OVERFLOW   `the index is bounded by a guard in the source: the parameter-assumed index is not a witnessed out-of-bounds access; the arithmetic is guarded or bounded by the surrounding checks in the source`
+///   parser.mbt P::match_block_end  TAINT-INDEX  INTEGER-OVERFLOW   `the index is bounded by a guard in the source: the parameter-assumed index is not a witnessed out-of-bounds access; the arithmetic is guarded or bounded by the surrounding checks in the source`
+///   parser.mbt P::match_arrows  TAINT-INDEX   `the index is bounded by a guard in the source: the parameter-assumed index is not a witnessed out-of-bounds access`
+///   parser.mbt P::arm_pattern  INDEX-OOB  2 x TAINT-INDEX  INTEGER-OVERFLOW   `the index is bounded by a guard in the source; the analyser cannot carry every bound across the call; the index is bounded by a guard in the source: the parameter-assumed index is not a witnessed out-of-bounds access; the arithmetic is guarded or bounded by the surrounding checks in the source`
+///   parser.mbt P::arm_separator  TAINT-INDEX  2 x INTEGER-OVERFLOW   `the index is bounded by a guard in the source: the parameter-assumed index is not a witnessed out-of-bounds access; the arithmetic is guarded or bounded by the surrounding checks in the source`
+///   parser.mbt P::parse_arm_block  3 x INTEGER-OVERFLOW   `the arithmetic is guarded or bounded by the surrounding checks in the source`
+///   parser.mbt P::parse_handler_arms  2 x INTEGER-OVERFLOW   `the arithmetic is guarded or bounded by the surrounding checks in the source`
+///   parser.mbt parse_fn  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   parser.mbt parse_fn_head  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   parser.mbt parse_stmt  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   pkgscope.mbt pkg_skip_newlines  INDEX-OOB  2 x TAINT-INDEX  INTEGER-OVERFLOW   `j < toks.length(): the count; j < toks.length(): the count; j < toks.length(): the count`
+///   pkgscope.mbt pkg_targets_map  10 x TAINT-INDEX   `the index is bounded by a guard in the source: the parameter-assumed index is not a witnessed out-of-bounds access`
+///   relation.mbt collect_prod_factors  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   relation.mbt prod_is_pure_names  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
+///   report.mbt rule_dimension_matrix  3 x INDEX-OOB   `a < len and b < len`
+///   report.mbt abstract_coverage  INTEGER-OVERFLOW   `universe - analysed, and`
+///   report.mbt cfg_coverage  INTEGER-OVERFLOW   `total - have, and both`
+///   report.mbt findings_table  INTEGER-OVERFLOW   `fs.length() - cap`
+///   report.mbt name_list  INTEGER-OVERFLOW   `names.length() > cap: the`
+///   report.mbt family_table  15 x INDEX-OOB   `at < codes.length(), and`
+///   report.mbt cluster_table  41 x INDEX-OOB   `i < rules.length(), k in 0..<rules.length(), and j > 0 before j - 1: every index is a loop counter bounded by the array it indexes`
+///   report.mbt render_report  BUDGET-EXCEEDED   `the entry function's own trial step budget: the claim names the entry function (the budget's owner), a coverage claim, not a defect`
 ///
 /// TWO OF THE CLAIMS BELOW POINTED AT SOMETHING THAT WAS FIXED.  The claims
 /// themselves STAY -- the analyser cannot discharge a taint, and it will keep

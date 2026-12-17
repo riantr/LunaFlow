@@ -3426,38 +3426,6 @@ fn record_call_premise(
 }
 
 ///|
-/// Whether the function can be called from outside its package.
-///
-/// The AST does not carry the `pub` flag, so it is read from the source line
-/// the function starts on. A declaration line that begins with `pub` is
-/// exported; a line that begins with `fn` / `async fn` / `priv fn` is
-/// private. Any other shape -- or a missing source line -- is treated as
-/// exported, because narrowing the parameters of a function that outside
-/// callers can reach would be unsound.
-fn is_exported_func(ast : ModuleAst, f : Func) -> Bool {
-  for sf in ast.files {
-    if sf.path == f.file {
-      let idx = f.start_line.to_int() - 1
-      if idx >= 0 && idx < sf.lines.length() {
-        let s = sf.lines[idx].trim()
-        if s.has_prefix("pub") {
-          return true
-        }
-        if s.has_prefix("fn ") ||
-          s.has_prefix("fn(") ||
-          s.has_prefix("fn[") ||
-          s.has_prefix("async fn ") ||
-          s.has_prefix("priv fn ") {
-          return false
-        }
-        return true
-      }
-    }
-  }
-  true
-}
-
-///|
 /// The narrowed seed for a parameter whose call sites agree on an interval.
 ///
 /// `None` means the premise does not narrow the standalone seed (or there is
@@ -3602,7 +3570,7 @@ pub fn run_abstract(
   // Exported functions are excluded: an outside caller may pass anything.
   // Functions with no call site in this module keep the standalone seed.
   for f in analysed {
-    if is_exported_func(ast, f) {
+    if func_is_exported(ast, f) {
       continue
     }
     // A name shared by two functions of the module (across packages) is

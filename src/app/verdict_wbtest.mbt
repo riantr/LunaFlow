@@ -95,12 +95,12 @@ test "the verdict: the budget finding is a claim the analyser could not decide" 
 }
 
 ///|
-test "the verdict: a claim the analyser DID decide is a certain claim" {
-  // A DEFINITE division by zero: the divisor's interval is exactly [0,0], so
-  // the abstract layer decided the claim -- it is not a MAY-claim, and the
-  // verdict stays certain.  (An `Array::make(n, 0)` taint claim is a
-  // MAY-claim now: the abstract layer says the size MAY be tainted, it did
-  // not witness an execution reach the site, and its verdict is unknown.)
+test "the verdict: an L2 may-claim is unknown even when its interval is exact" {
+  // A DEFINITE division by zero at L2: the divisor's interval is exactly
+  // [0,0], but no execution witnessed it (round 12 S4).  The verdict
+  // `certain` is reserved for a finding a concrete execution produced, so
+  // the abstract layer's claim stays `unknown` -- a may-claim over the
+  // modelled input space.
   let src =
     #|pub fn bad_div(x : Int32) -> Int32 {
     #|  x / (2 - 2)
@@ -108,16 +108,35 @@ test "the verdict: a claim the analyser DID decide is a certain claim" {
   let abs = run_abstract(verdict_ast(src), 10, 1000)
   let mut divzero = 0
   let mut decided = 0
+  let mut unwitnessed = 0
   for f in abs.findings {
     if f.kind == FDivZero {
       divzero = divzero + 1
       if f.verdict == VerdictCertain {
         decided = decided + 1
       }
+      if f.witnessed() == "no" {
+        unwitnessed = unwitnessed + 1
+      }
     }
   }
   inspect(divzero, content="1")
-  inspect(decided, content="1")
+  inspect(decided, content="0")
+  inspect(unwitnessed, content="1")
+  // CONTROL: an execution finding constructed as certain is still certain;
+  // the downgrade is about L2 claims, not about the verdict type.
+  let witnessed = Finding::new(
+    FDivZero,
+    "t.mbt",
+    1,
+    "bad_div",
+    "divisor is zero",
+    "dynamic",
+    0.9,
+    "e",
+  )
+  inspect(witnessed.verdict == VerdictCertain, content="true")
+  inspect(witnessed.witnessed(), content="yes")
 }
 
 ///|

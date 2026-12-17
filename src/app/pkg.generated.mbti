@@ -70,6 +70,10 @@ pub fn dirname(String) -> String
 
 pub fn double_candidates() -> Array[Value]
 
+pub fn entry_source_of(ModuleAst, String, String) -> String
+
+pub fn entry_source_of_func(ModuleAst, Func) -> String
+
 pub fn eva_families() -> Array[FindingKind]
 
 pub fn eval_globals(Map[String, Func], RunOptions, ModuleAst) -> (Map[String, Val], Array[TraceEvent])
@@ -115,6 +119,8 @@ pub fn filter_findings(Array[Finding], Array[String], Array[String]) -> Array[Fi
 pub fn find_func(ModuleAst, String) -> Func?
 
 pub fn format_double(Double) -> String
+
+pub fn func_is_exported(ModuleAst, Func) -> Bool
 
 pub fn funcs_with_contracts(ModuleAst) -> Array[String]
 
@@ -230,7 +236,7 @@ pub fn read_line_at(Array[String], Int32) -> String
 
 pub fn render_args(Array[Expr]) -> String
 
-pub fn render_report(ReportInput, per_function? : Bool, globals? : Array[GlobalRow], allocs? : Array[AllocSite], growth? : Array[Finding], stability? : StabilityResult?, issues? : Array[ParseIssue], ffi? : FfiModel?, conc? : ConcModel?, ipc? : IpcModel?, findings_out? : Array[Finding], counterexamples? : MinimizeResult?, packages? : Array[PackageRun]) -> String
+pub fn render_report(ReportInput, per_function? : Bool, globals? : Array[GlobalRow], allocs? : Array[AllocSite], growth? : Array[Finding], stability? : StabilityResult?, issues? : Array[ParseIssue], ffi? : FfiModel?, conc? : ConcModel?, ipc? : IpcModel?, findings_out? : Array[Finding], counterexamples? : MinimizeResult?, packages? : Array[PackageRun], include_tests? : Bool, test_out? : Array[Finding]) -> String
 
 pub fn run_abstract(ModuleAst, Int32, Int32) -> AbsResult
 
@@ -722,10 +728,13 @@ pub struct Finding {
   confidence : Double
   evidence : String
   verdict : FindingVerdict
+  entry_source : String
 }
+pub fn Finding::as_standalone_may(Self, String) -> Self
 pub fn Finding::assumption(Self) -> String
 pub fn Finding::cluster_evidence(Self) -> String
 pub fn Finding::cluster_message(Self) -> String
+pub fn Finding::entry_source_tag(Self) -> String
 pub fn Finding::equal(Self, Self) -> Bool
 pub fn Finding::model_state(Self) -> String
 pub fn Finding::new(FindingKind, String, Int32, String, String, String, Double, String) -> Self
@@ -733,6 +742,7 @@ pub fn Finding::not_equal(Self, Self) -> Bool
 pub fn Finding::reason_code(Self) -> String
 pub fn Finding::severity(Self) -> String
 pub fn Finding::undecided(FindingKind, String, Int32, String, String, String, Double, String) -> Self
+pub fn Finding::with_entry_source(Self, String) -> Self
 pub fn Finding::witnessed(Self) -> String
 
 #derive(Eq)
@@ -927,6 +937,7 @@ pub(all) struct MinimizeResult {
   skipped : Int32
   tried : Int32
   truncated : Bool
+  budget : Int32
 }
 
 type Minimizer

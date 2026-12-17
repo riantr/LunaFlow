@@ -1,0 +1,257 @@
+{
+  "measured_on": "2026-12-18",
+  "causalnex": {
+    "before_cli": "v0.1.50 (5452dbc)",
+    "after_cli": "v0.1.51 (this tree)",
+    "command": "analyze --dir D:/src/MiniMax/Projects/MoonBit/moonbit_causalnex --level 2 --funnel --counterexamples --per-package",
+    "sha256": {
+      "before_findings_jsonl": "bd3f01994d92e80f84c9b84b0059658be609a784202d683da854238fe8b2840c",
+      "after_findings_jsonl": "2cede568731b06856893ad127f4bfe370e70de45e08cf88bfca9b79db9f51cec",
+      "before_counterexamples_jsonl": "c05044e484e9ad6572e64514ca11acb710409d6b447a126522c5a731ac54bd1a",
+      "after_counterexamples_jsonl": "0ef17b4f1c6d7b20544d49f9c1197fd9927edd7d8eb61ac0eae9e66acee324d9",
+      "before_summary_json": "928d4e8723437f9fdbfadbad50f9d59716ae26a4e7e369fd3f68295a767c1cd5",
+      "after_summary_json": "da0b035ad789f7d0c073a9509dc2741f491ad05ad1e974da52d996648f63e4f6",
+      "before_report_md": "9b99dd0ead8797b738ee65a5db5ae24b33089194307d65a5bb8c5ef73336bfad",
+      "after_report_md": "d589449561f98fa488f83d3ebe9e09869d2b8f675acdedbfd28a627265ed107e"
+    },
+    "summary_before": {
+      "files": 114,
+      "functions": 1976,
+      "statements": 13966,
+      "unsupported_statements": 16,
+      "unsupported_expressions": 37,
+      "cfg_functions": 600,
+      "cfg_universe": 1427,
+      "unsupported_functions": 608,
+      "trace_events": 1471251,
+      "steps": 212290,
+      "dead_code": 0,
+      "unreachable": 0,
+      "infinite_loop": 1,
+      "taint_sinks": 88,
+      "range_vars": 636,
+      "abstract_findings": 250,
+      "findings": 422,
+      "findings_project": 371,
+      "findings_test": 51,
+      "findings_dependency": 0,
+      "findings_error": 311,
+      "findings_warning": 111,
+      "findings_info": 0,
+      "findings_certain": 189,
+      "findings_unknown": 233,
+      "findings_dynamic": 172,
+      "findings_abstract": 250,
+      "findings_budget": 83,
+      "budget_functions": 82,
+      "contracts_found": 0,
+      "vcs_status": "skipped_no_contracts",
+      "vcs_proved": 0,
+      "vcs_failed": 0,
+      "vcs_unknown": 0,
+      "elapsed_ms": 12115
+    },
+    "summary_after": {
+      "files": 114,
+      "functions": 1976,
+      "statements": 13966,
+      "unsupported_statements": 16,
+      "unsupported_expressions": 37,
+      "cfg_functions": 1427,
+      "cfg_universe": 1427,
+      "unsupported_functions": 608,
+      "trace_events": 1471251,
+      "steps": 212290,
+      "dead_code": 0,
+      "unreachable": 0,
+      "infinite_loop": 1,
+      "taint_sinks": 79,
+      "range_vars": 636,
+      "abstract_findings": 250,
+      "findings": 365,
+      "findings_project": 365,
+      "findings_test": 0,
+      "findings_dependency": 0,
+      "findings_test_excluded": 48,
+      "include_tests": false,
+      "findings_error": 289,
+      "findings_warning": 76,
+      "findings_info": 0,
+      "findings_certain": 0,
+      "findings_unknown": 365,
+      "findings_dynamic": 147,
+      "findings_abstract": 218,
+      "findings_budget": 74,
+      "budget_functions": 74,
+      "contracts_found": 0,
+      "vcs_status": "skipped_no_contracts",
+      "vcs_proved": 0,
+      "vcs_failed": 0,
+      "vcs_unknown": 0,
+      "elapsed_ms": 9561
+    },
+    "families_project_before": {
+      "BUDGET-EXCEEDED": 74,
+      "INFINITE-LOOP": 1,
+      "TAINT-INDEX-RANGE": 20,
+      "TAINT-INDEX": 119,
+      "INTEGER-OVERFLOW": 61,
+      "INDEX-OOB": 94,
+      "DIVISION-BY-ZERO": 1,
+      "INVALID-CAST": 1
+    },
+    "families_project_after": {
+      "BUDGET-EXCEEDED": 74,
+      "INFINITE-LOOP": 1,
+      "TAINT-INDEX": 133,
+      "INTEGER-OVERFLOW": 61,
+      "INDEX-OOB": 94,
+      "DIVISION-BY-ZERO": 1,
+      "INVALID-CAST": 1
+    },
+    "families_test_before": {
+      "BUDGET-EXCEEDED": 9,
+      "TAINT-INDEX-RANGE": 6,
+      "TAINT-INDEX": 15,
+      "DIVISION-BY-ZERO": 6,
+      "INDEX-OOB": 12,
+      "INTEGER-OVERFLOW": 3
+    },
+    "project_verdict_before": {
+      "unknown": 207,
+      "certain": 164
+    },
+    "after_verdict": {
+      "unknown": 365
+    },
+    "after_method": {
+      "dynamic": 75,
+      "dynamic+symbolic": 72,
+      "L2-abstract": 61,
+      "L2-EVA": 157
+    },
+    "entries_after": {
+      "public_entry": 185,
+      "standalone_synthesized": 180
+    },
+    "reasons_after": {
+      "BUDGET-EXCEEDED.function-steps": 74,
+      "INFINITE-LOOP.unmodelled-body": 1,
+      "TAINT-INDEX.unwitnessed": 72,
+      "TAINT-INDEX.may-parameter": 61,
+      "INTEGER-OVERFLOW.may-overflow": 58,
+      "INDEX-OOB.may-out-of-bounds": 94,
+      "INTEGER-OVERFLOW.proven-overflow": 3,
+      "DIVISION-BY-ZERO.may-zero": 1,
+      "INVALID-CAST.unknown": 1
+    },
+    "taint_index_after": {
+      "TAINT-INDEX.unwitnessed|dynamic+symbolic|standalone_synthesized": 21,
+      "TAINT-INDEX.unwitnessed|dynamic+symbolic|public_entry": 51,
+      "TAINT-INDEX.may-parameter|L2-abstract|public_entry": 18,
+      "TAINT-INDEX.may-parameter|L2-abstract|standalone_synthesized": 43
+    },
+    "tir_project_before": {
+      "TAINT-INDEX-RANGE.parameter-assumed-in-bounds": 14,
+      "TAINT-INDEX-RANGE.observed-in-range": 6
+    },
+    "counterexamples_before": {
+      "requested": 172,
+      "reproduced": 8,
+      "unreproduced": 3,
+      "not_minimised": 161,
+      "not_input": 250,
+      "skipped": 0,
+      "tried": 92
+    },
+    "counterexamples_after": {
+      "requested": 73,
+      "reproduced": 72,
+      "unreproduced": 0,
+      "not_minimised": 1,
+      "not_input": 218,
+      "budget": 74,
+      "skipped": 0,
+      "tried": 166
+    },
+    "counterexamples_rows_after": 72,
+    "counterexamples_tried_sum_after": 166,
+    "counterexamples_trigger_examples": [
+      {
+        "rule": "TAINT-INDEX",
+        "fn": "parse_float",
+        "file": "src/io/csv.mbt",
+        "line": 311,
+        "params": [
+          "chars",
+          "negative",
+          "int_start",
+          "int_len",
+          "frac_start",
+          "frac_len",
+          "exponent_start",
+          "exponent_end"
+        ],
+        "args": [
+          "[]",
+          "false",
+          "-1",
+          "-1",
+          "-1",
+          "-1",
+          "-1",
+          "0"
+        ],
+        "tried": 2
+      },
+      {
+        "rule": "TAINT-INDEX",
+        "fn": "get_cut",
+        "file": "src/mdlp/mdlp.mbt",
+        "line": 180,
+        "params": [
+          "values",
+          "ind"
+        ],
+        "args": [
+          "[]",
+          "-1"
+        ],
+        "tried": 1
+      },
+      {
+        "rule": "TAINT-INDEX",
+        "fn": "select_rows",
+        "file": "src/datagen/kernel.mbt",
+        "line": 514,
+        "params": [
+          "data",
+          "indices"
+        ],
+        "args": [
+          "[]",
+          "[-1]"
+        ],
+        "tried": 2
+      },
+      {
+        "rule": "TAINT-INDEX",
+        "fn": "convert_realisations",
+        "file": "src/transformers/transformers.mbt",
+        "line": 456,
+        "params": [
+          "realisations",
+          "p"
+        ],
+        "args": [
+          "[[[0]]]",
+          "-1"
+        ],
+        "tried": 6
+      }
+    ],
+    "finding_rows_before": 422,
+    "finding_rows_after": 365,
+    "counterexample_rows_before": 8
+  }
+}

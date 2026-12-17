@@ -106,9 +106,24 @@ export function nonDynamicRows(findings) {
   return findings.filter((f) => !String(f.method ?? '').startsWith('dynamic'));
 }
 
-/// The execution-produced rows the minimiser does NOT attempt: the claim was
-/// undecided, or it is the budget report itself.
+/// The execution-produced rows the minimiser does NOT attempt (round 12 S6):
+/// the claim was undecided, except TAINT-INDEX / TAINT-INDEX-RANGE which the
+/// minimiser attempts by default, and excluding BUDGET-EXCEEDED which is
+/// counted apart in `budget`.
 export function notMinimisedRows(findings) {
+  return dynamicRows(findings).filter(
+    (f) =>
+      f.rule !== 'BUDGET-EXCEEDED' &&
+      f.verdict === 'unknown' &&
+      f.rule !== 'TAINT-INDEX' &&
+      f.rule !== 'TAINT-INDEX-RANGE',
+  );
+}
+
+/// The execution-produced rows the minimiser did NOT attempt under the
+/// pre-round-12 contract, where the budget report was counted inside
+/// `requested` and `not_minimised`.
+export function notMinimisedRowsLegacy(findings) {
   return dynamicRows(findings).filter(
     (f) => f.verdict === 'unknown' || f.rule === 'BUDGET-EXCEEDED',
   );
@@ -136,6 +151,9 @@ export function parseProseCounts(section) {
   );
   const skipped = section.match(/\*\*(\d+)\*\* findings were left out by the limit\./);
   const notMinimised = section.match(/\*\*(\d+)\*\* findings were not minimised/);
+  const budget = section.match(
+    /\*\*(\d+)\*\* findings are BUDGET-EXCEEDED coverage reports/,
+  );
   const runs = section.match(/The minimisation tried \*\*(\d+)\*\* inputs in total\./);
   if (!covered || !without || !notInput || !skipped || !runs) return null;
   return {
@@ -145,6 +163,7 @@ export function parseProseCounts(section) {
     notMinimised: notMinimised ? Number(notMinimised[1]) : null,
     notInput: Number(notInput[1]),
     skipped: Number(skipped[1]),
+    budget: budget ? Number(budget[1]) : null,
     tried: Number(runs[1]),
   };
 }

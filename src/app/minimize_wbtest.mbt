@@ -114,11 +114,10 @@ test "the minimiser returns an input that reproduces the finding" {
   let ast = mod_of(LOOKUP_SRC)
   let opts = RunOptions::default()
   let run = run_module(ast, opts)
-  // The run itself found the index findings: the index is untrusted.  The
-  // array is a caller-supplied parameter, so its out-of-candidate index is
-  // an assumption (undecided TAINT-INDEX-RANGE) and the in-range read is the
-  // one decided claim (S2 of the openssl QA round); the out-of-bounds
-  // RANGE-VIOLATION is not filed against the synthesized array.
+  // The run itself found the index finding: the index is untrusted.  The
+  // first candidate that reaches the read is the empty array at index 0 --
+  // past the modelled length -- and round 12 classifies that out-of-range
+  // index as TAINT-INDEX, not as an assumed-in-bounds range claim.
   let mut saw_index = false
   for f in run.findings {
     if f.kind == FTaintIndex || f.kind == FTaintIndexRange {
@@ -127,12 +126,12 @@ test "the minimiser returns an input that reproduces the finding" {
   }
   inspect(saw_index, content="true")
   let res = minimize_counterexamples(ast, opts, run.findings, 10, 500)
-  // The in-range read is the one decided claim; the undecided parameter
-  // assumption stays a requested row that is not minimised.
+  // One dynamic claim survives the guard (the other candidate, -1, returns
+  // early and reaches no read), so there is one requested row.
   inspect(res.minimised, content="1")
   inspect(res.without, content="0")
   inspect(res.not_input, content="0")
-  inspect(res.requested, content="2")
+  inspect(res.requested, content="1")
   let cx = res.counterexamples[0]
   inspect(cx.entry, content="lookup")
   inspect(cx.fn_name, content="lookup")
@@ -271,7 +270,7 @@ test "the limit bounds how many findings are minimised" {
   let res = minimize_counterexamples(ast, opts, run.findings, 1, 500)
   inspect(res.minimised, content="1")
   inspect(res.skipped, content="0")
-  inspect(res.requested, content="2")
+  inspect(res.requested, content="1")
 }
 
 ///|

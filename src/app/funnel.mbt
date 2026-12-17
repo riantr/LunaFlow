@@ -79,7 +79,7 @@ pub fn unique_findings(fs : Array[Finding]) -> Array[Finding] {
 /// says the same number, because they are counted the same way.
 pub fn unique_findings_exact(fs : Array[Finding]) -> Array[Finding] {
   let out : Array[Finding] = []
-  let seen : Map[String, Bool] = Map([])
+  let at : Map[String, Int32] = Map([])
   for f in fs {
     let key = f.kind.code() +
       "|" +
@@ -90,11 +90,33 @@ pub fn unique_findings_exact(fs : Array[Finding]) -> Array[Finding] {
       f.fn_name +
       "|" +
       f.message
-    if seen.get_or_default(key, false) {
-      continue
+    match at.get(key) {
+      Some(i) => {
+        // ROUND 12 S1: the same finding can be produced by a public-entry
+        // run (certain) and by a private helper's standalone synthesized
+        // entry (lowered to undecided).  The witness survives: a certain
+        // copy replaces an undecided one, and a public/test entry replaces
+        // a standalone one at equal verdict.  The order of the runs must not
+        // decide which claim the reader sees.
+        let prev = out[i]
+        let stronger = (
+            prev.verdict == VerdictUnknown && f.verdict == VerdictCertain
+          ) ||
+          (
+            prev.verdict == f.verdict &&
+            prev.entry_source == "standalone_synthesized" &&
+            f.entry_source != "standalone_synthesized" &&
+            f.entry_source != ""
+          )
+        if stronger {
+          out[i] = f
+        }
+      }
+      None => {
+        at[key] = out.length()
+        out.push(f)
+      }
     }
-    seen[key] = true
-    out.push(f)
   }
   out
 }
