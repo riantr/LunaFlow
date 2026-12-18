@@ -27,6 +27,8 @@
     "trace_events": 538838,
     "steps": 71293,
     "max_steps": 2000,
+    "max_depth": 6,
+    "package_step_budget": 400000,
     "dead_code": 0,
     "unreachable": 0,
     "infinite_loop": 0,
@@ -44,8 +46,8 @@
     "findings_test": 0,
     "findings_dependency": 0,
     "findings_test_excluded": 3,
-    "findings_error": 267,
-    "findings_warning": 32,
+    "findings_error": 215,
+    "findings_warning": 84,
     "findings_info": 8,
     "findings_certain": 24,
     "findings_unknown": 283,
@@ -54,6 +56,8 @@
     "findings_budget": 22,
     "budget_functions": 22,
     "findings_actionable": 285,
+    "observations": 7538,
+    "findings_provenance": 52,
     "clusters": 53,
     "clusters_project": 53,
     "clusters_test": 0,
@@ -61,7 +65,7 @@
    },
    "findings": {
     "rows": 307,
-    "sha256": "fbc8752db75b8182e1cfed668248251c28a2a98487ebbe247aed1afa4b461986",
+    "sha256": "a8dab4412fbc28099b4e626bde8537bf8b2762c565ac52c30d34182c947e9ec9",
     "by_rule": {
      "BUDGET-EXCEEDED": 22,
      "TAINT-ALLOC": 24,
@@ -78,8 +82,8 @@
      "FFI-ADDRESS-UNKNOWN": 1
     },
     "by_severity": {
-     "warning": 32,
-     "error": 267,
+     "warning": 84,
+     "error": 215,
      "info": 8
     },
     "by_file": {
@@ -145,6 +149,8 @@
     "trace_events": 235868,
     "steps": 22123,
     "max_steps": 2000,
+    "max_depth": 6,
+    "package_step_budget": 400000,
     "dead_code": 0,
     "unreachable": 0,
     "infinite_loop": 0,
@@ -162,8 +168,8 @@
     "findings_test": 0,
     "findings_dependency": 0,
     "findings_test_excluded": 1,
-    "findings_error": 110,
-    "findings_warning": 54,
+    "findings_error": 84,
+    "findings_warning": 80,
     "findings_info": 1,
     "findings_certain": 56,
     "findings_unknown": 109,
@@ -172,6 +178,8 @@
     "findings_budget": 0,
     "budget_functions": 0,
     "findings_actionable": 165,
+    "observations": 624,
+    "findings_provenance": 26,
     "clusters": 71,
     "clusters_project": 71,
     "clusters_test": 0,
@@ -179,7 +187,7 @@
    },
    "findings": {
     "rows": 165,
-    "sha256": "e9bcdee42cbf480f7bf01b49dc2cef579c306103d15fa168ce81359ca8d30d24",
+    "sha256": "43bd3c84ec6984b42cfbb48dee57f0a04ce5fa42054f76e4b3f77c8a4c4c0c61",
     "by_rule": {
      "TAINT-ALLOC": 33,
      "TAINT-INDEX": 27,
@@ -195,8 +203,8 @@
      "FFI-ADDRESS-CONFLICT": 1
     },
     "by_severity": {
-     "error": 110,
-     "warning": 54,
+     "warning": 80,
+     "error": 84,
      "info": 1
     },
     "by_file": {
@@ -253,6 +261,8 @@
     "trace_events": 11157,
     "steps": 2113,
     "max_steps": 2000,
+    "max_depth": 6,
+    "package_step_budget": 400000,
     "dead_code": 0,
     "unreachable": 0,
     "infinite_loop": 0,
@@ -270,8 +280,8 @@
     "findings_test": 0,
     "findings_dependency": 0,
     "findings_test_excluded": 0,
-    "findings_error": 2,
-    "findings_warning": 0,
+    "findings_error": 1,
+    "findings_warning": 1,
     "findings_info": 1,
     "findings_certain": 1,
     "findings_unknown": 2,
@@ -280,6 +290,8 @@
     "findings_budget": 0,
     "budget_functions": 0,
     "findings_actionable": 3,
+    "observations": 3,
+    "findings_provenance": 1,
     "clusters": 3,
     "clusters_project": 3,
     "clusters_test": 0,
@@ -287,15 +299,16 @@
    },
    "findings": {
     "rows": 3,
-    "sha256": "f2e9b36b60d79f41ed50910a2a351dd64f74ab1de306f92873599512996e322e",
+    "sha256": "d24b620dce11b126925e598ad39420ac83394d60c376f5fa35596d6d374d82da",
     "by_rule": {
      "TAINT-INDEX": 1,
      "UNREACHABLE": 1,
      "INTEGER-OVERFLOW": 1
     },
     "by_severity": {
-     "error": 2,
-     "info": 1
+     "warning": 1,
+     "info": 1,
+     "error": 1
     },
     "by_file": {
      "asi.mbt": 2,

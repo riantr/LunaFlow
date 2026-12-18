@@ -425,7 +425,11 @@ if (existsSync(exe)) {
       metrics.stdout.includes('METRICS\tread\t') &&
       metrics.stdout.includes('METRICS\tstmts\t') &&
       metrics.stdout.includes('METRICS\tfuncs\t') &&
-      metrics.stdout.includes('METRICS\tfindings\t'),
+      metrics.stdout.includes('METRICS\tbudget\t') &&
+      metrics.stdout.includes('METRICS\tfindings\t') &&
+      metrics.stdout.includes('sidecar-rows=') &&
+      metrics.stdout.includes('observations=') &&
+      metrics.stdout.includes('max-depth='),
     `exit=${metrics.status}`,
   );
 
@@ -1265,6 +1269,144 @@ if (existsSync(exe)) {
     bMd.includes('**Coverage limit, not defects:**') &&
       bMd.includes(`max_steps=${bSummary.max_steps}`) &&
       bMd.includes(`\`findings_actionable\` = ${bSummary.findings_actionable}`),
+  );
+
+  // ------------------------------------------------- ROUND 15 (tesseract +
+  // moonbit_openssl QA): one claim modality per row, provenance-only claims
+  // filed as warnings, every budget row attributed to its cap, one number per
+  // quantity, the tree digest, and the eval range.
+  check(
+    'the summary names the recursion depth cap and the per-package step budget',
+    cSummary.max_depth === 6 && cSummary.package_step_budget === 400000,
+    `max_depth=${cSummary.max_depth} package_step_budget=${cSummary.package_step_budget}`,
+  );
+  check(
+    'the report pins the source tree digest and the three budgets in section 1',
+    typeof cSummary.tree_digest === 'string' &&
+      /^[0-9a-f]{16}$/.test(cSummary.tree_digest) &&
+      cMd.includes(
+        `| Source tree digest | \`${cSummary.tree_digest}\` (poly60 over the parsed paths and lines) |`,
+      ) &&
+      cMd.includes(`| Per-function step budget | \`max_steps=${cSummary.max_steps}\` |`) &&
+      cMd.includes(`| Recursion depth budget | \`max_depth=${cSummary.max_depth}\` |`) &&
+      cMd.includes(`| Per-package step budget | \`${cSummary.package_step_budget}\` steps |`),
+    `digest=${cSummary.tree_digest}`,
+  );
+  check(
+    'the section 0.1 header labels the distinct rows, the sidecar rows and the observations',
+    cMd.includes(`### 0.1 Project and test findings (${cSummary.findings_project + cSummary.findings_test})`) &&
+      cMd.includes(
+        `The table holds ${cSummary.findings_project + cSummary.findings_test} distinct row(s); the \`_findings.jsonl\` sidecar holds ${cSidecar.length} row(s) across all scopes`,
+      ),
+    `findings=${cSummary.findings} sidecar=${cSidecar.length}`,
+  );
+  check(
+    'every sidecar row carries modality, precondition and range',
+    cSidecar.length > 0 &&
+      cSidecar.every(
+        (r) =>
+          ['witnessed', 'proven', 'may'].includes(r.modality) &&
+          (r.verdict === 'unknown'
+            ? r.modality === 'may'
+            : r.modality === 'witnessed' || r.modality === 'proven') &&
+          typeof r.precondition === 'string' &&
+          typeof r.range === 'string' &&
+          (r.entry === 'standalone_synthesized'
+            ? r.precondition === 'no precondition stated here; the callers are not modelled'
+            : r.entry === 'public_entry'
+              ? r.precondition === 'public entry: callers are not modelled'
+              : r.precondition === ''),
+      ),
+    `${cSidecar.length} row(s)`,
+  );
+  check(
+    'a provenance-only sidecar row is a warning, never an error',
+    cSidecar.every(
+      (r) =>
+        !(
+          r.reason === 'TAINT-INDEX.unwitnessed' ||
+          String(r.reason).startsWith('TAINT-ALLOC.unwitnessed')
+        ) || r.severity === 'warning',
+    ),
+    `${cSidecar.filter((r) => r.reason === 'TAINT-INDEX.unwitnessed' || String(r.reason).startsWith('TAINT-ALLOC.unwitnessed')).length} provenance row(s)`,
+  );
+  check(
+    'modalities partition the findings and the severity counts add up',
+    typeof cSummary.modalities === 'object' &&
+      cSummary.modalities.witnessed + cSummary.modalities.proven + cSummary.modalities.may ===
+        cSummary.findings &&
+      cSummary.findings_error + cSummary.findings_warning + cSummary.findings_info ===
+        cSummary.findings,
+    `modalities=${JSON.stringify(cSummary.modalities)}`,
+  );
+  check(
+    'every budget row is attributed to its cap and the caps add up to the budget total',
+    typeof cSummary.budget_by_cap === 'object' &&
+      ['function_steps', 'depth', 'abstract_steps', 'steps', 'package'].every(
+        (k) => typeof cSummary.budget_by_cap[k] === 'number',
+      ) &&
+      cSummary.budget_by_cap.function_steps +
+        cSummary.budget_by_cap.depth +
+        cSummary.budget_by_cap.abstract_steps +
+        cSummary.budget_by_cap.steps ===
+        cSummary.findings_budget,
+    JSON.stringify(cSummary.budget_by_cap),
+  );
+  const cmOut = join(OUT, 'contract_metrics');
+  const cmRun = run([
+    'analyze',
+    '--dir',
+    'fixtures/vuln_demo',
+    '--out',
+    cmOut,
+    '--per-package',
+    '--metrics',
+  ]);
+  const cmSummaryPath = join(cmOut, `${cStem}_summary.json`);
+  const cmSummary = existsSync(cmSummaryPath)
+    ? JSON.parse(readFileSync(cmSummaryPath, 'utf8'))
+    : {};
+  const mLine = (tag) =>
+    (cmRun.stdout || '')
+      .split('\n')
+      .find((l) => l.startsWith(`METRICS\t${tag}\t`)) || '';
+  const mField = (line, key) => {
+    const m = line.match(new RegExp(`\\t${key}=(-?\\d+)`));
+    return m ? Number(m[1]) : -1;
+  };
+  check(
+    'the metrics block agrees with the summary on events, observations, sidecar rows and severity',
+    cmRun.status === 0 &&
+      mField(mLine('packages'), 'events') === cmSummary.trace_events &&
+      mField(mLine('packages'), 'observations') === cmSummary.observations &&
+      mField(mLine('findings'), 'total') === cmSummary.findings &&
+      mField(mLine('findings'), 'sidecar-rows') === cmSummary.findings &&
+      mField(mLine('findings'), 'error') === cmSummary.findings_error &&
+      mField(mLine('findings'), 'warning') === cmSummary.findings_warning &&
+      mField(mLine('findings'), 'info') === cmSummary.findings_info &&
+      mLine('packages').includes('observations=') &&
+      !/\tfindings=\d/.test(mLine('packages')),
+    `events=${mField(mLine('packages'), 'events')}/${cmSummary.trace_events} obs=${mField(mLine('packages'), 'observations')}/${cmSummary.observations} findings=${mField(mLine('findings'), 'total')}/${cmSummary.findings}`,
+  );
+  check(
+    'the metrics block attributes every budget row to the cap that ran out',
+    mField(mLine('budget'), 'function-steps-exhausted') ===
+      cmSummary.budget_by_cap.function_steps &&
+      mField(mLine('budget'), 'depth-exhausted') === cmSummary.budget_by_cap.depth &&
+      mField(mLine('budget'), 'abstract-steps-exhausted') ===
+        cmSummary.budget_by_cap.abstract_steps &&
+      mField(mLine('budget'), 'packages-exhausted') === cmSummary.budget_by_cap.package &&
+      mField(mLine('budget'), 'max-steps') === cmSummary.max_steps &&
+      mField(mLine('budget'), 'max-depth') === cmSummary.max_depth &&
+      mField(mLine('budget'), 'package-budget') === cmSummary.package_step_budget,
+    mLine('budget'),
+  );
+  check(
+    'the report attributes budget rows to the cap that ran out',
+    bMd.includes('per-function step budget `max_steps=') &&
+      bMd.includes('recursion depth `max_depth=') &&
+      bMd.includes('package step budget `'),
+    `budget=${bSummary.findings_budget}`,
   );
 }
 

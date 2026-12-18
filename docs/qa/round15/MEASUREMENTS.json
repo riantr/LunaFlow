@@ -1,0 +1,819 @@
+{
+  "measured_on": "2026-12-18",
+  "tesseract": {
+    "target": "riantr/tesseract@0.1.22",
+    "tree_commit": "ca2ce35cdfe6012fa77ed2bfb055905b1ba6474e",
+    "before_cli": "v0.1.53",
+    "after_cli": "v0.1.54",
+    "command": "analyze --dir D:/src/MiniMax/Projects/tesseract/tesseract --out <dir> --funnel --metrics",
+    "sha256": {
+      "before_findings_jsonl": "ca3b0ebfd78a1cfd0dbb0b552747223351760ec7e2e69f00f2020ea9e81e1f40",
+      "after_findings_jsonl": "1267e6e2b123d539021564445943d4137e6aec8d151dcdfa65c7f9806c7f9545",
+      "before_summary_json": "76b5be218c1647b89efb04c10b7338923e521ecff4576d36fb85ab2447302ebc",
+      "after_summary_json": "6a2694a606e341a6aa0cad4b04f1e29a38a4e8c386461f3f0690a9bd981ae357",
+      "before_report_md": "13597c6710f86df0048bf4e3ca428576f81b56e9ad7e267c302b1b30d08ed42a",
+      "after_report_md": "974ce1758548db04c6d989f0134f93b79cf13c42cf140e91566e950c86bdc0cf",
+      "after_metrics_txt": "ef9675aa11630632da222013e953546d40688e060dc8accfb249ed70f7898e24"
+    },
+    "summary_before": {
+      "analyzer": "LunaFlow",
+      "analyzer_version": "0.1.53",
+      "max_steps": 2000,
+      "command": "D:\\src\\MiniMax\\Projects\\MoonBit\\moonbit_LunaFlow\\_build\\native\\debug\\build\\src\\cli\\cli.exe analyze --dir D:\\src\\MiniMax\\Projects\\tesseract\\tesseract --out D:\\src\\MiniMax\\Projects\\MoonBit\\moonbit_LunaFlow\\_build\\qa\\r15-tess-0153 --funnel --metrics",
+      "files": 80,
+      "functions": 1440,
+      "statements": 10682,
+      "unsupported_statements": 78,
+      "unsupported_expressions": 85,
+      "cfg_functions": 926,
+      "cfg_universe": 926,
+      "unsupported_functions": 220,
+      "trace_events": 851579,
+      "steps": 146808,
+      "elapsed_ms": 1447,
+      "dead_code": 0,
+      "unreachable": 0,
+      "infinite_loop": 0,
+      "taint_sinks": 13,
+      "range_vars": 317,
+      "level": 3,
+      "abstract_findings": 61,
+      "findings": 124,
+      "findings_project": 124,
+      "findings_test": 0,
+      "findings_dependency": 0,
+      "findings_test_excluded": 2,
+      "include_tests": false,
+      "findings_error": 69,
+      "findings_warning": 52,
+      "findings_info": 3,
+      "findings_certain": 3,
+      "findings_unknown": 121,
+      "findings_dynamic": 65,
+      "findings_abstract": 59,
+      "findings_budget": 52,
+      "findings_actionable": 72,
+      "budget_functions": 48,
+      "clusters": 26,
+      "clusters_project": 26,
+      "clusters_test": 0,
+      "clusters_dependency": 0,
+      "families": {
+        "INDEX-OOB": {
+          "total": 14,
+          "certain": 0,
+          "unknown": 14,
+          "project": 14,
+          "test": 0,
+          "dependency": 0
+        },
+        "NONE-DEREF": {
+          "total": 1,
+          "certain": 0,
+          "unknown": 1,
+          "project": 1,
+          "test": 0,
+          "dependency": 0
+        },
+        "TAINT-INDEX": {
+          "total": 23,
+          "certain": 0,
+          "unknown": 23,
+          "project": 23,
+          "test": 0,
+          "dependency": 0
+        },
+        "UNREACHABLE": {
+          "total": 3,
+          "certain": 3,
+          "unknown": 0,
+          "project": 3,
+          "test": 0,
+          "dependency": 0
+        },
+        "BUDGET-EXCEEDED": {
+          "total": 52,
+          "certain": 0,
+          "unknown": 52,
+          "project": 52,
+          "test": 0,
+          "dependency": 0
+        },
+        "INTEGER-OVERFLOW": {
+          "total": 31,
+          "certain": 0,
+          "unknown": 31,
+          "project": 31,
+          "test": 0,
+          "dependency": 0
+        }
+      }
+    },
+    "summary_after": {
+      "analyzer": "LunaFlow",
+      "analyzer_version": "0.1.54",
+      "tree_digest": "2b4751bf2c751271",
+      "max_steps": 2000,
+      "max_depth": 6,
+      "package_step_budget": 400000,
+      "command": "D:\\src\\MiniMax\\Projects\\MoonBit\\moonbit_LunaFlow\\_build\\native\\debug\\build\\src\\cli\\cli.exe analyze --dir D:\\src\\MiniMax\\Projects\\tesseract\\tesseract --out D:\\src\\MiniMax\\Projects\\MoonBit\\moonbit_LunaFlow\\_build\\qa\\r15-tess-0154 --funnel --metrics",
+      "files": 80,
+      "functions": 1440,
+      "statements": 10682,
+      "unsupported_statements": 78,
+      "unsupported_expressions": 85,
+      "cfg_functions": 926,
+      "cfg_universe": 926,
+      "unsupported_functions": 220,
+      "trace_events": 851579,
+      "steps": 146808,
+      "elapsed_ms": 2205,
+      "dead_code": 0,
+      "unreachable": 0,
+      "infinite_loop": 0,
+      "taint_sinks": 13,
+      "range_vars": 317,
+      "level": 3,
+      "abstract_findings": 61,
+      "findings": 124,
+      "findings_project": 124,
+      "findings_test": 0,
+      "findings_dependency": 0,
+      "findings_test_excluded": 2,
+      "include_tests": false,
+      "findings_error": 56,
+      "findings_warning": 65,
+      "findings_info": 3,
+      "findings_certain": 3,
+      "findings_unknown": 121,
+      "findings_dynamic": 65,
+      "findings_abstract": 59,
+      "findings_budget": 52,
+      "findings_actionable": 72,
+      "findings_provenance": 13,
+      "budget_functions": 48,
+      "observations": 269,
+      "modalities": {
+        "may": 121,
+        "proven": 3,
+        "witnessed": 0
+      },
+      "budget_by_cap": {
+        "depth": 8,
+        "steps": 0,
+        "package": 0,
+        "abstract_steps": 0,
+        "function_steps": 44
+      },
+      "clusters": 26,
+      "clusters_project": 26,
+      "clusters_test": 0,
+      "clusters_dependency": 0,
+      "families": {
+        "INDEX-OOB": {
+          "total": 14,
+          "certain": 0,
+          "unknown": 14,
+          "project": 14,
+          "test": 0,
+          "dependency": 0
+        },
+        "NONE-DEREF": {
+          "total": 1,
+          "certain": 0,
+          "unknown": 1,
+          "project": 1,
+          "test": 0,
+          "dependency": 0
+        },
+        "TAINT-INDEX": {
+          "total": 23,
+          "certain": 0,
+          "unknown": 23,
+          "project": 23,
+          "test": 0,
+          "dependency": 0
+        },
+        "UNREACHABLE": {
+          "total": 3,
+          "certain": 3,
+          "unknown": 0,
+          "project": 3,
+          "test": 0,
+          "dependency": 0
+        },
+        "BUDGET-EXCEEDED": {
+          "total": 52,
+          "certain": 0,
+          "unknown": 52,
+          "project": 52,
+          "test": 0,
+          "dependency": 0
+        },
+        "INTEGER-OVERFLOW": {
+          "total": 31,
+          "certain": 0,
+          "unknown": 31,
+          "project": 31,
+          "test": 0,
+          "dependency": 0
+        }
+      }
+    },
+    "sidecar_before": {
+      "rows": 124,
+      "by_severity": {
+        "error": 69,
+        "info": 3,
+        "warning": 52
+      },
+      "by_verdict": {
+        "certain": 3,
+        "unknown": 121
+      },
+      "by_entry": {
+        "public_entry": 32,
+        "standalone_synthesized": 92
+      },
+      "by_reason": {
+        "BUDGET-EXCEEDED.depth": 8,
+        "BUDGET-EXCEEDED.function-steps": 44,
+        "INDEX-OOB.may-out-of-bounds": 14,
+        "INTEGER-OVERFLOW.may-overflow": 31,
+        "NONE-DEREF.unknown": 1,
+        "TAINT-INDEX.may-parameter": 10,
+        "TAINT-INDEX.unwitnessed": 13,
+        "UNREACHABLE.certain": 3
+      },
+      "by_modality": {
+        "undefined": 124
+      },
+      "by_precondition": {
+        "undefined": 124
+      },
+      "range_rows": 0,
+      "range_by_rule": {},
+      "provenance_rows": 13
+    },
+    "sidecar_after": {
+      "rows": 124,
+      "by_severity": {
+        "error": 56,
+        "info": 3,
+        "warning": 65
+      },
+      "by_verdict": {
+        "certain": 3,
+        "unknown": 121
+      },
+      "by_entry": {
+        "public_entry": 32,
+        "standalone_synthesized": 92
+      },
+      "by_reason": {
+        "BUDGET-EXCEEDED.depth": 8,
+        "BUDGET-EXCEEDED.function-steps": 44,
+        "INDEX-OOB.may-out-of-bounds": 14,
+        "INTEGER-OVERFLOW.may-overflow": 31,
+        "NONE-DEREF.unknown": 1,
+        "TAINT-INDEX.may-parameter": 10,
+        "TAINT-INDEX.unwitnessed": 13,
+        "UNREACHABLE.certain": 3
+      },
+      "by_modality": {
+        "may": 121,
+        "proven": 3
+      },
+      "by_precondition": {
+        "no precondition stated here; the callers are not modelled": 92,
+        "public entry: callers are not modelled": 32
+      },
+      "range_rows": 58,
+      "range_by_rule": {
+        "INDEX-OOB": 14,
+        "INTEGER-OVERFLOW": 31,
+        "TAINT-INDEX": 13
+      },
+      "provenance_rows": 13
+    }
+  },
+  "openssl": {
+    "target": "riantr/moonbit_openssl@0.1.0",
+    "tree_commit": "(not a git repository; .ref carries 1548 moonbitlang/core .mbt files)",
+    "before_cli": "v0.1.53",
+    "after_cli": "v0.1.54",
+    "command": "analyze --dir D:/src/MiniMax/Projects/MoonBit/moonbit_openssl --out <dir> --funnel --metrics",
+    "sha256": {
+      "before_findings_jsonl": "26c5d90e5c64d5ca983c183637dd37d639b8c7ae698dcee169d4a383e9a3080e",
+      "after_findings_jsonl": "e4aea494cc5796d039cb7692ed44168c75303888f7d12b056c02e3caf887a10d",
+      "before_summary_json": "80ba58ea9cda6a3cfc5de4ca4927f228217c59843910492117ec76bd686ffefd",
+      "after_summary_json": "68a718eda206eabee97f71a2088cd4ec52fd268caa36a08696fea0e959565435",
+      "before_report_md": "455452e5899649ef1b472535f6e16c1b099d9302e120d96612cea0c6d798c001",
+      "after_report_md": "d7d971c95f5a7203d665a3c10f7a3aac115a91ce28b66b233daaaa812b27096e",
+      "after_metrics_txt": "a51cfee68479973ac6203c0fdb02567a86687c80d7620c254fabc1eafd4f8688"
+    },
+    "summary_before": {
+      "analyzer": "LunaFlow",
+      "analyzer_version": "0.1.53",
+      "max_steps": 2000,
+      "command": "D:\\src\\MiniMax\\Projects\\MoonBit\\moonbit_LunaFlow\\_build\\native\\debug\\build\\src\\cli\\cli.exe analyze --dir D:\\src\\MiniMax\\Projects\\MoonBit\\moonbit_openssl --out D:\\src\\MiniMax\\Projects\\MoonBit\\moonbit_LunaFlow\\_build\\qa\\r15-openssl-0153 --funnel --metrics",
+      "files": 1591,
+      "functions": 16230,
+      "statements": 86695,
+      "unsupported_statements": 3372,
+      "unsupported_expressions": 7593,
+      "cfg_functions": 7546,
+      "cfg_universe": 7546,
+      "unsupported_functions": 2973,
+      "trace_events": 2806330,
+      "steps": 322453,
+      "elapsed_ms": 58798,
+      "dead_code": 1,
+      "unreachable": 0,
+      "infinite_loop": 1,
+      "taint_sinks": 394,
+      "range_vars": 2209,
+      "level": 3,
+      "abstract_findings": 2261,
+      "findings": 2813,
+      "findings_project": 569,
+      "findings_test": 0,
+      "findings_dependency": 2244,
+      "findings_test_excluded": 21,
+      "include_tests": false,
+      "findings_error": 2569,
+      "findings_warning": 226,
+      "findings_info": 18,
+      "findings_certain": 102,
+      "findings_unknown": 2711,
+      "findings_dynamic": 504,
+      "findings_abstract": 2309,
+      "findings_budget": 118,
+      "findings_actionable": 2695,
+      "budget_functions": 109,
+      "clusters": 283,
+      "clusters_project": 37,
+      "clusters_test": 0,
+      "clusters_dependency": 265,
+      "families": {
+        "DEAD-CODE": {
+          "total": 1,
+          "certain": 1,
+          "unknown": 0,
+          "project": 0,
+          "test": 0,
+          "dependency": 1
+        },
+        "INDEX-OOB": {
+          "total": 560,
+          "certain": 0,
+          "unknown": 560,
+          "project": 197,
+          "test": 0,
+          "dependency": 363
+        },
+        "NONE-DEREF": {
+          "total": 2,
+          "certain": 0,
+          "unknown": 2,
+          "project": 0,
+          "test": 0,
+          "dependency": 2
+        },
+        "TAINT-ABORT": {
+          "total": 12,
+          "certain": 0,
+          "unknown": 12,
+          "project": 0,
+          "test": 0,
+          "dependency": 12
+        },
+        "TAINT-ALLOC": {
+          "total": 390,
+          "certain": 10,
+          "unknown": 380,
+          "project": 81,
+          "test": 0,
+          "dependency": 309
+        },
+        "TAINT-INDEX": {
+          "total": 738,
+          "certain": 13,
+          "unknown": 725,
+          "project": 186,
+          "test": 0,
+          "dependency": 552
+        },
+        "UNREACHABLE": {
+          "total": 17,
+          "certain": 17,
+          "unknown": 0,
+          "project": 2,
+          "test": 0,
+          "dependency": 15
+        },
+        "INVALID-CAST": {
+          "total": 7,
+          "certain": 0,
+          "unknown": 7,
+          "project": 0,
+          "test": 0,
+          "dependency": 7
+        },
+        "INFINITE-LOOP": {
+          "total": 1,
+          "certain": 1,
+          "unknown": 0,
+          "project": 0,
+          "test": 0,
+          "dependency": 1
+        },
+        "BUDGET-EXCEEDED": {
+          "total": 118,
+          "certain": 0,
+          "unknown": 118,
+          "project": 21,
+          "test": 0,
+          "dependency": 97
+        },
+        "RANGE-VIOLATION": {
+          "total": 57,
+          "certain": 0,
+          "unknown": 57,
+          "project": 6,
+          "test": 0,
+          "dependency": 51
+        },
+        "DIVISION-BY-ZERO": {
+          "total": 20,
+          "certain": 0,
+          "unknown": 20,
+          "project": 1,
+          "test": 0,
+          "dependency": 19
+        },
+        "INTEGER-OVERFLOW": {
+          "total": 830,
+          "certain": 0,
+          "unknown": 830,
+          "project": 75,
+          "test": 0,
+          "dependency": 755
+        },
+        "UNBOUNDED-GROWTH": {
+          "total": 1,
+          "certain": 1,
+          "unknown": 0,
+          "project": 0,
+          "test": 0,
+          "dependency": 1
+        },
+        "FFI-TARGET-MISMATCH": {
+          "total": 5,
+          "certain": 5,
+          "unknown": 0,
+          "project": 0,
+          "test": 0,
+          "dependency": 5
+        },
+        "FFI-SIGNATURE-CONFLICT": {
+          "total": 12,
+          "certain": 12,
+          "unknown": 0,
+          "project": 0,
+          "test": 0,
+          "dependency": 12
+        },
+        "FFI-UNANNOTATED-OWNERSHIP": {
+          "total": 42,
+          "certain": 42,
+          "unknown": 0,
+          "project": 0,
+          "test": 0,
+          "dependency": 42
+        }
+      }
+    },
+    "summary_after": {
+      "analyzer": "LunaFlow",
+      "analyzer_version": "0.1.54",
+      "tree_digest": "1582517736a61db7",
+      "max_steps": 2000,
+      "max_depth": 6,
+      "package_step_budget": 400000,
+      "command": "D:\\src\\MiniMax\\Projects\\MoonBit\\moonbit_LunaFlow\\_build\\native\\debug\\build\\src\\cli\\cli.exe analyze --dir D:\\src\\MiniMax\\Projects\\MoonBit\\moonbit_openssl --out D:\\src\\MiniMax\\Projects\\MoonBit\\moonbit_LunaFlow\\_build\\qa\\r15-openssl-0154 --funnel --metrics",
+      "files": 1591,
+      "functions": 16230,
+      "statements": 86695,
+      "unsupported_statements": 3372,
+      "unsupported_expressions": 7593,
+      "cfg_functions": 7546,
+      "cfg_universe": 7546,
+      "unsupported_functions": 2973,
+      "trace_events": 2806330,
+      "steps": 322453,
+      "elapsed_ms": 28821,
+      "dead_code": 1,
+      "unreachable": 0,
+      "infinite_loop": 1,
+      "taint_sinks": 394,
+      "range_vars": 2209,
+      "level": 3,
+      "abstract_findings": 2261,
+      "findings": 2813,
+      "findings_project": 569,
+      "findings_test": 0,
+      "findings_dependency": 2244,
+      "findings_test_excluded": 21,
+      "include_tests": false,
+      "findings_error": 2206,
+      "findings_warning": 589,
+      "findings_info": 18,
+      "findings_certain": 102,
+      "findings_unknown": 2711,
+      "findings_dynamic": 504,
+      "findings_abstract": 2309,
+      "findings_budget": 118,
+      "findings_actionable": 2695,
+      "findings_provenance": 363,
+      "budget_functions": 109,
+      "observations": 23351,
+      "modalities": {
+        "may": 2711,
+        "proven": 79,
+        "witnessed": 23
+      },
+      "budget_by_cap": {
+        "depth": 30,
+        "steps": 0,
+        "package": 0,
+        "abstract_steps": 0,
+        "function_steps": 88
+      },
+      "clusters": 283,
+      "clusters_project": 37,
+      "clusters_test": 0,
+      "clusters_dependency": 265,
+      "families": {
+        "DEAD-CODE": {
+          "total": 1,
+          "certain": 1,
+          "unknown": 0,
+          "project": 0,
+          "test": 0,
+          "dependency": 1
+        },
+        "INDEX-OOB": {
+          "total": 560,
+          "certain": 0,
+          "unknown": 560,
+          "project": 197,
+          "test": 0,
+          "dependency": 363
+        },
+        "NONE-DEREF": {
+          "total": 2,
+          "certain": 0,
+          "unknown": 2,
+          "project": 0,
+          "test": 0,
+          "dependency": 2
+        },
+        "TAINT-ABORT": {
+          "total": 12,
+          "certain": 0,
+          "unknown": 12,
+          "project": 0,
+          "test": 0,
+          "dependency": 12
+        },
+        "TAINT-ALLOC": {
+          "total": 390,
+          "certain": 10,
+          "unknown": 380,
+          "project": 81,
+          "test": 0,
+          "dependency": 309
+        },
+        "TAINT-INDEX": {
+          "total": 738,
+          "certain": 13,
+          "unknown": 725,
+          "project": 186,
+          "test": 0,
+          "dependency": 552
+        },
+        "UNREACHABLE": {
+          "total": 17,
+          "certain": 17,
+          "unknown": 0,
+          "project": 2,
+          "test": 0,
+          "dependency": 15
+        },
+        "INVALID-CAST": {
+          "total": 7,
+          "certain": 0,
+          "unknown": 7,
+          "project": 0,
+          "test": 0,
+          "dependency": 7
+        },
+        "INFINITE-LOOP": {
+          "total": 1,
+          "certain": 1,
+          "unknown": 0,
+          "project": 0,
+          "test": 0,
+          "dependency": 1
+        },
+        "BUDGET-EXCEEDED": {
+          "total": 118,
+          "certain": 0,
+          "unknown": 118,
+          "project": 21,
+          "test": 0,
+          "dependency": 97
+        },
+        "RANGE-VIOLATION": {
+          "total": 57,
+          "certain": 0,
+          "unknown": 57,
+          "project": 6,
+          "test": 0,
+          "dependency": 51
+        },
+        "DIVISION-BY-ZERO": {
+          "total": 20,
+          "certain": 0,
+          "unknown": 20,
+          "project": 1,
+          "test": 0,
+          "dependency": 19
+        },
+        "INTEGER-OVERFLOW": {
+          "total": 830,
+          "certain": 0,
+          "unknown": 830,
+          "project": 75,
+          "test": 0,
+          "dependency": 755
+        },
+        "UNBOUNDED-GROWTH": {
+          "total": 1,
+          "certain": 1,
+          "unknown": 0,
+          "project": 0,
+          "test": 0,
+          "dependency": 1
+        },
+        "FFI-TARGET-MISMATCH": {
+          "total": 5,
+          "certain": 5,
+          "unknown": 0,
+          "project": 0,
+          "test": 0,
+          "dependency": 5
+        },
+        "FFI-SIGNATURE-CONFLICT": {
+          "total": 12,
+          "certain": 12,
+          "unknown": 0,
+          "project": 0,
+          "test": 0,
+          "dependency": 12
+        },
+        "FFI-UNANNOTATED-OWNERSHIP": {
+          "total": 42,
+          "certain": 42,
+          "unknown": 0,
+          "project": 0,
+          "test": 0,
+          "dependency": 42
+        }
+      }
+    },
+    "sidecar_before": {
+      "rows": 2813,
+      "by_severity": {
+        "error": 2569,
+        "info": 18,
+        "warning": 226
+      },
+      "by_verdict": {
+        "certain": 102,
+        "unknown": 2711
+      },
+      "by_entry": {
+        "public_entry": 453,
+        "standalone_synthesized": 1867,
+        "test_entry": 493
+      },
+      "by_reason": {
+        "BUDGET-EXCEEDED.depth": 30,
+        "BUDGET-EXCEEDED.function-steps": 88,
+        "DEAD-CODE.certain": 1,
+        "DIVISION-BY-ZERO.may-zero": 20,
+        "FFI-SIGNATURE-CONFLICT.certain": 12,
+        "FFI-TARGET-MISMATCH.certain": 5,
+        "FFI-UNANNOTATED-OWNERSHIP.certain": 42,
+        "INDEX-OOB.may-out-of-bounds": 556,
+        "INDEX-OOB.proven-out-of-bounds": 4,
+        "INFINITE-LOOP.cap-reached": 1,
+        "INTEGER-OVERFLOW.may-overflow": 826,
+        "INTEGER-OVERFLOW.proven-overflow": 4,
+        "INVALID-CAST.unknown": 7,
+        "NONE-DEREF.unknown": 2,
+        "RANGE-VIOLATION.allocation-size-may-be-negative": 53,
+        "RANGE-VIOLATION.assertion-may-fail": 4,
+        "TAINT-ABORT.may-parameter": 12,
+        "TAINT-ALLOC.may-parameter": 280,
+        "TAINT-ALLOC.unwitnessed": 16,
+        "TAINT-ALLOC.unwitnessed.size-negative": 41,
+        "TAINT-ALLOC.unwitnessed.size-not-computed": 42,
+        "TAINT-ALLOC.unwitnessed.size-out-of-model": 1,
+        "TAINT-ALLOC.witnessed": 10,
+        "TAINT-INDEX.may-parameter": 462,
+        "TAINT-INDEX.unwitnessed": 263,
+        "TAINT-INDEX.witnessed": 13,
+        "UNBOUNDED-GROWTH.certain": 1,
+        "UNREACHABLE.certain": 17
+      },
+      "by_modality": {
+        "undefined": 2813
+      },
+      "by_precondition": {
+        "undefined": 2813
+      },
+      "range_rows": 0,
+      "range_by_rule": {},
+      "provenance_rows": 363
+    },
+    "sidecar_after": {
+      "rows": 2813,
+      "by_severity": {
+        "error": 2206,
+        "info": 18,
+        "warning": 589
+      },
+      "by_verdict": {
+        "certain": 102,
+        "unknown": 2711
+      },
+      "by_entry": {
+        "public_entry": 453,
+        "standalone_synthesized": 1867,
+        "test_entry": 493
+      },
+      "by_reason": {
+        "BUDGET-EXCEEDED.depth": 30,
+        "BUDGET-EXCEEDED.function-steps": 88,
+        "DEAD-CODE.certain": 1,
+        "DIVISION-BY-ZERO.may-zero": 20,
+        "FFI-SIGNATURE-CONFLICT.certain": 12,
+        "FFI-TARGET-MISMATCH.certain": 5,
+        "FFI-UNANNOTATED-OWNERSHIP.certain": 42,
+        "INDEX-OOB.may-out-of-bounds": 556,
+        "INDEX-OOB.proven-out-of-bounds": 4,
+        "INFINITE-LOOP.cap-reached": 1,
+        "INTEGER-OVERFLOW.may-overflow": 826,
+        "INTEGER-OVERFLOW.proven-overflow": 4,
+        "INVALID-CAST.unknown": 7,
+        "NONE-DEREF.unknown": 2,
+        "RANGE-VIOLATION.allocation-size-may-be-negative": 53,
+        "RANGE-VIOLATION.assertion-may-fail": 4,
+        "TAINT-ABORT.may-parameter": 12,
+        "TAINT-ALLOC.may-parameter": 280,
+        "TAINT-ALLOC.unwitnessed": 16,
+        "TAINT-ALLOC.unwitnessed.size-negative": 41,
+        "TAINT-ALLOC.unwitnessed.size-not-computed": 42,
+        "TAINT-ALLOC.unwitnessed.size-out-of-model": 1,
+        "TAINT-ALLOC.witnessed": 10,
+        "TAINT-INDEX.may-parameter": 462,
+        "TAINT-INDEX.unwitnessed": 263,
+        "TAINT-INDEX.witnessed": 13,
+        "UNBOUNDED-GROWTH.certain": 1,
+        "UNREACHABLE.certain": 17
+      },
+      "by_modality": {
+        "may": 2711,
+        "proven": 79,
+        "witnessed": 23
+      },
+      "by_precondition": {
+        "": 493,
+        "no precondition stated here; the callers are not modelled": 1867,
+        "public entry: callers are not modelled": 453
+      },
+      "range_rows": 1743,
+      "range_by_rule": {
+        "DIVISION-BY-ZERO": 20,
+        "INDEX-OOB": 560,
+        "INTEGER-OVERFLOW": 830,
+        "RANGE-VIOLATION": 57,
+        "TAINT-INDEX": 276
+      },
+      "provenance_rows": 363
+    }
+  }
+}

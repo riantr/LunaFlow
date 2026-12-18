@@ -276,7 +276,7 @@ like any other, and Phase 1 shows up in it.
 | the 0.1.29 release (`8e50769`) | 51 | 6,388 | 9,903 | 46 | 7 |
 | the D1+D2 tree (`7e35063`) | 53 | 6,579 | 9,903 | **59** | 7 |
 | the Phase-1 tree | 54 | 6,644 | 10,198 | **54** | 8 |
-| the repaired tree | 98 | 15,438 | 1,116,381 | **167** | 29 |
+| the repaired tree | 100 | 15,674 | 1,118,212 | **167** | 29 |
 
 The **59 → 54** is Phase 1: the blanket rule invented **five** findings on this
 tree — four in `src/app/interp.mbt` and one in `fixtures/vuln_demo` — and they
@@ -311,7 +311,7 @@ has the measurement.
 markdown corpus added three files, and the abstract layer's gap guard took one
 false claim away. `docs/qa/MARKDOWN_REPORT.md` §4.1 has the measurement.
 
-**AND THE LIVE ROW IS THIS TREE** (`98 files, 15,438 statements, 1,116,381 L1
+**AND THE LIVE ROW IS THIS TREE** (`100 files, 15,674 statements, 1,118,212 L1
 events, 167 L2 findings, 29 taint sinks`): the round that answers the
 causalnex QA added one test file, the relation helpers, the call-site premise
 summary and the §5.10 bound with its wbtest, and the L2 count did not move —
@@ -336,7 +336,14 @@ The round that answers the moonbit_doWhy QA (round 14) adds
 1,116,381, steps 286,340 -> 286,558, range_vars 639 -> 646, cfg 1,129 ->
 1,131 of 1,131, and the L2 count 181 -> 167 (-14); the dead, unreachable,
 infinite-loop and taint-sink counts stay 3 / 1 / 3 / 29.
-`docs/qa/STATUS_2026-12-13.md` §21, §22, §23, §24 and §25 have the measurements.
+The round that answers the tesseract and moonbit_openssl QA notes (round 15)
+adds `src/app/digest.mbt` and `src/app/qa_round15_wbtest.mbt`: 98 -> 100
+files, 15,438 -> 15,674 statements, 1,745 -> 1,758 functions, events
+1,116,381 -> 1,118,212, steps 286,558 -> 287,119, range_vars 646 -> 675,
+cfg 1,131 -> 1,138 of 1,138, and the L2 count 167 (unchanged); the dead,
+unreachable, infinite-loop, taint-sink and findings counts stay 3 / 1 / 3 /
+29 / 358.
+`docs/qa/STATUS_2026-12-13.md` §21, §22, §23, §24, §25 and §26 have the measurements.
 
 The `git worktree` of the 0.1.29 release also **reproduced the README's
 committed self-scan row exactly** — 51 files, 6,388 statements, 9,903 events,

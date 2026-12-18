@@ -2115,7 +2115,15 @@ pub fn finding_clusters(fs : Array[Finding]) -> Array[FindingCluster] {
 /// Since round 14 the first column is the `cluster_id` the sidecar carries,
 /// and the opening tells the reader how many findings are BUDGET-EXCEEDED
 /// coverage limits rather than defects.
-fn cluster_table(fs : Array[Finding], max_steps~ : Int32 = 2000) -> String {
+fn cluster_table(
+  fs : Array[Finding],
+  max_steps~ : Int32 = 2000,
+  max_depth~ : Int32 = 6,
+  package_budget~ : Int32 = 400000,
+  packages_exhausted~ : Int32 = 0,
+  observations~ : Int32 = -1,
+  sidecar_total~ : Int32 = -1,
+) -> String {
   let clusters = finding_clusters(fs)
   let out = StringBuilder()
   out.write_string("## 0. Finding clusters\n\n")
@@ -2124,11 +2132,30 @@ fn cluster_table(fs : Array[Finding], max_steps~ : Int32 = 2000) -> String {
   )
   let mut budget_n = 0
   let budget_fns : Array[String] = []
+  // EVERY BUDGET ROW ATTRIBUTED TO ITS CAP (round 15; tesseract QA: "print
+  // the budget that actually ran out ... attribute every budget row to its
+  // cap").  The per-function step cap and the recursion depth cap are the
+  // two that produce rows; the abstract step cap is named too, and the
+  // package cap is counted as packages that stopped by budget.
+  let mut budget_fn_steps = 0
+  let mut budget_depth = 0
+  let mut budget_abstract = 0
+  let mut budget_other = 0
   for f in fs {
     if f.kind == FBudget {
       budget_n = budget_n + 1
       if !budget_fns.contains(f.fn_name) {
         budget_fns.push(f.fn_name)
+      }
+      let code = f.reason_code()
+      if code == "BUDGET-EXCEEDED.function-steps" {
+        budget_fn_steps = budget_fn_steps + 1
+      } else if code == "BUDGET-EXCEEDED.depth" {
+        budget_depth = budget_depth + 1
+      } else if code == "BUDGET-EXCEEDED.abstract-steps" {
+        budget_abstract = budget_abstract + 1
+      } else {
+        budget_other = budget_other + 1
       }
     }
   }
@@ -2138,9 +2165,23 @@ fn cluster_table(fs : Array[Finding], max_steps~ : Int32 = 2000) -> String {
       budget_n.to_string() +
       " of the " +
       fs.length().to_string() +
-      " findings are `BUDGET-EXCEEDED` coverage reports (the per-function step budget `max_steps=" +
+      " findings are `BUDGET-EXCEEDED` coverage reports (per-function step budget `max_steps=" +
       max_steps.to_string() +
-      "` ran out in " +
+      "`: " +
+      budget_fn_steps.to_string() +
+      " row(s); recursion depth `max_depth=" +
+      max_depth.to_string() +
+      "`: " +
+      budget_depth.to_string() +
+      " row(s); abstract step budget: " +
+      budget_abstract.to_string() +
+      " row(s); other step cap: " +
+      budget_other.to_string() +
+      " row(s); package step budget `" +
+      package_budget.to_string() +
+      "`: " +
+      packages_exhausted.to_string() +
+      " package(s) stopped by budget; the budget rows come from " +
       budget_fns.length().to_string() +
       " function(s)); `findings_actionable` = " +
       (fs.length() - budget_n).to_string() +
@@ -2152,7 +2193,15 @@ fn cluster_table(fs : Array[Finding], max_steps~ : Int32 = 2000) -> String {
       fs.length().to_string() +
       " findings is a `BUDGET-EXCEEDED` coverage report (the per-function step budget is `max_steps=" +
       max_steps.to_string() +
-      "`).\n\n",
+      "`). The budgets in force are `max_steps=" +
+      max_steps.to_string() +
+      "` per function, `max_depth=" +
+      max_depth.to_string() +
+      "` recursion depth, and `" +
+      package_budget.to_string() +
+      "` steps per package (" +
+      packages_exhausted.to_string() +
+      " package(s) stopped by budget).\n\n",
     )
   }
   let mut proj_total = 0
@@ -2168,6 +2217,28 @@ fn cluster_table(fs : Array[Finding], max_steps~ : Int32 = 2000) -> String {
     (proj_total + tst_total).to_string() +
     ")\n\n",
   )
+  // ONE NUMBER PER QUANTITY, LABELLED (round 15; tesseract QA: "269
+  // observations and 126 distinct findings both appear in one report. ...
+  // finish it by putting the sidecar count in the table header").  The
+  // heading's number is the distinct project+test rows of this table; the
+  // sidecar holds every scope; the package table's observations are the
+  // pre-de-duplication count.
+  let mut counts_note = "The table holds " +
+    (proj_total + tst_total).to_string() +
+    " distinct row(s)"
+  if sidecar_total >= 0 {
+    counts_note = counts_note +
+      "; the `_findings.jsonl` sidecar holds " +
+      sidecar_total.to_string() +
+      " row(s) across all scopes"
+  }
+  if observations >= 0 {
+    counts_note = counts_note +
+      "; the packages reported " +
+      observations.to_string() +
+      " observation(s) before de-duplication"
+  }
+  out.write_string(counts_note + ".\n\n")
   if proj_total + tst_total == 0 {
     out.write_string("_No findings._\n\n")
   } else {
@@ -2332,6 +2403,9 @@ pub fn render_report(
   analyzer_version~ : String = "",
   command_line~ : String = "",
   run_max_steps~ : Int32 = 2000,
+  run_max_depth~ : Int32 = 6,
+  run_max_package_steps~ : Int32 = 400000,
+  tree_digest~ : String = "",
 ) -> String {
   let out = StringBuilder()
   let md = "docs/design.md"
@@ -2367,6 +2441,35 @@ pub fn render_report(
       )
     }
   }
+  // THE TREE DIGEST (round 15; tesseract QA: "print (version, tree digest)
+  // on every report"): the analyzer row above pins the tool; this pins the
+  // tree it read, so tool drift and code drift cannot be mistaken for one
+  // another.
+  if tree_digest != "" {
+    out.write_string(
+      "| Source tree digest | `" +
+      md_escape(tree_digest) +
+      "` (poly60 over the parsed paths and lines) |\n",
+    )
+  }
+  // THE THREE BUDGETS IN FORCE (round 15): the per-function step cap, the
+  // recursion depth cap and the per-package step cap, named beside the
+  // analyzer so a reader of page one knows every bound the scan ran under.
+  out.write_string(
+    "| Per-function step budget | `max_steps=" +
+    run_max_steps.to_string() +
+    "` |\n",
+  )
+  out.write_string(
+    "| Recursion depth budget | `max_depth=" +
+    run_max_depth.to_string() +
+    "` |\n",
+  )
+  out.write_string(
+    "| Per-package step budget | `" +
+    run_max_package_steps.to_string() +
+    "` steps |\n",
+  )
   out.write_string("| Pinning strategy | " + md_escape(input.pinning) + " |\n")
   out.write_string("| Source root | `" + md_escape(input.root) + "` |\n")
   out.write_string("| Declared target | `" + md_escape(input.target) + "` |\n")
@@ -3113,6 +3216,9 @@ pub fn render_report(
     "\nEach finding's `_findings.jsonl` row also carries `entry`: where the claim entered -- `public_entry` (a `pub` function run as an entry point), `test_entry` (a function in a test file), or `standalone_synthesized` (a private helper entered on its own with synthesized parameters). A dynamic claim witnessed only through a standalone synthesized entry is reported as undecided, not certain.\n",
   )
   out.write_string(
+    "\nThe same row carries `precondition` (what the entry assumes about callers: `no precondition stated here; the callers are not modelled` for a standalone synthesized entry, `public entry: callers are not modelled` for a public entry, and empty otherwise), `modality` (one word per row: `witnessed` for a violation a concrete execution observed, `proven` for a claim decided statically, `may` for a claim over the modelled input space), and `range` (the modelled interval or observed value the evidence names, such as `observed index -1 (modelled); array length unknown`, or empty when the family carries no interval).\n",
+  )
+  out.write_string(
     "\nEach row also carries the cluster key of section 0: `cluster_message`, `cluster_evidence`, `cluster_id` (the `Cluster` column there) and `cluster_size` (the number of findings in that cluster across every scope).\n",
   )
   out.write_string(
@@ -3121,11 +3227,31 @@ pub fn render_report(
     "`.\n",
   )
   let distinct_out = unique_findings_exact(findings_out)
+  let mut packages_exhausted = 0
+  let mut observations = -1
+  if packages.length() > 0 {
+    let mut obs = 0
+    for p in packages {
+      if p.stopped_by_budget {
+        packages_exhausted = packages_exhausted + 1
+      }
+      obs = obs + p.findings
+    }
+    observations = obs
+  }
   out
   .to_string()
   .replace_all(
     old="@@CLUSTER_TABLE@@",
-    new=cluster_table(distinct_out, max_steps=run_max_steps),
+    new=cluster_table(
+      distinct_out,
+      max_steps=run_max_steps,
+      max_depth=run_max_depth,
+      package_budget=run_max_package_steps,
+      packages_exhausted~,
+      observations~,
+      sidecar_total=distinct_out.length(),
+    ),
   )
   .replace_all(
     old="@@BUDGET_UNDECIDED_ROW@@",

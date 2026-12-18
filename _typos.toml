@@ -21,6 +21,10 @@ extend-exclude = [
   # ("an adjustment set formed by observabl..."), which reads as a
   # misspelling of "observable". The report is a byte-identical pin.
   "docs/qa/round14/dowhy_*_report.md",
+  # The pinned round-15 tesseract and moonbit_openssl reports are generated
+  # artefacts too: they quote the analysed modules' own identifiers and
+  # truncated doc strings verbatim. The report is a byte-identical pin.
+  "docs/qa/round15/*_report.md",
   # Binary and generated payloads.
   "*.png",
   "*.jsonl",

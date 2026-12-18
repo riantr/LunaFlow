@@ -1626,7 +1626,7 @@ so it stays opt-in.
 Outputs, all deterministic except `elapsed_ms`:
 
 - `<author>_<module>_<version>_lunaflow-<tool version>.md` — the report (the
-  tool version is this module's own `moon.mod` version, 0.1.53, so a result
+  tool version is this module's own `moon.mod` version, 0.1.54, so a result
   file says which QA tool and version produced it; the committed `reports/`
   corpus was written before 0.1.52 and keeps its historical names);
 - `..._trace.jsonl` — one JSON object per event (`k`, `fn`, `file`, `line`, `stmt`, `name`, `value`, `tainted`, `trial`, `detail`);
@@ -1635,20 +1635,41 @@ Outputs, all deterministic except `elapsed_ms`:
   `command`), the step budget (`max_steps`), `findings_actionable`
   (`findings - findings_budget`), the per-family `project` / `test` /
   `dependency` split and the cluster counts (`clusters`, `clusters_project`,
-  `clusters_test`, `clusters_dependency`);
+  `clusters_test`, `clusters_dependency`). Since 0.1.54 it also carries the
+  source tree digest (`tree_digest`, a 60-bit polynomial digest over the
+  sorted relative paths and parsed lines of every file read), the other two
+  budgets (`max_depth` 6, `package_step_budget` 400000), the per-cap budget
+  attribution (`budget_by_cap`: `function_steps`, `depth`, `abstract_steps`,
+  `steps`, `package`), `findings_provenance` (rows whose own message says no
+  consequence was witnessed), `modalities` (`witnessed` / `proven` / `may`
+  counts) and, when the scan ran per package, `observations` (the
+  pre-deduplication row count);
 - `..._findings.jsonl` — one JSON object per finding the report rendered;
   since 0.1.53 every row also carries the cluster key (`cluster_message`,
   `cluster_evidence`, `cluster_id`, `cluster_size`) that joins it to the
   report's section 0 table: the grouping is computed once in
-  `@app.finding_clusters` and read by the report, the summary and the sidecar;
+  `@app.finding_clusters` and read by the report, the summary and the sidecar.
+  Since 0.1.54 every row also carries `precondition` (what the entry assumes
+  about callers), `modality` (one word: `witnessed` for a violation a concrete
+  execution observed, `proven` for a claim decided statically, `may` for a
+  claim over the modelled input space) and `range` (the modelled interval or
+  observed value the evidence names, or empty when the family carries none);
 - `..._counterexamples.jsonl` — one JSON object per counterexample, written
   **only** when `--counterexamples` is given (§5.21).
 
 The report's section 1 table carries `Analyzer` and `Analyzer command` rows
-(since 0.1.53), and section 0 opens with the coverage-limit sentence naming
-`max_steps` and `findings_actionable` (`BUDGET-EXCEEDED` is a step-budget
+(since 0.1.53), the source tree digest and the three budgets in force
+(`max_steps`, `max_depth`, the per-package step budget; since 0.1.54), and
+section 0 opens with the coverage-limit sentence, attributed by cap
+(`function-steps`, `depth`, `abstract-steps`, `steps`, and packages stopped by
+budget) with `findings_actionable` (`BUDGET-EXCEEDED` is a step-budget
 coverage number, not a defect; the may-reach-abort taint family is
-`TAINT-ABORT`, split out of `UNSUPPORTED` in 0.1.53).
+`TAINT-ABORT`, split out of `UNSUPPORTED` in 0.1.53). Section 0.1's caption
+labels the distinct project/test rows, the sidecar row count across all
+scopes and the packages' pre-deduplication observation count (0.1.54): one
+number per quantity. A provenance-only may-claim (`TAINT-INDEX.unwitnessed`,
+`TAINT-ALLOC.unwitnessed*`) is a warning; every other undecided safety claim
+keeps the fail-closed error (`policy.mbt`).
 
 `--list-functions` prints `FUNCTION<TAB>FILE<TAB>STATEMENTS` so a slice criterion can be chosen without guessing.
 
@@ -2072,3 +2093,25 @@ check weakened for nothing.
     binary cannot hash its own portable bytes across native, wasm and js; the
     file name's tool tag, `analyzer_version` and `command` are the identity
     fields.
+14. A `--baseline` structural diff between two runs (round-15 tesseract QA):
+    `tree_digest` pins the tree and the sidecar carries stable reason codes
+    and cluster keys a consumer can diff, but the tool itself does not emit
+    a side-by-side structural diff.
+15. Interprocedural caller-constraint propagation for private helpers
+    (round-15 moonbit_openssl QA, M2): callers are not modelled, so a
+    `standalone_synthesized` entry may synthesise parameters a caller would
+    have guarded; the sidecar labels the `precondition` and the
+    provenance-only claims are warnings, the analysis is unchanged.
+16. A guard-shape falsifier matrix at scan time (round-15 tesseract QA): the
+    per-family falsifiers live in `scripts/qa/`, and the tool is silent on
+    loop-bounded / range-checked / equal-length shapes, but the scan does not
+    itself prove each may-claim family against planted guard-shaped controls.
+17. Budgets that scale with a loop's upper bound, and moving
+    `BUDGET-EXCEEDED` into a coverage chapter of its own (round-15
+    moonbit_openssl QA, R2): the three budgets are attributed by cap in the
+    summary, the metrics block and section 0, and `findings_actionable`
+    excludes the budget rows; the budgets themselves are constants.
+18. Filing every `standalone_synthesized` may-claim at `warning` instead of
+    `error`: only the provenance-only reasons were re-filed in 0.1.54; the
+    rest need the entry classification threaded through every renderer or
+    real callers modelled (item 15).

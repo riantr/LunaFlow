@@ -171,17 +171,31 @@ test "the verdict: a finding's severity is the policy's, when the claim was not 
   // The two differ in their VERDICT even where the severity agrees: the
   // severity is what a reader acts on, the verdict is what they know.
   inspect(decided.verdict == undecided.verdict, content="false")
+  // A safety may-claim (parameter-driven, asserts a consequence on some
+  // input) keeps the fail-closed error; a PROVENANCE-ONLY claim whose own
+  // message says no consequence was witnessed is a warning (round 15).
   let safety = Finding::undecided(
     FTaintAlloc,
     "t.mbt",
     1,
     "f",
-    "m",
+    "tainted value from parameter `n` may reach an allocation size",
     "static",
     0.5,
     "e",
   )
   inspect(safety.severity(), content="error")
+  let provenance = Finding::undecided(
+    FTaintAlloc,
+    "t.mbt",
+    1,
+    "f",
+    "tainted value reaches an allocation size; no allocation was witnessed (size is not a number)",
+    "static",
+    0.5,
+    "e",
+  )
+  inspect(provenance.severity(), content="warning")
 }
 
 ///|

@@ -199,6 +199,13 @@ pub fn eval_globals(
   for name in order {
     match table.get(name) {
       Some(g) => {
+        // THE GLOBAL'S OWN FILE (round 15): events pushed while the
+        // initializer is evaluated named the empty file, so they were
+        // counted in `trace_events` but attributed to no package -- the
+        // metrics line's events came out eight short of the summary's on
+        // moonbit_openssl (851,571 vs 851,579).  Naming the file the global
+        // is declared in attributes every event to its own package.
+        p.file = g.file
         let env : Map[String, Val] = Map([])
         for other in order {
           if other != name {

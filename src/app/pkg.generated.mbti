@@ -234,11 +234,13 @@ pub fn profile_keeps(FindingKind, Array[String], Array[String]) -> Bool
 
 pub fn proof_counts(Array[VC]) -> (Int32, Int32, Int32)
 
+pub fn provenance_only_reason(String) -> Bool
+
 pub fn read_line_at(Array[String], Int32) -> String
 
 pub fn render_args(Array[Expr]) -> String
 
-pub fn render_report(ReportInput, per_function? : Bool, globals? : Array[GlobalRow], allocs? : Array[AllocSite], growth? : Array[Finding], stability? : StabilityResult?, issues? : Array[ParseIssue], ffi? : FfiModel?, conc? : ConcModel?, ipc? : IpcModel?, findings_out? : Array[Finding], counterexamples? : MinimizeResult?, packages? : Array[PackageRun], include_tests? : Bool, test_out? : Array[Finding], analyzer_version? : String, command_line? : String, run_max_steps? : Int32) -> String
+pub fn render_report(ReportInput, per_function? : Bool, globals? : Array[GlobalRow], allocs? : Array[AllocSite], growth? : Array[Finding], stability? : StabilityResult?, issues? : Array[ParseIssue], ffi? : FfiModel?, conc? : ConcModel?, ipc? : IpcModel?, findings_out? : Array[Finding], counterexamples? : MinimizeResult?, packages? : Array[PackageRun], include_tests? : Bool, test_out? : Array[Finding], analyzer_version? : String, command_line? : String, run_max_steps? : Int32, run_max_depth? : Int32, run_max_package_steps? : Int32, tree_digest? : String) -> String
 
 pub fn run_abstract(ModuleAst, Int32, Int32) -> AbsResult
 
@@ -279,6 +281,8 @@ pub fn synthesize(Func, Int32) -> Array[InputSet]
 pub fn taint_mermaid(TaintGraph, Int32) -> String
 
 pub fn tainted_value(Value) -> Val
+
+pub fn tree_digest(ModuleAst) -> String
 
 pub fn truncate(String, Int32) -> String
 
@@ -738,9 +742,11 @@ pub fn Finding::cluster_evidence(Self) -> String
 pub fn Finding::cluster_message(Self) -> String
 pub fn Finding::entry_source_tag(Self) -> String
 pub fn Finding::equal(Self, Self) -> Bool
+pub fn Finding::modality(Self) -> String
 pub fn Finding::model_state(Self) -> String
 pub fn Finding::new(FindingKind, String, Int32, String, String, String, Double, String) -> Self
 pub fn Finding::not_equal(Self, Self) -> Bool
+pub fn Finding::range_text(Self) -> String
 pub fn Finding::reason_code(Self) -> String
 pub fn Finding::severity(Self) -> String
 pub fn Finding::undecided(FindingKind, String, Int32, String, String, String, Double, String) -> Self

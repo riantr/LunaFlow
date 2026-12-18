@@ -32,8 +32,29 @@ pub fn undecided_severity(kind : FindingKind) -> String {
 }
 
 ///|
+/// A PROVENANCE-ONLY CLAIM: its own message says that no consequence was
+/// witnessed -- "no out-of-bounds access was witnessed", "no allocation was
+/// witnessed" -- so the row reports that a tainted value reached a sink and
+/// could not be related to a modelled bound.  Provenance is not a
+/// consequence: it is a WARNING, not an error, however loud the family's
+/// consequence would be if it were witnessed.
+///
+/// Two QA notes asked for this (tesseract 2026-12-18: "TAINT-INDEX is filed
+/// at error while its message says no out-of-bounds access was witnessed";
+/// moonbit_openssl 2026-12-18: "TAINT-ALLOC.unwitnessed.* says no allocation
+/// was witnessed yet severity=error").  The may-parameter / may-source
+/// claims (`TAINT-INDEX.may-parameter`, `TAINT-ABORT.may-parameter`, ...)
+/// keep the fail-closed severity: those claim a consequence on some input.
+pub fn provenance_only_reason(code : String) -> Bool {
+  code == "TAINT-INDEX.unwitnessed" ||
+  code.has_prefix("TAINT-ALLOC.unwitnessed")
+}
+
+///|
 /// The severity a finding CARRIES: its family's severity when the claim was
-/// decided, and the POLICY's severity when it was not.
+/// decided; the POLICY's severity when it was not, except that an
+/// undecided PROVENANCE-ONLY claim (see `provenance_only_reason`) is a
+/// warning.
 ///
 /// Every place that renders a severity -- the findings table, the family
 /// count table, the sidecar -- goes through here, so the three cannot
@@ -41,7 +62,12 @@ pub fn undecided_severity(kind : FindingKind) -> String {
 pub fn Finding::severity(self : Finding) -> String {
   match self.verdict {
     VerdictCertain => self.kind.severity()
-    VerdictUnknown => undecided_severity(self.kind)
+    VerdictUnknown =>
+      if provenance_only_reason(self.reason_code()) {
+        "warning"
+      } else {
+        undecided_severity(self.kind)
+      }
   }
 }
 

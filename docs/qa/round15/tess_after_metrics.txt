@@ -1,0 +1,63 @@
+METRICS	read	files=80	parsed=80	partial=0	understood=100.0%
+METRICS	stmts	statements=10760	understood=10682	unsupported=78	understood-share=99.2%
+METRICS	funcs	functions=1440	entered=926	skipped=0	entered-share=64.3%	step-budget=400000	max-steps=2000	max-depth=6	steps=146808	stopped-by=none
+METRICS	budget	max-steps=2000	function-steps-exhausted=44	max-depth=6	depth-exhausted=8	abstract-steps-exhausted=0	steps-exhausted=0	package-budget=400000	packages-exhausted=0
+METRICS	packages	packages=16	budget-spent=0	per-package-budget=400000	steps=146808	events=851579	observations=269
+METRICS	findings	total=124	sidecar-rows=124	error=56	warning=65	info=3	observations=269
+module	riantr/tesseract@0.1.22
+root	D:\src\MiniMax\Projects\tesseract\tesseract
+files	80
+functions	1440
+statements	10682
+unsupported	78
+cfg_functions	926/926
+unsupported_statements	78
+unsupported_expressions	85
+unsupported_functions	220
+trace_events	851579
+steps	146808
+dead_code	0
+unreachable	0
+infinite_loop	0
+findings	124
+findings_test_excluded	2
+include_tests	false
+findings_error	56
+findings_warning	65
+findings_info	3
+findings_certain	3
+findings_unknown	121
+family	INDEX-OOB	total=14	certain=0	unknown=14
+family	NONE-DEREF	total=1	certain=0	unknown=1
+family	TAINT-INDEX	total=23	certain=0	unknown=23
+family	UNREACHABLE	total=3	certain=3	unknown=0
+family	BUDGET-EXCEEDED	total=52	certain=0	unknown=52
+family	INTEGER-OVERFLOW	total=31	certain=0	unknown=31
+taint_sinks	13
+level	3
+abstract_findings	61
+vcs_proved	2
+vcs_failed	0
+vcs_unknown	0
+contracts_found	1
+vcs_status	proved
+elapsed_ms	2205
+REPORT	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r15-tess-0154/riantr_tesseract_0.1.22_lunaflow-0.1.54.md
+TRACE	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r15-tess-0154/riantr_tesseract_0.1.22_lunaflow-0.1.54_qa_fuzz_trace.jsonl
+TRACE	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r15-tess-0154/riantr_tesseract_0.1.22_lunaflow-0.1.54_qa_contract_probe_trace.jsonl
+TRACE	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r15-tess-0154/riantr_tesseract_0.1.22_lunaflow-0.1.54_cmd_sa_trace.jsonl
+TRACE	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r15-tess-0154/riantr_tesseract_0.1.22_lunaflow-0.1.54_cmd_gui_trace.jsonl
+TRACE	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r15-tess-0154/riantr_tesseract_0.1.22_lunaflow-0.1.54_cmd_main_trace.jsonl
+TRACE	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r15-tess-0154/riantr_tesseract_0.1.22_lunaflow-0.1.54_cmd_memory_trace.jsonl
+TRACE	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r15-tess-0154/riantr_tesseract_0.1.22_lunaflow-0.1.54_cmd_persist_trace.jsonl
+TRACE	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r15-tess-0154/riantr_tesseract_0.1.22_lunaflow-0.1.54_cmd_memory_db_trace.jsonl
+TRACE	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r15-tess-0154/riantr_tesseract_0.1.22_lunaflow-0.1.54_src_tesseract_trace.jsonl
+TRACE	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r15-tess-0154/riantr_tesseract_0.1.22_lunaflow-0.1.54_src_tesseract_sa_trace.jsonl
+TRACE	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r15-tess-0154/riantr_tesseract_0.1.22_lunaflow-0.1.54_src_tesseract_dgp_trace.jsonl
+TRACE	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r15-tess-0154/riantr_tesseract_0.1.22_lunaflow-0.1.54_src_tesseract_memory_trace.jsonl
+TRACE	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r15-tess-0154/riantr_tesseract_0.1.22_lunaflow-0.1.54_src_tesseract_sqlite_trace.jsonl
+TRACE	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r15-tess-0154/riantr_tesseract_0.1.22_lunaflow-0.1.54_src_tesseract_memory_db_trace.jsonl
+TRACE	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r15-tess-0154/riantr_tesseract_0.1.22_lunaflow-0.1.54_src_tesseract_memory_cli_trace.jsonl
+TRACE	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r15-tess-0154/riantr_tesseract_0.1.22_lunaflow-0.1.54_src_tesseract_memory_index_trace.jsonl
+FINDINGS	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r15-tess-0154/riantr_tesseract_0.1.22_lunaflow-0.1.54_findings.jsonl
+SUMMARY	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r15-tess-0154/riantr_tesseract_0.1.22_lunaflow-0.1.54_summary.json

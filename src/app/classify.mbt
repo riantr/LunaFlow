@@ -201,6 +201,83 @@ pub fn Finding::witnessed(self : Finding) -> String {
 }
 
 ///|
+/// THE CLAIM MODALITY: ONE word per row, the same word for every family
+/// (round 15; tesseract QA: "give every row one claim modality, and use the
+/// same word across families ... reserve certain for a witnessed violation,
+/// use possible for a modelled input").
+///
+///   * "witnessed" -- a concrete execution observed the violation
+///     (`verdict = certain`, `witnessed = yes`; the dynamic interpreter and
+///     the static proofs over concrete values);
+///   * "proven"    -- a claim decided without running the program
+///     (`verdict = certain`, static: unreachable branches, FFI conflicts,
+///     dead code);
+///   * "may"       -- a claim over the modelled input space, undecided
+///     (`verdict = unknown`; every L2/EVA claim, every standalone synthesized
+///     entry, every tainted index whose length is not known).
+///
+/// The modality is never implied by the severity: severity answers "what
+/// happens if it is true", modality answers "how do we know".
+pub fn Finding::modality(self : Finding) -> String {
+  if self.verdict == VerdictUnknown {
+    "may"
+  } else if self.mode.has_prefix("dynamic") {
+    "witnessed"
+  } else {
+    "proven"
+  }
+}
+
+///|
+/// THE MODELLED RANGE A FINDING IS ABOUT, when the evidence names one
+/// (round 15; moonbit_openssl QA: a guard that raises moved the evidence
+/// from `b[offset] = -1` to `b[offset] = 0` and the reader had to diff two
+/// reports by hand; the range field says which values the model observed
+/// and what the array length was).
+///
+/// Empty when the family carries no interval (a budget row, an FFI row, a
+/// taint-abort row): a field that would be invented for every row would be
+/// noise, not evidence.
+pub fn Finding::range_text(self : Finding) -> String {
+  match self.kind {
+    FIndexOob | FIntOverflow | FDivZero | FRangeViolation => self.evidence
+    FTaintIndex => {
+      // Dynamic evidence: "<base>[<idx>] = <value> (synthesized input...)".
+      // Split after " = " and read the length state from the tail.
+      let ev = self.evidence
+      let sep = ev.find(" = ")
+      match sep {
+        Some(i) => {
+          let rest = ev[i + 3:ev.length()].to_owned()
+          let value = match rest.find(" (") {
+            Some(j) => rest[0:j].to_owned()
+            None => rest
+          }
+          let length_txt = if ev.contains("as modelled") {
+            match ev.find("length ") {
+              Some(k) => {
+                let tail = ev[k + 7:ev.length()].to_owned()
+                let end = match tail.find(" as modelled") {
+                  Some(m) => m
+                  None => tail.length()
+                }
+                tail[0:end].to_owned() + " as modelled"
+              }
+              None => "unknown"
+            }
+          } else {
+            "unknown"
+          }
+          "observed index " + value + " (modelled); array length " + length_txt
+        }
+        None => ""
+      }
+    }
+    _ => ""
+  }
+}
+
+///|
 /// WHICH MODEL STATE the claim came from: the engine and the input universe.
 pub fn Finding::model_state(self : Finding) -> String {
   if self.mode.has_prefix("dynamic") {

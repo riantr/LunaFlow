@@ -264,11 +264,11 @@ repository's own claims.
 
 **Every artefact's file stem ends with the QA tool's own name and version**:
 `<module>_<version>_lunaflow-<tool version>` (since 0.1.52, the tool version is
-the module's `moon.mod` version — `0.1.53` here), e.g.
-`riantr_causalnex_0.1.1_lunaflow-0.1.53.md`,
-`..._lunaflow-0.1.53_summary.json`, `..._lunaflow-0.1.53_findings.jsonl`,
-`..._lunaflow-0.1.53_counterexamples.jsonl`, `..._lunaflow-0.1.53_trace.jsonl`
-(or one `..._lunaflow-0.1.53_<package>_trace.jsonl` per package). The target
+the module's `moon.mod` version — `0.1.54` here), e.g.
+`riantr_causalnex_0.1.1_lunaflow-0.1.54.md`,
+`..._lunaflow-0.1.54_summary.json`, `..._lunaflow-0.1.54_findings.jsonl`,
+`..._lunaflow-0.1.54_counterexamples.jsonl`, `..._lunaflow-0.1.54_trace.jsonl`
+(or one `..._lunaflow-0.1.54_<package>_trace.jsonl` per package). The target
 module and its version stay at the front; the tag at the end says which tool
 version produced the result, so two versions of the tool run over the same tree
 do not write the same names. The committed `reports/` corpus predates the tag
@@ -284,7 +284,7 @@ artefact: counters a CI gate can read without parsing prose.
 ## Install
 
 ```sh
-moon add riantr/LunaFlow@0.1.53
+moon add riantr/LunaFlow@0.1.54
 ```
 
 That is a **module** dependency, and it belongs in the consumer's `moon.mod`.
@@ -292,7 +292,7 @@ That is a **module** dependency, and it belongs in the consumer's `moon.mod`.
 
 ```toml
 import {
-  "riantr/LunaFlow@0.1.53",
+  "riantr/LunaFlow@0.1.54",
 }
 ```
 
@@ -343,7 +343,7 @@ declaration here. Move this declaration to `moon.pkg`."*
 
 `src/cli` is the executable in the same module — the command line over the same
 library. Registry entry:
-[mooncakes.io/docs/riantr/LunaFlow@0.1.53](https://mooncakes.io/docs/riantr/LunaFlow@0.1.53).
+[mooncakes.io/docs/riantr/LunaFlow@0.1.54](https://mooncakes.io/docs/riantr/LunaFlow@0.1.54).
 
 From a checkout of the module directory, the same executable runs directly:
 
@@ -687,6 +687,38 @@ every package that uses it says so in
 `options("allow-experimental-packages": ...)`. And the minimum host toolchain
 moved up with the swap, because the artifact now asks the host for more symbols
 than the standalone module provided.
+
+### What changed in 0.1.54
+
+**THE TESSERACT AND MOONBIT_OPENSSL QA: EVERY ROW NAMES ONE CLAIM MODALITY (`witnessed` / `proven` / `may`), A PROVENANCE-ONLY CLAIM IS GRADED `warning` BESIDE ITS MESSAGE, EVERY BUDGET ROW IS ATTRIBUTED TO THE CAP THAT RAN OUT, A MAY-CLAIM CARRIES ITS RANGE, THE EVENTS NUMBER IS ONE NUMBER, THE PRECONDITION CAVEAT IS A FIELD, AND EVERY RUN CARRIES A SOURCE TREE DIGEST. 0.1.54 IS THE RELEASE THAT ANSWERS BOTH NOTES ON THE SAME TREE BEFORE AND AFTER; NO FINDING WAS ADDED OR REMOVED ON EITHER TREE.**
+
+**THE NOTES CAME FROM TWO QA RUNS WRITTEN AGAINST 0.1.50** -- tesseract (`riantr/tesseract@0.1.22`, git HEAD `ca2ce35cdfe6012fa77ed2bfb055905b1ba6474e`, 80 files) and moonbit_openssl (`moon.mod` version 0.1.0, 1,591 files including the 1,548-file `moonbitlang/core` copy under `.ref/`) -- and each is answered with the released **0.1.53** binary as the before side and this tree as the after side. Readers of the 0.1.50 openssl note should know that its 603 findings and 0.1.53's 2,813 are not comparable: 0.1.51 made the CFG full (600 -> 7,546 of 7,546) and retired `TAINT-INDEX-RANGE`; the like-for-like comparison is 0.1.53 -> 0.1.54.
+
+**WHAT CHANGED IN WHAT A CLAIM SAYS (the findings are the same; the reading is not):**
+
+**S1 -- ONE MODALITY WORD PER ROW, THE SAME WORD ACROSS FAMILIES.** `_findings.jsonl` carries `modality` and `summary.json` carries `modalities` (a count per word). The word is a function of the verdict and the method only: `unknown` -> `may`; `certain` from the dynamic layer -> `witnessed`; `certain` otherwise -> `proven`. Severity stays a separate axis and never implies the modality. MEASURED: tesseract may **121**, proven **3**, witnessed **0**; openssl may **2,711**, proven **79**, witnessed **23** (certain 102 = 79 + 23); self-scan may **328**, proven **23**, witnessed **7**.
+
+**S2 -- A PROVENANCE-ONLY REASON IS A `warning`, NOT AN `error`.** `Finding::severity()` keeps the fail-closed `error` for `may-parameter` / `may-source` / `TAINT-ABORT`, and grades only the provenance-only reasons (`TAINT-INDEX.unwitnessed`, `TAINT-ALLOC.unwitnessed*`) `warning`; the rule is the public `provenance_only_reason(code)` in `src/app/policy.mbt`, and `summary.json` reports `findings_provenance` beside `findings`. MEASURED: tesseract error **69 -> 56**, warning **52 -> 65**, info 3 (the **13** provenance rows, all `TAINT-INDEX.unwitnessed`: 12 standalone + 1 public); openssl error **2,569 -> 2,206**, warning **226 -> 589**, info 18 (the **363** provenance rows: 263 `TAINT-INDEX.unwitnessed` + 100 `TAINT-ALLOC.unwitnessed*`); self-scan the **20** provenance rows move the same way (error **179**, warning **175**, info 4). No finding total moved: tesseract **124**, openssl **2,813**, self-scan **358**.
+
+**S3 -- THE BUDGET THAT RAN OUT IS NAMED, AND EVERY BUDGET ROW IS ATTRIBUTED TO ITS CAP.** `summary.json` carries `max_depth` (**6**) and `package_step_budget` (**400000**) beside `max_steps` (**2000**), and `budget_by_cap` with `function_steps`, `depth`, `abstract_steps`, `steps`, `package`. The report's section 0 coverage-limit sentence attributes each `BUDGET-EXCEEDED` row to its cap (per-function step budget `max_steps=2000`: 44 row(s); recursion depth `max_depth=6`: 8 row(s); abstract step budget: 0; other step cap: 0; package step budget `400000`: 0 package(s) stopped by budget; the budget rows come from 48 function(s)); the `METRICS budget` line carries the same numbers, and the report's section 1 table names all three budgets. MEASURED: tesseract **52 = 44 function_steps + 8 depth** over 48 functions (0.1.53 printed only `max_steps=2000` and 48 functions, which read as if that cap alone had stopped all 52); openssl **118 = 88 + 30** over 109 functions; self-scan **139 = 96 + 43** over 108 functions. `BUDGET-EXCEEDED` stays a finding family and `findings_actionable` still excludes it (tesseract 72, openssl 2,695, self-scan 219); a coverage chapter and loop-bound budget scaling are NOT done (see below).
+
+**S4 -- ONE NUMBER PER QUANTITY, LABELLED, AND ONE PRINT OF THE EVENTS.** Global-initializer trace events were attributed to the empty file, so `METRICS packages events` was eight short of the summary on tesseract (851,571 vs 851,579) and eleven short on openssl (2,806,319 vs 2,806,330); `eval_globals` now records the global's own file. Both lines now print **851,579** (tesseract), **2,806,330** (openssl) and **1,118,212** (self-scan). The pre-deduplication count is named `observations` everywhere (`METRICS packages observations=`, `METRICS findings total=... sidecar-rows=... observations=`, `summary.json` `observations` when the scan ran per package), and the report's section 0.1 header states the distinct rows, the sidecar rows across all scopes and the observations: tesseract **124** distinct / **124** sidecar / **269** observations; openssl **569** distinct project+test rows / **2,813** sidecar / **23,351** observations; self-scan **358** / **358** / **3,199**. `METRICS findings` now uses the same de-duplicated set and policy severity as the summary.
+
+**S5 -- A MAY-CLAIM CARRIES ITS RANGE.** `_findings.jsonl` carries `range` on every row that has one (empty otherwise): the observed index or modelled interval and the modelled array length for `INDEX-OOB`, `INTEGER-OVERFLOW`, `DIVISION-BY-ZERO`, `RANGE-VIOLATION` and `TAINT-INDEX`, e.g. `index [0,1000000] vs length [12,12]`, `observed index 0 (modelled); array length unknown` (openssl `get_u16`), `observed index -1 (modelled); array length 0 as modelled` (tesseract). MEASURED: tesseract **58** ranged rows (INDEX-OOB 14, INTEGER-OVERFLOW 31, TAINT-INDEX 13); openssl **1,743** (INDEX-OOB 560, INTEGER-OVERFLOW 830, TAINT-INDEX 276, RANGE-VIOLATION 57, DIVISION-BY-ZERO 20); self-scan **161**. `assumption` stays the "why this may happen" field, and the report's section 10.1 names the new sidecar fields. The openssl public-reader `TAINT-INDEX.unwitnessed` rows (`get_u16` / `get_u24`) stay, now as warnings with a range; they are not folded into the parameter-array warning.
+
+**S6 -- THE PRECONDITION CAVEAT IS A FIELD.** `_findings.jsonl` carries `precondition`: "no precondition stated here; the callers are not modelled" for `standalone_synthesized`, "public entry: callers are not modelled" for `public_entry`, empty otherwise. MEASURED: tesseract 92 standalone / 32 public; openssl 1,867 standalone / 453 public / 493 test; self-scan 249 standalone / 108 public / 1 test. Caller-constraint propagation for private helpers is NOT implemented (see below); this label names the caveat without moving the row out of the counts.
+
+**S7 -- EVERY RUN CARRIES ITS SOURCE TREE DIGEST.** `summary.json` carries `tree_digest` and the report's section 1 carries a "Source tree digest" row: 16 hex characters, a 60-bit polynomial digest (`poly60`) over the sorted relative paths and parsed lines of every file read, independent of CRLF/LF and of the root path, and not cryptographic (the toolchain has no sha package). MEASURED: tesseract `2b4751bf2c751271`, openssl `1582517736a61db7`, self-scan `1f474d1b1266e8b5`. A `--baseline` structural diff is NOT implemented; the digest is the pin such a diff would compare.
+
+**THE PUBLISHED INTERFACE CHANGES, AND THESE NOTES DECLARE IT.** `src/app` gains four public functions -- `provenance_only_reason`, `tree_digest`, `Finding::modality` and `Finding::range_text` -- and `render_report` gains three optional labelled parameters (`run_max_depth~ Int32 = 6`, `run_max_package_steps~ Int32 = 400000`, `tree_digest~ String = ""`), so existing callers keep working. `scripts/qa/release_interface.mjs` finds **0** breaks a consumer can see.
+
+**WHAT 0.1.54 DOES NOT IMPLEMENT, NAMED AS LIMITS (`docs/design.md` section 11, gaps 14-18).** The guard-shape falsifier matrix (a planted case per family proved at scan time); a `--baseline` structural diff between two runs; interprocedural caller-constraint propagation for private helpers (openssl's 13 private-helper rows, the M2 remainder -- the `precondition` label records the caveat, the analysis is unchanged); scaling the per-function budget by loop bounds or moving `BUDGET-EXCEEDED` into a coverage chapter; and re-filing every `standalone_synthesized` may-claim at `warning` (only the provenance-only reasons are downgraded -- `may-parameter` / `may-source` keep fail-closed `error`, and the tesseract side effect of the rule is that a standalone dynamic `TAINT-INDEX` whose reason is `TAINT-INDEX.unwitnessed` is a warning too).
+
+**MEASURED, BEFORE AND AFTER, ON BOTH TREES.** Command per side: `analyze --dir <tree> --out <dir> --funnel --metrics`; before = released **0.1.53** binary, after = this tree. **tesseract**: files 80, functions 1,440, statements 10,682, unsupported 78, events **851,579**, steps **146,808**, abstract findings 61, findings **124** (project 124, test excluded 2), families INDEX-OOB 14 / NONE-DEREF 1 / TAINT-INDEX 23 / UNREACHABLE 3 / BUDGET-EXCEEDED 52 / INTEGER-OVERFLOW 31 (all unchanged), certain 3 / unknown 121, dynamic 65 / abstract 59, budget 52 in 48 functions, actionable 72, clusters 26, tree digest `2b4751bf2c751271`; error / warning / info **69 / 52 / 3 -> 56 / 65 / 3**; elapsed 1,447 -> 2,205 ms (the machine). **moonbit_openssl**: files 1,591, functions 16,230, statements 86,695, events **2,806,330**, steps **322,453**, abstract findings 2,261, findings **2,813** (project 569, dependency 2,244, test excluded 21), every family count unchanged (INDEX-OOB 560, TAINT-INDEX 738, INTEGER-OVERFLOW 830, TAINT-ALLOC 390, BUDGET-EXCEEDED 118, RANGE-VIOLATION 57, TAINT-ABORT 12, FFI-UNANNOTATED-OWNERSHIP 42, UNREACHABLE 17, DIVISION-BY-ZERO 20, FFI-SIGNATURE-CONFLICT 12, INVALID-CAST 7, FFI-TARGET-MISMATCH 5, NONE-DEREF 2, DEAD-CODE 1, INFINITE-LOOP 1, UNBOUNDED-GROWTH 1), certain 102 / unknown 2,711, dynamic 504 / abstract 2,309, budget 118 in 109 functions, actionable 2,695, clusters 283, tree digest `1582517736a61db7`; error / warning / info **2,569 / 226 / 18 -> 2,206 / 589 / 18**; elapsed 58,798 -> 28,821 ms (the machine). The before and after sidecars, summaries, reports and metrics files are pinned under `docs/qa/round15/` with `probes/verify.cjs` (**133 checks**); `docs/qa/STATUS_2026-12-13.md` section 26 has the full tables.
+
+**THE ECOSYSTEM BASELINE WAS REWRITTEN FOR THE NEW SEVERITY AND FIELDS.** `docs/qa/ecosystem/baseline.json` was re-measured: `moonbitlang/x@0.5.9` **307** findings (error 267 -> 215, warning 32 -> 84, info 8, `findings_provenance` 52, `observations` 7,538, `max_depth` 6, `package_step_budget` 400000, clusters 53); `moonbitlang/async@0.22.11` **165** (error 110 -> 84, warning 54 -> 80, info 1, provenance 26, observations 624, clusters 71); `moonbitlang/lexer@0.4.5` **3** (error 2 -> 1, warning 0 -> 1, info 1, provenance 1, clusters 3). `ecosystem_regression.mjs` PASS (3 comparisons, 0 differences), `ecosystem_regression_falsify.mjs` **16** assertions, 0 failures.
+
+**THE BOOKKEEPING.** `moon test src/app` reads **620 passed, 0 failed** on native, wasm and js (**614 -> 620**; the new `qa_round15_wbtest.mbt` holds six tests, and `verdict_wbtest.mbt` was updated deliberately for the severity policy: the safety case keeps its `error` with a `may-parameter` reason and a new case pins the provenance-only `warning`). `root_package.mjs` reads **147 passed, 0 failed** (was **137**: the 10 new contract checks -- `max_depth` / `package_step_budget` / `budget_by_cap`, the tree digest and the three budget rows in section 1, the section 0.1 caption, the sidecar `modality` / `precondition` / `range` fields, provenance `warning`, the modality and budget sums, the metrics-to-summary agreement, the `METRICS budget` line and the per-cap attribution sentence). The self-scan row reads **100 files, 1,758 functions, 15,674 statements, 1,118,212 events, 287,119 steps, 167 L2 findings, 358 findings (project 358, test excluded 29), 3 dead, 1 unreachable, 3 infinite-loop, 29 taint sinks, 675 range_vars, 1,138 of 1,138 cfg functions, VCs 2 / 1 / 3, observations 3,199, clusters 102**; its six runs read **3,081 ms to 10,131 ms** (3,112 / 3,081 / 3,582 / 3,748 / 3,752 / 10,131 ms) with identical counts on every one of them (the last is a cold outlier: 3.1-3.8 s for the first five). The register reads **296 claims**, 151 rows, `selfscan_register.mjs` PASS (311 passed). The local gate is **81 passed, 0 failed, 0 unknown**.
 
 ### What changed in 0.1.53
 
@@ -4124,9 +4156,9 @@ The gate, and the result it produced for this version:
 | `moon check --target native` | exit 0, 105 warnings, 0 errors |
 | `moon check --target wasm` | exit 0, 105 warnings, 0 errors |
 | `moon check --target js` | exit 0, 118 warnings, 0 errors |
-| `moon test src/app --target native` | **614 passed, 0 failed** |
-| `moon test src/app --target wasm` | **614 passed, 0 failed** |
-| `moon test src/app --target js` | **614 passed, 0 failed** |
+| `moon test src/app --target native` | **620 passed, 0 failed** |
+| `moon test src/app --target wasm` | **620 passed, 0 failed** |
+| `moon test src/app --target js` | **620 passed, 0 failed** |
 | `node scripts/qa/coverage_route.mjs` | **2 passed, 0 failed** (no reserved identifier, no stale trace) — and it reads the **whole** tree: the string-stripper it uses understands MoonBit's multi-line string, which has **no terminator**, so nothing after one is invisible to it |
 | `node scripts/qa/coverage_route_falsify.mjs` | **11 passed, 0 failed** — the coverage-route check goes red on a reserved identifier planted **after a multi-line literal**, in a file with no literal and before any literal, and names the file; and it stays green on a control (on **copies** of the tree; the tracked sources are never touched) |
 | `moon coverage report -f simp_caret` | exit 0 — `simp_caret` is the format that reads the whole tree; the reporter's own default is `bisect` |
@@ -4182,7 +4214,7 @@ The gate, and the result it produced for this version:
 | `node scripts/qa/deep_nesting_probe.mjs` | **2 passed, 0 failed** |
 | `node scripts/qa/vendor_isolation.mjs` | **13 passed, 0 failed** |
 | `node scripts/qa/cli_resolver.mjs` | **6 passed, 0 failed** — the built CLI has to be found under either name the toolchain produces, and a harness that needs it must **stop with exit 2** and name the cause when it is not there: a missing binary says nothing about the tree, so it is UNKNOWN, never a failure that accuses the tree of being broken |
-| `node scripts/qa/root_package.mjs` | **137 passed, 0 failed** |
+| `node scripts/qa/root_package.mjs` | **147 passed, 0 failed** |
 | `node scripts/qa/dimension_matrix.mjs` | **every check agrees** — the rule × dimension matrix counts the findings the tables show: every row adds up to its own total, every column to its own, and every cell is the count of the findings of that family that that method found — over the three committed artefacts and over a live run |
 | `node scripts/qa/counterexamples.mjs` | **every check agrees** — the counterexamples say what the report says: the table and the `_counterexamples.jsonl` sidecar agree row by row, every counterexample names a finding the report SHOWS, every argument IS the candidate its index points at, and the prose counts are the counts the sidecars imply — over the fixture and over a live self-scan of this tree |
 | `node scripts/qa/counterexamples_falsify.mjs` | **every check agrees** — the counterexample check goes red when an argument is not its candidate, when a counterexample names a finding the report does not show, when a row disagrees with the sidecar and when a prose count is unsupported (on **copies** of the artefacts; the tracked files are never touched), and it stays green on a rewording it must not notice |
@@ -4450,18 +4482,31 @@ traceable to a file in `reports/`:
 | `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,160 | 516,391 | 3,430 | 0 (no specs) | 0 | 78 | 13.3 s |
 | `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,354 | 675,959 | 216 | 0 (no specs) | 0 | 143 | 18.7 s |
 | `fixtures/vuln_demo` | 1 | 32 | 604 | 16 | 2 / 1 / 3 | 3 | 7 | 23 ms |
-| `LunaFlow` itself (`--dir .`) | 98 | 15,438 | 1,116,381 | 167 | 2 / 1 / 3 | 3 | 29 | 5,297 ms |
+| `LunaFlow` itself (`--dir .`) | 100 | 15,674 | 1,118,212 | 167 | 2 / 1 / 3 | 3 | 29 | 3,081 ms |
 
 The last row has no committed artefact — the self-scan is a run over this
 tree — so its time is the **minimum of six** runs, which is also how the deltas
 below are measured. The wall clock is the **one noisy cell** in that table: the
-six runs that produced this row read **5,297 ms** to **6,514 ms** (6,259 / 6,046 /
-5,868 / 5,297 / 6,514 / 5,919 ms), while every count — files, statements, events,
-L2 findings, VCs, dead, sinks — came back **identical on every one of them**.
-The counts are the deterministic measure; the time is an observation of this
-machine under its load — the previous published row's six runs read **4,809 ms**
-to **5,550 ms** (5,120 / 5,026 / 4,974 / 5,235 / 5,550 / 4,809 ms). This row's
-six runs include the round that answers the moonbit_doWhy QA (round 14):
+six runs that produced this row read **3,081 ms** to **10,131 ms** (3,112 /
+3,081 / 3,582 / 3,748 / 3,752 / 10,131 ms), while every count — files,
+statements, events, L2 findings, VCs, dead, sinks — came back **identical on
+every one of them** (the last run is a cold outlier; the first five read 3.1-3.8
+s). The counts are the deterministic measure; the time is an observation of
+this machine under its load — the previous published row's six runs read
+**5,297 ms** to **6,514 ms** (6,259 / 6,046 / 5,868 / 5,297 / 6,514 / 5,919 ms).
+This row's six runs include the round that answers the tesseract and
+moonbit_openssl QA (round 15): `src/app/digest.mbt` and
+`src/app/qa_round15_wbtest.mbt` are two new files, and the range, modality,
+precondition and budget fields make `src/command/command.mbt` and
+`src/app/report.mbt` bigger — **98 → 100 files**, **15,438 → 15,674**
+statements (+236), **1,745 → 1,758** functions (+13), `events` **1,116,381 →
+1,118,212** (+1,831), `steps` **286,558 → 287,119** (+561), `range_vars 646 →
+675` (+29), `cfg_functions` **1,131 → 1,138** of 1,138 — while every finding
+count is unchanged: 167 L2 findings, 358 findings (project 358, test excluded
+29), 3 dead, 1 unreachable, 3 infinite-loop, 29 taint sinks and VCs 2 / 1 / 3;
+the twenty provenance-only rows move the severity split **error 199 → 179,
+warning 155 → 175**, info 4. The previous row's six runs included the round
+that answers the moonbit_doWhy QA (round 14):
 `src/app/qa_round14_wbtest.mbt` is one new file with four tests, the new
 `finding_clusters` function moves the cluster grouping out of `cluster_table`,
 and the new summary and sidecar fields make `src/command/command.mbt` and
@@ -4473,7 +4518,7 @@ statements (+177), **1,739 → 1,745** functions (+6), `events` **1,115,542 →
 with `report.mbt cluster_table` (41 `INDEX-OOB` claims) becoming
 `report.mbt finding_clusters` (27 `INDEX-OOB` claims); every other finding count
 is unchanged: 3 dead, 1 unreachable, 3 infinite-loop, 29 taint sinks and VCs
-2 / 1 / 3. The previous row's six runs included the round that adds the QA
+2 / 1 / 3. The row before that's six runs included the round that adds the QA
 tool's name and version to every output file name (round 13): `tool_version()`
 and `tool_tag()` in `src/command/command.mbt` are two new functions —
 **15,259 → 15,261** statements (+2), **1,737 → 1,739** functions (+2), `events`
@@ -4729,7 +4774,7 @@ arrays' lengths — and they are gone: the relation is in the value domain now,
 and a paired fixture says the layer can tell that shape from the same code with
 one of the two pushes removed. The number to read is the one in the table above.
 
-On this tree the row reads **98 files, 15,438 statements, 1,116,381 events, 167 L2
+On this tree the row reads **100 files, 15,674 statements, 1,118,212 events, 167 L2
 findings, 3 dead and 29 taint sinks**, and it moved for the reasons this
 paragraph has been naming all along: the new checks are new source, and the
 analyzer is one of the modules it analyses. The **QA round of 2026-12-15, fourth

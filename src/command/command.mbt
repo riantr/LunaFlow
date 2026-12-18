@@ -738,6 +738,9 @@ fn render_report(
   analyzer_version : String,
   command_line : String,
   run_max_steps : Int32,
+  run_max_depth : Int32,
+  run_max_package_steps : Int32,
+  tree_digest : String,
 ) -> String {
   @app.render_report(
     input,
@@ -758,6 +761,9 @@ fn render_report(
     analyzer_version~,
     command_line~,
     run_max_steps~,
+    run_max_depth~,
+    run_max_package_steps~,
+    tree_digest~,
   )
 }
 
@@ -946,10 +952,29 @@ fn findings_jsonl(fs : Array[@app.Finding], ast : @app.ModuleAst) -> String {
     }
     out.write_string("\",\"entry\":\"")
     out.write_string(entry_tag)
+    // THE PRECONDITION (round 15; tesseract and moonbit_openssl QA): a
+    // private helper entered on its own with synthesized parameters is a
+    // may-claim about a function whose callers were never modelled.  The
+    // label says so in one sentence, so a reader does not have to infer it
+    // from the entry tag.
+    out.write_string("\",\"precondition\":\"")
+    out.write_string(
+      if entry_tag == "standalone_synthesized" {
+        "no precondition stated here; the callers are not modelled"
+      } else if entry_tag == "public_entry" {
+        "public entry: callers are not modelled"
+      } else {
+        ""
+      },
+    )
     out.write_string("\",\"confidence\":")
     out.write_string(@app.format_double(f.confidence))
     out.write_string(",\"evidence\":\"")
     out.write_string(@app.json_escape(f.evidence))
+    // THE MODELLED RANGE (round 15): the interval or observed value the
+    // evidence names, or "" when the family carries no interval.
+    out.write_string("\",\"range\":\"")
+    out.write_string(@app.json_escape(f.range_text()))
     // THE ASSUMPTION, THE WITNESS AND THE MODEL STATE (S6 of the openssl QA
     // round): what the claim rests on, whether a concrete execution showed
     // it, and which engine produced it.
@@ -957,6 +982,9 @@ fn findings_jsonl(fs : Array[@app.Finding], ast : @app.ModuleAst) -> String {
     out.write_string(@app.json_escape(f.assumption()))
     out.write_string("\",\"witnessed\":\"")
     out.write_string(f.witnessed())
+    // ONE MODALITY WORD PER ROW (round 15): "witnessed" / "proven" / "may".
+    out.write_string("\",\"modality\":\"")
+    out.write_string(f.modality())
     out.write_string("\",\"model_state\":\"")
     out.write_string(@app.json_escape(f.model_state()))
     out.write_string("\",\"cluster_message\":\"")
@@ -1365,6 +1393,10 @@ fn summary_json(
   analyzer_version : String,
   command_line : String,
   run_max_steps : Int32,
+  run_max_depth : Int32,
+  package_budget : Int32,
+  packages : Array[@app.PackageRun],
+  tree_digest : String,
 ) -> String {
   let out = StringBuilder()
   out.write_string("{\n")
@@ -1381,6 +1413,12 @@ fn summary_json(
   )
   out.write_string(
     "  \"command\": \"" + @app.json_escape(command_line) + "\",\n",
+  )
+  // THE TREE DIGEST (round 15; tesseract QA): `analyzer_version` pins the
+  // tool, `version` pins the target module's manifest version, and this pins
+  // the exact source tree that was read.
+  out.write_string(
+    "  \"tree_digest\": \"" + @app.json_escape(tree_digest) + "\",\n",
   )
   out.write_string("  \"report\": \"" + @app.json_escape(report_path) + "\",\n")
   out.write_string(
@@ -1447,6 +1485,13 @@ fn summary_json(
   // THE PER-FUNCTION STEP BUDGET IN FORCE (round 14 S4): it used to appear
   // only inside the BUDGET-EXCEEDED message text.
   out.write_string("  \"max_steps\": " + run_max_steps.to_string() + ",\n")
+  // THE OTHER TWO BUDGETS (round 15; tesseract QA: "you run three budgets
+  // ... the headline prints only the third"): the recursion depth cap and
+  // the per-package step cap, named beside the per-function one.
+  out.write_string("  \"max_depth\": " + run_max_depth.to_string() + ",\n")
+  out.write_string(
+    "  \"package_step_budget\": " + package_budget.to_string() + ",\n",
+  )
   out.write_string("  \"elapsed_ms\": " + input.elapsed_ms.to_string() + ",\n")
   // THE INFINITE-LOOP COUNTER COUNTS THE RULE, NOT ONE OF ITS PRODUCERS.
   //
@@ -1529,6 +1574,13 @@ fn summary_json(
   let mut warn_n = 0
   let mut info_n = 0
   let mut certain_n = 0
+  // THE CLAIM MODALITY AND THE PROVENANCE-ONLY WARNINGS (round 15): one
+  // word per row ("witnessed" / "proven" / "may"), and how many rows are
+  // provenance-only warnings rather than errors.
+  let mut mod_witnessed = 0
+  let mut mod_proven = 0
+  let mut mod_may = 0
+  let mut provenance_n = 0
   for f in findings {
     let sc = @app.scope_of(f.file)
     if sc == "dependency" {
@@ -1548,6 +1600,14 @@ fn summary_json(
     }
     if f.verdict == @app.VerdictCertain {
       certain_n = certain_n + 1
+    }
+    match f.modality() {
+      "witnessed" => mod_witnessed = mod_witnessed + 1
+      "proven" => mod_proven = mod_proven + 1
+      _ => mod_may = mod_may + 1
+    }
+    if @app.provenance_only_reason(f.reason_code()) {
+      provenance_n = provenance_n + 1
     }
   }
   out.write_string("  \"findings\": " + findings.length().to_string() + ",\n")
@@ -1583,6 +1643,13 @@ fn summary_json(
   let mut dynamic_n = 0
   let mut budget_n = 0
   let budget_fns : Array[String] = []
+  // BY CAP (round 15): every BUDGET-EXCEEDED row is attributed to the cap
+  // whose reason code it carries, and the package cap is the count of
+  // packages that stopped by budget.
+  let mut budget_fn_steps = 0
+  let mut budget_depth = 0
+  let mut budget_abstract = 0
+  let mut budget_other = 0
   for f in findings {
     if f.mode.has_prefix("dynamic") {
       dynamic_n = dynamic_n + 1
@@ -1592,6 +1659,22 @@ fn summary_json(
       if !budget_fns.contains(f.fn_name) {
         budget_fns.push(f.fn_name)
       }
+      let code = f.reason_code()
+      if code == "BUDGET-EXCEEDED.function-steps" {
+        budget_fn_steps = budget_fn_steps + 1
+      } else if code == "BUDGET-EXCEEDED.depth" {
+        budget_depth = budget_depth + 1
+      } else if code == "BUDGET-EXCEEDED.abstract-steps" {
+        budget_abstract = budget_abstract + 1
+      } else {
+        budget_other = budget_other + 1
+      }
+    }
+  }
+  let mut packages_exhausted = 0
+  for p in packages {
+    if p.stopped_by_budget {
+      packages_exhausted = packages_exhausted + 1
     }
   }
   out.write_string("  \"findings_dynamic\": " + dynamic_n.to_string() + ",\n")
@@ -1614,6 +1697,40 @@ fn summary_json(
     (findings.length() - budget_n).to_string() +
     ",\n",
   )
+  // THE PRE-DEDUPLICATION OBSERVATION COUNT (round 15; tesseract QA: "269
+  // observations and 126 distinct findings both appear in one report. ...
+  // One number per quantity, labelled."): it is the sum of the per-package
+  // `findings` counts, so it is only emitted when the scan ran per package
+  // and recorded them; absent rather than a misleading zero otherwise.
+  if packages.length() > 0 {
+    let mut obs = 0
+    for p in packages {
+      obs = obs + p.findings
+    }
+    out.write_string("  \"observations\": " + obs.to_string() + ",\n")
+  }
+  // PROVENANCE-ONLY WARNINGS (round 15): the rows whose own message says no
+  // consequence was witnessed (TAINT-INDEX.unwitnessed,
+  // TAINT-ALLOC.unwitnessed.*); counted apart from the errors so a reader
+  // does not confuse "a tainted value reaches a sink" with "a defect".
+  out.write_string(
+    "  \"findings_provenance\": " + provenance_n.to_string() + ",\n",
+  )
+  let mods : Map[String, Int32] = Map([])
+  mods["witnessed"] = mod_witnessed
+  mods["proven"] = mod_proven
+  mods["may"] = mod_may
+  out.write_string("  \"modalities\": " + json_counts(mods) + ",\n")
+  // WHICH BUDGET RAN OUT (round 15): every BUDGET-EXCEEDED row attributed to
+  // its cap -- function_steps (max_steps), depth (max_depth), abstract_steps,
+  // steps, and the number of packages whose own step budget stopped them.
+  let caps : Map[String, Int32] = Map([])
+  caps["function_steps"] = budget_fn_steps
+  caps["depth"] = budget_depth
+  caps["abstract_steps"] = budget_abstract
+  caps["steps"] = budget_other
+  caps["package"] = packages_exhausted
+  out.write_string("  \"budget_by_cap\": " + json_counts(caps) + ",\n")
   out.write_string("  \"families\": " + family_counts_json(findings) + ",\n")
   // THE CLUSTER COUNTS (round 14 S6): the number of rows in the report's
   // section 0 table, and how many of those clusters touch each scope.  A
@@ -1692,7 +1809,7 @@ fn summary_json(
 /// own name and version; `scripts/qa/root_package.mjs` pins this constant to
 /// `moon.mod`'s `version`, so a release cannot forget to bump it.
 fn tool_version() -> String {
-  "0.1.53"
+  "0.1.54"
 }
 
 ///|
@@ -1820,6 +1937,10 @@ async fn analyze(opts : Opts) -> Unit {
     }
   }
   let version2 = if version == "" { "0.0.0" } else { version }
+  // THE TREE DIGEST (round 15; tesseract QA): a fingerprint of the parsed
+  // source tree, printed beside the analyzer version so a diff between two
+  // reports can say whether the code or the tool changed.
+  let digest = @app.tree_digest(ast)
   if opts.list_functions {
     println("FUNCTION\tFILE\tSTATEMENTS")
     for fd in ast.all_funcs_including_tests() {
@@ -2214,6 +2335,9 @@ async fn analyze(opts : Opts) -> Unit {
       tool_version(),
       opts.command_line,
       run_opts.max_steps,
+      run_opts.max_depth,
+      input.run.max_total_steps,
+      digest,
     )
     minimize_result = Some(
       @app.minimize_counterexamples(
@@ -2246,6 +2370,9 @@ async fn analyze(opts : Opts) -> Unit {
     tool_version(),
     opts.command_line,
     run_opts.max_steps,
+    run_opts.max_depth,
+    input.run.max_total_steps,
+    digest,
   )
   let _ = write_text(report_path, md) catch { _ => false }
   // The TRACE.  In the module-wide mode it is ONE file; in the per-package
@@ -2286,6 +2413,10 @@ async fn analyze(opts : Opts) -> Unit {
       tool_version(),
       opts.command_line,
       run_opts.max_steps,
+      run_opts.max_depth,
+      input.run.max_total_steps,
+      packages,
+      digest,
     ),
   ) catch {
     _ => false
@@ -2302,7 +2433,15 @@ async fn analyze(opts : Opts) -> Unit {
     None => ()
   }
   if opts.metrics {
-    for line in metrics_lines(input, ast, packages) {
+    for
+      line in metrics_lines(
+        input,
+        ast,
+        packages,
+        uniq,
+        run_opts.max_steps,
+        run_opts.max_depth,
+      ) {
       println(line)
     }
   }
@@ -2441,6 +2580,9 @@ fn metrics_lines(
   input : @app.ReportInput,
   ast : @app.ModuleAst,
   packages : Array[@app.PackageRun],
+  uniq : Array[@app.Finding],
+  run_max_steps : Int32,
+  run_max_depth : Int32,
 ) -> Array[String] {
   let out : Array[String] = []
   // READ: how many files were read, and how many of them were understood.
@@ -2492,6 +2634,10 @@ fn metrics_lines(
     @app.pct(entered, input.funcs) +
     "\tstep-budget=" +
     input.run.max_total_steps.to_string() +
+    "\tmax-steps=" +
+    run_max_steps.to_string() +
+    "\tmax-depth=" +
+    run_max_depth.to_string() +
     "\tsteps=" +
     input.run.steps.to_string() +
     "\tstopped-by=" +
@@ -2503,10 +2649,59 @@ fn metrics_lines(
       "none"
     }),
   )
+  // BUDGET ATTRIBUTION (round 15): the three caps in force and the rows each
+  // one produced.  The `funcs` line above prints only the package budget and
+  // `stopped-by=none`; on moonbit_openssl 52 of 126 rows came from the
+  // per-function 2,000-step and depth-6 caps, which that line never named.
+  let mut b_fn = 0
+  let mut b_depth = 0
+  let mut b_abs = 0
+  let mut b_other = 0
+  for f in uniq {
+    if f.kind == @app.FBudget {
+      let code = f.reason_code()
+      if code == "BUDGET-EXCEEDED.function-steps" {
+        b_fn = b_fn + 1
+      } else if code == "BUDGET-EXCEEDED.depth" {
+        b_depth = b_depth + 1
+      } else if code == "BUDGET-EXCEEDED.abstract-steps" {
+        b_abs = b_abs + 1
+      } else {
+        b_other = b_other + 1
+      }
+    }
+  }
+  let mut pkgs_exhausted = 0
+  for p in packages {
+    if p.stopped_by_budget {
+      pkgs_exhausted = pkgs_exhausted + 1
+    }
+  }
+  out.push(
+    "METRICS\tbudget\tmax-steps=" +
+    run_max_steps.to_string() +
+    "\tfunction-steps-exhausted=" +
+    b_fn.to_string() +
+    "\tmax-depth=" +
+    run_max_depth.to_string() +
+    "\tdepth-exhausted=" +
+    b_depth.to_string() +
+    "\tabstract-steps-exhausted=" +
+    b_abs.to_string() +
+    "\tsteps-exhausted=" +
+    b_other.to_string() +
+    "\tpackage-budget=" +
+    input.run.max_total_steps.to_string() +
+    "\tpackages-exhausted=" +
+    pkgs_exhausted.to_string(),
+  )
   // PACKAGES: the per-package breakdown, and the budget each package had.
   // The line is only there in the per-package mode, because a number about
   // packages in a mode that does not scan per package would be a number
-  // about nothing.
+  // about nothing.  The count is labelled `observations` (round 15): it is
+  // the pre-de-duplication observation count, NOT the distinct finding set
+  // the `findings` line below carries.
+  let mut pkg_findings_total = 0
   if packages.length() > 0 {
     let mut spent = 0
     let mut pkg_steps = 0
@@ -2520,6 +2715,7 @@ fn metrics_lines(
       pkg_events = pkg_events + p.events
       pkg_findings = pkg_findings + p.findings
     }
+    pkg_findings_total = pkg_findings
     out.push(
       "METRICS\tpackages\tpackages=" +
       packages.length().to_string() +
@@ -2531,40 +2727,19 @@ fn metrics_lines(
       pkg_steps.to_string() +
       "\tevents=" +
       pkg_events.to_string() +
-      "\tfindings=" +
+      "\tobservations=" +
       pkg_findings.to_string(),
     )
   }
-  // FINDINGS: the total, split by severity, over the SAME set the report
-  // shows. The reportable set is the CFG findings, the dynamic infinite-loop
-  // and budget findings, the taint sinks (already deduped by site) and the
-  // abstract findings -- NOT the raw observation list, which holds one entry
-  // per trial and per loop iteration and would say 83 findings where the
-  // report shows 12.
-  let reportable : Array[@app.Finding] = []
-  for f in input.cfg_findings {
-    reportable.push(f)
-  }
-  for f in input.run.findings {
-    if f.kind == @app.FInfinite || f.kind == @app.FBudget {
-      reportable.push(f)
-    }
-  }
-  for f in input.taint.sinks {
-    reportable.push(f)
-  }
-  match input.abstract_result {
-    Some(a) =>
-      for f in a.findings {
-        reportable.push(f)
-      }
-    None => ()
-  }
+  // FINDINGS: the total, split by severity, over the SAME deduplicated set
+  // the report, the sidecar and the summary carry (round 15: `uniq`, through
+  // the policy's `Finding::severity`, not the family's, and deduplicated --
+  // this line used to count 126 where the summary said 124).
   let mut errors = 0
   let mut warnings = 0
   let mut infos = 0
-  for f in reportable {
-    match f.kind.severity() {
+  for f in uniq {
+    match f.severity() {
       "error" => errors = errors + 1
       "warning" => warnings = warnings + 1
       _ => infos = infos + 1
@@ -2572,13 +2747,17 @@ fn metrics_lines(
   }
   out.push(
     "METRICS\tfindings\ttotal=" +
-    reportable.length().to_string() +
+    uniq.length().to_string() +
+    "\tsidecar-rows=" +
+    uniq.length().to_string() +
     "\terror=" +
     errors.to_string() +
     "\twarning=" +
     warnings.to_string() +
     "\tinfo=" +
-    infos.to_string(),
+    infos.to_string() +
+    "\tobservations=" +
+    (if packages.length() > 0 { pkg_findings_total } else { 0 }).to_string(),
   )
   out
 }
