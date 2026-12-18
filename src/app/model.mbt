@@ -435,6 +435,24 @@ pub fn SourceFile::set_build_targets(
 }
 
 ///|
+/// The MODULE this file belongs to (see `SourceFile::module_root`).
+///
+/// The setter is a METHOD for the same reason `set_package_path` is: the
+/// loader runs only on the backends that have a filesystem, so the mutation
+/// has to live in a declaration compiled on every backend.
+pub fn SourceFile::set_module_root(self : SourceFile, root : String) -> Unit {
+  self.module_root = root
+}
+
+///|
+/// The module root this file's nearest `moon.mod` names: "" for the analysed
+/// root (and for a tree with no manifest at all), the relative directory of
+/// the manifest otherwise.
+pub fn SourceFile::module_root(self : SourceFile) -> String {
+  self.module_root
+}
+
+///|
 pub struct ParseIssue {
   file : String
   line : Int32
@@ -522,6 +540,17 @@ pub struct SourceFile {
   /// scopes it.  Empty means the package did not scope it, so the file is
   /// built for every target.
   mut build_targets : Array[String]
+  /// THE MODULE this file belongs to: the relative directory that holds the
+  /// nearest enclosing `moon.mod`.  "" is the analysed root (or a tree with
+  /// no manifest); "runtime" is a nested module at `runtime/moon.mod`.
+  ///
+  /// WHY IT IS HERE (round 16; LunaPack QA: "a directory scan must respect
+  /// module boundaries"): two MoonBit modules are two link units, so the
+  /// same C symbol declared with two different signatures in each is NOT a
+  /// conflict -- the LunaPack runtime module exists precisely to keep its C
+  /// ABI out of the root module's binary.  The C boundary is per module, so
+  /// the signature comparison has to be too.
+  mut module_root : String
   lines : Array[String]
   funcs : Array[Func]
   issues : Array[ParseIssue]
@@ -568,6 +597,7 @@ pub fn SourceFile::new(path : String, text : String) -> SourceFile {
     path,
     package_path: "",
     build_targets: [],
+    module_root: "",
     lines: split_lines(text),
     funcs: [],
     issues: [],

@@ -1,0 +1,869 @@
+{
+ "measured_on": "2026-12-18",
+ "note": "Round 16 (LunaPack QA). before = released 0.1.54 binary; after = the tree preparing 0.1.55. Same working tree of LunaPack (git HEAD 04335f4 plus 11 modified files from the QA pass); the same 74 .mbt files in both sides, tree_digest 30238c9821a611fe.",
+ "sha256": {
+  "luna_before_report.md": "d30988823fcc98a4e7b83429f1310440dc99bdd6ca29e122f8b438eb2fc0384d",
+  "luna_before_summary.json": "534ff27fcb3ca68f7fabc65f382b29c36496929f58fdeb64576ea06e71a055cc",
+  "luna_before_findings.jsonl": "61650e5a7daf3efc6020ca10a9131992c3bad142515994a894292a203089c2db",
+  "luna_after_report.md": "5082a71cb342f632fb6cf73e9a34033a3de67453131841f54e61ad7792484ec1",
+  "luna_after_summary.json": "9cf37bd44c7bebb297d9cf628294fe1d6b5c2b769d97c04dfca2383a09f43207",
+  "luna_after_findings.jsonl": "5e6134a4df372ce1578ca10d4bb58c234c286abb0f9bc8619cd5ae16cdbbdcbe",
+  "luna_after_metrics.txt": "ecd4948eb5f32467edac6af2a469ce958ea06a9db85fa4bd4c7655a6d8d12aed",
+  "stage_before_report.md": "0d98fe6a1966ab2d88badcde5e06cad8e24d58969313776950cab8c495b12c68",
+  "stage_before_summary.json": "bc0639cc00f3487debb19b6ca61604ac3431c697a2ed25a7a0facb6de2544fc8",
+  "stage_before_findings.jsonl": "4eba483d23c1f9d134eb4389946454bcbac354baf0a3c1e682611637e830b7eb",
+  "stage_after_report.md": "badf9e85104b1bf3c69593475833891671e0db836f5c1ad0dbed9ed776604eea",
+  "stage_after_summary.json": "345d8d88437fd913acb748af6afbfbb183b2d3b2515a190636a89558428955ed",
+  "stage_after_findings.jsonl": "4eba483d23c1f9d134eb4389946454bcbac354baf0a3c1e682611637e830b7eb",
+  "stage_after_metrics.txt": "f3b48de28d02c7aa963df4d8cb6f387dd7918653ae271be0ffb19819c66a93d2"
+ },
+ "lunapack_checkout": {
+  "target": "D:/src/MiniMax/Projects/LunaPack",
+  "tree_commit": "04335f4",
+  "dirty_files": 11,
+  "command": "analyze --dir D:/src/MiniMax/Projects/LunaPack --out <dir> --funnel --metrics --max-functions 5000 --max-cfg-functions 5000",
+  "before": {
+   "analyzer_version": "0.1.54",
+   "files": 74,
+   "functions": 1250,
+   "statements": 10465,
+   "unsupported_statements": 122,
+   "unsupported_expressions": 204,
+   "cfg_functions": 965,
+   "cfg_universe": 965,
+   "unsupported_functions": 193,
+   "trace_events": 1997678,
+   "steps": 233973,
+   "dead_code": 0,
+   "unreachable": 0,
+   "infinite_loop": 1,
+   "taint_sinks": 60,
+   "range_vars": 494,
+   "abstract_findings": 268,
+   "vcs_proved": 0,
+   "vcs_failed": 0,
+   "vcs_unknown": 0,
+   "findings": 353,
+   "findings_test_excluded": 54,
+   "findings_error": 227,
+   "findings_warning": 124,
+   "findings_info": 2,
+   "findings_certain": 10,
+   "findings_unknown": 343,
+   "findings_budget": 56,
+   "findings_actionable": 297,
+   "findings_provenance": 51,
+   "modalities": {
+    "may": 343,
+    "proven": 9,
+    "witnessed": 1
+   },
+   "budget_by_cap": {
+    "depth": 1,
+    "steps": 0,
+    "package": 0,
+    "abstract_steps": 0,
+    "function_steps": 55
+   },
+   "clusters": 40,
+   "observations": 13707,
+   "tree_digest": "30238c9821a611fe",
+   "elapsed_ms": 3880,
+   "families": {
+    "INDEX-OOB": {
+     "total": 52,
+     "certain": 0,
+     "unknown": 52,
+     "project": 52,
+     "test": 0,
+     "dependency": 0
+    },
+    "TAINT-ABORT": {
+     "total": 26,
+     "certain": 0,
+     "unknown": 26,
+     "project": 26,
+     "test": 0,
+     "dependency": 0
+    },
+    "TAINT-ALLOC": {
+     "total": 50,
+     "certain": 1,
+     "unknown": 49,
+     "project": 50,
+     "test": 0,
+     "dependency": 0
+    },
+    "TAINT-INDEX": {
+     "total": 55,
+     "certain": 0,
+     "unknown": 55,
+     "project": 55,
+     "test": 0,
+     "dependency": 0
+    },
+    "UNREACHABLE": {
+     "total": 2,
+     "certain": 2,
+     "unknown": 0,
+     "project": 2,
+     "test": 0,
+     "dependency": 0
+    },
+    "INFINITE-LOOP": {
+     "total": 1,
+     "certain": 1,
+     "unknown": 0,
+     "project": 1,
+     "test": 0,
+     "dependency": 0
+    },
+    "BUDGET-EXCEEDED": {
+     "total": 56,
+     "certain": 0,
+     "unknown": 56,
+     "project": 56,
+     "test": 0,
+     "dependency": 0
+    },
+    "RANGE-VIOLATION": {
+     "total": 8,
+     "certain": 0,
+     "unknown": 8,
+     "project": 8,
+     "test": 0,
+     "dependency": 0
+    },
+    "INTEGER-OVERFLOW": {
+     "total": 89,
+     "certain": 0,
+     "unknown": 89,
+     "project": 89,
+     "test": 0,
+     "dependency": 0
+    },
+    "FFI-ADDRESS-UNKNOWN": {
+     "total": 7,
+     "certain": 0,
+     "unknown": 7,
+     "project": 7,
+     "test": 0,
+     "dependency": 0
+    },
+    "FFI-ADDRESS-CONFLICT": {
+     "total": 1,
+     "certain": 0,
+     "unknown": 1,
+     "project": 1,
+     "test": 0,
+     "dependency": 0
+    },
+    "FFI-SIGNATURE-CONFLICT": {
+     "total": 6,
+     "certain": 6,
+     "unknown": 0,
+     "project": 6,
+     "test": 0,
+     "dependency": 0
+    }
+   }
+  },
+  "after": {
+   "analyzer_version": "0.1.55",
+   "files": 74,
+   "functions": 1250,
+   "statements": 10465,
+   "unsupported_statements": 122,
+   "unsupported_expressions": 204,
+   "cfg_functions": 965,
+   "cfg_universe": 965,
+   "unsupported_functions": 193,
+   "module_manifests": 5,
+   "ffi_cross_module_pairs": 7,
+   "trace_events": 1997678,
+   "steps": 233973,
+   "dead_code": 0,
+   "unreachable": 0,
+   "infinite_loop": 1,
+   "taint_sinks": 60,
+   "range_vars": 494,
+   "abstract_findings": 268,
+   "vcs_proved": 0,
+   "vcs_failed": 0,
+   "vcs_unknown": 0,
+   "findings": 347,
+   "findings_test_excluded": 54,
+   "findings_error": 221,
+   "findings_warning": 124,
+   "findings_info": 2,
+   "findings_certain": 4,
+   "findings_unknown": 343,
+   "findings_budget": 56,
+   "findings_unsupported": 0,
+   "findings_analysis_state": 56,
+   "findings_actionable": 291,
+   "findings_provenance": 51,
+   "modalities": {
+    "may": 343,
+    "proven": 3,
+    "witnessed": 1
+   },
+   "budget_by_cap": {
+    "depth": 1,
+    "steps": 0,
+    "package": 0,
+    "abstract_steps": 0,
+    "function_steps": 55
+   },
+   "clusters": 34,
+   "observations": 13707,
+   "coverage_complete": false,
+   "fail_on": "none",
+   "fail_on_violations": 0,
+   "exit_code": 0,
+   "tree_digest": "30238c9821a611fe",
+   "elapsed_ms": 2939,
+   "families": {
+    "INDEX-OOB": {
+     "total": 52,
+     "certain": 0,
+     "unknown": 52,
+     "project": 52,
+     "test": 0,
+     "dependency": 0
+    },
+    "TAINT-ABORT": {
+     "total": 26,
+     "certain": 0,
+     "unknown": 26,
+     "project": 26,
+     "test": 0,
+     "dependency": 0
+    },
+    "TAINT-ALLOC": {
+     "total": 50,
+     "certain": 1,
+     "unknown": 49,
+     "project": 50,
+     "test": 0,
+     "dependency": 0
+    },
+    "TAINT-INDEX": {
+     "total": 55,
+     "certain": 0,
+     "unknown": 55,
+     "project": 55,
+     "test": 0,
+     "dependency": 0
+    },
+    "UNREACHABLE": {
+     "total": 2,
+     "certain": 2,
+     "unknown": 0,
+     "project": 2,
+     "test": 0,
+     "dependency": 0
+    },
+    "INFINITE-LOOP": {
+     "total": 1,
+     "certain": 1,
+     "unknown": 0,
+     "project": 1,
+     "test": 0,
+     "dependency": 0
+    },
+    "BUDGET-EXCEEDED": {
+     "total": 56,
+     "certain": 0,
+     "unknown": 56,
+     "project": 56,
+     "test": 0,
+     "dependency": 0
+    },
+    "RANGE-VIOLATION": {
+     "total": 8,
+     "certain": 0,
+     "unknown": 8,
+     "project": 8,
+     "test": 0,
+     "dependency": 0
+    },
+    "INTEGER-OVERFLOW": {
+     "total": 89,
+     "certain": 0,
+     "unknown": 89,
+     "project": 89,
+     "test": 0,
+     "dependency": 0
+    },
+    "FFI-ADDRESS-UNKNOWN": {
+     "total": 7,
+     "certain": 0,
+     "unknown": 7,
+     "project": 7,
+     "test": 0,
+     "dependency": 0
+    },
+    "FFI-ADDRESS-CONFLICT": {
+     "total": 1,
+     "certain": 0,
+     "unknown": 1,
+     "project": 1,
+     "test": 0,
+     "dependency": 0
+    }
+   }
+  },
+  "sidecar_before": {
+   "rows": 353,
+   "by_rule": {
+    "BUDGET-EXCEEDED": 56,
+    "TAINT-INDEX": 55,
+    "TAINT-ALLOC": 50,
+    "TAINT-ABORT": 26,
+    "RANGE-VIOLATION": 8,
+    "INFINITE-LOOP": 1,
+    "UNREACHABLE": 2,
+    "INTEGER-OVERFLOW": 89,
+    "INDEX-OOB": 52,
+    "FFI-SIGNATURE-CONFLICT": 6,
+    "FFI-ADDRESS-UNKNOWN": 7,
+    "FFI-ADDRESS-CONFLICT": 1
+   },
+   "by_severity": {
+    "warning": 124,
+    "error": 227,
+    "info": 2
+   },
+   "by_verdict": {
+    "unknown": 343,
+    "certain": 10
+   },
+   "by_modality": {
+    "may": 343,
+    "witnessed": 1,
+    "proven": 9
+   },
+   "by_reason": {
+    "BUDGET-EXCEEDED.function-steps": 55,
+    "BUDGET-EXCEEDED.depth": 1,
+    "TAINT-INDEX.unwitnessed": 30,
+    "TAINT-ALLOC.witnessed": 1,
+    "TAINT-ALLOC.unwitnessed.size-negative": 8,
+    "TAINT-ALLOC.unwitnessed": 12,
+    "TAINT-ALLOC.unwitnessed.size-not-computed": 1,
+    "TAINT-ABORT.may-parameter": 26,
+    "TAINT-ALLOC.may-parameter": 28,
+    "RANGE-VIOLATION.allocation-size-may-be-negative": 8,
+    "TAINT-INDEX.may-parameter": 25,
+    "INFINITE-LOOP.cap-reached": 1,
+    "UNREACHABLE.certain": 2,
+    "INTEGER-OVERFLOW.may-overflow": 89,
+    "INDEX-OOB.may-out-of-bounds": 50,
+    "INDEX-OOB.proven-out-of-bounds": 2,
+    "FFI-SIGNATURE-CONFLICT.certain": 6,
+    "FFI-ADDRESS-UNKNOWN.constant-elsewhere": 7,
+    "FFI-ADDRESS-CONFLICT.multi-symbol": 1
+   },
+   "by_entry": {
+    "standalone_synthesized": 244,
+    "public_entry": 108,
+    "test_entry": 1
+   },
+   "by_scope": {
+    "project": 353
+   },
+   "range_rows": 179,
+   "precondition_rows": 352
+  },
+  "sidecar_after": {
+   "rows": 347,
+   "by_rule": {
+    "BUDGET-EXCEEDED": 56,
+    "TAINT-INDEX": 55,
+    "TAINT-ALLOC": 50,
+    "TAINT-ABORT": 26,
+    "RANGE-VIOLATION": 8,
+    "INFINITE-LOOP": 1,
+    "UNREACHABLE": 2,
+    "INTEGER-OVERFLOW": 89,
+    "INDEX-OOB": 52,
+    "FFI-ADDRESS-UNKNOWN": 7,
+    "FFI-ADDRESS-CONFLICT": 1
+   },
+   "by_severity": {
+    "warning": 124,
+    "error": 221,
+    "info": 2
+   },
+   "by_verdict": {
+    "unknown": 343,
+    "certain": 4
+   },
+   "by_modality": {
+    "may": 343,
+    "witnessed": 1,
+    "proven": 3
+   },
+   "by_reason": {
+    "BUDGET-EXCEEDED.function-steps": 55,
+    "BUDGET-EXCEEDED.depth": 1,
+    "TAINT-INDEX.unwitnessed": 30,
+    "TAINT-ALLOC.witnessed": 1,
+    "TAINT-ALLOC.unwitnessed.size-negative": 8,
+    "TAINT-ALLOC.unwitnessed": 12,
+    "TAINT-ALLOC.unwitnessed.size-not-computed": 1,
+    "TAINT-ABORT.may-parameter": 26,
+    "TAINT-ALLOC.may-parameter": 28,
+    "RANGE-VIOLATION.allocation-size-may-be-negative": 8,
+    "TAINT-INDEX.may-parameter": 25,
+    "INFINITE-LOOP.cap-reached": 1,
+    "UNREACHABLE.certain": 2,
+    "INTEGER-OVERFLOW.may-overflow": 89,
+    "INDEX-OOB.may-out-of-bounds": 50,
+    "INDEX-OOB.proven-out-of-bounds": 2,
+    "FFI-ADDRESS-UNKNOWN.constant-elsewhere": 7,
+    "FFI-ADDRESS-CONFLICT.multi-symbol": 1
+   },
+   "by_entry": {
+    "standalone_synthesized": 238,
+    "public_entry": 108,
+    "test_entry": 1
+   },
+   "by_scope": {
+    "project": 347
+   },
+   "range_rows": 179,
+   "precondition_rows": 346
+  }
+ },
+ "lunapack_staging": {
+  "target": "C:/Users/31379/AppData/Local/Temp/lunapack-static-src",
+  "note": "the flattened staging directory LunaPack scripts/verify_static_analysis.ps1 copies the 74 .mbt files into: no moon.mod and no moon.pkg, so module boundaries are unknown (module_manifests 0) and every file is one module.",
+  "command": "analyze --dir <staging> --out <dir> --funnel --metrics --max-functions 5000 --max-cfg-functions 5000",
+  "before": {
+   "analyzer_version": "0.1.54",
+   "files": 74,
+   "functions": 1250,
+   "statements": 10465,
+   "unsupported_statements": 122,
+   "unsupported_expressions": 204,
+   "cfg_functions": 965,
+   "cfg_universe": 965,
+   "unsupported_functions": 193,
+   "trace_events": 1997678,
+   "steps": 233973,
+   "dead_code": 0,
+   "unreachable": 0,
+   "infinite_loop": 1,
+   "taint_sinks": 60,
+   "range_vars": 494,
+   "abstract_findings": 268,
+   "vcs_proved": 0,
+   "vcs_failed": 0,
+   "vcs_unknown": 0,
+   "findings": 353,
+   "findings_test_excluded": 54,
+   "findings_error": 227,
+   "findings_warning": 124,
+   "findings_info": 2,
+   "findings_certain": 10,
+   "findings_unknown": 343,
+   "findings_budget": 56,
+   "findings_actionable": 297,
+   "findings_provenance": 51,
+   "modalities": {
+    "may": 343,
+    "proven": 9,
+    "witnessed": 1
+   },
+   "budget_by_cap": {
+    "depth": 1,
+    "steps": 0,
+    "package": 0,
+    "abstract_steps": 0,
+    "function_steps": 55
+   },
+   "clusters": 40,
+   "observations": 13707,
+   "tree_digest": "30238c9821a611fe",
+   "elapsed_ms": 2943,
+   "families": {
+    "INDEX-OOB": {
+     "total": 52,
+     "certain": 0,
+     "unknown": 52,
+     "project": 52,
+     "test": 0,
+     "dependency": 0
+    },
+    "TAINT-ABORT": {
+     "total": 26,
+     "certain": 0,
+     "unknown": 26,
+     "project": 26,
+     "test": 0,
+     "dependency": 0
+    },
+    "TAINT-ALLOC": {
+     "total": 50,
+     "certain": 1,
+     "unknown": 49,
+     "project": 50,
+     "test": 0,
+     "dependency": 0
+    },
+    "TAINT-INDEX": {
+     "total": 55,
+     "certain": 0,
+     "unknown": 55,
+     "project": 55,
+     "test": 0,
+     "dependency": 0
+    },
+    "UNREACHABLE": {
+     "total": 2,
+     "certain": 2,
+     "unknown": 0,
+     "project": 2,
+     "test": 0,
+     "dependency": 0
+    },
+    "INFINITE-LOOP": {
+     "total": 1,
+     "certain": 1,
+     "unknown": 0,
+     "project": 1,
+     "test": 0,
+     "dependency": 0
+    },
+    "BUDGET-EXCEEDED": {
+     "total": 56,
+     "certain": 0,
+     "unknown": 56,
+     "project": 56,
+     "test": 0,
+     "dependency": 0
+    },
+    "RANGE-VIOLATION": {
+     "total": 8,
+     "certain": 0,
+     "unknown": 8,
+     "project": 8,
+     "test": 0,
+     "dependency": 0
+    },
+    "INTEGER-OVERFLOW": {
+     "total": 89,
+     "certain": 0,
+     "unknown": 89,
+     "project": 89,
+     "test": 0,
+     "dependency": 0
+    },
+    "FFI-ADDRESS-UNKNOWN": {
+     "total": 7,
+     "certain": 0,
+     "unknown": 7,
+     "project": 7,
+     "test": 0,
+     "dependency": 0
+    },
+    "FFI-ADDRESS-CONFLICT": {
+     "total": 1,
+     "certain": 0,
+     "unknown": 1,
+     "project": 1,
+     "test": 0,
+     "dependency": 0
+    },
+    "FFI-SIGNATURE-CONFLICT": {
+     "total": 6,
+     "certain": 6,
+     "unknown": 0,
+     "project": 6,
+     "test": 0,
+     "dependency": 0
+    }
+   }
+  },
+  "after": {
+   "analyzer_version": "0.1.55",
+   "files": 74,
+   "functions": 1250,
+   "statements": 10465,
+   "unsupported_statements": 122,
+   "unsupported_expressions": 204,
+   "cfg_functions": 965,
+   "cfg_universe": 965,
+   "unsupported_functions": 193,
+   "module_manifests": 0,
+   "ffi_cross_module_pairs": 0,
+   "trace_events": 1997678,
+   "steps": 233973,
+   "dead_code": 0,
+   "unreachable": 0,
+   "infinite_loop": 1,
+   "taint_sinks": 60,
+   "range_vars": 494,
+   "abstract_findings": 268,
+   "vcs_proved": 0,
+   "vcs_failed": 0,
+   "vcs_unknown": 0,
+   "findings": 353,
+   "findings_test_excluded": 54,
+   "findings_error": 227,
+   "findings_warning": 124,
+   "findings_info": 2,
+   "findings_certain": 10,
+   "findings_unknown": 343,
+   "findings_budget": 56,
+   "findings_unsupported": 0,
+   "findings_analysis_state": 56,
+   "findings_actionable": 297,
+   "findings_provenance": 51,
+   "modalities": {
+    "may": 343,
+    "proven": 9,
+    "witnessed": 1
+   },
+   "budget_by_cap": {
+    "depth": 1,
+    "steps": 0,
+    "package": 0,
+    "abstract_steps": 0,
+    "function_steps": 55
+   },
+   "clusters": 40,
+   "observations": 13707,
+   "coverage_complete": false,
+   "fail_on": "none",
+   "fail_on_violations": 0,
+   "exit_code": 0,
+   "tree_digest": "30238c9821a611fe",
+   "elapsed_ms": 3105,
+   "families": {
+    "INDEX-OOB": {
+     "total": 52,
+     "certain": 0,
+     "unknown": 52,
+     "project": 52,
+     "test": 0,
+     "dependency": 0
+    },
+    "TAINT-ABORT": {
+     "total": 26,
+     "certain": 0,
+     "unknown": 26,
+     "project": 26,
+     "test": 0,
+     "dependency": 0
+    },
+    "TAINT-ALLOC": {
+     "total": 50,
+     "certain": 1,
+     "unknown": 49,
+     "project": 50,
+     "test": 0,
+     "dependency": 0
+    },
+    "TAINT-INDEX": {
+     "total": 55,
+     "certain": 0,
+     "unknown": 55,
+     "project": 55,
+     "test": 0,
+     "dependency": 0
+    },
+    "UNREACHABLE": {
+     "total": 2,
+     "certain": 2,
+     "unknown": 0,
+     "project": 2,
+     "test": 0,
+     "dependency": 0
+    },
+    "INFINITE-LOOP": {
+     "total": 1,
+     "certain": 1,
+     "unknown": 0,
+     "project": 1,
+     "test": 0,
+     "dependency": 0
+    },
+    "BUDGET-EXCEEDED": {
+     "total": 56,
+     "certain": 0,
+     "unknown": 56,
+     "project": 56,
+     "test": 0,
+     "dependency": 0
+    },
+    "RANGE-VIOLATION": {
+     "total": 8,
+     "certain": 0,
+     "unknown": 8,
+     "project": 8,
+     "test": 0,
+     "dependency": 0
+    },
+    "INTEGER-OVERFLOW": {
+     "total": 89,
+     "certain": 0,
+     "unknown": 89,
+     "project": 89,
+     "test": 0,
+     "dependency": 0
+    },
+    "FFI-ADDRESS-UNKNOWN": {
+     "total": 7,
+     "certain": 0,
+     "unknown": 7,
+     "project": 7,
+     "test": 0,
+     "dependency": 0
+    },
+    "FFI-ADDRESS-CONFLICT": {
+     "total": 1,
+     "certain": 0,
+     "unknown": 1,
+     "project": 1,
+     "test": 0,
+     "dependency": 0
+    },
+    "FFI-SIGNATURE-CONFLICT": {
+     "total": 6,
+     "certain": 6,
+     "unknown": 0,
+     "project": 6,
+     "test": 0,
+     "dependency": 0
+    }
+   }
+  },
+  "sidecar_before": {
+   "rows": 353,
+   "by_rule": {
+    "BUDGET-EXCEEDED": 56,
+    "TAINT-INDEX": 55,
+    "TAINT-ALLOC": 50,
+    "TAINT-ABORT": 26,
+    "RANGE-VIOLATION": 8,
+    "INFINITE-LOOP": 1,
+    "UNREACHABLE": 2,
+    "INTEGER-OVERFLOW": 89,
+    "INDEX-OOB": 52,
+    "FFI-SIGNATURE-CONFLICT": 6,
+    "FFI-ADDRESS-UNKNOWN": 7,
+    "FFI-ADDRESS-CONFLICT": 1
+   },
+   "by_severity": {
+    "warning": 124,
+    "error": 227,
+    "info": 2
+   },
+   "by_verdict": {
+    "unknown": 343,
+    "certain": 10
+   },
+   "by_modality": {
+    "may": 343,
+    "witnessed": 1,
+    "proven": 9
+   },
+   "by_reason": {
+    "BUDGET-EXCEEDED.function-steps": 55,
+    "BUDGET-EXCEEDED.depth": 1,
+    "TAINT-INDEX.unwitnessed": 30,
+    "TAINT-ALLOC.witnessed": 1,
+    "TAINT-ALLOC.unwitnessed.size-negative": 8,
+    "TAINT-ALLOC.unwitnessed": 12,
+    "TAINT-ALLOC.unwitnessed.size-not-computed": 1,
+    "TAINT-ABORT.may-parameter": 26,
+    "TAINT-ALLOC.may-parameter": 28,
+    "RANGE-VIOLATION.allocation-size-may-be-negative": 8,
+    "TAINT-INDEX.may-parameter": 25,
+    "INFINITE-LOOP.cap-reached": 1,
+    "UNREACHABLE.certain": 2,
+    "INTEGER-OVERFLOW.may-overflow": 89,
+    "INDEX-OOB.may-out-of-bounds": 50,
+    "INDEX-OOB.proven-out-of-bounds": 2,
+    "FFI-SIGNATURE-CONFLICT.certain": 6,
+    "FFI-ADDRESS-UNKNOWN.constant-elsewhere": 7,
+    "FFI-ADDRESS-CONFLICT.multi-symbol": 1
+   },
+   "by_entry": {
+    "standalone_synthesized": 244,
+    "public_entry": 108,
+    "test_entry": 1
+   },
+   "by_scope": {
+    "project": 353
+   },
+   "range_rows": 179,
+   "precondition_rows": 352
+  },
+  "sidecar_after": {
+   "rows": 353,
+   "by_rule": {
+    "BUDGET-EXCEEDED": 56,
+    "TAINT-INDEX": 55,
+    "TAINT-ALLOC": 50,
+    "TAINT-ABORT": 26,
+    "RANGE-VIOLATION": 8,
+    "INFINITE-LOOP": 1,
+    "UNREACHABLE": 2,
+    "INTEGER-OVERFLOW": 89,
+    "INDEX-OOB": 52,
+    "FFI-SIGNATURE-CONFLICT": 6,
+    "FFI-ADDRESS-UNKNOWN": 7,
+    "FFI-ADDRESS-CONFLICT": 1
+   },
+   "by_severity": {
+    "warning": 124,
+    "error": 227,
+    "info": 2
+   },
+   "by_verdict": {
+    "unknown": 343,
+    "certain": 10
+   },
+   "by_modality": {
+    "may": 343,
+    "witnessed": 1,
+    "proven": 9
+   },
+   "by_reason": {
+    "BUDGET-EXCEEDED.function-steps": 55,
+    "BUDGET-EXCEEDED.depth": 1,
+    "TAINT-INDEX.unwitnessed": 30,
+    "TAINT-ALLOC.witnessed": 1,
+    "TAINT-ALLOC.unwitnessed.size-negative": 8,
+    "TAINT-ALLOC.unwitnessed": 12,
+    "TAINT-ALLOC.unwitnessed.size-not-computed": 1,
+    "TAINT-ABORT.may-parameter": 26,
+    "TAINT-ALLOC.may-parameter": 28,
+    "RANGE-VIOLATION.allocation-size-may-be-negative": 8,
+    "TAINT-INDEX.may-parameter": 25,
+    "INFINITE-LOOP.cap-reached": 1,
+    "UNREACHABLE.certain": 2,
+    "INTEGER-OVERFLOW.may-overflow": 89,
+    "INDEX-OOB.may-out-of-bounds": 50,
+    "INDEX-OOB.proven-out-of-bounds": 2,
+    "FFI-SIGNATURE-CONFLICT.certain": 6,
+    "FFI-ADDRESS-UNKNOWN.constant-elsewhere": 7,
+    "FFI-ADDRESS-CONFLICT.multi-symbol": 1
+   },
+   "by_entry": {
+    "standalone_synthesized": 244,
+    "public_entry": 108,
+    "test_entry": 1
+   },
+   "by_scope": {
+    "project": 353
+   },
+   "range_rows": 179,
+   "precondition_rows": 352
+  }
+ }
+}

@@ -322,6 +322,11 @@ pub struct ScanStats {
   /// WHAT THE MATCHES LOOK LIKE, over every file of the module.
   inventory : MatchInventory
   mut issues : Int32
+  /// THE MODULE MANIFESTS the walk saw: one per `moon.mod` file.  0 means the
+  /// tree carries no manifest (a staging directory of flat `.mbt` files), so
+  /// module boundaries are unknown and every file is one module.  1 is a
+  /// single module; 5 is a root module with four nested modules.
+  mut module_manifests : Int32
   skipped_files : Array[String]
 }
 
@@ -338,8 +343,21 @@ pub fn ScanStats::new() -> ScanStats {
     unsupported_expression_shapes: Map([]),
     inventory: MatchInventory::new(),
     issues: 0,
+    module_manifests: 0,
     skipped_files: [],
   }
+}
+
+///|
+/// The number of `moon.mod` manifests the walk saw.  A method for the same
+/// reason `add_file` is: the mutation lives in a declaration compiled on
+/// every backend, so a backend without a filesystem does not report the
+/// `mut` as unused.
+pub fn ScanStats::set_module_manifests(
+  self : ScanStats,
+  manifests : Int32,
+) -> Unit {
+  self.module_manifests = manifests
 }
 
 ///|
@@ -400,6 +418,11 @@ priv struct WalkState {
   /// the package's `moon.pkg` scopes, and the targets it is built for.
   /// A file that is not in here is built for every target.
   file_targets : Map[String, Array[String]]
+  /// The MODULE ROOT of each file: the relative directory that holds the
+  /// nearest enclosing `moon.mod`.  "" is the analysed root.
+  file_modules : Map[String, String]
+  /// How many `moon.mod` manifests the walk saw.
+  mut manifests : Int32
   mut truncated : Bool
 }
 
@@ -413,6 +436,7 @@ async fn walk_dir(
   depth : Int32,
   excludes : Array[String],
   pkg : String,
+  module_root : String,
 ) -> Unit {
   if st.files.length() >= limit || depth > 24 {
     st.truncated = true
@@ -468,6 +492,22 @@ async fn walk_dir(
   } else {
     pkg
   }
+  // THE MODULE OF THIS DIRECTORY.  A MoonBit module is the directory that
+  // holds its `moon.mod`, so a directory that holds one STARTS a module and
+  // every file below it belongs to that module until a nested `moon.mod`
+  // starts another.  Two modules are two link units: a C symbol declared in
+  // both is not a conflict, and comparing across the boundary reported six
+  // certain conflicts on the LunaPack tree that are not conflicts at all
+  // (round 16; LunaPack QA).  A tree with NO manifest (a staging directory
+  // of `.mbt` files) has no boundaries the walk can see: `manifests` stays
+  // 0 and every file is one module, which the summary says out loud.
+  let own_mod = @fs.kind(path_join(dir, "moon.mod")) catch { _ => @fs.Unknown }
+  let here_module = if own_mod == @fs.Regular {
+    st.manifests = st.manifests + 1
+    rel
+  } else {
+    module_root
+  }
   // THE PACKAGE'S OWN TARGET SCOPE.  A `moon.pkg` may scope a file to the
   // targets it is built for, and a file that is not part of a build cannot
   // be a defect of it.  The analyzer used to read the module's `moon.mod`
@@ -521,9 +561,19 @@ async fn walk_dir(
     let rel_path = if rel == "" { name } else { rel + "/" + name }
     let kind = @fs.kind(full) catch { _ => @fs.Unknown }
     if kind == @fs.Directory {
-      walk_dir(full, rel_path, st, limit, depth + 1, excludes, here)
+      walk_dir(
+        full,
+        rel_path,
+        st,
+        limit,
+        depth + 1,
+        excludes,
+        here,
+        here_module,
+      )
     } else if kind == @fs.Regular && name.has_suffix(".mbt") {
       st.files.push((rel_path, here))
+      st.file_modules[rel_path] = here_module
     }
   }
 }
@@ -542,7 +592,13 @@ pub async fn load_module(
   file_limit : Int32,
   excludes~ : Array[String] = [],
 ) -> (ModuleAst, ScanStats) {
-  let st : WalkState = { files: [], file_targets: Map([]), truncated: false, }
+  let st : WalkState = {
+    files: [],
+    file_targets: Map([]),
+    file_modules: Map([]),
+    manifests: 0,
+    truncated: false,
+  }
   // THE PROJECT'S OWN `.gitignore`.  A directory the project says it does not
   // track is not its source, and the built-in skip list cannot know the name
   // a project chose for its scratch tree.  MEASURED on the `D:/src/qoder`
@@ -561,7 +617,7 @@ pub async fn load_module(
       skip.push(d)
     }
   }
-  walk_dir(root, "", st, file_limit, 0, skip, "")
+  walk_dir(root, "", st, file_limit, 0, skip, "", "")
   let files : Array[SourceFile] = []
   let stats = ScanStats::new()
   // WHAT WAS SKIPPED, AND WHY: the walk's decisions are part of the result.
@@ -583,6 +639,11 @@ pub async fn load_module(
     let text = @fs.read_text(full) catch { _ => continue }
     let sf = parse_file(rel, text)
     sf.set_package_path(pkg)
+    // THE FILE'S OWN MODULE, when the tree carried a manifest above it.
+    match st.file_modules.get(rel) {
+      Some(m) => sf.set_module_root(m)
+      None => ()
+    }
     // THE FILE'S OWN TARGET SCOPE, when the package's `moon.pkg` named it.
     match st.file_targets.get(rel) {
       Some(targets) => sf.set_build_targets(targets)
@@ -594,6 +655,7 @@ pub async fn load_module(
   if st.truncated {
     stats.skipped_files.push("file limit reached")
   }
+  stats.set_module_manifests(st.manifests)
   let manifest_path = path_join(root, "moon.mod")
   let manifest = if @fs.exists(manifest_path) {
     let d = @fs.read_text(manifest_path) catch {

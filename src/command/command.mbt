@@ -118,6 +118,10 @@ struct Opts {
   /// The actual argv, joined by single spaces, so the artefacts can state the
   /// command that produced them (round 14 S1). Not shell-quoted.
   mut command_line : String
+  /// THE GATE POLICY (round 16; LunaPack QA): which rows make the process
+  /// exit non-zero.  `none` (the default) keeps the exit code 0 that every
+  /// existing caller and gate expects.  See `@app.fail_on_count`.
+  mut fail_on : String
 }
 
 ///|
@@ -178,6 +182,7 @@ fn Opts::default() -> Opts {
     contracts_template: false,
     include_tests: false,
     command_line: "",
+    fail_on: "none",
   }
 }
 
@@ -253,6 +258,17 @@ fn usage() -> String {
     #|  --include-tests     include test-scope findings in the report, the
     #|                      sidecar and the summary (default: project findings
     #|                      only; test findings are counted apart)
+    #|  --fail-on <mode>    exit 1 when the run violates the policy (default:
+    #|                      none, exit 0).  Modes: none | witnessed | certain |
+    #|                      actionable | coverage | strict.  witnessed = a
+    #|                      finding a concrete execution observed; certain = a
+    #|                      decided defect; actionable = any finding that is
+    #|                      not analysis state; coverage = the scan did not
+    #|                      cover its tree (cfg_functions < cfg_universe, an
+    #|                      unsupported function, a BUDGET-EXCEEDED row, or a
+    #|                      truncated walk); strict = certain + coverage.
+    #|                      BUDGET-EXCEEDED and UNSUPPORTED are analysis
+    #|                      state and never fail a defect mode
     #|  --contracts-template
     #|                      write //@ requires / //@ ensures templates for the
     #|                      highest-risk contract-less functions to
@@ -510,6 +526,22 @@ fn parse_args(args : Array[String]) -> (String, Opts)? {
     } else if a == "--include-tests" {
       o.include_tests = true
       i = i + 1
+    } else if a == "--fail-on" {
+      // THE GATE POLICY.  A value the tool does not know is an ERROR and not
+      // a silent `none`: a gate that does not gate is the failure mode this
+      // option exists to prevent.
+      let v = arg_value(args, i)
+      if !@app.valid_fail_on_mode(v) {
+        println(
+          "ERROR\t--fail-on needs one of: none, witnessed, certain, actionable, coverage, strict",
+        )
+        // A GATE THAT SILENTLY PASSES IS THE FAILURE MODE THIS OPTION EXISTS
+        // TO PREVENT: an unknown mode exits 2 instead of continuing as
+        // `none`.  Every other bad argument keeps the old exit code.
+        @env.exit(2)
+      }
+      o.fail_on = v
+      i = i + 2
     } else if a.has_prefix("--") {
       i = i + 1
     } else {
@@ -741,6 +773,10 @@ fn render_report(
   run_max_depth : Int32,
   run_max_package_steps : Int32,
   tree_digest : String,
+  module_manifests : Int32,
+  ffi_cross : Int32,
+  unsupported_functions : Int32,
+  walk_truncated : Bool,
 ) -> String {
   @app.render_report(
     input,
@@ -764,6 +800,10 @@ fn render_report(
     run_max_depth~,
     run_max_package_steps~,
     tree_digest~,
+    module_manifests~,
+    ffi_cross~,
+    unsupported_functions~,
+    walk_truncated~,
   )
 }
 
@@ -1397,6 +1437,11 @@ fn summary_json(
   package_budget : Int32,
   packages : Array[@app.PackageRun],
   tree_digest : String,
+  module_manifests : Int32,
+  ffi_cross : Int32,
+  coverage_ok : Bool,
+  fail_on : String,
+  fail_on_n : Int32,
 ) -> String {
   let out = StringBuilder()
   out.write_string("{\n")
@@ -1581,6 +1626,11 @@ fn summary_json(
   let mut mod_proven = 0
   let mut mod_may = 0
   let mut provenance_n = 0
+  // AN ANALYSIS-STATE ROW (round 16): BUDGET-EXCEEDED and the reserved
+  // UNSUPPORTED family describe the analysis, not the program.  They stay in
+  // `findings` (the sidecar holds every row), and `findings_actionable`
+  // subtracts them so a defect count never includes a coverage limit.
+  let mut unsupported_n = 0
   for f in findings {
     let sc = @app.scope_of(f.file)
     if sc == "dependency" {
@@ -1608,6 +1658,9 @@ fn summary_json(
     }
     if @app.provenance_only_reason(f.reason_code()) {
       provenance_n = provenance_n + 1
+    }
+    if f.kind == @app.FUnsupported {
+      unsupported_n = unsupported_n + 1
     }
   }
   out.write_string("  \"findings\": " + findings.length().to_string() + ",\n")
@@ -1689,12 +1742,48 @@ fn summary_json(
   out.write_string(
     "  \"budget_functions\": " + budget_fns.length().to_string() + ",\n",
   )
-  // THE FINDINGS THAT ARE NOT COVERAGE LIMITS (round 14 S4): `findings`
-  // includes the BUDGET-EXCEEDED reports; this subtracts them so a reader
-  // does not count a step-budget notice as a defect.
+  // THE ANALYSIS-STATE ROWS (round 16; LunaPack QA: "analysis state is not a
+  // defect"): `findings` holds every sidecar row, including the ones that
+  // describe the analysis itself.  `findings_unsupported` is the reserved
+  // UNSUPPORTED family; `findings_analysis_state` is BUDGET-EXCEEDED plus
+  // UNSUPPORTED; `findings_actionable` subtracts both, so a defect count
+  // never includes a coverage limit (round 14 subtracted only the budget).
+  out.write_string(
+    "  \"findings_unsupported\": " + unsupported_n.to_string() + ",\n",
+  )
+  out.write_string(
+    "  \"findings_analysis_state\": " +
+    (budget_n + unsupported_n).to_string() +
+    ",\n",
+  )
   out.write_string(
     "  \"findings_actionable\": " +
-    (findings.length() - budget_n).to_string() +
+    (findings.length() - budget_n - unsupported_n).to_string() +
+    ",\n",
+  )
+  // MODULE BOUNDARIES AND THE COVERAGE VERDICT (round 16): the walk saw
+  // `module_manifests` `moon.mod` files; `ffi_cross_module_pairs` same-symbol
+  // FFI pairs span two modules and were NOT compared; `coverage_complete` is
+  // the single boolean the `coverage` gate mode reads.
+  out.write_string(
+    "  \"module_manifests\": " + module_manifests.to_string() + ",\n",
+  )
+  out.write_string(
+    "  \"ffi_cross_module_pairs\": " + ffi_cross.to_string() + ",\n",
+  )
+  out.write_string(
+    "  \"coverage_complete\": " +
+    (if coverage_ok { "true" } else { "false" }) +
+    ",\n",
+  )
+  // THE GATE POLICY (round 16): `fail_on` echoes the mode, `fail_on_violations`
+  // is the number of rows (plus the coverage point) that made the process
+  // exit 1, and `exit_code` is that exit code.
+  out.write_string("  \"fail_on\": \"" + @app.json_escape(fail_on) + "\",\n")
+  out.write_string("  \"fail_on_violations\": " + fail_on_n.to_string() + ",\n")
+  out.write_string(
+    "  \"exit_code\": " +
+    (if fail_on_n > 0 { 1 } else { 0 }).to_string() +
     ",\n",
   )
   // THE PRE-DEDUPLICATION OBSERVATION COUNT (round 15; tesseract QA: "269
@@ -1809,7 +1898,7 @@ fn summary_json(
 /// own name and version; `scripts/qa/root_package.mjs` pins this constant to
 /// `moon.mod`'s `version`, so a release cannot forget to bump it.
 fn tool_version() -> String {
-  "0.1.54"
+  "0.1.55"
 }
 
 ///|
@@ -1998,6 +2087,10 @@ async fn analyze(opts : Opts) -> Unit {
   // The FOREIGN ADDRESS SPACE: the C boundary, computed from the AST, so it
   // is a property of the module and not of the run.
   let ffi_model = @app.analyze_ffi(ast)
+  // THE SAME-SYMBOL FFI PAIRS THAT SPAN TWO MODULES (round 16): the signature
+  // check compares within one module only, so this is how many pairs the
+  // module boundary kept OUT of the comparison.
+  let ffi_cross = @app.ffi_cross_module_pairs(ast)
   // The CONCURRENCY model: the tasks, the shared cells and the waits, also
   // computed from the AST, so it is a property of the module and not of the
   // run.
@@ -2013,6 +2106,10 @@ async fn analyze(opts : Opts) -> Unit {
       parse_issues.push(i)
     }
   }
+  // How many FUNCTIONS hold a statement or expression the parser refused
+  // (round 16: computed here rather than after the report, because the
+  // report's coverage block and the summary carry the same number).
+  let unsupported_funcs = @app.functions_with_unsupported(ast)
   // The LAYOUT STABILITY self-check: the same analysis, re-sampled. It costs
   // one extra run per sample size, which is why it is opt-in. It is computed
   // after the abstract layer, because the abstract findings are part of the
@@ -2314,6 +2411,7 @@ async fn analyze(opts : Opts) -> Unit {
   // render is string building, and the minimisation is what costs.
   let shown : Array[@app.Finding] = []
   let shown_tests : Array[@app.Finding] = []
+  let truncated = stats.skipped_files.contains("file limit reached")
   let mut minimize_result : @app.MinimizeResult? = None
   if opts.counterexamples {
     let _ = render_report(
@@ -2338,6 +2436,10 @@ async fn analyze(opts : Opts) -> Unit {
       run_opts.max_depth,
       input.run.max_total_steps,
       digest,
+      stats.module_manifests,
+      ffi_cross,
+      unsupported_funcs,
+      truncated,
     )
     minimize_result = Some(
       @app.minimize_counterexamples(
@@ -2373,6 +2475,10 @@ async fn analyze(opts : Opts) -> Unit {
     run_opts.max_depth,
     input.run.max_total_steps,
     digest,
+    stats.module_manifests,
+    ffi_cross,
+    unsupported_funcs,
+    truncated,
   )
   let _ = write_text(report_path, md) catch { _ => false }
   // The TRACE.  In the module-wide mode it is ONE file; in the per-package
@@ -2391,7 +2497,25 @@ async fn analyze(opts : Opts) -> Unit {
   }
   let uniq = @app.unique_findings_exact(rendered)
   let test_excluded = @app.unique_findings_exact(rendered_tests).length()
-  let unsupported_funcs = @app.functions_with_unsupported(ast)
+  // THE COVERAGE VERDICT AND THE GATE POLICY (round 16; LunaPack QA):
+  // `coverage_ok` is false when any of the four coverage conditions fail --
+  // see `@app.coverage_complete` -- and `fail_on_n` is how many rows (plus
+  // the coverage point) the requested policy counts.  `none` (the default)
+  // always reads 0, so the exit code every existing caller sees is 0.
+  let mut budget_findings = 0
+  for f in uniq {
+    if f.kind == @app.FBudget {
+      budget_findings = budget_findings + 1
+    }
+  }
+  let coverage_ok = @app.coverage_complete(
+    cfgs.length(),
+    cfg_universe,
+    unsupported_funcs,
+    budget_findings,
+    truncated,
+  )
+  let fail_on_n = @app.fail_on_count(uniq, opts.fail_on, coverage_ok)
   if opts.contracts_template {
     let tpl_path = @app.path_join(opts.out, stem + "_contracts_template.txt")
     let _ = write_text(tpl_path, contracts_template_text(ast, uniq, 20)) catch {
@@ -2417,6 +2541,11 @@ async fn analyze(opts : Opts) -> Unit {
       input.run.max_total_steps,
       packages,
       digest,
+      stats.module_manifests,
+      ffi_cross,
+      coverage_ok,
+      opts.fail_on,
+      fail_on_n,
     ),
   ) catch {
     _ => false
@@ -2447,6 +2576,11 @@ async fn analyze(opts : Opts) -> Unit {
   }
   if opts.quiet {
     println("REPORT\t" + report_path)
+    // THE GATE POLICY STILL APPLIES UNDER --quiet: every artefact is already
+    // written above, so the exit code is the only thing left to say.
+    if fail_on_n > 0 {
+      @env.exit(1)
+    }
     return
   }
   println("module\t" + coord + "@" + version2)
@@ -2469,6 +2603,10 @@ async fn analyze(opts : Opts) -> Unit {
     "unsupported_expressions\t" + stats.unsupported_expressions.to_string(),
   )
   println("unsupported_functions\t" + unsupported_funcs.to_string())
+  // MODULE BOUNDARIES (round 16): how many `moon.mod` manifests the walk saw,
+  // and how many same-symbol FFI pairs span two modules and were not compared.
+  println("module_manifests\t" + stats.module_manifests.to_string())
+  println("ffi_cross_module_pairs\t" + ffi_cross.to_string())
   println("trace_events\t" + input.run.events.length().to_string())
   println("steps\t" + input.run.steps.to_string())
   println(
@@ -2496,6 +2634,7 @@ async fn analyze(opts : Opts) -> Unit {
   let mut warn_n = 0
   let mut info_n = 0
   let mut certain_n = 0
+  let mut analysis_n = 0
   for f in uniq {
     let sev = f.severity()
     if sev == "error" {
@@ -2508,6 +2647,9 @@ async fn analyze(opts : Opts) -> Unit {
     if f.verdict == @app.VerdictCertain {
       certain_n = certain_n + 1
     }
+    if @app.analysis_state_kind(f.kind) {
+      analysis_n = analysis_n + 1
+    }
   }
   println("findings\t" + uniq.length().to_string())
   println("findings_test_excluded\t" + test_excluded.to_string())
@@ -2519,6 +2661,14 @@ async fn analyze(opts : Opts) -> Unit {
   println("findings_info\t" + info_n.to_string())
   println("findings_certain\t" + certain_n.to_string())
   println("findings_unknown\t" + (uniq.length() - certain_n).to_string())
+  // ANALYSIS STATE IS NOT A DEFECT (round 16): the rows that describe the
+  // analysis (BUDGET-EXCEEDED, UNSUPPORTED) are counted apart, and the gate
+  // verdict the process will exit with is printed beside them.
+  println("findings_analysis_state\t" + analysis_n.to_string())
+  println("findings_actionable\t" + (uniq.length() - analysis_n).to_string())
+  println("coverage_complete\t" + (if coverage_ok { "true" } else { "false" }))
+  println("fail_on\t" + opts.fail_on)
+  println("fail_on_violations\t" + fail_on_n.to_string())
   for line in family_confidence_lines(uniq) {
     println(line)
   }
@@ -2568,6 +2718,12 @@ async fn analyze(opts : Opts) -> Unit {
   }
   println("FINDINGS\t" + findings_path)
   println("SUMMARY\t" + summary_path)
+  // THE GATE EXIT CODE (round 16): 1 when the requested policy is violated,
+  // 0 otherwise.  Default `none` never reaches here, so existing callers are
+  // unchanged.
+  if fail_on_n > 0 {
+    @env.exit(1)
+  }
 }
 
 ///|

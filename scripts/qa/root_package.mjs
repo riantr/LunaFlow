@@ -1408,6 +1408,107 @@ if (existsSync(exe)) {
       bMd.includes('package step budget `'),
     `budget=${bSummary.findings_budget}`,
   );
+
+  // ------------------------------------------------- ROUND 16 (LunaPack QA):
+  // module boundaries, the coverage chapter, analysis state counted apart
+  // from defects, and the --fail-on gate policy.
+  check(
+    'the summary carries the coverage, module and gate-policy fields',
+    typeof cSummary.module_manifests === 'number' &&
+      typeof cSummary.ffi_cross_module_pairs === 'number' &&
+      typeof cSummary.coverage_complete === 'boolean' &&
+      typeof cSummary.findings_unsupported === 'number' &&
+      typeof cSummary.findings_analysis_state === 'number' &&
+      cSummary.findings_analysis_state ===
+        cSummary.findings_budget + cSummary.findings_unsupported &&
+      cSummary.findings_actionable ===
+        cSummary.findings - cSummary.findings_budget - cSummary.findings_unsupported &&
+      cSummary.fail_on === 'none' &&
+      cSummary.fail_on_violations === 0 &&
+      cSummary.exit_code === 0,
+    `manifests=${cSummary.module_manifests} cross=${cSummary.ffi_cross_module_pairs} coverage=${cSummary.coverage_complete} analysis=${cSummary.findings_analysis_state} actionable=${cSummary.findings_actionable}`,
+  );
+  check(
+    'the report carries the coverage and analysis-state chapter',
+    cMd.includes('### 2.2 Coverage and analysis state') &&
+      cMd.includes(`| Coverage complete | **${cSummary.coverage_complete ? 'yes' : 'no'}** |`) &&
+      cMd.includes(
+        `| Module manifests (\`moon.mod\`) seen | ${
+          cSummary.module_manifests === 0
+            ? '0 (none: a single module, module boundaries unknown)'
+            : cSummary.module_manifests
+        } |`,
+      ) &&
+      cMd.includes(
+        `| Same-symbol FFI pairs across modules (not compared) | ${cSummary.ffi_cross_module_pairs} |`,
+      ) &&
+      cMd.includes(
+        `| Analysis-state rows (BUDGET-EXCEEDED + UNSUPPORTED) | ${cSummary.findings_analysis_state} (BUDGET-EXCEEDED ${cSummary.findings_budget}, UNSUPPORTED ${cSummary.findings_unsupported}) |`,
+      ) &&
+      cMd.includes(
+        `| Findings after excluding analysis state | ${cSummary.findings_actionable} of ${cSummary.findings} |`,
+      ),
+    `coverage=${cSummary.coverage_complete}`,
+  );
+  const fcertOut = join(OUT, 'fail_on_certain');
+  const fcertRun = run([
+    'analyze',
+    '--dir',
+    'fixtures/vuln_demo',
+    '--out',
+    fcertOut,
+    '--fail-on',
+    'certain',
+  ]);
+  const fcertSummaryPath = join(fcertOut, `${cStem}_summary.json`);
+  const fcertSummary = existsSync(fcertSummaryPath)
+    ? JSON.parse(readFileSync(fcertSummaryPath, 'utf8'))
+    : {};
+  check(
+    '--fail-on certain exits 1 when a decided defect exists, and the summary says so',
+    fcertRun.status === 1 &&
+      fcertSummary.fail_on === 'certain' &&
+      fcertSummary.exit_code === 1 &&
+      fcertSummary.fail_on_violations === cSummary.findings_certain &&
+      fcertSummary.fail_on_violations > 0,
+    `status=${fcertRun.status} violations=${fcertSummary.fail_on_violations} certain=${cSummary.findings_certain}`,
+  );
+  const fcovOut = join(OUT, 'fail_on_coverage');
+  const fcovRun = run([
+    'analyze',
+    '--dir',
+    'fixtures/vuln_demo',
+    '--out',
+    fcovOut,
+    '--fail-on',
+    'coverage',
+  ]);
+  const fcovSummaryPath = join(fcovOut, `${cStem}_summary.json`);
+  const fcovSummary = existsSync(fcovSummaryPath)
+    ? JSON.parse(readFileSync(fcovSummaryPath, 'utf8'))
+    : {};
+  check(
+    '--fail-on coverage exits 1 when coverage is incomplete, and counts the coverage point',
+    cSummary.coverage_complete === false &&
+      fcovRun.status === 1 &&
+      fcovSummary.fail_on === 'coverage' &&
+      fcovSummary.fail_on_violations === 1,
+    `status=${fcovRun.status} violations=${fcovSummary.fail_on_violations}`,
+  );
+  const badRun = run([
+    'analyze',
+    '--dir',
+    'fixtures/vuln_demo',
+    '--out',
+    join(OUT, 'fail_on_bad'),
+    '--fail-on',
+    'sometimes',
+  ]);
+  check(
+    'an unknown --fail-on mode prints an ERROR line and exits 2',
+    badRun.status === 2 && /ERROR\t--fail-on needs one of/.test(badRun.stdout || ''),
+    `status=${badRun.status}`,
+  );
 }
 
 // ------------------------------------------------------ the documented flags

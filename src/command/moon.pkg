@@ -16,6 +16,7 @@ import {
   "riantr/LunaFlow/src/app",
   "moonbitlang/core/async",
   "moonbitlang/core/async/fs",
+  "moonbitlang/core/env",
 }
 
 options(

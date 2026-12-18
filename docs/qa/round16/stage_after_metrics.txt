@@ -1,0 +1,61 @@
+METRICS	read	files=74	parsed=74	partial=0	understood=100.0%
+METRICS	stmts	statements=10587	understood=10465	unsupported=122	understood-share=98.8%
+METRICS	funcs	functions=1250	entered=964	skipped=1	entered-share=77.1%	step-budget=400000	max-steps=2000	max-depth=6	steps=233973	stopped-by=none
+METRICS	budget	max-steps=2000	function-steps-exhausted=55	max-depth=6	depth-exhausted=1	abstract-steps-exhausted=0	steps-exhausted=0	package-budget=400000	packages-exhausted=0
+METRICS	packages	packages=1	budget-spent=0	per-package-budget=400000	steps=233973	events=1997678	observations=13707
+METRICS	findings	total=353	sidecar-rows=353	error=227	warning=124	info=2	observations=13707
+module	local/module@0.0.0
+root	C:\Users\31379\AppData\Local\Temp\lunapack-static-src
+files	74
+functions	1250
+statements	10465
+unsupported	122
+cfg_functions	965/965
+unsupported_statements	122
+unsupported_expressions	204
+unsupported_functions	193
+module_manifests	0
+ffi_cross_module_pairs	0
+trace_events	1997678
+steps	233973
+dead_code	0
+unreachable	0
+infinite_loop	1
+findings	353
+findings_test_excluded	54
+include_tests	false
+findings_error	227
+findings_warning	124
+findings_info	2
+findings_certain	10
+findings_unknown	343
+findings_analysis_state	56
+findings_actionable	297
+coverage_complete	false
+fail_on	none
+fail_on_violations	0
+family	INDEX-OOB	total=52	certain=0	unknown=52
+family	TAINT-ABORT	total=26	certain=0	unknown=26
+family	TAINT-ALLOC	total=50	certain=1	unknown=49
+family	TAINT-INDEX	total=55	certain=0	unknown=55
+family	UNREACHABLE	total=2	certain=2	unknown=0
+family	INFINITE-LOOP	total=1	certain=1	unknown=0
+family	BUDGET-EXCEEDED	total=56	certain=0	unknown=56
+family	RANGE-VIOLATION	total=8	certain=0	unknown=8
+family	INTEGER-OVERFLOW	total=89	certain=0	unknown=89
+family	FFI-ADDRESS-UNKNOWN	total=7	certain=0	unknown=7
+family	FFI-ADDRESS-CONFLICT	total=1	certain=0	unknown=1
+family	FFI-SIGNATURE-CONFLICT	total=6	certain=6	unknown=0
+taint_sinks	60
+level	3
+abstract_findings	268
+vcs_proved	0
+vcs_failed	0
+vcs_unknown	0
+contracts_found	0
+vcs_status	skipped_no_contracts
+elapsed_ms	3105
+REPORT	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r16b-after-stage/local_module_0.0.0_lunaflow-0.1.55.md
+TRACE	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r16b-after-stage/local_module_0.0.0_lunaflow-0.1.55_root_trace.jsonl
+FINDINGS	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r16b-after-stage/local_module_0.0.0_lunaflow-0.1.55_findings.jsonl
+SUMMARY	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r16b-after-stage/local_module_0.0.0_lunaflow-0.1.55_summary.json

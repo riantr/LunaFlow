@@ -2115,3 +2115,33 @@ check weakened for nothing.
     `error`: only the provenance-only reasons were re-filed in 0.1.54; the
     rest need the entry classification threaded through every renderer or
     real callers modelled (item 15).
+19. Per-function trap capture that continues the scan after a process-level
+    abort (round-16 LunaPack QA): the partial report written on a crash and
+    the `coverage_complete` verdict are in place (section 2.2 of the report,
+    the summary and the console state whether the scan covered its tree), but
+    a trap inside one function still ends the process rather than being
+    recorded and skipped.
+20. Severity graded by witness/verdict (round-16 LunaPack QA): severity stays
+    fail-closed at the family's policy severity for a `may` claim;
+    `--fail-on witnessed` and `--fail-on certain` are the gate control
+    instead, and a no-witness `error` row stays `error` in the report.
+21. BigInt / UInt32 precision and loop-guard bounds (round-16 LunaPack QA):
+    the interval domain is 32-bit signed, so a `UInt32`/`BigInt` result and a
+    loop index bounded only by its loop guard still produce
+    `INTEGER-OVERFLOW` / `INDEX-OOB` may-claims (the `xxhash32` result in
+    `lz4.mbt` is the named example).
+22. TAINT-ALLOC amplification factor (round-16 LunaPack QA): "allocation from
+    an input length" and "amplified / unvalidated allocation" are not
+    distinguished; a decoder that allocates from an input length is reported,
+    and no amplification ratio (allocation size / input length) is computed.
+23. Statement identity and a cross-entry/trial/layer de-duplication key
+    (round-16 LunaPack QA): exact-fingerprint de-duplication already removes
+    identical rows; rows sharing rule, function, message and evidence on
+    different lines are distinct program points, and no statement id is
+    emitted. The `DEAD-CODE` anchor shape is unchanged.
+24. `moon.pkg` module boundaries and per-module aggregation (round-16
+    LunaPack QA): the walk reads `moon.mod` as the module boundary, compares
+    FFI declarations only within one module and counts same-symbol
+    cross-module pairs without comparing them; `moon.pkg` boundaries are not
+    read, and the scan is one pass over the whole tree rather than a
+    per-module scan with aggregation.

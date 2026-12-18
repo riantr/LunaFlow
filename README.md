@@ -264,11 +264,11 @@ repository's own claims.
 
 **Every artefact's file stem ends with the QA tool's own name and version**:
 `<module>_<version>_lunaflow-<tool version>` (since 0.1.52, the tool version is
-the module's `moon.mod` version — `0.1.54` here), e.g.
-`riantr_causalnex_0.1.1_lunaflow-0.1.54.md`,
-`..._lunaflow-0.1.54_summary.json`, `..._lunaflow-0.1.54_findings.jsonl`,
-`..._lunaflow-0.1.54_counterexamples.jsonl`, `..._lunaflow-0.1.54_trace.jsonl`
-(or one `..._lunaflow-0.1.54_<package>_trace.jsonl` per package). The target
+the module's `moon.mod` version — `0.1.55` here), e.g.
+`riantr_causalnex_0.1.1_lunaflow-0.1.55.md`,
+`..._lunaflow-0.1.55_summary.json`, `..._lunaflow-0.1.55_findings.jsonl`,
+`..._lunaflow-0.1.55_counterexamples.jsonl`, `..._lunaflow-0.1.55_trace.jsonl`
+(or one `..._lunaflow-0.1.55_<package>_trace.jsonl` per package). The target
 module and its version stay at the front; the tag at the end says which tool
 version produced the result, so two versions of the tool run over the same tree
 do not write the same names. The committed `reports/` corpus predates the tag
@@ -284,7 +284,7 @@ artefact: counters a CI gate can read without parsing prose.
 ## Install
 
 ```sh
-moon add riantr/LunaFlow@0.1.54
+moon add riantr/LunaFlow@0.1.55
 ```
 
 That is a **module** dependency, and it belongs in the consumer's `moon.mod`.
@@ -292,7 +292,7 @@ That is a **module** dependency, and it belongs in the consumer's `moon.mod`.
 
 ```toml
 import {
-  "riantr/LunaFlow@0.1.54",
+  "riantr/LunaFlow@0.1.55",
 }
 ```
 
@@ -343,7 +343,7 @@ declaration here. Move this declaration to `moon.pkg`."*
 
 `src/cli` is the executable in the same module — the command line over the same
 library. Registry entry:
-[mooncakes.io/docs/riantr/LunaFlow@0.1.54](https://mooncakes.io/docs/riantr/LunaFlow@0.1.54).
+[mooncakes.io/docs/riantr/LunaFlow@0.1.55](https://mooncakes.io/docs/riantr/LunaFlow@0.1.55).
 
 From a checkout of the module directory, the same executable runs directly:
 
@@ -687,6 +687,30 @@ every package that uses it says so in
 `options("allow-experimental-packages": ...)`. And the minimum host toolchain
 moved up with the swap, because the artifact now asks the host for more symbols
 than the standalone module provided.
+
+### What changed in 0.1.55
+
+**THE LUNACPACK QA: THE FFI SIGNATURE CHECK HONOURS MODULE BOUNDARIES, `--fail-on <mode>` IS THE GATE POLICY, AND THE REPORT, SUMMARY AND CONSOLE PRINT COVERAGE AND ANALYSIS STATE APART FROM DEFECTS. 0.1.55 IS THE RELEASE THAT ANSWERS THE LUNACPACK NOTE ON THE SAME TREE BEFORE AND AFTER; THE ONLY FINDING COUNT THAT MOVED IS THE SIX CROSS-MODULE FFI CONFLICTS, AND THEY MOVED BECAUSE THEY WERE NEVER CONFLICTS.**
+
+**THE NOTE CAME FROM A QA RUN WRITTEN AGAINST 0.1.50 AND 0.1.28** -- LunaPack (`D:/src/MiniMax/Projects/LunaPack`, git HEAD `04335f4` plus 11 modified files, 74 `.mbt` files, five `moon.mod` manifests) and the flattened staging directory its verify script copies into (the same 74 files with no `moon.mod` / `moon.pkg`) -- and is answered with the released **0.1.54** binary as the before side and this tree as the after side.
+
+**S1 -- THE FFI SIGNATURE CHECK COMPARES ONLY WITHIN ONE MODULE.** The walk records the module boundary it is under (`moon.mod` sets it; descendants inherit it), `SourceFile` carries `module_root`, and `ffi_check_signature_conflicts` compares two declarations only when their files are in the same module. `summary.json` and the console carry `module_manifests` (how many `moon.mod` manifests the walk saw) and `ffi_cross_module_pairs` (same-symbol pairs across two modules that were NOT compared). MEASURED on the checkout: **5** manifests, **7** cross-module pairs (`CreateProcessW`, `WriteFile`, `GetModuleFileNameW`, `GetCurrentProcessId`, `WaitForSingleObject`, `CloseHandle` x 2), findings **353 -> 347**, certain **10 -> 4**, error **227 -> 221**, clusters **40 -> 34**; the 6 `FFI-SIGNATURE-CONFLICT` rows are gone and every other family count, the events (1,997,678) and the steps (233,973) are identical. On the staging directory (no manifest) `module_manifests` 0, `ffi_cross_module_pairs` 0, the 6 conflicts stay, `FFI-SIGNATURE-CONFLICT` 6 on both sides, and the findings sidecar is byte-identical before and after; the report says module boundaries are unknown.
+
+**S2 -- `--fail-on <mode>` IS THE GATE POLICY; THE DEFAULT `none` KEEPS EXIT 0.** The modes: `none`, `witnessed`, `certain`, `actionable`, `coverage`, `strict`. `witnessed` counts rows whose `modality` is `witnessed`; `certain` and `strict` count a decided defect (`verdict == certain` and not analysis state); `actionable` counts every row that is not analysis state; `coverage` adds one point when `coverage_complete` is false and `strict` is `certain` + `coverage`. Analysis-state rows (`BUDGET-EXCEEDED`, `UNSUPPORTED`) are never counted in a defect mode. An unknown mode prints `ERROR\t--fail-on needs one of: none, witnessed, certain, actionable, coverage, strict` and exits **2** (a gate that silently passes is the failure mode the option exists to prevent); a violated policy exits **1**, also under `--quiet` (the artefacts are written first). `summary.json` carries `fail_on`, `fail_on_violations` and `exit_code`. MEASURED on the checkout: `fail_on none`, violations **0**, exit 0; by the sidecar `certain` would count **4**, `witnessed` **1**, `actionable` **291**.
+
+**S3 -- COVERAGE IS A CHAPTER, AND ANALYSIS STATE IS COUNTED APART FROM DEFECTS.** The report gains `### 2.2 Coverage and analysis state` (coverage complete yes/no; CFG functions covered; functions with unsupported statements or expressions; analysis-state rows and their split; findings after excluding analysis state; module manifests seen; same-symbol FFI pairs across modules). `summary.json` gains `findings_unsupported`, `findings_analysis_state`, `findings_actionable` (now findings minus budget minus unsupported), `coverage_complete`, `module_manifests`, `ffi_cross_module_pairs`, `fail_on`, `fail_on_violations`, `exit_code`; the console and `--metrics` print `module_manifests`, `ffi_cross_module_pairs`, `findings_analysis_state`, `findings_actionable`, `coverage_complete`, `fail_on`, `fail_on_violations`. `coverage_complete` is true only when the CFG covers its universe, no function has an unsupported statement or expression, there are no `BUDGET-EXCEEDED` rows and the walk was not truncated. MEASURED on the checkout: `findings_analysis_state` **56** (BUDGET 56 + UNSUPPORTED 0), `findings_actionable` **291**, `coverage_complete` **false** (193 unsupported functions); the self-scan reads analysis state **139** (BUDGET 139 + UNSUPPORTED 0), actionable **219**, coverage complete **false**.
+
+**S4 -- `#borrow(a, b, c)` READS THE WHOLE LIST, PINNED BY A REGRESSION TEST.** `src/app/qa_round16_wbtest.mbt` adds nine tests: the three-name `#borrow(in_buf, out_buf, scratch)` reports 0 unannotated ownership rows beside a two-name control that still reports the third parameter; a same-module conflict, a cross-module conflict and a cross-module same-signature pair; the coverage and fail-on helpers.
+
+**THE PUBLISHED INTERFACE CHANGES, AND THESE NOTES DECLARE IT.** `src/app` gains five public functions -- `ffi_cross_module_pairs`, `analysis_state_kind`, `coverage_complete`, `valid_fail_on_mode`, `fail_on_count` -- and `ScanStats` gains `module_manifests` with a setter; `SourceFile` gains `module_root` with a getter and a setter; `render_report` gains four optional labelled parameters (`module_manifests~`, `ffi_cross~`, `unsupported_functions~`, `walk_truncated~`), so existing callers keep working. `scripts/qa/release_interface.mjs` finds **0** breaks a consumer can see.
+
+**WHAT 0.1.55 DOES NOT IMPLEMENT, NAMED AS LIMITS (`docs/design.md` section 11, gaps 19-24).** Per-function trap capture that continues the scan after a process-level abort (the partial report and the coverage verdict are in place; the scan is not resumed); severity downgrade for a may-claim with no witness (severity stays fail-closed, `--fail-on` is the control); BigInt/UInt32 precision and loop-guard bounds for loop counters; TAINT-ALLOC amplification factor; statement id / cross-layer dedup (exact de-duplication is already there); and `moon.pkg` module boundaries with per-module aggregation (`moon.mod` is read; cross-module pairs are counted, not compared).
+
+**MEASURED, BEFORE AND AFTER, ON THE CHECKOUT.** Command per side: `analyze --dir <tree> --out <dir> --funnel --metrics --max-functions 5000 --max-cfg-functions 5000`; before = released **0.1.54** binary, after = this tree. **LunaPack checkout**: files 74, functions 1,250, statements 10,465, unsupported functions 193, cfg 965 of 965, manifests 5, cross-module pairs 7, events **1,997,678**, steps **233,973**, findings **353 -> 347** (project 353 -> 347, test excluded 54), certain **10 -> 4**, unknown 343, error **227 -> 221**, warning 124, info 2, budget 56, analysis state **56**, actionable **297 -> 291**, provenance 51, observations 13,707, clusters **40 -> 34**, tree digest `30238c9821a611fe`, coverage complete false, elapsed 3,880 -> 2,939 ms (the machine). **Staging directory**: files 74, functions 1,250, statements 10,465, findings 353 on both sides, all families unchanged (`FFI-SIGNATURE-CONFLICT` 6 on both), manifests **0**, cross-module pairs **0**, sidecar byte-identical (sha256 `4eba483d...`), coverage complete false. The before and after sidecars, summaries, reports and metrics files are pinned under `docs/qa/round16/` with `probes/verify.cjs` (**121 checks**); `docs/qa/STATUS_2026-12-13.md` section 27 has the full tables.
+
+**THE ECOSYSTEM BASELINE WAS REWRITTEN FOR THE NEW COUNTERS.** `docs/qa/ecosystem/baseline.json` was re-measured: `moonbitlang/x@0.5.9` **307** findings (error 215, warning 84, info 8, budget 22, analysis state 22, actionable 285, manifests 1, cross-module pairs 0, observations 7,538, clusters 53); `moonbitlang/async@0.22.11` **165** (actionable 165, manifests 2, clusters 71); `moonbitlang/lexer@0.4.5` **3** (manifests 1, clusters 3). The finding totals, family counts and sidecar hashes are unchanged; the new counters are `findings_analysis_state`, `findings_unsupported`, `findings_actionable`, `module_manifests`, `ffi_cross_module_pairs`, `fail_on_violations` and `exit_code`. `ecosystem_regression.mjs` PASS (3 comparisons, 0 differences), `ecosystem_regression_falsify.mjs` PASS (16 assertions).
+
+**THE BOOKKEEPING.** `moon test src/app` reads **629 passed, 0 failed** on native, wasm and js (**620 -> 629**; the new `qa_round16_wbtest.mbt` holds nine tests). The self-scan row reads **101 files, 1,780 functions, 15,861 statements, 1,153,462 events, 291,180 steps, 167 L2 findings, 358 findings (project 358, test excluded 31), 3 dead, 1 unreachable, 3 infinite-loop, 29 taint sinks, 683 range_vars, 1,151 of 1,151 cfg functions, VCs 2 / 1 / 3, observations 3,201, clusters 102**; its six runs read **2,673 ms to 2,979 ms** (2,941 / 2,887 / 2,742 / 2,803 / 2,979 / 2,673 ms) with identical counts on every one of them. The register reads **296 claims**, 151 rows, `selfscan_register.mjs` PASS (311 passed). `root_package.mjs` reads **152 passed, 0 failed** (was **147**: the 5 new contract checks — the summary's coverage, module and gate-policy fields, the report's coverage and analysis-state chapter, `--fail-on certain` exiting 1, `--fail-on coverage` exiting 1 on an incomplete scan, and an unknown mode exiting 2 with an `ERROR` line). The local gate is **81 passed, 0 failed, 0 unknown**.
 
 ### What changed in 0.1.54
 
@@ -3801,6 +3825,7 @@ moonx riantr/moonbit_static_analysis@latest <target> [flags]
 | `--exclude <dir>` | a directory name to skip. Repeatable. It exists because a dot-directory rule cannot catch everything. |
 | `--families <codes>` | report **only** these families, by their stable code. The codes are the ones `--explain-all` prints. |
 | `--exclude-families <codes>` | report everything **except** these families. |
+| `--fail-on <mode>` | the gate policy: `none` (the default, exit 0), `witnessed`, `certain`, `actionable`, `coverage` or `strict`. `witnessed` counts rows whose `modality` is `witnessed`; `certain` (and `strict`) count a decided defect that is not analysis state; `actionable` counts every row that is not analysis state (`BUDGET-EXCEEDED` / `UNSUPPORTED` are never counted in a defect mode); `coverage` adds one point when `coverage_complete` is false (`strict` is `certain` + `coverage`). A violated policy exits 1; an unknown mode prints an `ERROR` line and exits 2. |
 | `--include-tests` | include test-scope findings (`*_test.mbt` / `*_wbtest.mbt`) in the report tables, the summary counts and the console. Off by default: test-scope findings are excluded from those and counted in `findings_test_excluded` (the sidecar still holds them when included). |
 | `--explain <code>` | print that family's **contract** — what it asserts, the assumption it rests on, and what it does **not** cover — then stop. No scan runs. The value is mandatory, for the same reason `--slice`'s is: a bare word after the flag could equally be the value or the target. |
 | `--explain-all` | the whole roster, each family's three parts, then stop. No scan runs. |
@@ -4156,9 +4181,9 @@ The gate, and the result it produced for this version:
 | `moon check --target native` | exit 0, 105 warnings, 0 errors |
 | `moon check --target wasm` | exit 0, 105 warnings, 0 errors |
 | `moon check --target js` | exit 0, 118 warnings, 0 errors |
-| `moon test src/app --target native` | **620 passed, 0 failed** |
-| `moon test src/app --target wasm` | **620 passed, 0 failed** |
-| `moon test src/app --target js` | **620 passed, 0 failed** |
+| `moon test src/app --target native` | **629 passed, 0 failed** |
+| `moon test src/app --target wasm` | **629 passed, 0 failed** |
+| `moon test src/app --target js` | **629 passed, 0 failed** |
 | `node scripts/qa/coverage_route.mjs` | **2 passed, 0 failed** (no reserved identifier, no stale trace) — and it reads the **whole** tree: the string-stripper it uses understands MoonBit's multi-line string, which has **no terminator**, so nothing after one is invisible to it |
 | `node scripts/qa/coverage_route_falsify.mjs` | **11 passed, 0 failed** — the coverage-route check goes red on a reserved identifier planted **after a multi-line literal**, in a file with no literal and before any literal, and names the file; and it stays green on a control (on **copies** of the tree; the tracked sources are never touched) |
 | `moon coverage report -f simp_caret` | exit 0 — `simp_caret` is the format that reads the whole tree; the reporter's own default is `bisect` |
@@ -4214,7 +4239,7 @@ The gate, and the result it produced for this version:
 | `node scripts/qa/deep_nesting_probe.mjs` | **2 passed, 0 failed** |
 | `node scripts/qa/vendor_isolation.mjs` | **13 passed, 0 failed** |
 | `node scripts/qa/cli_resolver.mjs` | **6 passed, 0 failed** — the built CLI has to be found under either name the toolchain produces, and a harness that needs it must **stop with exit 2** and name the cause when it is not there: a missing binary says nothing about the tree, so it is UNKNOWN, never a failure that accuses the tree of being broken |
-| `node scripts/qa/root_package.mjs` | **147 passed, 0 failed** |
+| `node scripts/qa/root_package.mjs` | **152 passed, 0 failed** |
 | `node scripts/qa/dimension_matrix.mjs` | **every check agrees** — the rule × dimension matrix counts the findings the tables show: every row adds up to its own total, every column to its own, and every cell is the count of the findings of that family that that method found — over the three committed artefacts and over a live run |
 | `node scripts/qa/counterexamples.mjs` | **every check agrees** — the counterexamples say what the report says: the table and the `_counterexamples.jsonl` sidecar agree row by row, every counterexample names a finding the report SHOWS, every argument IS the candidate its index points at, and the prose counts are the counts the sidecars imply — over the fixture and over a live self-scan of this tree |
 | `node scripts/qa/counterexamples_falsify.mjs` | **every check agrees** — the counterexample check goes red when an argument is not its candidate, when a counterexample names a finding the report does not show, when a row disagrees with the sidecar and when a prose count is unsupported (on **copies** of the artefacts; the tracked files are never touched), and it stays green on a rewording it must not notice |
@@ -4482,30 +4507,43 @@ traceable to a file in `reports/`:
 | `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,160 | 516,391 | 3,430 | 0 (no specs) | 0 | 78 | 13.3 s |
 | `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,354 | 675,959 | 216 | 0 (no specs) | 0 | 143 | 18.7 s |
 | `fixtures/vuln_demo` | 1 | 32 | 604 | 16 | 2 / 1 / 3 | 3 | 7 | 23 ms |
-| `LunaFlow` itself (`--dir .`) | 100 | 15,674 | 1,118,212 | 167 | 2 / 1 / 3 | 3 | 29 | 3,081 ms |
+| `LunaFlow` itself (`--dir .`) | 101 | 15,861 | 1,153,462 | 167 | 2 / 1 / 3 | 3 | 29 | 2,673 ms |
 
 The last row has no committed artefact — the self-scan is a run over this
 tree — so its time is the **minimum of six** runs, which is also how the deltas
 below are measured. The wall clock is the **one noisy cell** in that table: the
-six runs that produced this row read **3,081 ms** to **10,131 ms** (3,112 /
-3,081 / 3,582 / 3,748 / 3,752 / 10,131 ms), while every count — files,
+six runs that produced this row read **2,673 ms** to **2,979 ms** (2,941 /
+2,887 / 2,742 / 2,803 / 2,979 / 2,673 ms), while every count — files,
 statements, events, L2 findings, VCs, dead, sinks — came back **identical on
-every one of them** (the last run is a cold outlier; the first five read 3.1-3.8
-s). The counts are the deterministic measure; the time is an observation of
-this machine under its load — the previous published row's six runs read
-**5,297 ms** to **6,514 ms** (6,259 / 6,046 / 5,868 / 5,297 / 6,514 / 5,919 ms).
-This row's six runs include the round that answers the tesseract and
-moonbit_openssl QA (round 15): `src/app/digest.mbt` and
-`src/app/qa_round15_wbtest.mbt` are two new files, and the range, modality,
-precondition and budget fields make `src/command/command.mbt` and
-`src/app/report.mbt` bigger — **98 → 100 files**, **15,438 → 15,674**
-statements (+236), **1,745 → 1,758** functions (+13), `events` **1,116,381 →
-1,118,212** (+1,831), `steps` **286,558 → 287,119** (+561), `range_vars 646 →
-675` (+29), `cfg_functions` **1,131 → 1,138** of 1,138 — while every finding
-count is unchanged: 167 L2 findings, 358 findings (project 358, test excluded
-29), 3 dead, 1 unreachable, 3 infinite-loop, 29 taint sinks and VCs 2 / 1 / 3;
-the twenty provenance-only rows move the severity split **error 199 → 179,
-warning 155 → 175**, info 4. The previous row's six runs included the round
+every one of them**. The counts are the deterministic measure; the time is an
+observation of this machine under its load — the previous published row's six
+runs read **3,081 ms** to **10,131 ms** (3,112 / 3,081 / 3,582 / 3,748 /
+3,752 / 10,131 ms). This row's six runs include the round that answers the
+LunaPack QA (round 16): `src/app/qa_round16_wbtest.mbt` is one new file, and
+the module-boundary, coverage and gate-policy code makes `src/app/model.mbt`,
+`src/app/scan.mbt`, `src/app/ffi.mbt`, `src/app/policy.mbt`,
+`src/app/report.mbt` and `src/command/command.mbt` bigger — **100 → 101
+files**, **15,674 → 15,861** statements (+187), **1,758 → 1,780** functions
+(+22), `events` **1,118,212 → 1,153,462** (+35,250), `steps` **287,119 →
+291,180** (+4,061), `range_vars 675 → 683` (+8), `cfg_functions` **1,138 →
+1,151** of 1,151 — while every finding count is unchanged: 167 L2 findings,
+358 findings (project 358, test excluded 31), 3 dead, 1 unreachable, 3
+infinite-loop, 29 taint sinks and VCs 2 / 1 / 3; severity stays error 179,
+warning 175, info 4, and the new fields read `module_manifests` 1,
+`ffi_cross_module_pairs` 0, `findings_analysis_state` 139,
+`findings_actionable` 219, `coverage_complete` false. The previous row's six
+runs included the round that answers the tesseract and moonbit_openssl QA
+(round 15): `src/app/digest.mbt` and `src/app/qa_round15_wbtest.mbt` are two
+new files, and the range, modality, precondition and budget fields make
+`src/command/command.mbt` and `src/app/report.mbt` bigger — **98 → 100
+files**, **15,438 → 15,674** statements (+236), **1,745 → 1,758** functions
+(+13), `events` **1,116,381 → 1,118,212** (+1,831), `steps` **286,558 →
+287,119** (+561), `range_vars 646 → 675` (+29), `cfg_functions` **1,131 →
+1,138** of 1,138 — while every finding count is unchanged: 167 L2 findings,
+358 findings (project 358, test excluded 29), 3 dead, 1 unreachable, 3
+infinite-loop, 29 taint sinks and VCs 2 / 1 / 3; the twenty provenance-only
+rows move the severity split **error 199 → 179, warning 155 → 175**, info 4.
+The row before that's six runs included the round
 that answers the moonbit_doWhy QA (round 14):
 `src/app/qa_round14_wbtest.mbt` is one new file with four tests, the new
 `finding_clusters` function moves the cluster grouping out of `cluster_table`,
@@ -4774,7 +4812,7 @@ arrays' lengths — and they are gone: the relation is in the value domain now,
 and a paired fixture says the layer can tell that shape from the same code with
 one of the two pushes removed. The number to read is the one in the table above.
 
-On this tree the row reads **100 files, 15,674 statements, 1,118,212 events, 167 L2
+On this tree the row reads **101 files, 15,861 statements, 1,153,462 events, 167 L2
 findings, 3 dead and 29 taint sinks**, and it moved for the reasons this
 paragraph has been naming all along: the new checks are new source, and the
 analyzer is one of the modules it analyses. The **QA round of 2026-12-15, fourth

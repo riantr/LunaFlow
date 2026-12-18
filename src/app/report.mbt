@@ -2384,6 +2384,94 @@ fn budget_undecided_row(findings : Array[Finding]) -> String {
 }
 
 ///|
+
+///|
+/// THE COVERAGE AND ANALYSIS-STATE BLOCK (round 16; LunaPack QA: "analysis
+/// state is not a defect ... give coverage its own chapter").
+///
+/// Section 2 is the coverage chapter: this block states, on the first pages
+/// of the report, whether the scan covered the tree and how many rows are
+/// about the analysis rather than the program.  The same verdict is
+/// `coverage_complete` in `_summary.json` and the same two counts are
+/// `findings_analysis_state` / `findings_actionable` there.
+fn coverage_block(
+  distinct : Array[Finding],
+  cfg_functions : Int32,
+  cfg_universe : Int32,
+  unsupported_functions : Int32,
+  truncated : Bool,
+  module_manifests : Int32,
+  ffi_cross : Int32,
+) -> String {
+  let mut budget_n = 0
+  let mut unsupported_n = 0
+  for f in distinct {
+    if f.kind == FBudget {
+      budget_n = budget_n + 1
+    }
+    if f.kind == FUnsupported {
+      unsupported_n = unsupported_n + 1
+    }
+  }
+  let ok = coverage_complete(
+    cfg_functions, cfg_universe, unsupported_functions, budget_n, truncated,
+  )
+  let out = StringBuilder()
+  out.write_string("### 2.2 Coverage and analysis state\n\n")
+  out.write_string("| Item | Value |\n| --- | --- |\n")
+  out.write_string(
+    "| Coverage complete | " + (if ok { "**yes**" } else { "**no**" }) + " |\n",
+  )
+  out.write_string(
+    "| CFG functions covered | " +
+    cfg_functions.to_string() +
+    " of " +
+    cfg_universe.to_string() +
+    " |\n",
+  )
+  out.write_string(
+    "| Functions with unsupported statements or expressions | " +
+    unsupported_functions.to_string() +
+    " |\n",
+  )
+  out.write_string(
+    "| Analysis-state rows (BUDGET-EXCEEDED + UNSUPPORTED) | " +
+    (budget_n + unsupported_n).to_string() +
+    " (BUDGET-EXCEEDED " +
+    budget_n.to_string() +
+    ", UNSUPPORTED " +
+    unsupported_n.to_string() +
+    ") |\n",
+  )
+  out.write_string(
+    "| Findings after excluding analysis state | " +
+    (distinct.length() - budget_n - unsupported_n).to_string() +
+    " of " +
+    distinct.length().to_string() +
+    " |\n",
+  )
+  out.write_string(
+    "| Module manifests (`moon.mod`) seen | " +
+    module_manifests.to_string() +
+    (if module_manifests == 0 {
+      " (none: a single module, module boundaries unknown)"
+    } else {
+      ""
+    }) +
+    " |\n",
+  )
+  out.write_string(
+    "| Same-symbol FFI pairs across modules (not compared) | " +
+    ffi_cross.to_string() +
+    " |\n\n",
+  )
+  out.write_string(
+    "Coverage is complete only when the CFG pass covered its universe, no function holds an unsupported statement or expression, no `BUDGET-EXCEEDED` row was produced, and the file walk did not stop at the file limit. Analysis-state rows (`BUDGET-EXCEEDED`, `UNSUPPORTED`) describe the analysis rather than the program: they stay in the sidecar and the family table, `findings_actionable` excludes them, and `--fail-on` never counts them in `witnessed`, `certain` or `actionable` (only `coverage` and `strict` gate on coverage). A same-symbol FFI pair that spans two modules is not compared, because a module is a link unit; the row above says how many such pairs the tree holds, and a tree with 0 manifests is one module whose boundaries are unknown.\n\n",
+  )
+  out.to_string()
+}
+
+///|
 pub fn render_report(
   input : ReportInput,
   per_function~ : Bool = false,
@@ -2406,6 +2494,10 @@ pub fn render_report(
   run_max_depth~ : Int32 = 6,
   run_max_package_steps~ : Int32 = 400000,
   tree_digest~ : String = "",
+  module_manifests~ : Int32 = 0,
+  ffi_cross~ : Int32 = 0,
+  unsupported_functions~ : Int32 = 0,
+  walk_truncated~ : Bool = false,
 ) -> String {
   let out = StringBuilder()
   let md = "docs/design.md"
@@ -2649,6 +2741,9 @@ pub fn render_report(
   out.write_string(
     "| Selected level | L" + input.level.to_string() + funnel_note + " |\n\n",
   )
+  // COVERAGE AND ANALYSIS STATE (round 16): filled at the end, when the
+  // finding set is known -- the coverage verdict counts the budget rows.
+  out.write_string("@@COVERAGE_BLOCK@@\n")
   out.write_string("## 3. Proof-strength levels and funnel\n\n")
   out.write_string(
     "The same program is analyzed at three proof strengths. Levels are cumulative: L2 adds abstract interpretation on top of L1, L3 adds contract verification on top of the escalated functions. `--funnel` runs all three and reports what each level adds.\n\n",
@@ -3227,6 +3322,15 @@ pub fn render_report(
     "`.\n",
   )
   let distinct_out = unique_findings_exact(findings_out)
+  let coverage_text = coverage_block(
+    distinct_out,
+    input.cfgs.length(),
+    input.cfg_universe,
+    unsupported_functions,
+    walk_truncated,
+    module_manifests,
+    ffi_cross,
+  )
   let mut packages_exhausted = 0
   let mut observations = -1
   if packages.length() > 0 {
@@ -3257,4 +3361,5 @@ pub fn render_report(
     old="@@BUDGET_UNDECIDED_ROW@@",
     new=budget_undecided_row(distinct_out),
   )
+  .replace_all(old="@@COVERAGE_BLOCK@@", new=coverage_text)
 }

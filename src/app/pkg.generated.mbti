@@ -6,6 +6,8 @@ pub const DEFAULT_MAX_TOTAL_STEPS : Int32 = 400000
 
 pub fn alloc_tally(Array[AllocSite]) -> Map[String, Int32]
 
+pub fn analysis_state_kind(FindingKind) -> Bool
+
 pub fn analyze_allocations(ModuleAst) -> Array[AllocSite]
 
 pub fn analyze_conc(ModuleAst) -> ConcModel
@@ -64,6 +66,8 @@ pub fn count_occurrences(String, String) -> Int32
 
 pub fn count_undecided(Array[Finding]) -> Int32
 
+pub fn coverage_complete(Int32, Int32, Int32, Int32, Bool) -> Bool
+
 pub fn critical_functions(Array[Finding]) -> Array[String]
 
 pub fn dirname(String) -> String
@@ -84,6 +88,8 @@ pub fn explain_roster() -> String
 
 pub fn external_types_of(ModuleAst) -> Array[ExternalType]
 
+pub fn fail_on_count(Array[Finding], String, Bool) -> Int32
+
 pub fn family_assumption(FindingKind) -> String
 
 pub fn family_by_code(String) -> FindingKind?
@@ -99,6 +105,8 @@ pub fn family_roster() -> Array[FindingKind]
 pub fn family_title(FindingKind) -> String
 
 pub async fn fetch_module(Coord, String) -> FetchResult
+
+pub fn ffi_cross_module_pairs(ModuleAst) -> Int32
 
 pub fn ffi_decls_of(ModuleAst) -> Array[FfiDecl]
 
@@ -240,7 +248,7 @@ pub fn read_line_at(Array[String], Int32) -> String
 
 pub fn render_args(Array[Expr]) -> String
 
-pub fn render_report(ReportInput, per_function? : Bool, globals? : Array[GlobalRow], allocs? : Array[AllocSite], growth? : Array[Finding], stability? : StabilityResult?, issues? : Array[ParseIssue], ffi? : FfiModel?, conc? : ConcModel?, ipc? : IpcModel?, findings_out? : Array[Finding], counterexamples? : MinimizeResult?, packages? : Array[PackageRun], include_tests? : Bool, test_out? : Array[Finding], analyzer_version? : String, command_line? : String, run_max_steps? : Int32, run_max_depth? : Int32, run_max_package_steps? : Int32, tree_digest? : String) -> String
+pub fn render_report(ReportInput, per_function? : Bool, globals? : Array[GlobalRow], allocs? : Array[AllocSite], growth? : Array[Finding], stability? : StabilityResult?, issues? : Array[ParseIssue], ffi? : FfiModel?, conc? : ConcModel?, ipc? : IpcModel?, findings_out? : Array[Finding], counterexamples? : MinimizeResult?, packages? : Array[PackageRun], include_tests? : Bool, test_out? : Array[Finding], analyzer_version? : String, command_line? : String, run_max_steps? : Int32, run_max_depth? : Int32, run_max_package_steps? : Int32, tree_digest? : String, module_manifests? : Int32, ffi_cross? : Int32, unsupported_functions? : Int32, walk_truncated? : Bool) -> String
 
 pub fn run_abstract(ModuleAst, Int32, Int32) -> AbsResult
 
@@ -295,6 +303,8 @@ pub fn undecided_severity(FindingKind) -> String
 pub fn unique_findings(Array[Finding]) -> Array[Finding]
 
 pub fn unique_findings_exact(Array[Finding]) -> Array[Finding]
+
+pub fn valid_fail_on_mode(String) -> Bool
 
 pub fn validate_mermaid(String) -> Array[String]
 
@@ -1115,11 +1125,13 @@ pub struct ScanStats {
   unsupported_expression_shapes : Map[String, Int32]
   inventory : MatchInventory
   mut issues : Int32
+  mut module_manifests : Int32
   skipped_files : Array[String]
 }
 pub fn ScanStats::add_file(Self, SourceFile) -> Unit
 pub fn ScanStats::new() -> Self
 pub fn ScanStats::parse_rate(Self) -> Double
+pub fn ScanStats::set_module_manifests(Self, Int32) -> Unit
 
 pub(all) enum Signal {
   Normal
@@ -1167,6 +1179,7 @@ pub struct SourceFile {
   path : String
   mut package_path : String
   mut build_targets : Array[String]
+  mut module_root : String
   lines : Array[String]
   funcs : Array[Func]
   issues : Array[ParseIssue]
@@ -1183,8 +1196,10 @@ pub struct SourceFile {
   mut unsupported_expression_shapes : Map[String, Int32]
   mut inventory : MatchInventory
 }
+pub fn SourceFile::module_root(Self) -> String
 pub fn SourceFile::new(String, String) -> Self
 pub fn SourceFile::set_build_targets(Self, Array[String]) -> Unit
+pub fn SourceFile::set_module_root(Self, String) -> Unit
 pub fn SourceFile::set_package_path(Self, String) -> Unit
 
 pub struct Span {

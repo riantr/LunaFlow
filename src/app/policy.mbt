@@ -111,3 +111,100 @@ pub fn undecided_findings(fs : Array[Finding]) -> Array[Finding] {
 pub fn count_undecided(fs : Array[Finding]) -> Int32 {
   undecided_findings(fs).length()
 }
+
+///|
+/// AN ANALYSIS-STATE ROW: the finding is about the ANALYSIS, not the program.
+///
+/// `BUDGET-EXCEEDED` says the step or depth budget ran out before the
+/// function was decided; `UNSUPPORTED` is the reserved family for a construct
+/// the analyser refused (since 0.1.53 the abort-sink taint has its own
+/// `TAINT-ABORT` family).  Neither is a claim about the code, so neither may
+/// make a defect gate fail: a run that is merely INCOMPLETE is reported as a
+/// coverage fact (`coverage_complete`), not as a defect (round 16; LunaPack
+/// QA: "analysis state is not a defect").
+pub fn analysis_state_kind(kind : FindingKind) -> Bool {
+  match kind {
+    FBudget | FUnsupported => true
+    _ => false
+  }
+}
+
+///|
+/// DID THE SCAN COVER THE TREE IT WAS GIVEN?
+///
+/// True only when ALL of these hold:
+///   * the CFG pass covered its whole universe (`cfg_functions == cfg_universe`);
+///   * no function holds a statement or expression the parser refused
+///     (`unsupported_functions == 0`);
+///   * no `BUDGET-EXCEEDED` row was produced (`budget_findings == 0`);
+///   * the file walk did not stop at the file limit (`truncated == false`).
+///
+/// A false here is not a defect: it is the statement that some part of the
+/// tree was not decided, which is why `--fail-on coverage` and `--fail-on
+/// strict` gate on it while `witnessed` / `certain` / `actionable` do not.
+pub fn coverage_complete(
+  cfg_functions : Int32,
+  cfg_universe : Int32,
+  unsupported_functions : Int32,
+  budget_findings : Int32,
+  truncated : Bool,
+) -> Bool {
+  cfg_functions >= cfg_universe &&
+  unsupported_functions == 0 &&
+  budget_findings == 0 &&
+  !truncated
+}
+
+///|
+/// Is `mode` one of the `--fail-on` policies?
+pub fn valid_fail_on_mode(mode : String) -> Bool {
+  mode == "none" ||
+  mode == "witnessed" ||
+  mode == "certain" ||
+  mode == "actionable" ||
+  mode == "coverage" ||
+  mode == "strict"
+}
+
+///|
+/// THE GATE POLICY: how many rows a run violates under `--fail-on <mode>`.
+///
+///   * `none`       -- the default; nothing fails and the exit code stays 0;
+///   * `witnessed`  -- a finding a concrete execution observed (modality);
+///   * `certain`    -- a DECIDED defect (`verdict: certain`), analysis-state
+///                     rows excluded;
+///   * `actionable` -- any finding that is not analysis state, including the
+///                     `may` claims over the modelled input space;
+///   * `coverage`   -- 1 when `coverage_ok` is false, 0 otherwise;
+///   * `strict`     -- `certain` plus `coverage`.
+///
+/// The analysis-state rows (`BUDGET-EXCEEDED`, `UNSUPPORTED`) are NEVER
+/// counted by a defect mode.  The gate is a SEPARATE input from the severity
+/// policy: an undecided safety claim still renders as `error` (fail-closed),
+/// and it still does not fail `--fail-on certain` or `--fail-on witnessed`
+/// until an execution or a proof decides it.
+pub fn fail_on_count(
+  fs : Array[Finding],
+  mode : String,
+  coverage_ok : Bool,
+) -> Int32 {
+  let mut n = 0
+  for f in fs {
+    let hit = if mode == "witnessed" {
+      f.modality() == "witnessed"
+    } else if mode == "certain" || mode == "strict" {
+      f.verdict == VerdictCertain && !analysis_state_kind(f.kind)
+    } else if mode == "actionable" {
+      !analysis_state_kind(f.kind)
+    } else {
+      false
+    }
+    if hit {
+      n = n + 1
+    }
+  }
+  if (mode == "coverage" || mode == "strict") && !coverage_ok {
+    n = n + 1
+  }
+  n
+}

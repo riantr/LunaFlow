@@ -1126,10 +1126,12 @@ pub fn analyze_ffi(ast : ModuleAst) -> FfiModel {
   let findings : Array[Finding] = []
   let calls : Array[FfiCall] = []
   let registers : Array[FfiRegister] = []
-  // The signature conflict: ONE C symbol, TWO MoonBit signatures. The
-  // toolchain does not notice this (measured), and the C function has one
-  // prototype, so one of the two claims is wrong.
-  ffi_check_signature_conflicts(decls, findings)
+  // The signature conflict: ONE C symbol, TWO MoonBit signatures, IN ONE
+  // MODULE. The toolchain does not notice this (measured), and the C
+  // function has one prototype, so one of the two claims is wrong. Two
+  // modules are two link units and are NOT compared (round 16; see
+  // `ffi_check_signature_conflicts`).
+  ffi_check_signature_conflicts(ast, decls, findings)
   // The ownership contract: a pointer parameter with no annotation relies on
   // a default the toolchain says will change.
   ffi_check_ownership(decls, external_types, types, findings)
@@ -1166,11 +1168,37 @@ fn ffi_has_c_decls(decls : Array[FfiDecl]) -> Bool {
 }
 
 ///|
-/// Two declarations of the same C symbol with different signatures.
+/// The MODULE ROOT of every file in the module, by path.  "" is the analysed
+/// root; a nested module is the relative directory of its `moon.mod`.
+fn ffi_module_roots(ast : ModuleAst) -> Map[String, String] {
+  let out : Map[String, String] = Map([])
+  for f in ast.files {
+    out[f.path] = f.module_root()
+  }
+  out
+}
+
+///|
+/// Two declarations of the same C symbol with different signatures, WITHIN
+/// ONE MODULE.
+///
+/// A MoonBit module is a link unit.  Two modules that declare the same C
+/// symbol differently are two independent declarations -- the LunaPack
+/// runtime module exists precisely to keep its C ABI (a separate DLL-backed
+/// library) out of the root module's binary -- and comparing across the
+/// boundary reported six certain conflicts on that tree that are not
+/// conflicts at all (round 16; LunaPack QA: "a directory scan must respect
+/// module boundaries").
+///
+/// A pair that spans two modules is NOT COMPARED, and `ffi_cross_module_pairs`
+/// counts those pairs so the silence is a measured number rather than a
+/// missing row.
 fn ffi_check_signature_conflicts(
+  ast : ModuleAst,
   decls : Array[FfiDecl],
   findings : Array[Finding],
 ) -> Unit {
+  let roots = ffi_module_roots(ast)
   let mut i = 0
   while i < decls.length() {
     let d = decls[i]
@@ -1179,7 +1207,11 @@ fn ffi_check_signature_conflicts(
       let mut j = i + 1
       while j < decls.length() {
         let other = decls[j]
-        if other.is_c && other.symbol == d.symbol && ffi_signature(other) != sig {
+        if other.is_c &&
+          other.symbol == d.symbol &&
+          roots.get_or_default(d.file, "") ==
+          roots.get_or_default(other.file, "") &&
+          ffi_signature(other) != sig {
           findings.push(
             Finding::new(
               FFfiSignatureConflict,
@@ -1230,6 +1262,48 @@ fn ffi_check_signature_conflicts(
     }
     i = i + 1
   }
+}
+
+///|
+/// The same C symbol declared in more than one module of the tree: the pairs
+/// the signature check did NOT compare, because a module is a link unit and
+/// two modules may bind one C symbol to two different MoonBit signatures.
+///
+/// This is a count, not a finding: it says how much silence the module
+/// boundary accounts for.  On the LunaPack checkout it should read 3 (the
+/// three symbols the root launcher and the runtime module both bind); on a
+/// flat staging directory with no `moon.mod` at all it reads 0 and the
+/// conflicts are reported, because a tree with no manifest has no boundaries
+/// the walk can see.
+pub fn ffi_cross_module_pairs(ast : ModuleAst) -> Int32 {
+  let roots = ffi_module_roots(ast)
+  // PAIRS BY COUNTING, NOT BY A DOUBLE LOOP: a pair of declarations of one
+  // symbol spans two modules exactly when the pair is not wholly inside one
+  // module, so the answer is C(total, 2) - sum over modules of C(count, 2).
+  // The double loop this replaced was reported BUDGET-EXCEEDED by this
+  // project's own self-scan (round 16), which is a coverage limit on a
+  // function that only counts declarations.
+  let totals : Map[String, Int32] = Map([])
+  let per_module : Map[String, Int32] = Map([])
+  for d in ffi_decls_of(ast) {
+    if d.is_c && d.symbol != "" {
+      let r = roots.get_or_default(d.file, "")
+      totals[d.symbol] = totals.get_or_default(d.symbol, 0) + 1
+      let key = d.symbol + "::" + r
+      per_module[key] = per_module.get_or_default(key, 0) + 1
+    }
+  }
+  let mut all_pairs = 0
+  for k in totals.keys().to_array() {
+    let c = totals.get_or_default(k, 0)
+    all_pairs = all_pairs + c * (c - 1) / 2
+  }
+  let mut same_module_pairs = 0
+  for k in per_module.keys().to_array() {
+    let c = per_module.get_or_default(k, 0)
+    same_module_pairs = same_module_pairs + c * (c - 1) / 2
+  }
+  all_pairs - same_module_pairs
 }
 
 ///|

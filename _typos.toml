@@ -25,6 +25,10 @@ extend-exclude = [
   # artefacts too: they quote the analysed modules' own identifiers and
   # truncated doc strings verbatim. The report is a byte-identical pin.
   "docs/qa/round15/*_report.md",
+  # The pinned round-16 LunaPack reports are generated artefacts too: they
+  # quote the analysed tree's own identifiers verbatim. The report is a
+  # byte-identical pin.
+  "docs/qa/round16/*_report.md",
   # Binary and generated payloads.
   "*.png",
   "*.jsonl",
