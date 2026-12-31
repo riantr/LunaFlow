@@ -1279,6 +1279,35 @@ fn refine_into(st : AbsState, cond : Expr, truth : Bool) -> Unit {
         _ => ()
       }
     }
+    EMethod(recv, m, args) =>
+      // AN EMPTINESS TEST IS A LENGTH COMPARISON: `items.is_empty()` is
+      // `items.length() == 0`, and its negation is `items.length() != 0`, so
+      // the array's length is narrowed the same way `length() == 0` narrows
+      // it.  The negation needs no arm of its own: `EUn(UnNot, ...)` above
+      // already flips `truth` and comes back through here.
+      //
+      // MEASURED (2026-12-16) on the WorkBuddy corpus:
+      // `moonbit_Semgrep/moonbit-semgrep/taint.mbt` reads
+      //
+      //     if nodes.is_empty() { return [] }
+      //     let root = nodes[0]
+      //
+      // and `moonbit_Checkmarx/cli.mbt` reads
+      //
+      //     if args.is_empty() { return Help }
+      //     match args[0] { ... }
+      //
+      // Both reported `nodes[0]` / `args[0]` as INDEX-OOB: the fall-through
+      // path still held length `[0, 2147483647]`, because the guard was
+      // never read as a length fact.  The true branch becomes length `0`,
+      // and the false branch length at least `1`.
+      if m == "is_empty" && args.is_empty() {
+        match recv.kind {
+          EName(arr) =>
+            refine_array_length(st, arr, if truth { OpEq } else { OpNe }, 0)
+          _ => ()
+        }
+      }
     _ => ()
   }
 }
@@ -1492,9 +1521,19 @@ fn refine_array_length(
           let mut nl = l
           let mut nh = h
           match op {
+            // INTERSECT, never overwrite: a length interval known to be
+            // [2, 2] under a contradictory `is_empty()` guard ([] has no
+            // such length) must narrow to BOTTOM, not widen to [0, 0] --
+            // widening invented a definite INDEX-OOB inside an unreachable
+            // branch.  This is the same intersection the numeric path in
+            // `refine_into` computes for `x == c`.
             OpEq => {
-              nl = c
-              nh = c
+              if c > nl {
+                nl = c
+              }
+              if c < nh {
+                nh = c
+              }
             }
             OpNe => {
               if c == l {

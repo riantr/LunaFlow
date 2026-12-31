@@ -29,6 +29,10 @@ extend-exclude = [
   # quote the analysed tree's own identifiers verbatim. The report is a
   # byte-identical pin.
   "docs/qa/round16/*_report.md",
+  # The pinned round-17 WorkBuddy reports are generated artefacts too: they
+  # quote the analysed tree's own identifiers and messages verbatim. The
+  # report is a byte-identical pin.
+  "docs/qa/round17/*_report.md",
   # Binary and generated payloads.
   "*.png",
   "*.jsonl",

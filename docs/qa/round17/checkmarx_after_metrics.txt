@@ -1,0 +1,54 @@
+METRICS	read	files=19	parsed=19	partial=0	understood=100.0%
+METRICS	stmts	statements=1731	understood=1731	unsupported=0	understood-share=100.0%
+METRICS	funcs	functions=200	entered=174	skipped=0	entered-share=87.0%	step-budget=400000	max-steps=2000	max-depth=6	steps=19365	stopped-by=none
+METRICS	budget	max-steps=2000	function-steps-exhausted=5	max-depth=6	depth-exhausted=1	abstract-steps-exhausted=0	steps-exhausted=0	package-budget=400000	packages-exhausted=0
+METRICS	packages	packages=2	budget-spent=0	per-package-budget=400000	steps=19365	events=138754	observations=66
+METRICS	findings	total=45	sidecar-rows=45	error=35	warning=10	info=0	observations=66
+module	local/checkmoonbit@0.1.0
+root	D:\src\WorkBuddy\moonbit_Checkmarx
+files	19
+functions	200
+statements	1731
+unsupported	0
+cfg_functions	174/174
+unsupported_statements	0
+unsupported_expressions	25
+unsupported_functions	47
+module_manifests	1
+ffi_cross_module_pairs	0
+trace_events	138754
+steps	19365
+dead_code	0
+unreachable	0
+infinite_loop	0
+findings	45
+findings_test_excluded	3
+include_tests	false
+findings_error	35
+findings_warning	10
+findings_info	0
+findings_certain	2
+findings_unknown	43
+findings_analysis_state	6
+findings_actionable	39
+coverage_complete	false
+fail_on	none
+fail_on_violations	0
+family	INDEX-OOB	total=11	certain=0	unknown=11
+family	TAINT-INDEX	total=17	certain=2	unknown=15
+family	BUDGET-EXCEEDED	total=6	certain=0	unknown=6
+family	INTEGER-OVERFLOW	total=11	certain=0	unknown=11
+taint_sinks	6
+level	3
+abstract_findings	33
+vcs_proved	0
+vcs_failed	0
+vcs_unknown	0
+contracts_found	0
+vcs_status	skipped_no_contracts
+elapsed_ms	346
+REPORT	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r17d-moonbit_Checkmarx/local_checkmoonbit_0.1.0_lunaflow-0.1.56.md
+TRACE	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r17d-moonbit_Checkmarx/local_checkmoonbit_0.1.0_lunaflow-0.1.56_cmd_main_trace.jsonl
+TRACE	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r17d-moonbit_Checkmarx/local_checkmoonbit_0.1.0_lunaflow-0.1.56_root_trace.jsonl
+FINDINGS	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r17d-moonbit_Checkmarx/local_checkmoonbit_0.1.0_lunaflow-0.1.56_findings.jsonl
+SUMMARY	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r17d-moonbit_Checkmarx/local_checkmoonbit_0.1.0_lunaflow-0.1.56_summary.json

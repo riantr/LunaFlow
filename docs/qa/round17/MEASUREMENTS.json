@@ -1,0 +1,520 @@
+{
+ "measured_on": "2026-12-19",
+ "note": "Round 17 (WorkBuddy QA). before = released 0.1.55 binary; after = the tree preparing 0.1.56. Same working tree of each WorkBuddy project on both sides.",
+ "sha256": {
+  "semgrep_before_report.md": "c1a01b40a826b1afa539db92b12a82e0310f0ca2e6b14efbb1401947ccc00a5e",
+  "semgrep_before_summary.json": "153fd4670ad61d401abf827c4cdd7c3560f6d51ab6f89674efc4554e335c3dcb",
+  "semgrep_before_findings.jsonl": "f1b5881719e7c052340f47f0658fead96beb23475a215ff752ee3aea5bd850a0",
+  "semgrep_after_report.md": "ac81faaf15d3ae854823bc600b0d378c762a34898808783c27afd0b88c61cbf2",
+  "semgrep_after_summary.json": "4e998e2aebcc31cbbab52808e94f0c2ba11b468a86a8cf39cdb46e7bdad71c6e",
+  "semgrep_after_findings.jsonl": "70fa3ed57ff8f96e4e37f3d8f80be837acfe51971fc462dc8b3ae5f81fd826c7",
+  "semgrep_after_metrics.txt": "efc744591a0b30c436c45d83a8ce67c424199339561d9f42510d30b4f288652d",
+  "checkmarx_before_report.md": "bd3b2e83372660535fa9bffa57ec22887fa23602c78f620adbb2d79b9ba8ba6c",
+  "checkmarx_before_summary.json": "81e241eb688f1f901cd09486b0c170c7c28ee39114e7cff42b7eaf70c2fa9d3a",
+  "checkmarx_before_findings.jsonl": "a3774d0d71ef7782702e1667cf4e815a4fb42f7ad4167a0cb01f52065a30b10a",
+  "checkmarx_after_report.md": "69ada62d039b73d726e4f5ab9b451fc09695fa728c65c0706906962f2cdb0fdf",
+  "checkmarx_after_summary.json": "ea6dae33686b45eeb25ce2e4b2ffbd8582c4fb37f89ef119fbeb18a4054b20f1",
+  "checkmarx_after_findings.jsonl": "69ef59aa8fb2a9166c0676a4ff5329e49441bc0a6a1676f8ac4893f6c61d5021",
+  "checkmarx_after_metrics.txt": "7d50889b071e2d849f9fb6f91529a65b7ec370f479ca7b3a9664f2ecf062d35c"
+ },
+ "projects": {
+  "moonbit_Semgrep": {
+   "target": "D:/src/WorkBuddy/moonbit_Semgrep",
+   "command": "analyze --dir D:/src/WorkBuddy/moonbit_Semgrep --out <dir> --funnel --metrics",
+   "before": {
+    "analyzer_version": "0.1.55",
+    "files": 12,
+    "functions": 93,
+    "statements": 923,
+    "unsupported_statements": 2,
+    "unsupported_expressions": 5,
+    "cfg_functions": 78,
+    "cfg_universe": 78,
+    "unsupported_functions": 24,
+    "module_manifests": 1,
+    "ffi_cross_module_pairs": 0,
+    "trace_events": 30182,
+    "steps": 6826,
+    "dead_code": 0,
+    "unreachable": 0,
+    "infinite_loop": 0,
+    "taint_sinks": 6,
+    "range_vars": 38,
+    "abstract_findings": 18,
+    "vcs_proved": 0,
+    "vcs_failed": 0,
+    "vcs_unknown": 0,
+    "findings": 24,
+    "findings_project": 24,
+    "findings_test_excluded": 0,
+    "findings_error": 18,
+    "findings_warning": 6,
+    "findings_info": 0,
+    "findings_certain": 0,
+    "findings_unknown": 24,
+    "findings_budget": 0,
+    "findings_unsupported": 0,
+    "findings_analysis_state": 0,
+    "findings_actionable": 24,
+    "findings_provenance": 6,
+    "modalities": {
+     "may": 24,
+     "proven": 0,
+     "witnessed": 0
+    },
+    "budget_by_cap": {
+     "depth": 0,
+     "steps": 0,
+     "package": 0,
+     "abstract_steps": 0,
+     "function_steps": 0
+    },
+    "clusters": 8,
+    "observations": 776,
+    "coverage_complete": false,
+    "fail_on": "none",
+    "fail_on_violations": 0,
+    "exit_code": 0,
+    "tree_digest": "1025faa326d88684",
+    "elapsed_ms": 99,
+    "families": {
+     "INDEX-OOB": {
+      "total": 7,
+      "certain": 0,
+      "unknown": 7,
+      "project": 7,
+      "test": 0,
+      "dependency": 0
+     },
+     "TAINT-INDEX": {
+      "total": 12,
+      "certain": 0,
+      "unknown": 12,
+      "project": 12,
+      "test": 0,
+      "dependency": 0
+     },
+     "INTEGER-OVERFLOW": {
+      "total": 5,
+      "certain": 0,
+      "unknown": 5,
+      "project": 5,
+      "test": 0,
+      "dependency": 0
+     }
+    }
+   },
+   "after": {
+    "analyzer_version": "0.1.56",
+    "files": 12,
+    "functions": 93,
+    "statements": 923,
+    "unsupported_statements": 2,
+    "unsupported_expressions": 5,
+    "cfg_functions": 78,
+    "cfg_universe": 78,
+    "unsupported_functions": 24,
+    "module_manifests": 1,
+    "ffi_cross_module_pairs": 0,
+    "trace_events": 30182,
+    "steps": 6826,
+    "dead_code": 0,
+    "unreachable": 0,
+    "infinite_loop": 0,
+    "taint_sinks": 6,
+    "range_vars": 38,
+    "abstract_findings": 17,
+    "vcs_proved": 0,
+    "vcs_failed": 0,
+    "vcs_unknown": 0,
+    "findings": 23,
+    "findings_project": 23,
+    "findings_test_excluded": 0,
+    "findings_error": 17,
+    "findings_warning": 6,
+    "findings_info": 0,
+    "findings_certain": 0,
+    "findings_unknown": 23,
+    "findings_budget": 0,
+    "findings_unsupported": 0,
+    "findings_analysis_state": 0,
+    "findings_actionable": 23,
+    "findings_provenance": 6,
+    "modalities": {
+     "may": 23,
+     "proven": 0,
+     "witnessed": 0
+    },
+    "budget_by_cap": {
+     "depth": 0,
+     "steps": 0,
+     "package": 0,
+     "abstract_steps": 0,
+     "function_steps": 0
+    },
+    "clusters": 8,
+    "observations": 776,
+    "coverage_complete": false,
+    "fail_on": "none",
+    "fail_on_violations": 0,
+    "exit_code": 0,
+    "tree_digest": "1025faa326d88684",
+    "elapsed_ms": 114,
+    "families": {
+     "INDEX-OOB": {
+      "total": 6,
+      "certain": 0,
+      "unknown": 6,
+      "project": 6,
+      "test": 0,
+      "dependency": 0
+     },
+     "TAINT-INDEX": {
+      "total": 12,
+      "certain": 0,
+      "unknown": 12,
+      "project": 12,
+      "test": 0,
+      "dependency": 0
+     },
+     "INTEGER-OVERFLOW": {
+      "total": 5,
+      "certain": 0,
+      "unknown": 5,
+      "project": 5,
+      "test": 0,
+      "dependency": 0
+     }
+    }
+   },
+   "sidecar_before": {
+    "rows": 24,
+    "by_rule": {
+     "TAINT-INDEX": 12,
+     "INDEX-OOB": 7,
+     "INTEGER-OVERFLOW": 5
+    },
+    "by_severity": {
+     "warning": 6,
+     "error": 18
+    },
+    "by_verdict": {
+     "unknown": 24
+    },
+    "by_modality": {
+     "may": 24
+    },
+    "by_reason": {
+     "TAINT-INDEX.unwitnessed": 6,
+     "TAINT-INDEX.may-parameter": 6,
+     "INDEX-OOB.may-out-of-bounds": 7,
+     "INTEGER-OVERFLOW.may-overflow": 5
+    },
+    "by_entry": {
+     "standalone_synthesized": 24
+    },
+    "by_scope": {
+     "project": 24
+    },
+    "range_rows": 18,
+    "precondition_rows": 24
+   },
+   "sidecar_after": {
+    "rows": 23,
+    "by_rule": {
+     "TAINT-INDEX": 12,
+     "INDEX-OOB": 6,
+     "INTEGER-OVERFLOW": 5
+    },
+    "by_severity": {
+     "warning": 6,
+     "error": 17
+    },
+    "by_verdict": {
+     "unknown": 23
+    },
+    "by_modality": {
+     "may": 23
+    },
+    "by_reason": {
+     "TAINT-INDEX.unwitnessed": 6,
+     "TAINT-INDEX.may-parameter": 6,
+     "INDEX-OOB.may-out-of-bounds": 6,
+     "INTEGER-OVERFLOW.may-overflow": 5
+    },
+    "by_entry": {
+     "standalone_synthesized": 23
+    },
+    "by_scope": {
+     "project": 23
+    },
+    "range_rows": 17,
+    "precondition_rows": 23
+   }
+  },
+  "moonbit_Checkmarx": {
+   "target": "D:/src/WorkBuddy/moonbit_Checkmarx",
+   "command": "analyze --dir D:/src/WorkBuddy/moonbit_Checkmarx --out <dir> --funnel --metrics",
+   "before": {
+    "analyzer_version": "0.1.55",
+    "files": 19,
+    "functions": 200,
+    "statements": 1731,
+    "unsupported_statements": 0,
+    "unsupported_expressions": 25,
+    "cfg_functions": 174,
+    "cfg_universe": 174,
+    "unsupported_functions": 47,
+    "module_manifests": 1,
+    "ffi_cross_module_pairs": 0,
+    "trace_events": 138754,
+    "steps": 19365,
+    "dead_code": 0,
+    "unreachable": 0,
+    "infinite_loop": 0,
+    "taint_sinks": 6,
+    "range_vars": 101,
+    "abstract_findings": 34,
+    "vcs_proved": 0,
+    "vcs_failed": 0,
+    "vcs_unknown": 0,
+    "findings": 46,
+    "findings_project": 46,
+    "findings_test_excluded": 3,
+    "findings_error": 36,
+    "findings_warning": 10,
+    "findings_info": 0,
+    "findings_certain": 2,
+    "findings_unknown": 44,
+    "findings_budget": 6,
+    "findings_unsupported": 0,
+    "findings_analysis_state": 6,
+    "findings_actionable": 40,
+    "findings_provenance": 4,
+    "modalities": {
+     "may": 44,
+     "proven": 0,
+     "witnessed": 2
+    },
+    "budget_by_cap": {
+     "depth": 1,
+     "steps": 0,
+     "package": 0,
+     "abstract_steps": 0,
+     "function_steps": 5
+    },
+    "clusters": 8,
+    "observations": 66,
+    "coverage_complete": false,
+    "fail_on": "none",
+    "fail_on_violations": 0,
+    "exit_code": 0,
+    "tree_digest": "19599e9b25f6fa0c",
+    "elapsed_ms": 300,
+    "families": {
+     "INDEX-OOB": {
+      "total": 12,
+      "certain": 0,
+      "unknown": 12,
+      "project": 12,
+      "test": 0,
+      "dependency": 0
+     },
+     "TAINT-INDEX": {
+      "total": 17,
+      "certain": 2,
+      "unknown": 15,
+      "project": 17,
+      "test": 0,
+      "dependency": 0
+     },
+     "BUDGET-EXCEEDED": {
+      "total": 6,
+      "certain": 0,
+      "unknown": 6,
+      "project": 6,
+      "test": 0,
+      "dependency": 0
+     },
+     "INTEGER-OVERFLOW": {
+      "total": 11,
+      "certain": 0,
+      "unknown": 11,
+      "project": 11,
+      "test": 0,
+      "dependency": 0
+     }
+    }
+   },
+   "after": {
+    "analyzer_version": "0.1.56",
+    "files": 19,
+    "functions": 200,
+    "statements": 1731,
+    "unsupported_statements": 0,
+    "unsupported_expressions": 25,
+    "cfg_functions": 174,
+    "cfg_universe": 174,
+    "unsupported_functions": 47,
+    "module_manifests": 1,
+    "ffi_cross_module_pairs": 0,
+    "trace_events": 138754,
+    "steps": 19365,
+    "dead_code": 0,
+    "unreachable": 0,
+    "infinite_loop": 0,
+    "taint_sinks": 6,
+    "range_vars": 101,
+    "abstract_findings": 33,
+    "vcs_proved": 0,
+    "vcs_failed": 0,
+    "vcs_unknown": 0,
+    "findings": 45,
+    "findings_project": 45,
+    "findings_test_excluded": 3,
+    "findings_error": 35,
+    "findings_warning": 10,
+    "findings_info": 0,
+    "findings_certain": 2,
+    "findings_unknown": 43,
+    "findings_budget": 6,
+    "findings_unsupported": 0,
+    "findings_analysis_state": 6,
+    "findings_actionable": 39,
+    "findings_provenance": 4,
+    "modalities": {
+     "may": 43,
+     "proven": 0,
+     "witnessed": 2
+    },
+    "budget_by_cap": {
+     "depth": 1,
+     "steps": 0,
+     "package": 0,
+     "abstract_steps": 0,
+     "function_steps": 5
+    },
+    "clusters": 7,
+    "observations": 66,
+    "coverage_complete": false,
+    "fail_on": "none",
+    "fail_on_violations": 0,
+    "exit_code": 0,
+    "tree_digest": "19599e9b25f6fa0c",
+    "elapsed_ms": 346,
+    "families": {
+     "INDEX-OOB": {
+      "total": 11,
+      "certain": 0,
+      "unknown": 11,
+      "project": 11,
+      "test": 0,
+      "dependency": 0
+     },
+     "TAINT-INDEX": {
+      "total": 17,
+      "certain": 2,
+      "unknown": 15,
+      "project": 17,
+      "test": 0,
+      "dependency": 0
+     },
+     "BUDGET-EXCEEDED": {
+      "total": 6,
+      "certain": 0,
+      "unknown": 6,
+      "project": 6,
+      "test": 0,
+      "dependency": 0
+     },
+     "INTEGER-OVERFLOW": {
+      "total": 11,
+      "certain": 0,
+      "unknown": 11,
+      "project": 11,
+      "test": 0,
+      "dependency": 0
+     }
+    }
+   },
+   "sidecar_before": {
+    "rows": 46,
+    "by_rule": {
+     "BUDGET-EXCEEDED": 6,
+     "TAINT-INDEX": 17,
+     "INDEX-OOB": 12,
+     "INTEGER-OVERFLOW": 11
+    },
+    "by_severity": {
+     "warning": 10,
+     "error": 36
+    },
+    "by_verdict": {
+     "unknown": 44,
+     "certain": 2
+    },
+    "by_modality": {
+     "may": 44,
+     "witnessed": 2
+    },
+    "by_reason": {
+     "BUDGET-EXCEEDED.function-steps": 5,
+     "BUDGET-EXCEEDED.depth": 1,
+     "TAINT-INDEX.unwitnessed": 4,
+     "TAINT-INDEX.witnessed": 2,
+     "TAINT-INDEX.may-parameter": 11,
+     "INDEX-OOB.may-out-of-bounds": 12,
+     "INTEGER-OVERFLOW.may-overflow": 11
+    },
+    "by_entry": {
+     "public_entry": 14,
+     "standalone_synthesized": 32
+    },
+    "by_scope": {
+     "project": 46
+    },
+    "range_rows": 29,
+    "precondition_rows": 46
+   },
+   "sidecar_after": {
+    "rows": 45,
+    "by_rule": {
+     "BUDGET-EXCEEDED": 6,
+     "TAINT-INDEX": 17,
+     "INDEX-OOB": 11,
+     "INTEGER-OVERFLOW": 11
+    },
+    "by_severity": {
+     "warning": 10,
+     "error": 35
+    },
+    "by_verdict": {
+     "unknown": 43,
+     "certain": 2
+    },
+    "by_modality": {
+     "may": 43,
+     "witnessed": 2
+    },
+    "by_reason": {
+     "BUDGET-EXCEEDED.function-steps": 5,
+     "BUDGET-EXCEEDED.depth": 1,
+     "TAINT-INDEX.unwitnessed": 4,
+     "TAINT-INDEX.witnessed": 2,
+     "TAINT-INDEX.may-parameter": 11,
+     "INDEX-OOB.may-out-of-bounds": 11,
+     "INTEGER-OVERFLOW.may-overflow": 11
+    },
+    "by_entry": {
+     "public_entry": 13,
+     "standalone_synthesized": 32
+    },
+    "by_scope": {
+     "project": 45
+    },
+    "range_rows": 28,
+    "precondition_rows": 45
+   }
+  }
+ }
+}

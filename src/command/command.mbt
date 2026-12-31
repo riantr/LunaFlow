@@ -1898,7 +1898,7 @@ fn summary_json(
 /// own name and version; `scripts/qa/root_package.mjs` pins this constant to
 /// `moon.mod`'s `version`, so a release cannot forget to bump it.
 fn tool_version() -> String {
-  "0.1.55"
+  "0.1.56"
 }
 
 ///|

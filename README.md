@@ -264,11 +264,11 @@ repository's own claims.
 
 **Every artefact's file stem ends with the QA tool's own name and version**:
 `<module>_<version>_lunaflow-<tool version>` (since 0.1.52, the tool version is
-the module's `moon.mod` version — `0.1.55` here), e.g.
-`riantr_causalnex_0.1.1_lunaflow-0.1.55.md`,
-`..._lunaflow-0.1.55_summary.json`, `..._lunaflow-0.1.55_findings.jsonl`,
-`..._lunaflow-0.1.55_counterexamples.jsonl`, `..._lunaflow-0.1.55_trace.jsonl`
-(or one `..._lunaflow-0.1.55_<package>_trace.jsonl` per package). The target
+the module's `moon.mod` version — `0.1.56` here), e.g.
+`riantr_causalnex_0.1.1_lunaflow-0.1.56.md`,
+`..._lunaflow-0.1.56_summary.json`, `..._lunaflow-0.1.56_findings.jsonl`,
+`..._lunaflow-0.1.56_counterexamples.jsonl`, `..._lunaflow-0.1.56_trace.jsonl`
+(or one `..._lunaflow-0.1.56_<package>_trace.jsonl` per package). The target
 module and its version stay at the front; the tag at the end says which tool
 version produced the result, so two versions of the tool run over the same tree
 do not write the same names. The committed `reports/` corpus predates the tag
@@ -284,7 +284,7 @@ artefact: counters a CI gate can read without parsing prose.
 ## Install
 
 ```sh
-moon add riantr/LunaFlow@0.1.55
+moon add riantr/LunaFlow@0.1.56
 ```
 
 That is a **module** dependency, and it belongs in the consumer's `moon.mod`.
@@ -292,7 +292,7 @@ That is a **module** dependency, and it belongs in the consumer's `moon.mod`.
 
 ```toml
 import {
-  "riantr/LunaFlow@0.1.55",
+  "riantr/LunaFlow@0.1.56",
 }
 ```
 
@@ -343,7 +343,7 @@ declaration here. Move this declaration to `moon.pkg`."*
 
 `src/cli` is the executable in the same module — the command line over the same
 library. Registry entry:
-[mooncakes.io/docs/riantr/LunaFlow@0.1.55](https://mooncakes.io/docs/riantr/LunaFlow@0.1.55).
+[mooncakes.io/docs/riantr/LunaFlow@0.1.56](https://mooncakes.io/docs/riantr/LunaFlow@0.1.56).
 
 From a checkout of the module directory, the same executable runs directly:
 
@@ -687,6 +687,22 @@ every package that uses it says so in
 `options("allow-experimental-packages": ...)`. And the minimum host toolchain
 moved up with the swap, because the artifact now asks the host for more symbols
 than the standalone module provided.
+
+### What changed in 0.1.56
+
+**THE WORKBUDDY QA: AN `is_empty()` GUARD NOW NARROWS THE ARRAY'S LENGTH, SO `if nodes.is_empty() { return [] }` FOLLOWED BY `nodes[0]` NO LONGER REPORTS `INDEX-OOB`. 0.1.56 IS THE RELEASE THAT ANSWERS A DIRECT QA SCAN OF TWO WORKBUDDY PROJECTS ON THE SAME TREES BEFORE AND AFTER; EACH PROJECT LOSES EXACTLY THE ONE GUARDED ROW AND NOTHING ELSE MOVES.**
+
+**THE SCAN WAS RUN ON TWO PROJECTS UNDER `D:/src/WorkBuddy`** -- `moonbit_Semgrep` (12 `.mbt` files, 93 functions, 923 statements, 1 `moon.mod`, tree digest `1025faa326d88684`) and `moonbit_Checkmarx` (19 `.mbt` files, 200 functions, 1,731 statements, 1 `moon.mod`, tree digest `19599e9b25f6fa0c`) -- with the released **0.1.55** binary as the before side and this tree as the after side.
+
+**S1 -- AN EMPTINESS TEST IS A LENGTH COMPARISON.** `moonbit-semgrep/taint.mbt:82-85` reads `if nodes.is_empty() { return [] }` then `let root = nodes[0]`, and `cli.mbt:66-69` reads `if args.is_empty() { return Help }` then `match args[0]`. 0.1.55 reported `INDEX-OOB.may-out-of-bounds` on both with evidence `index [0,0] vs length [0,2147483647]`: the fall-through branch kept the whole length interval because `is_empty()` was never read as a length fact. `refine_into` in `src/app/abs.mbt` now reads `EMethod(recv, "is_empty", [])` on a named array receiver as `length == 0` (true branch) / `length != 0` (false branch) through `refine_array_length`; the negated form comes through `EUn(UnNot)`, the conjunct through `OpAnd`, and the `while` header through `refine_cond`.
+
+**S2 -- THE `OpEq` CASE OF `refine_array_length` INTERSECTS INSTEAD OF OVERWRITING.** The first version of the repair widened a literal array's known length `[2, 2]` to `[0, 0]` under a contradictory `is_empty()` guard, inventing a definite `INDEX-OOB` (0.95) inside an unreachable branch. Intersecting yields bottom there. `src/app/qa_round17_wbtest.mbt` adds nine tests: four safe shapes (early return, `!is_empty()` branch, `&&` short-circuit, `while !is_empty()`) and five controls (unguarded index, index inside the `is_empty()` branch at confidence 0.95, the `length() == 0` spelling, a non-empty literal under `is_empty()`, an empty literal under `is_empty()`). `moon test src/app` reads **629 -> 638 passed, 0 failed** on native, wasm and js.
+
+**MEASURED, BEFORE AND AFTER.** Command per side: `analyze --dir <project> --out <dir> --funnel --metrics`; before = released **0.1.55** binary, after = this tree. **`moonbit_Semgrep`**: findings **24 -> 23** (project 24 -> 23), error **18 -> 17**, warning 6, certain 0, unknown **24 -> 23**, abstract findings **18 -> 17**, actionable **24 -> 23**, clusters 8 -> 8 (a size-2 `INDEX-OOB` cluster shrinks to the singleton `ast.mbt:317`; cluster ids are renumbered), `INDEX-OOB` **7 -> 6**, `TAINT-INDEX` 12, `INTEGER-OVERFLOW` 5, events 30,182, steps 6,826, tree digest `1025faa326d88684` unchanged; the sidecar loses exactly one content row (`INDEX-OOB.may-out-of-bounds`, `moonbit-semgrep/taint.mbt:85`, fn `scan_taint`, entry `standalone_synthesized`, evidence `index [0,0] vs length [0,2147483647]`, confidence 0.6) and adds none, and the six `moonbit-semgrep/ast.mbt` parameter rows stay. **`moonbit_Checkmarx`**: findings **46 -> 45** (test excluded 3), error **36 -> 35**, warning 10, certain 2, unknown **44 -> 43**, budget 6, analysis state 6, abstract findings **34 -> 33**, actionable **40 -> 39**, clusters **8 -> 7** (the removed row was a singleton cluster), `INDEX-OOB` **12 -> 11**, `TAINT-INDEX` 17, `BUDGET-EXCEEDED` 6, `INTEGER-OVERFLOW` 11, events 138,754, steps 19,365, tree digest `19599e9b25f6fa0c` unchanged; the sidecar loses exactly one content row (`INDEX-OOB.may-out-of-bounds`, `cli.mbt:69`, fn `parse_args`, entry `public_entry`, evidence `index [0,0] vs length [0,2147483647]`, confidence 0.6) and adds none, and the `flow.mbt` (7 rows) and `interproc.mbt` (4 rows) rows stay. The pinned corpora are under `docs/qa/round17/` with `probes/verify.cjs` (**233 checks**); `docs/qa/STATUS_2026-12-13.md` section 28 has the full tables.
+
+**WHAT 0.1.56 DOES NOT CHANGE, NAMED AS LIMITS (`docs/design.md` section 11, gap 25).** Only a plain `is_empty()` call on a named array variable is read as a length fact: `self.items.is_empty()`, `f().is_empty()` and user-defined emptiness helpers are not narrowed. The condition's boolean value is still `ATop` in `abs_eval`, so branch reachability (`UNREACHABLE`) is not inferred from it.
+
+**THE BOOKKEEPING.** `moon test src/app` reads **638 passed, 0 failed** on native, wasm and js (**629 -> 638**; the new `qa_round17_wbtest.mbt` holds nine tests). The self-scan row reads **102 files, 1,791 functions, 15,895 statements, 1,153,750 events, 291,227 steps, 167 L2 findings, 358 findings (project 358, test excluded 31), 3 dead, 1 unreachable, 3 infinite-loop, 29 taint sinks, 683 range_vars, 1,153 of 1,153 cfg functions, VCs 2 / 1 / 3, observations 3,201, clusters 102**; its six runs read **2,640 ms to 3,248 ms** (2,640 / 2,733 / 2,725 / 2,645 / 3,248 / 2,814 ms) with identical counts on every one of them. The register reads **296 claims**, 151 rows, `selfscan_register.mjs` PASS (311 passed). `root_package.mjs` reads **152 passed, 0 failed** (unchanged: this round adds no CLI contract). `ecosystem_regression.mjs` PASS (3 comparisons, 0 differences; baseline unchanged). The local gate is **81 passed, 0 failed, 0 unknown**.
 
 ### What changed in 0.1.55
 
@@ -4181,9 +4197,9 @@ The gate, and the result it produced for this version:
 | `moon check --target native` | exit 0, 105 warnings, 0 errors |
 | `moon check --target wasm` | exit 0, 105 warnings, 0 errors |
 | `moon check --target js` | exit 0, 118 warnings, 0 errors |
-| `moon test src/app --target native` | **629 passed, 0 failed** |
-| `moon test src/app --target wasm` | **629 passed, 0 failed** |
-| `moon test src/app --target js` | **629 passed, 0 failed** |
+| `moon test src/app --target native` | **638 passed, 0 failed** |
+| `moon test src/app --target wasm` | **638 passed, 0 failed** |
+| `moon test src/app --target js` | **638 passed, 0 failed** |
 | `node scripts/qa/coverage_route.mjs` | **2 passed, 0 failed** (no reserved identifier, no stale trace) — and it reads the **whole** tree: the string-stripper it uses understands MoonBit's multi-line string, which has **no terminator**, so nothing after one is invisible to it |
 | `node scripts/qa/coverage_route_falsify.mjs` | **11 passed, 0 failed** — the coverage-route check goes red on a reserved identifier planted **after a multi-line literal**, in a file with no literal and before any literal, and names the file; and it stays green on a control (on **copies** of the tree; the tracked sources are never touched) |
 | `moon coverage report -f simp_caret` | exit 0 — `simp_caret` is the format that reads the whole tree; the reporter's own default is `bisect` |
@@ -4507,18 +4523,30 @@ traceable to a file in `reports/`:
 | `riantr/moonbit_doubleML@latest` → 0.164.71 | 220 | 30,160 | 516,391 | 3,430 | 0 (no specs) | 0 | 78 | 13.3 s |
 | `riantr/moonbit_static_analysis@latest` → 0.6.1 | 270 | 18,354 | 675,959 | 216 | 0 (no specs) | 0 | 143 | 18.7 s |
 | `fixtures/vuln_demo` | 1 | 32 | 604 | 16 | 2 / 1 / 3 | 3 | 7 | 23 ms |
-| `LunaFlow` itself (`--dir .`) | 101 | 15,861 | 1,153,462 | 167 | 2 / 1 / 3 | 3 | 29 | 2,673 ms |
+| `LunaFlow` itself (`--dir .`) | 102 | 15,895 | 1,153,750 | 167 | 2 / 1 / 3 | 3 | 29 | 2,640 ms |
 
 The last row has no committed artefact — the self-scan is a run over this
 tree — so its time is the **minimum of six** runs, which is also how the deltas
 below are measured. The wall clock is the **one noisy cell** in that table: the
-six runs that produced this row read **2,673 ms** to **2,979 ms** (2,941 /
-2,887 / 2,742 / 2,803 / 2,979 / 2,673 ms), while every count — files,
+six runs that produced this row read **2,640 ms** to **3,248 ms** (2,640 /
+2,733 / 2,725 / 2,645 / 3,248 / 2,814 ms), while every count — files,
 statements, events, L2 findings, VCs, dead, sinks — came back **identical on
 every one of them**. The counts are the deterministic measure; the time is an
 observation of this machine under its load — the previous published row's six
-runs read **3,081 ms** to **10,131 ms** (3,112 / 3,081 / 3,582 / 3,748 /
-3,752 / 10,131 ms). This row's six runs include the round that answers the
+runs read **2,673 ms** to **2,979 ms** (2,941 / 2,887 / 2,742 / 2,803 / 2,979 /
+2,673 ms). This row's six runs include the round that answers the WorkBuddy QA
+(round 17): `src/app/qa_round17_wbtest.mbt` is one new file with nine tests, and
+the `is_empty()` guard refinement plus the `OpEq` intersection in
+`src/app/abs.mbt` are new source — **101 → 102 files**, **15,861 → 15,895**
+statements (+34), **1,780 → 1,791** functions (+11), `events` **1,153,462 →
+1,153,750** (+288), `steps` **291,180 → 291,227** (+47), `cfg_functions`
+**1,151 → 1,153** of 1,153 — while every finding count is unchanged: 167 L2
+findings, 358 findings (project 358, test excluded 31), 3 dead, 1 unreachable,
+3 infinite-loop, 29 taint sinks and VCs 2 / 1 / 3; severity stays error 179,
+warning 175, info 4, and the carried fields read `module_manifests` 1,
+`ffi_cross_module_pairs` 0, `findings_analysis_state` 139,
+`findings_actionable` 219, `coverage_complete` false. The previous row's six
+runs included the round that answers the
 LunaPack QA (round 16): `src/app/qa_round16_wbtest.mbt` is one new file, and
 the module-boundary, coverage and gate-policy code makes `src/app/model.mbt`,
 `src/app/scan.mbt`, `src/app/ffi.mbt`, `src/app/policy.mbt`,
@@ -4812,7 +4840,7 @@ arrays' lengths — and they are gone: the relation is in the value domain now,
 and a paired fixture says the layer can tell that shape from the same code with
 one of the two pushes removed. The number to read is the one in the table above.
 
-On this tree the row reads **101 files, 15,861 statements, 1,153,462 events, 167 L2
+On this tree the row reads **102 files, 15,895 statements, 1,153,750 events, 167 L2
 findings, 3 dead and 29 taint sinks**, and it moved for the reasons this
 paragraph has been naming all along: the new checks are new source, and the
 analyzer is one of the modules it analyses. The **QA round of 2026-12-15, fourth

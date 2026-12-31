@@ -1,0 +1,53 @@
+METRICS	read	files=12	parsed=12	partial=0	understood=100.0%
+METRICS	stmts	statements=925	understood=923	unsupported=2	understood-share=99.7%
+METRICS	funcs	functions=93	entered=78	skipped=0	entered-share=83.8%	step-budget=400000	max-steps=2000	max-depth=6	steps=6826	stopped-by=none
+METRICS	budget	max-steps=2000	function-steps-exhausted=0	max-depth=6	depth-exhausted=0	abstract-steps-exhausted=0	steps-exhausted=0	package-budget=400000	packages-exhausted=0
+METRICS	packages	packages=2	budget-spent=0	per-package-budget=400000	steps=6826	events=30182	observations=776
+METRICS	findings	total=23	sidecar-rows=23	error=17	warning=6	info=0	observations=776
+module	local/module@0.0.0
+root	D:\src\WorkBuddy\moonbit_Semgrep
+files	12
+functions	93
+statements	923
+unsupported	2
+cfg_functions	78/78
+unsupported_statements	2
+unsupported_expressions	5
+unsupported_functions	24
+module_manifests	1
+ffi_cross_module_pairs	0
+trace_events	30182
+steps	6826
+dead_code	0
+unreachable	0
+infinite_loop	0
+findings	23
+findings_test_excluded	0
+include_tests	false
+findings_error	17
+findings_warning	6
+findings_info	0
+findings_certain	0
+findings_unknown	23
+findings_analysis_state	0
+findings_actionable	23
+coverage_complete	false
+fail_on	none
+fail_on_violations	0
+family	INDEX-OOB	total=6	certain=0	unknown=6
+family	TAINT-INDEX	total=12	certain=0	unknown=12
+family	INTEGER-OVERFLOW	total=5	certain=0	unknown=5
+taint_sinks	6
+level	3
+abstract_findings	17
+vcs_proved	0
+vcs_failed	0
+vcs_unknown	0
+contracts_found	0
+vcs_status	skipped_no_contracts
+elapsed_ms	114
+REPORT	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r17d-moonbit_Semgrep/local_module_0.0.0_lunaflow-0.1.56.md
+TRACE	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r17d-moonbit_Semgrep/local_module_0.0.0_lunaflow-0.1.56_moonbit-semgrep_cmd_main_trace.jsonl
+TRACE	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r17d-moonbit_Semgrep/local_module_0.0.0_lunaflow-0.1.56_moonbit-semgrep_trace.jsonl
+FINDINGS	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r17d-moonbit_Semgrep/local_module_0.0.0_lunaflow-0.1.56_findings.jsonl
+SUMMARY	D:\src\MiniMax\Projects\MoonBit\moonbit_LunaFlow\_build\qa\r17d-moonbit_Semgrep/local_module_0.0.0_lunaflow-0.1.56_summary.json

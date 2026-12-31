@@ -2145,3 +2145,12 @@ check weakened for nothing.
     cross-module pairs without comparing them; `moon.pkg` boundaries are not
     read, and the scan is one pass over the whole tree rather than a
     per-module scan with aggregation.
+25. Emptiness-helper guards and `is_empty()` as a reachability fact (round-17
+    WorkBuddy QA): a plain `is_empty()` call on a named array variable is
+    read as a length comparison in `refine_into` (`length == 0` on the true
+    branch, `length != 0` on the false branch), but `self.items.is_empty()`,
+    `f().is_empty()` and user-defined emptiness helpers are not narrowed;
+    the condition's own boolean value is still `ATop` in `abs_eval`, so
+    branch reachability (`UNREACHABLE`) is not inferred from it, and a
+    contradictory guard narrows the array to bottom rather than marking the
+    branch unreachable.
